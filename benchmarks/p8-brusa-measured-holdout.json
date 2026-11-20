@@ -1,0 +1,15 @@
+{
+  "source_protocol_sha256": "942a756a83d725bd63df96e4a3ae12e11524c7e68f9b01ce2915fe690464746e",
+  "validation_abs_iq_a": 20,
+  "holdout_abs_iq_a": [45, 65, 85],
+  "rated_current_limit_pu": 1.0,
+  "expected_counts": {"train": 3009, "validation": 118, "holdout": 210, "excluded": 144},
+  "epochs": 2000,
+  "versions": {"motulator": "0.25.0", "motulator-gradnet": "0.1.8", "torch": "2.8.0"},
+  "error_budget_pu": {
+    "flux_rmse": 0.02,
+    "flux_max": 0.05,
+    "current_rmse": 0.05,
+    "current_max": 0.15
+  }
+}

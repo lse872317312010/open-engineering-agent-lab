@@ -1,0 +1,27 @@
+{
+  "model_id": "Brusa HSM1.10.18.04",
+  "source_software": "Aalto Electric Drives Brusa measured magnetic map",
+  "upstream_commit": "940d3b2daf3abd3ecca157f93cf4cc5363f5bb80",
+  "files": {
+    "measurement": {
+      "path": "examples/datasets/brusa_meas.npz",
+      "sha256": "a25b96db01b7dc82c5da19fac9273ebe2e705276e96c792c3a7c53e97e547835"
+    },
+    "nominal_example": {
+      "path": "examples/plot_28kw_pmsyrm_flux_map_meas.py",
+      "sha256": "9fdcb6c74dbec3bcfc7b9bbbcdeb111a7f9402942559d049bbbb6b34950adb61"
+    },
+    "license": {
+      "path": "LICENSE",
+      "sha256": "58c19672e810156320c4a022542006fb35cd8ecedb27b6d5a3698fb6882a162f"
+    }
+  },
+  "nominal": {
+    "pole_pairs": 5,
+    "voltage_v": 283,
+    "current_a": 78,
+    "frequency_hz": 408,
+    "power_w": 25000,
+    "torque_nm": 49
+  }
+}

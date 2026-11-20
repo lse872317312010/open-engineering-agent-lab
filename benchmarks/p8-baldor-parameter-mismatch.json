@@ -1,0 +1,13 @@
+{
+  "numerics_protocol_sha256": "faea8e7a28be33bbce7fa63dbf45eec114b9a88c4a2605ae32a81c0e5a5063ac",
+  "controller_resistance_ohm": 0.63,
+  "controller_inertia_kg_m2": 0.05,
+  "maximum_added_terminal_error_rad_s": {
+    "forward_load": 0.5,
+    "reverse_load": 0.5,
+    "fast_forward": 1.5,
+    "voltage_limited": 10.0
+  },
+  "maximum_added_peak_current_a": 0.5,
+  "zero_mismatch_max_difference_si": 1e-9
+}

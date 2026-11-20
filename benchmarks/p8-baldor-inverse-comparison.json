@@ -1,0 +1,5 @@
+{
+  "guarded_protocol_sha256": "9255a37cba51ebba0b5c04cd011b52e8c151c39a56bd22990fcc9dadbeafcd19",
+  "groups": ["rated_model_grid", "rated_training", "rated_validation", "rated_holdout"],
+  "forward_residual_limit_wb": 0.000001
+}

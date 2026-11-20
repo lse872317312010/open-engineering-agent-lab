@@ -32,7 +32,7 @@ PR #75 已把上游 motulator 0.25.0 接入主线，以公开 THOR/SyR-e 磁链�
 | 能力 | 采用的上游 | 本项目职责 |
 |---|---|---|
 | 饱和电机、驱动控制、积分器、MTPA/MTPV 和机特性图 | [motulator 0.25.0](https://github.com/Aalto-Electric-Drives/motulator/tree/v0.25.0)（现有固定依赖） | 传入经记录的模型和工况；保存结果及证据 |
-| 磁链/电流图的结构化拟合、角度谐波和留出误差分析 | [motulator-gradnet 0.1.8](https://github.com/Aalto-Electric-Drives/motulator-gradnet/tree/940d3b2daf3abd3ecca157f93cf4cc5363f5bb80)，MIT（已接入公开样本实验，非通用模型验收） | 使用上游训练与 NumPy 推理；公开样本的空间留出误差仍较大，真实用户模型尚未验证 |
+| 磁链/电流图的结构化拟合、角度谐波和留出误差分析 | [motulator-gradnet 0.1.8](https://github.com/Aalto-Electric-Drives/motulator-gradnet/tree/940d3b2daf3abd3ecca157f93cf4cc5363f5bb80)，MIT | 使用上游训练与 NumPy 推理。已有两个机型的同来源空间留出结果，跨来源和用户目标机型仍需独立验证。 |
 | 控制参数搜索 | [Optuna 4.5.0](https://optuna.org/)（现有固定依赖） | 定义冻结的目标函数、工况分组和报告，不另造优化器 |
 | 求解器软件导出 | 软件原生 CSV/表格/NPZ 等开放导出 | 仅编写格式、单位与坐标适配；不写商业软件私有二进制解析器或 FE 求解器 |
 

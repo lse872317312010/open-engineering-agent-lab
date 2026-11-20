@@ -32,6 +32,8 @@ class GuardedMapTest(unittest.TestCase):
             guard(complex(float("nan"), 0))
         self.assertEqual(calls, [])
         self.assertEqual(guard.rejected, 2)
+        self.assertEqual(guard.first_rejection["dq"], [0, 1.1])
+        self.assertEqual(guard.first_rejection["operation"], "value")
 
     def test_rejects_bad_domain_shape_and_nonfinite_outputs(self):
         bad_shape = module.GuardedMagneticMap(lambda x: x, lambda x: True)

@@ -48,6 +48,28 @@ class ExternalDriveInputsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.bounds({"domain": [0, 0, -1, 1]}, "domain")
 
+    @unittest.skipUnless(importlib.util.find_spec("scipy"), "optional SciPy")
+    def test_supported_root_does_not_probe_zero_and_solver_audit_checks_hull(self):
+        training = np.array([1 + 0j, 2 + 0j, 1 + 1j, 2 - 1j])
+        hull = module.TrainingHull(training)
+        limits = [0, 3, -2, 2]
+        domain = module.dq_domain(limits, hull)
+        self.assertFalse(domain(0j))
+        self.assertFalse(domain(2 + 1j))
+        inverse = module.GuardedMagneticMap(lambda flux: flux - 1.5, domain)
+        result = module.supported_pm_flux(training, inverse, domain)
+        self.assertEqual(result["bracket_wb"], [1, 2])
+        self.assertEqual(result["inverse_zero_current_flux_wb"], 1.5)
+        self.assertEqual(inverse.rejected, 0)
+        calls = [(0.0, 1.5 + 0j, 1, 0), (0.1, 2 + 1j, 0, 1)]
+        with tempfile.TemporaryDirectory() as folder:
+            audit = module.save_solver_flux_audit(
+                Path(folder), calls, limits, hull=hull, currents=[0j, np.nan], radius=1.0
+            )
+        self.assertEqual(audit["outside_flux_domain"], 1)
+        self.assertEqual(audit["guard_mismatches"], 0)
+        self.assertEqual(audit["current_radius_audit"]["unavailable"], 1)
+
     def test_solver_flux_audit_distinguishes_domain_and_guard_failures(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

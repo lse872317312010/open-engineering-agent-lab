@@ -7,7 +7,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
-from guarded_magnetic_map import GuardedMagneticMap
+from guarded_magnetic_map import GuardedMagneticMap, MagneticDomainError, TrainingHull
 from p8_evaluate_final_holdout import HOLDOUT_METRICS
 from p8_fit_external import check_source_compatibility, load_points, load_source_manifest
 
@@ -42,6 +42,54 @@ def rectangle(limits):
         return ((z.real >= limits[0]) & (z.real <= limits[1])
                 & (z.imag >= limits[2]) & (z.imag <= limits[3]))
     return contains
+
+
+def within_radius(dq, radius):
+    return np.abs(dq) <= radius * (1 + 64 * np.finfo(float).eps)
+
+
+def dq_domain(limits, hull=None, radius=None):
+    box = rectangle(limits)
+
+    def contains(dq):
+        inside = box(dq)
+        if hull is not None:
+            inside = inside & hull.contains(dq)
+        if radius is not None:
+            inside = inside & within_radius(dq, radius)
+        return inside
+
+    return contains
+
+
+def load_training_domain(path, fit):
+    if sha(path) != fit["input_sha256"]["train"]:
+        raise ValueError("training-domain file does not match the fitted training input")
+    current, flux = load_points(path)
+    return TrainingHull(current), TrainingHull(flux), flux
+
+
+def supported_pm_flux(training_flux, inverse_map, domain):
+    """Find the zero-current flux without querying outside geometric support."""
+    from scipy.optimize import root_scalar
+
+    axis = np.unique(training_flux.real).astype(complex)
+    inside = axis[domain(axis)].real
+    if len(inside) < 2:
+        raise ValueError("training flux support does not give a d-axis root bracket")
+    bracket = [float(inside[0]), float(inside[-1])]
+    result = root_scalar(lambda d: float(inverse_map(d).real), bracket=bracket, method="brentq")
+    if not result.converged or not math.isfinite(result.root):
+        raise ValueError("zero-current flux solve did not converge within training support")
+    return {"bracket_wb": bracket, "inverse_zero_current_flux_wb": float(result.root),
+            "inverse_residual_a": float(abs(inverse_map(result.root)))}
+
+
+def finite_number(cfg, name):
+    value = cfg[name]
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(f"{name} must be finite")
+    return float(value)
 
 
 def validate_fit(folder, cfg):
@@ -111,7 +159,9 @@ def validate_final_evidence(fit_dir, fit, holdout, budget, evidence):
     return report
 
 
-def save_solver_flux_audit(output, rhs_calls, flux_bounds):
+def save_solver_flux_audit(
+    output, rhs_calls, flux_bounds, *, hull=None, currents=None, radius=None
+):
     trace = np.array(rhs_calls, dtype=[
         ("time_s", "f8"), ("flux_dq_wb", "c16"),
         ("map_calls", "i8"), ("map_rejections", "i8"),
@@ -122,18 +172,41 @@ def save_solver_flux_audit(output, rhs_calls, flux_bounds):
     dq = np.column_stack((flux.real, flux.imag))
     inside_rectangle = (dq >= [d_min, q_min]) & (dq <= [d_max, q_max])
     in_domain = np.isfinite(flux) & np.all(inside_rectangle, axis=1)
+    raw = {}
+    if hull is not None:
+        a, b, c = hull.equations.T
+        finite_flux = np.where(np.isfinite(flux), flux, 0j)
+        facet_values = finite_flux.real[:, None] * a + finite_flux.imag[:, None] * b + c
+        in_hull = np.isfinite(flux) & np.all(facet_values <= hull.tolerance, axis=1)
+        in_domain &= in_hull
+        raw.update(training_hull_equations=hull.equations, in_training_hull=in_hull,
+                   training_hull_tolerance_wb=hull.tolerance)
     guard_matches = ((trace["map_calls"] == in_domain)
                      & (trace["map_rejections"] == ~in_domain))
     path = output / "solver-flux-audit.npz"
-    np.savez_compressed(path, rhs=trace, in_domain=in_domain, guard_matches=guard_matches)
+    current_audit = {}
+    if currents is not None:
+        current = np.asarray(currents, dtype=complex)
+        finite = np.isfinite(current)
+        exceeds = finite & ~within_radius(current, radius)
+        current_audit = {"radius_a": radius, "outside": int(np.count_nonzero(exceeds)),
+                         "unavailable": int(np.count_nonzero(~finite))}
+        raw.update(rhs_current_dq_a=current, current_outside_radius=exceeds)
+    np.savez_compressed(path, rhs=trace, in_domain=in_domain, guard_matches=guard_matches, **raw)
     outside = np.flatnonzero(~in_domain)
     invalid_times = int(np.count_nonzero(~np.isfinite(trace["time_s"])))
     mismatches = int(np.count_nonzero(~guard_matches))
-    return {"file": path.name, "sha256": sha(path), "rhs_calls": len(trace),
-            "outside_flux_domain": int(outside.size),
-            "first_outside_call_index": int(outside[0]) if outside.size else None,
-            "guard_mismatches": mismatches, "invalid_times": invalid_times,
-            "passed": bool(len(trace) and not (outside.size or mismatches or invalid_times))}
+    report = {"file": path.name, "sha256": sha(path), "rhs_calls": len(trace),
+              "outside_flux_domain": int(outside.size),
+              "first_outside_call_index": int(outside[0]) if outside.size else None,
+              "guard_mismatches": mismatches, "invalid_times": invalid_times,
+              "passed": bool(len(trace) and not (outside.size or mismatches or invalid_times))}
+    if current_audit:
+        report["current_radius_audit"] = current_audit
+        report["passed"] = report["passed"] and not (
+            current_audit["outside"] or current_audit["unavailable"]
+        )
+    return report
 
 
 def main():
@@ -143,6 +216,8 @@ def main():
     parser.add_argument("--holdout", type=Path, required=True)
     parser.add_argument("--holdout-budget", type=Path, required=True)
     parser.add_argument("--final-evidence", type=Path, required=True)
+    parser.add_argument("--training-domain", type=Path,
+                        help="intersect the declared boxes with the fitted training input hulls")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
@@ -156,10 +231,19 @@ def main():
         "resistance_ohm", "inertia_kg_m2", "dc_voltage_v", "current_limit_a",
         "speed_bandwidth_hz", "duration_s",
     )}
-    speed_ref = cfg["speed_reference_rad_s"]
-    if (isinstance(speed_ref, bool) or not isinstance(speed_ref, (int, float))
-            or not math.isfinite(speed_ref)):
-        raise ValueError("speed_reference_rad_s must be finite")
+    speed_ref = finite_number(cfg, "speed_reference_rad_s")
+    radius = positive(cfg, "current_domain_radius_a") if "current_domain_radius_a" in cfg else None
+    load_torque = load_time = None
+    if "load_step_nm" in cfg or "load_step_time_s" in cfg:
+        load_torque = finite_number(cfg, "load_step_nm")
+        load_time = finite_number(cfg, "load_step_time_s")
+        if not 0 <= load_time < params["duration_s"]:
+            raise ValueError("load_step_time_s must be within the requested simulation interval")
+    current_hull = flux_hull = training_flux = None
+    if args.training_domain is not None:
+        current_hull, flux_hull, training_flux = load_training_domain(args.training_domain, fit)
+    flux_domain = dq_domain(flux_bounds, flux_hull)
+    current_domain = dq_domain(current_bounds, current_hull, radius)
     if args.output.exists() and any(args.output.iterdir()):
         raise ValueError("output directory must be empty")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -169,40 +253,73 @@ def main():
     from motulator.drive import model
 
     plant_map = GuardedMagneticMap(
-        gn.CurrentMap(gn.load_gradnet(paths["current"])), rectangle(flux_bounds)
+        gn.CurrentMap(gn.load_gradnet(paths["current"])), flux_domain
     )
     control_map = GuardedMagneticMap(
-        gn.FluxMap(gn.load_gradnet(paths["flux"])), rectangle(current_bounds)
+        gn.FluxMap(gn.load_gradnet(paths["flux"])), current_domain
     )
     rhs_calls = []
+    rhs_currents = [] if radius is not None else None
+
+    def save_audit():
+        return save_solver_flux_audit(args.output, rhs_calls, flux_bounds, hull=flux_hull,
+                                      currents=rhs_currents, radius=radius)
 
     class AuditedDrive(model.Drive):
         def rhs(self, t, state_list):
             calls_before = plant_map.evaluations
             rejections_before = plant_map.rejected
+            current = complex(math.nan, math.nan)
             try:
-                return super().rhs(t, state_list)
+                derivative = super().rhs(t, state_list)
+                if radius is not None:
+                    current = self.machine.out.i_s_dq
+                    if not within_radius(current, radius):
+                        raise MagneticDomainError("solver current is outside the declared radius")
+                return derivative
             finally:
                 rhs_calls.append((t, self.machine.state.psi_s_dq,
                                   plant_map.evaluations - calls_before,
                                   plant_map.rejected - rejections_before))
+                if rhs_currents is not None:
+                    rhs_currents.append(current)
 
     solver_cfg = model.SolverCfg()
     audit = None
+    initialization = None
+    stage = "plant_initialization"
+    parameters = {"n_p": pole_pairs, "R_s": params["resistance_ohm"]}
+
+    def construct_with_supported_flux(constructor):
+        # The public class supports forward-only initialization, then uses the supplied inverse.
+        par = constructor(**parameters, psi_s_dq_fcn=control_map)
+        initialization["forward_zero_current_flux_wb"] = float(par.psi_f)
+        par.i_s_dq_fcn = plant_map
+        par.psi_f = initialization["inverse_zero_current_flux_wb"]
+        return par
+
     try:
-        plant_par = model.SaturatedSynchronousMachinePars(
-            n_p=pole_pairs, R_s=params["resistance_ohm"], i_s_dq_fcn=plant_map
-        )
+        if training_flux is not None:
+            initialization = supported_pm_flux(training_flux, plant_map, flux_domain)
+            plant_par = construct_with_supported_flux(model.SaturatedSynchronousMachinePars)
+        else:
+            plant_par = model.SaturatedSynchronousMachinePars(**parameters, i_s_dq_fcn=plant_map)
+        mechanics = model.MechanicalSystem(J=params["inertia_kg_m2"])
+        if load_torque is not None:
+            mechanics.set_external_load_torque(lambda t: load_torque if t >= load_time else 0.0)
         plant = AuditedDrive(
             model.SynchronousMachine(plant_par),
-            model.MechanicalSystem(J=params["inertia_kg_m2"]),
+            mechanics,
             model.VoltageSourceConverter(u_dc=params["dc_voltage_v"]),
             sensors=model.DriveSensors(theta_M=model.Sensor()),
         )
-        estimated = control.SaturatedSynchronousMachinePars(
-            n_p=pole_pairs, R_s=params["resistance_ohm"],
-            i_s_dq_fcn=plant_map, psi_s_dq_fcn=control_map
-        )
+        stage = "controller_initialization"
+        if initialization is not None:
+            estimated = construct_with_supported_flux(control.SaturatedSynchronousMachinePars)
+        else:
+            estimated = control.SaturatedSynchronousMachinePars(
+                **parameters, i_s_dq_fcn=plant_map, psi_s_dq_fcn=control_map
+            )
         ctrl_cfg = control.FluxVectorControllerCfg(
             i_s_max=params["current_limit_a"], J=params["inertia_kg_m2"], alpha_i=0,
             alpha_o=2 * math.pi * 8, sensorless=False, online_ref=True
@@ -213,6 +330,7 @@ def main():
                                     alpha_s=2 * math.pi * params["speed_bandwidth_hz"]),
         )
         ctrl.set_speed_ref(lambda t: speed_ref if t > 0.01 else 0.0)
+        stage = "simulation"
         result = model.Simulation(plant, ctrl, show_progress=False, cfg=solver_cfg).simulate(
             t_stop=params["duration_s"]
         )
@@ -222,16 +340,23 @@ def main():
         speed = np.asarray(result.mdl.machine.w_M)
         torque = np.asarray(result.mdl.machine.tau_M)
         flux = np.asarray(result.mdl.machine.psi_s_dq)
+        current = np.asarray(result.mdl.machine.i_s_dq)
+        load = np.asarray(result.mdl.mechanics.tau_L)
         if (not len(t) or t[-1] < params["duration_s"] * 0.999
-                or not all(np.isfinite(x).all() for x in (t, speed, torque, flux))):
+                or not all(np.isfinite(x).all() for x in (t, speed, torque, flux, current, load))):
             raise ValueError("simulation result is incomplete or nonfinite")
-        audit = save_solver_flux_audit(args.output, rhs_calls, flux_bounds)
+        if radius is not None and not within_radius(current, radius).all():
+            raise MagneticDomainError("saved machine current is outside the declared radius")
+        audit = save_audit()
         if not audit["passed"]:
             raise RuntimeError("solver flux audit failed")
     except Exception as exc:
         if audit is None:
-            audit = save_solver_flux_audit(args.output, rhs_calls, flux_bounds)
+            audit = save_audit()
         failure = {"error_type": type(exc).__name__, "message": str(exc),
+                   "stage": stage, "initialization": initialization,
+                   "inverse_map_first_rejection": plant_map.first_rejection,
+                   "forward_map_first_rejection": control_map.first_rejection,
                    "plant_calls": plant_map.evaluations, "plant_rejected": plant_map.rejected,
                    "controller_calls": control_map.evaluations,
                    "controller_rejected": control_map.rejected,
@@ -239,10 +364,13 @@ def main():
                    "drive_config_sha256": sha(args.config),
                    "final_evidence_sha256": sha(args.final_evidence),
                    "model_sha256": fit["model_sha256"], "solver_flux_audit": audit}
+        if args.training_domain is not None:
+            failure["training_domain_sha256"] = sha(args.training_domain)
         (args.output / "failure.json").write_text(json.dumps(failure, indent=2), encoding="utf-8")
         raise
     np.savez_compressed(args.output / "trajectory.npz", time_s=t, speed_rad_s=speed,
-                        torque_nm=torque, flux_dq_wb=flux)
+                        torque_nm=torque, flux_dq_wb=flux, current_dq_a=current,
+                        external_load_nm=load)
     fig, axes = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
     axes[0].plot(t, speed)
     axes[0].set_ylabel("Mechanical speed (rad/s)")
@@ -268,6 +396,7 @@ def main():
         "control_jacobian_calls": control_map.jacobian_evaluations,
         "solver": solver_cfg.solver,
         "solver_flux_audit": audit,
+        "initialization": initialization,
         "limitations": [
             "rectangles and validation budgets are user declarations, not physical proof",
             "source checks compare user-declared metadata",
@@ -278,6 +407,8 @@ def main():
             "no losses, temperature dynamics, torque-map accuracy or control optimization",
         ],
     }
+    if args.training_domain is not None:
+        report["training_domain_sha256"] = sha(args.training_domain)
     (args.output / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

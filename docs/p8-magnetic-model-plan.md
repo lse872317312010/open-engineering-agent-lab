@@ -8,9 +8,9 @@
 
 ### 2026-11-20 实测磁图实验
 
-- **磁图重建。** Baldor 在 32 个实测留出点的磁链/电流 RMSE 为 `13.85 mWb` / `0.385 A`，Brusa 在 210 点为 `0.420 mWb` / `2.320 A`。两机型均覆盖全部留出点，通过各自冻结预算。Brusa 的线性插值基线误差更低。Baldor 的 FEM → 实测原始方案和低阶修正方案均超出相应预算。[Baldor 留出](p8-baldor-measured-holdout.md) · [Brusa 留出](p8-brusa-measured-holdout.md) · [FEM 修正诊断](p8-baldor-fem-affine-correction.md)
-- **控制仿真。** Baldor 完成额定域内正反转、负载阶跃、步长细化和 108 个匹配参数扰动。低母线延长了过渡过程。额定图的 MTPV 探针仍触发域保护；试验中的 `12 Hz` 候选未达到独立仿真工况的改善条件，保留 `4 Hz` 基线。[守护仿真](p8-baldor-guarded-study.md) · [数值核查](p8-baldor-numerical-study.md) · [母线响应](p8-baldor-voltage-study.md) · [速度环留出](p8-baldor-bandwidth-study.md)
-- **后续路径。** 优先获取与目标机型匹配的原始定速识别记录、温度、电阻和机械条件，继续定位 FEM 与实测差异。当前工作可并行复核参数失配下的控制表现，以及上游 MTPV 探针所要求的训练域覆盖。独立转矩、增量电感、损耗和角度参考仍对应各自的精度验证。
+- **磁图重建。** Baldor 在 32 个实测留出点的磁链/电流 RMSE 为 `13.85 mWb` / `0.385 A`，Brusa 在 210 点为 `0.420 mWb` / `2.320 A`。两机型均覆盖全部留出点，通过各自冻结预算。三个 Brusa 训练密度下，线性插值误差均更低。Baldor 的 FEM → 实测原始方案和低阶修正方案均超出相应预算。[Baldor 留出](p8-baldor-measured-holdout.md) · [Brusa 留出](p8-brusa-measured-holdout.md) · [采样密度对照](p8-brusa-measurement-density.md) · [FEM 修正诊断](p8-baldor-fem-affine-correction.md)
+- **控制仿真。** Baldor 完成额定域内正反转、负载阶跃、步长细化，以及 108 个参数扰动及其 108 个固定估计对照。低母线延长过渡过程。额定区的 MTPV 探针仍触发域保护。`12 Hz` 候选未达到独立仿真工况的改善条件，保留 `4 Hz` 基线。[守护仿真](p8-baldor-guarded-study.md) · [数值核查](p8-baldor-numerical-study.md) · [参数失配](p8-baldor-parameter-mismatch.md) · [母线响应](p8-baldor-voltage-study.md) · [速度环留出](p8-baldor-bandwidth-study.md)
+- **后续路径。** 优先获取与目标机型匹配的原始定速识别记录、温度、电阻和机械条件，继续定位 FEM 与实测差异。并行核对上游 MTPV 探针所要求的训练域覆盖。独立转矩、增量电感、损耗和角度参考仍对应各自的精度验证。
 
 ## 当前基线（已合并）
 

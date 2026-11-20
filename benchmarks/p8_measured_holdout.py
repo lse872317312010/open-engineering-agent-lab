@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from import_magnetic_points import CONVENTION, REQUIRED
-from p8_fit_external import file_hash, load_points
+from p8_fit_external import file_hash, load_points, positive_number
 from p8_split_points import split_points
 
 
@@ -27,6 +27,13 @@ def prepare_inputs(output, current, flux, cfg, source, source_hash, source_softw
     roles[q == cfg["validation_abs_iq_a"]] = "validation"
     roles[held] = "excluded"
     roles[held & rated] = "holdout"
+    if "training_grid_step_a" in cfg:
+        step = positive_number(cfg, "training_grid_step_a")
+        axes = np.stack((current.real, current.imag))
+        snapped = step * np.rint(axes / step)
+        tolerance = 64 * np.finfo(float).eps * max(1.0, np.max(np.abs(axes)))
+        on_grid = np.all(np.abs(axes - snapped) <= tolerance, axis=0)
+        roles[(roles == "train") & ~on_grid] = "excluded"
     counts = {label: int(np.count_nonzero(roles == label)) for label in np.unique(roles)}
     if counts != cfg["expected_counts"]:
         raise ValueError(f"measured point counts differ from the frozen protocol ({counts})")

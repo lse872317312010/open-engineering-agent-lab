@@ -24,6 +24,7 @@
     "narrow_flux": {"duration_s": 0.16, "speed_reference_rad_s": 50,
                     "flux_domain_wb": [-2, 2, -0.01, 0.01]}
   },
+  "reference_current_fraction": 0.95,
   "map_screening": {
     "grid_step_a": 0.5,
     "centered_difference_steps_a": [0.01, 0.001, 0.0001],

@@ -1,0 +1,131 @@
+name: P8 measured motor studies
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "benchmarks/p8-baldor-*.json"
+      - "benchmarks/p8-brusa-*.json"
+      - "benchmarks/p8_baldor_*.py"
+      - "benchmarks/p8_measured_holdout.py"
+      - "benchmarks/p8_magnetic_characteristics.py"
+      - "benchmarks/p8_fit_external.py"
+      - "benchmarks/p8_evaluate_final_holdout.py"
+      - "benchmarks/p8_run_external_drive.py"
+      - "benchmarks/p8_split_points.py"
+      - "benchmarks/import_magnetic_points.py"
+      - "benchmarks/guarded_magnetic_map.py"
+      - ".github/workflows/p8-measured-motor-studies.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  measured-studies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [baldor, brusa]
+    env:
+      MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Aalto-Electric-Drives/motulator
+          ref: 9971fcb77a08cc8d1f1603554a047ff5a59291e9
+          path: upstream-motulator
+      - uses: actions/checkout@v4
+        with:
+          repository: Aalto-Electric-Drives/motulator-gradnet
+          ref: 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
+          path: upstream-gradnet
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned upstream dependencies
+        run: |
+          test "$(git -C upstream-motulator rev-parse HEAD)" = 9971fcb77a08cc8d1f1603554a047ff5a59291e9
+          test "$(git -C upstream-gradnet rev-parse HEAD)" = 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
+          python -m pip install "torch==2.8.0" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install ./upstream-motulator ./upstream-gradnet "optuna==4.5.0"
+          mkdir -p outputs/p8-measured-studies
+          python -m pip freeze > outputs/p8-measured-studies/versions.txt
+      - name: Replay Baldor measured holdout and supported drive
+        if: matrix.motor == 'baldor'
+        run: |
+          mkdir -p outputs/p8-measured-studies
+          study=outputs/p8-measured-studies
+          guarded=benchmarks/p8-baldor-guarded-study.json
+          python benchmarks/p8_baldor_measured_holdout.py \
+            --upstream-root upstream-gradnet --protocol benchmarks/p8-baldor-measured-holdout.json \
+            --output "$study/holdout"
+          python benchmarks/p8_baldor_guarded_study.py --measured-run "$study/holdout" \
+            --protocol "$guarded" --output "$study/guarded"
+          python benchmarks/p8_baldor_magnetic_characteristics.py --measured-run "$study/holdout" \
+            --protocol "$guarded" --output "$study/characteristics"
+          python benchmarks/p8_baldor_inverse_comparison.py --measured-run "$study/holdout" \
+            --characteristics-run "$study/characteristics" --guarded-protocol "$guarded" \
+            --protocol benchmarks/p8-baldor-inverse-comparison.json --output "$study/inverse"
+      - name: Replay Baldor bandwidth and voltage experiments
+        if: matrix.motor == 'baldor'
+        run: |
+          study=outputs/p8-measured-studies
+          guarded=benchmarks/p8-baldor-guarded-study.json
+          run_bandwidth() {
+            python benchmarks/p8_baldor_bandwidth_study.py --measured-run "$study/holdout" \
+              --guarded-protocol "$guarded" --protocol benchmarks/p8-baldor-bandwidth-study.json "$@"
+          }
+          run_bandwidth --phase tune --output "$study/bandwidth-tune"
+          if run_bandwidth --phase holdout --selection "$study/bandwidth-tune/selection.json" \
+              --output "$study/bandwidth-holdout"; then
+            status=0
+          else
+            status=$?
+          fi
+          python - "$status" "$study/bandwidth-holdout/summary.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          assert isinstance(result["passed"], bool)
+          assert int(sys.argv[1]) == (0 if result["passed"] else 1)
+          assert not any(case["unexpected_errors"] for case in result["comparison"].values())
+          PY
+          python benchmarks/p8_baldor_voltage_study.py --measured-run "$study/holdout" \
+            --guarded-protocol "$guarded" --protocol benchmarks/p8-baldor-voltage-study.json \
+            --output "$study/voltage"
+      - name: Replay Baldor numerical convergence and sensitivity
+        if: matrix.motor == 'baldor'
+        run: |
+          study=outputs/p8-measured-studies
+          run_study() {
+            python benchmarks/p8_baldor_numerics.py --measured-run "$study/holdout" \
+              --guarded-run "$study/guarded" --guarded-protocol benchmarks/p8-baldor-guarded-study.json \
+              --protocol benchmarks/p8-baldor-numerics.json "$@"
+          }
+          run_study --phase convergence --output "$study/convergence"
+          run_study --phase sensitivity --jobs 3 --output "$study/sensitivity"
+      - name: Replay Brusa measured holdout and magnetic characteristics
+        if: matrix.motor == 'brusa'
+        run: |
+          study=outputs/p8-measured-studies
+          python benchmarks/p8_measured_holdout.py --upstream-root upstream-gradnet \
+            --source-protocol benchmarks/p8-brusa-measured-source.json \
+            --protocol benchmarks/p8-brusa-measured-holdout.json \
+            --output "$study/holdout"
+          python benchmarks/p8_magnetic_characteristics.py --measured-run "$study/holdout" \
+            --protocol benchmarks/p8-brusa-magnetic-characteristics.json \
+            --output "$study/characteristics"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p8-measured-studies-${{ matrix.motor }}
+          path: outputs/p8-measured-studies/
+          if-no-files-found: error

@@ -57,3 +57,5 @@ MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
 已采样角度的权重和 q 对称化均无法将残差降至原筛查预算。零电流 d 轴差只能解释部分误差。诊断运行的 `summary.json` 与 `point-results.npz` 字节级复现了原失败结果。
 
 定速磁链识别通过电压和电流推算磁链，参考方法讨论了绕组电阻、逆变器压降、铁耗及温度的影响。Baldor 公布表缺少这次采集的原始电压、实际转速、温度和补偿记录，也缺少该 FEM 模型的几何及材料输入版本。要把残差归因到具体项，需要核对这些资料。 [Baldor 数据说明](https://arxiv.org/html/2602.14947v4#S4.SS1) · [定速识别参考方法](https://iris.polito.it/handle/11583/2507496)
+
+已核对 motulator 0.25.0 的 `baldor_400rpm_map.npz` 与 GradNet 的 `baldor_meas.npz` 字节完全一致，SHA-256 均为 `de4df6ddf0dad5a93db0c9baff1f4b2d00e85c94ef3e8ba3737059d0cfec5845`。前者的文件名提供了名义 400 r/min 的来源线索。这个数值乘以两对极得到名义电角速度 83.78 rad/s，0.09584 Wb 的额定区 FEM 残差约相当于 8.03 V 的稳态反电势矢量差。文件没有逐点速度或电压记录，无法据此分配误差来源。 [motulator 定速数据](https://github.com/Aalto-Electric-Drives/motulator/blob/9971fcb77a08cc8d1f1603554a047ff5a59291e9/examples/drive/data/baldor_400rpm_map.npz)

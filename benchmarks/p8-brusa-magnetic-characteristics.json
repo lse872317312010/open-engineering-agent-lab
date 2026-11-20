@@ -1,0 +1,17 @@
+{
+  "measured_protocol_sha256": "1765afcdfdf21c0f0a1c3f0ccd7016fd773a21fd219821c6cd543dbf89f8ff5c",
+  "drive": {
+    "max_validation_flux_rmse_wb": 0.0018027303492576011,
+    "max_validation_current_rmse_a": 5.515432893255071,
+    "flux_domain_wb": [-0.25, 0.25, -0.25, 0.25],
+    "current_domain_a": [-145, 145, -145, 145],
+    "current_domain_radius_a": 110.30865786510142
+  },
+  "map_screening": {
+    "grid_step_a": 2.5,
+    "centered_difference_steps_a": [0.1, 0.01, 0.001],
+    "mtpa_samples": 25,
+    "mtpa_check_angle_samples": 721,
+    "mtpv_samples": 25
+  }
+}

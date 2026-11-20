@@ -1,5 +1,6 @@
 {
   "source_protocol_sha256": "942a756a83d725bd63df96e4a3ae12e11524c7e68f9b01ce2915fe690464746e",
+  "additional_source_files": ["nominal_example", "license"],
   "validation_abs_iq_a": 20,
   "holdout_abs_iq_a": [45, 65, 85],
   "rated_current_limit_pu": 1.0,

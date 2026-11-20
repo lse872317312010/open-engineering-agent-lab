@@ -1,0 +1,31 @@
+{
+  "guarded_protocol_sha256": "9255a37cba51ebba0b5c04cd011b52e8c151c39a56bd22990fcc9dadbeafcd19",
+  "control_period_s": 0.000125,
+  "time_match_tolerance_s": 1e-10,
+  "convergence_cases": ["standstill", "forward", "reverse", "faster_forward",
+                        "load_forward", "load_reverse"],
+  "solver_max_steps_s": [0.0000625, 0.00003125, 0.000015625],
+  "convergence_max_difference": {
+    "speed_rad_s": 0.02,
+    "current_dq_a": 0.01,
+    "flux_dq_wb": 0.001,
+    "torque_nm": 0.05
+  },
+  "mirror_max_difference_si": 1e-8,
+  "max_saved_sample_impulse_residual_nm_s": 0.0002,
+  "sensitivity_factors": {
+    "resistance_ohm": [0.8, 1.0, 1.2],
+    "inertia_kg_m2": [0.8, 1.0, 1.2],
+    "dc_voltage_v": [0.7, 0.85, 1.0]
+  },
+  "sensitivity_workloads": {
+    "forward_load": {"duration_s": 0.65, "speed_reference_rad_s": 50,
+                     "load_step_nm": 2, "load_step_time_s": 0.2},
+    "reverse_load": {"duration_s": 0.65, "speed_reference_rad_s": -50,
+                     "load_step_nm": -2, "load_step_time_s": 0.2},
+    "fast_forward": {"duration_s": 0.65, "speed_reference_rad_s": 180,
+                     "load_step_nm": 3, "load_step_time_s": 0.2},
+    "voltage_limited": {"duration_s": 0.8, "speed_reference_rad_s": 300,
+                        "load_step_nm": 1, "load_step_time_s": 0.2}
+  }
+}

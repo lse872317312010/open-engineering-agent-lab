@@ -12,6 +12,8 @@
 - **控制仿真。** Baldor 完成额定域内正反转、负载阶跃、步长细化，以及 108 个参数扰动及其 108 个固定估计对照。低母线延长过渡过程。额定区的 MTPV 探针仍触发域保护。`12 Hz` 候选未达到独立仿真工况的改善条件，保留 `4 Hz` 基线。[守护仿真](p8-baldor-guarded-study.md) · [数值核查](p8-baldor-numerical-study.md) · [参数失配](p8-baldor-parameter-mismatch.md) · [母线响应](p8-baldor-voltage-study.md) · [速度环留出](p8-baldor-bandwidth-study.md)
 - **后续路径。** 优先获取与目标机型匹配的原始定速识别记录、温度、电阻和机械条件，继续定位 FEM 与实测差异。并行核对上游 MTPV 探针所要求的训练域覆盖。独立转矩、增量电感、损耗和角度参考仍对应各自的精度验证。
 
+在干净 Python 3.12 环境复跑两台电机的工作流实验，模型文件、留出预测和 Baldor 的 188 条成功轨迹均逐字节重现。离线报告可切换验证、最终留出的 GradNet 和线性基线。两种视图共用同分量的误差色标并展示训练凸包覆盖。[实测复跑工作流](../.github/workflows/p8-measured-motor-studies.yml) · [报告入口](p8-external-fit.md)
+
 ## 当前基线（已合并）
 
 PR #75 已把上游 motulator 0.25.0 接入主线，以公开 THOR/SyR-e 磁链表运行饱和同步电机、离散控制、MTPA/MTPV 特性图和 Optuna 参数搜索。电机方程、数值积分、控制算法和磁图插值由上游库提供。当前实验与证据见[入口说明](open-motor-model.md)和[实现契约](open-motor-model-contract.md)。

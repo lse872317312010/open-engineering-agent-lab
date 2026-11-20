@@ -14,6 +14,8 @@
 
 在干净 Python 3.12 环境复跑两台电机的工作流实验，模型文件、留出预测和 Baldor 的 188 条成功轨迹均逐字节重现。离线报告可切换验证、最终留出的 GradNet 和线性基线。两种视图共用同分量的误差色标并展示训练凸包覆盖。[实测复跑工作流](../.github/workflows/p8-measured-motor-studies.yml) · [报告入口](p8-external-fit.md)
 
+Baldor 已按同型号厂家计算负载表对照 180、1,800 与 4,000 rpm 的有域约束稳态包络。两台电机也复核了上游正向磁图 MTPV 路径，额定范围内的电流幅值探针均完成域内端点检查，求解均返回无括根。独立实测转矩与定速试验的原始记录仍待补齐。[厂家计算工况对照](p8-baldor-vendor-envelope.md) · [Baldor 磁图](p8-baldor-guarded-study.md) · [Brusa 磁图](p8-brusa-measured-holdout.md)
+
 ## 当前基线（已合并）
 
 PR #75 已把上游 motulator 0.25.0 接入主线，以公开 THOR/SyR-e 磁链表运行饱和同步电机、离散控制、MTPA/MTPV 特性图和 Optuna 参数搜索。电机方程、数值积分、控制算法和磁图插值由上游库提供。当前实验与证据见[入口说明](open-motor-model.md)和[实现契约](open-motor-model-contract.md)。

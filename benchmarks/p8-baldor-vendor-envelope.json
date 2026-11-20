@@ -1,0 +1,19 @@
+{
+  "guarded_protocol_sha256": "9255a37cba51ebba0b5c04cd011b52e8c151c39a56bd22990fcc9dadbeafcd19",
+  "reference": {
+    "model": "ECS101M0H7EF4",
+    "kind": "manufacturer_calculated",
+    "document": "36WGA0021-B001",
+    "page": 1,
+    "url": "https://www.baldor.com/~/media/files/ec%20titanium%20performance%20data/ecs101m0h7ef4.ashx",
+    "sha256": "e047951bea6a16278e3a6f9d760eb88e7d6c7cba5854e8fa217d90c100a2fb2a",
+    "voltage_ll_rms_v": 460.0,
+    "current_rms_a": 8.8,
+    "rated_full_load_points": [
+      {"speed_rpm": 180.0, "torque_lbf_ft": 21.9},
+      {"speed_rpm": 1800.0, "torque_lbf_ft": 21.9},
+      {"speed_rpm": 4000.0, "torque_lbf_ft": 9.8}
+    ]
+  },
+  "grid_steps_a": [0.5, 0.25, 0.125]
+}

@@ -19,6 +19,13 @@ def residual_metrics(values):
             "max": float(values.max()) if values.size else None}
 
 
+def rated_current_grid(radius, step, domain):
+    span = int(radius / step)
+    axis = step * np.arange(-span, span + 1)
+    candidate = (axis[:, None] + 1j * axis).ravel()
+    return candidate[domain(candidate)]
+
+
 def check_jacobian(grid, analytic, forward, domain, steps):
     results = []
     for step in steps:
@@ -90,7 +97,8 @@ def audit_mtpv_initial_brackets(par, magnitudes, inverse, current_domain, flux_d
     flux = magnitudes[:, None] * np.exp(1j * np.asarray(angles))
     input_supported = flux_domain(flux)
     current = np.full(flux.shape, complex(np.nan, np.nan))
-    current[input_supported] = inverse(flux[input_supported])
+    if input_supported.any():
+        current[input_supported] = inverse(flux[input_supported])
     current_supported = current_domain(current)
     per_angle = []
     for column, angle in enumerate(angles):
@@ -105,6 +113,33 @@ def audit_mtpv_initial_brackets(par, magnitudes, inverse, current_domain, flux_d
             "pairs_with_both_endpoints_supported": int(current_supported.all(axis=1).sum())}
 
 
+def audit_current_indexed_mtpv(loci, forward, flux_domain, magnitudes, pole_pairs):
+    """Exercise the upstream positive-current solver through the forward-map guard."""
+    angles = (0, 0.5 * np.pi) if loci.par.psi_f == 0 else (0.5 * np.pi, np.pi)
+    endpoints = magnitudes[:, None] * np.exp(1j * np.asarray(angles))
+    bracket_supported = forward.domain(endpoints).all(axis=1)
+    results = []
+    for magnitude, supported in zip(magnitudes, bracket_supported, strict=True):
+        row = {"current_magnitude_a": float(magnitude),
+               "both_bracket_endpoints_supported": bool(supported)}
+        try:
+            current = loci.compute_mtpv_current(float(magnitude))
+            flux = forward(current) if np.isfinite(current) else None
+        except MagneticDomainError:
+            row["status"] = "domain_rejection"
+        else:
+            row["status"] = "no_bracketed_root"
+            if flux is not None:
+                row.update(
+                    status="computed", current_dq_a=[float(current.real), float(current.imag)],
+                    flux_dq_wb=[float(flux.real), float(flux.imag)],
+                    flux_in_inverse_domain=bool(flux_domain(flux)),
+                    torque_nm=float(1.5 * pole_pairs * np.imag(current * flux.conjugate())),
+                )
+        results.append(row)
+    return results
+
+
 def compute_loci(loci, forward, inverse, flux, flux_domain, radius, pole_pairs, cfg):
     mtpa = loci.compute_mtpa_locus(radius, num=cfg["mtpa_samples"])
     angles = np.linspace(0, 2 * np.pi, cfg["mtpa_check_angle_samples"])
@@ -112,7 +147,9 @@ def compute_loci(loci, forward, inverse, flux, flux_domain, radius, pole_pairs, 
     scan_torque = 1.5 * pole_pairs * np.imag(scan * forward(scan).conj())
     sampled_best = np.max(scan_torque, axis=1)
     supported_flux = np.abs(flux[flux_domain(flux)])
-    probes = np.linspace(supported_flux.min(), supported_flux.max(), cfg["mtpv_samples"])
+    count = cfg["mtpv_samples"]
+    probes = (np.linspace(supported_flux.min(), supported_flux.max(), count)
+              if supported_flux.size else np.empty(0))
     mtpv_status = []
     for magnitude in probes:
         try:
@@ -137,6 +174,9 @@ def compute_loci(loci, forward, inverse, flux, flux_domain, radius, pole_pairs, 
         "mtpv_first_forward_rejection": forward.first_rejection,
         "mtpv_initial_brackets": audit_mtpv_initial_brackets(
             loci.par, probes, inverse, forward.domain, flux_domain,
+        ),
+        "mtpv_current_indexed_probes": audit_current_indexed_mtpv(
+            loci, forward, flux_domain, np.linspace(0, radius, count + 1)[1:], pole_pairs,
         ),
     }
     return mtpa, sampled_best, stats
@@ -195,10 +235,7 @@ def main():
     forward = GuardedMagneticMap(gn.FluxMap(gn.load_gradnet(paths["flux"])), current_domain)
     inverse = GuardedMagneticMap(gn.CurrentMap(gn.load_gradnet(paths["current"])), flux_domain)
     step = positive(screening, "grid_step_a")
-    span = int(radius / step)
-    axis = step * np.arange(-span, span + 1)
-    candidate = (axis[:, None] + 1j * axis).ravel()
-    grid = candidate[current_domain(candidate)]
+    grid = rated_current_grid(radius, step, current_domain)
     flux = forward(grid)
     jac = forward.jacobian(grid)
     symmetry = np.max(np.abs(jac[:, 0, 1] - jac[:, 1, 0]))

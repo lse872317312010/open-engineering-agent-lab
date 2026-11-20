@@ -31,6 +31,8 @@
 
 对 motulator 0.25 的 MTPV 根搜索初始角度 `π/2` 与 `π` 单独检查时，两个端点各有 `0/25` 个磁链输入落入逆图训练凸包。`mtpv_initial_brackets` 记录各端点的支持计数，当前磁图需要补足该方向的数据覆盖才能采用这条上游离线求解路径。
 
+上游 `compute_mtpv_current` 以电流幅值为输入，仅使用正向磁图与雅可比。在等间距的 25 个正电流幅值上，两端点均在电流域内，25 次求解均返回无括根。报告单独记录 `mtpv_current_indexed_probes`。该结果描述 motulator 固定括区的返回状态。[厂家计算工况与采样包络](p8-baldor-vendor-envelope.md)
+
 ## 复现
 
 先完成[实测表额定区空间留出](p8-baldor-measured-holdout.md)，再使用同一 Python 环境执行。

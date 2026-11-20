@@ -9,6 +9,7 @@ on:
       - "benchmarks/p8_baldor_*.py"
       - "benchmarks/p8_measured_holdout.py"
       - "benchmarks/p8_magnetic_characteristics.py"
+      - "benchmarks/p8_map_dashboard.py"
       - "benchmarks/p8_fit_external.py"
       - "benchmarks/p8_evaluate_final_holdout.py"
       - "benchmarks/p8_run_external_drive.py"
@@ -53,7 +54,7 @@ jobs:
           test "$(git -C upstream-motulator rev-parse HEAD)" = 9971fcb77a08cc8d1f1603554a047ff5a59291e9
           test "$(git -C upstream-gradnet rev-parse HEAD)" = 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
           python -m pip install "torch==2.8.0" --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install ./upstream-motulator ./upstream-gradnet "optuna==4.5.0"
+          python -m pip install ./upstream-motulator ./upstream-gradnet "optuna==4.5.0" "plotly==6.3.0"
           mkdir -p outputs/p8-measured-studies
           python -m pip freeze > outputs/p8-measured-studies/versions.txt
       - name: Replay Baldor measured holdout and supported drive
@@ -67,6 +68,18 @@ jobs:
             --output "$study/holdout"
           python benchmarks/p8_baldor_guarded_study.py --measured-run "$study/holdout" \
             --protocol "$guarded" --output "$study/guarded"
+          python - "$study/guarded/summary.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          narrow = result["cases"]["reference_with_margin"]["narrow_flux"]
+          assert narrow["status"] == "domain_rejection" and narrow["stage"] == "simulation"
+          audit = narrow["solver_flux_audit"]
+          assert audit["outside_flux_domain"] == 1 and audit["guard_mismatches"] == 0
+          assert audit["first_outside_call_index"] == audit["rhs_calls"] - 1
+          PY
           python benchmarks/p8_baldor_magnetic_characteristics.py --measured-run "$study/holdout" \
             --protocol "$guarded" --output "$study/characteristics"
           python benchmarks/p8_baldor_inverse_comparison.py --measured-run "$study/holdout" \
@@ -123,6 +136,11 @@ jobs:
           python benchmarks/p8_magnetic_characteristics.py --measured-run "$study/holdout" \
             --protocol benchmarks/p8-brusa-magnetic-characteristics.json \
             --output "$study/characteristics"
+      - name: Build offline held-point report
+        run: |
+          study=outputs/p8-measured-studies
+          python benchmarks/p8_map_dashboard.py --fit-dir "$study/holdout/fit" \
+            --final-holdout-dir "$study/holdout/holdout" --output "$study/report.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

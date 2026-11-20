@@ -1,0 +1,15 @@
+{
+  "guarded_protocol_sha256": "9255a37cba51ebba0b5c04cd011b52e8c151c39a56bd22990fcc9dadbeafcd19",
+  "speed_reference_rad_s": 300,
+  "duration_s": 1.6,
+  "load_step_nm": 1,
+  "load_step_time_s": 0.2,
+  "dc_bus_v": [378.0, 459.0, 540.0],
+  "parameter_sets": {
+    "nominal": {"resistance_ohm": 0.63, "inertia_kg_m2": 0.05},
+    "high_resistance_inertia": {"resistance_ohm": 0.756, "inertia_kg_m2": 0.06}
+  },
+  "windows_s": [[0.7, 0.8], [1.5, 1.6]],
+  "voltage_tolerance_v": 0.000001,
+  "max_relative_power_balance_error": 0.01
+}

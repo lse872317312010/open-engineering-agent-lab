@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 from guarded_magnetic_map import GuardedMagneticMap, MagneticDomainError
 from p8_baldor_guarded_study import read_json, verify_measured_study, write_json
-from p8_baldor_magnetic_characteristics import residual_metrics
 from p8_fit_external import file_hash, load_points
+from p8_magnetic_characteristics import residual_metrics
 from p8_run_external_drive import bounds, dq_domain, load_training_domain, positive, validate_fit
 
 

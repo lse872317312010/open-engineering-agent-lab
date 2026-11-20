@@ -21,6 +21,8 @@ GradNet 的两个 RMSE 分别为对应基值的 0.466% 和 2.103%。线性插值
 
 [静态协议](../benchmarks/p8-brusa-magnetic-characteristics.json)固定额定电流半径、训练凸包、二维网格、雅可比差分和 MTPA/MTPV 探针。机型数据表提供 `400 VDC` 性能图、额定转速和转子惯量。与公开磁图匹配的定子电阻、温度和测试台负载惯量未确认，当前计算仅覆盖磁图特性。[Brusa 机型资料](https://www.brusatechnology.com/wp-content/uploads/2024/10/Datasheet_HSM1-10.18.04-A03_V1.pdf)
 
+额定区 `6,125` 个电流格点均可计算正向磁链且预测量落在逆图训练凸包内。电流往返 RMSE 为 `2.450 A`，有 `116` 个格点反算后越出额定圆。增量电感最小特征值为 `0.168 mH`，最细中心差分与雅可比的最大分量差为 `3.62e-13 H`。上游 MTPA 得到 25 点，额定电流采样的峰值转矩为 `53.810 Nm`，与独立角度扫查的最大差为 `0.00108 Nm`。MTPV 的 25 个尝试均被域保护拦截，第一条拒绝是超额定电流的雅可比请求 `(-118.487 + j1.318) A`。
+
 ## 复现
 
 使用 Python 3.12、motulator 0.25.0、固定的 motulator-gradnet 上游提交与 PyTorch 2.8.0 CPU，在仓库根目录运行：
@@ -31,6 +33,10 @@ python benchmarks/p8_measured_holdout.py --upstream-root /path/to/motulator-grad
   --source-protocol benchmarks/p8-brusa-measured-source.json \
   --protocol benchmarks/p8-brusa-measured-holdout.json \
   --output outputs/p8-brusa-measured-holdout
+python benchmarks/p8_magnetic_characteristics.py \
+  --measured-run outputs/p8-brusa-measured-holdout \
+  --protocol benchmarks/p8-brusa-magnetic-characteristics.json \
+  --output outputs/p8-brusa-characteristics
 ```
 
 `frozen-inputs.json` 保存数据和划分哈希。`holdout/` 包含同点预测、误差图与逐项预算结果。[上游公开实测示例](https://aalto-electric-drives.github.io/motulator-gradnet/examples/index.html)

@@ -9,7 +9,13 @@ from pathlib import Path
 import numpy as np
 from guarded_magnetic_map import GuardedMagneticMap, MagneticDomainError
 from p8_fit_external import file_hash
-from p8_run_external_drive import bounds, dq_domain, load_training_domain, validate_fit
+from p8_run_external_drive import (
+    bounds,
+    dq_domain,
+    load_training_domain,
+    validate_final_evidence,
+    validate_fit,
+)
 
 
 def read_json(path):
@@ -23,15 +29,19 @@ def write_json(path, value):
 def verify_measured_study(root, protocol):
     study = read_json(root / "summary.json")
     snapshot = root / "frozen-inputs.json"
+    evidence = root / "holdout/summary.json"
     if (study.get("passed") is not True
             or study["input_snapshot_sha256"] != file_hash(snapshot)
-            or study["holdout_summary_sha256"] != file_hash(root / "holdout/summary.json")):
+            or study["holdout_summary_sha256"] != file_hash(evidence)):
         raise ValueError("the measured-map study evidence is missing or did not pass")
     frozen = read_json(snapshot)
     if frozen["protocol_sha256"] != protocol["measured_protocol_sha256"]:
         raise ValueError("the measured-map study does not use the frozen holdout protocol")
     if any(file_hash(root / name) != digest for name, digest in frozen["inputs_sha256"].items()):
         raise ValueError("the measured-map study inputs changed after the freeze")
+    fit_dir = root / "fit"
+    validate_final_evidence(fit_dir, read_json(fit_dir / "summary.json"),
+                            root / "splits/holdout.npz", root / "budget.json", evidence)
 
 
 def probe_builtin_startup(train, fit, paths, pole_pairs, cfg):

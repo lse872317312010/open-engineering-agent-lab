@@ -84,6 +84,27 @@ def sampled_voltage_envelope(grid, flux, torque, supported, pole_pairs, cfg, spe
     return {"voltage_limit_v": limit, "speeds": results}
 
 
+def audit_mtpv_initial_brackets(par, magnitudes, inverse, current_domain, flux_domain):
+    """Check the fixed endpoints required by motulator 0.25 before any root iteration."""
+    angles = (0, 0.5 * np.pi) if par.psi_f == 0 else (0.5 * np.pi, np.pi)
+    flux = magnitudes[:, None] * np.exp(1j * np.asarray(angles))
+    input_supported = flux_domain(flux)
+    current = np.full(flux.shape, complex(np.nan, np.nan))
+    current[input_supported] = inverse(flux[input_supported])
+    current_supported = current_domain(current)
+    per_angle = []
+    for column, angle in enumerate(angles):
+        sampled = input_supported[:, column]
+        maximum = float(np.max(np.abs(current[sampled, column]))) if sampled.any() else None
+        per_angle.append({
+            "angle_rad": angle, "flux_supported": int(sampled.sum()),
+            "both_flux_and_current_supported": int(current_supported[:, column].sum()),
+            "maximum_current_on_supported_flux_a": maximum,
+        })
+    return {"magnitude_count": len(magnitudes), "endpoints": per_angle,
+            "pairs_with_both_endpoints_supported": int(current_supported.all(axis=1).sum())}
+
+
 def compute_loci(loci, forward, inverse, flux, flux_domain, radius, pole_pairs, cfg):
     mtpa = loci.compute_mtpa_locus(radius, num=cfg["mtpa_samples"])
     angles = np.linspace(0, 2 * np.pi, cfg["mtpa_check_angle_samples"])
@@ -114,6 +135,9 @@ def compute_loci(loci, forward, inverse, flux, flux_domain, radius, pole_pairs, 
         ),
         "mtpv_probes": mtpv_status, "mtpv_first_inverse_rejection": inverse.first_rejection,
         "mtpv_first_forward_rejection": forward.first_rejection,
+        "mtpv_initial_brackets": audit_mtpv_initial_brackets(
+            loci.par, probes, inverse, forward.domain, flux_domain,
+        ),
     }
     return mtpa, sampled_best, stats
 

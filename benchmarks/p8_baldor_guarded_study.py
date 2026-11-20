@@ -106,6 +106,15 @@ def run_case(output, name, cfg, drive_args, pole_pairs):
     return response
 
 
+def drive_command(measured_run):
+    driver = Path(__file__).resolve().with_name("p8_run_external_drive.py")
+    return [sys.executable, str(driver), "--fit-dir", str(measured_run / "fit"),
+            "--holdout", str(measured_run / "splits/holdout.npz"),
+            "--holdout-budget", str(measured_run / "budget.json"),
+            "--final-evidence", str(measured_run / "holdout/summary.json"),
+            "--training-domain", str(measured_run / "splits/train.npz")]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measured-run", type=Path, required=True)
@@ -121,12 +130,7 @@ def main():
     startup = probe_builtin_startup(training, fit, paths, pole_pairs, cfg)
     output.mkdir(parents=True)
     write_json(output / "builtin-startup.json", startup)
-    driver = Path(__file__).with_name("p8_run_external_drive.py")
-    drive_args = [sys.executable, str(driver), "--fit-dir", str(measured_run / "fit"),
-                  "--holdout", str(measured_run / "splits/holdout.npz"),
-                  "--holdout-budget", str(measured_run / "budget.json"),
-                  "--final-evidence", str(measured_run / "holdout/summary.json"),
-                  "--training-domain", str(training)]
+    drive_args = drive_command(measured_run)
     families = {"rated_reference": cfg, "reference_with_margin": cfg | {
         "current_limit_a": cfg["current_limit_a"] * protocol["reference_current_fraction"],
     }}

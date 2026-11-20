@@ -61,6 +61,9 @@ class ExternalDriveInputsTest(unittest.TestCase):
         self.assertEqual(result["bracket_wb"], [1, 2])
         self.assertEqual(result["inverse_zero_current_flux_wb"], 1.5)
         self.assertEqual(inverse.rejected, 0)
+        shifted_inverse = module.GuardedMagneticMap(lambda flux: flux - 1.5 + 0.1j, domain)
+        with self.assertRaisesRegex(ValueError, "does not give zero dq current"):
+            module.supported_pm_flux(training, shifted_inverse, domain)
         calls = [(0.0, 1.5 + 0j, 1, 0), (0.1, 2 + 1j, 0, 1)]
         with tempfile.TemporaryDirectory() as folder:
             audit = module.save_solver_flux_audit(
@@ -69,6 +72,24 @@ class ExternalDriveInputsTest(unittest.TestCase):
         self.assertEqual(audit["outside_flux_domain"], 1)
         self.assertEqual(audit["guard_mismatches"], 0)
         self.assertEqual(audit["current_radius_audit"]["unavailable"], 1)
+
+    @unittest.skipUnless(importlib.util.find_spec("scipy"), "optional SciPy")
+    def test_solver_current_inside_radius_can_fail_training_geometry(self):
+        hull = module.TrainingHull(np.array([1, -1, 1j, -1j]))
+        calls = [(0.0, 0j, 1, 0), (0.1, 0.1j, 1, 0)]
+        limits = [-2, 2, -2, 2]
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            audit = module.save_solver_flux_audit(
+                output, calls, limits, currents=[0j, 0.75 + 0.6j], radius=1.0,
+                current_limits=limits, current_hull=hull,
+            )
+            self.assertFalse(audit["passed"])
+            self.assertEqual(audit["current_radius_audit"]["outside"], 0)
+            self.assertEqual(audit["current_geometry_audit"]["outside"], 1)
+            self.assertEqual(audit["current_geometry_audit"]["first_outside_call_index"], 1)
+            with np.load(output / audit["file"], allow_pickle=False) as trace:
+                np.testing.assert_array_equal(trace["current_in_geometry"], [True, False])
 
     def test_solver_flux_audit_distinguishes_domain_and_guard_failures(self):
         with tempfile.TemporaryDirectory() as directory:

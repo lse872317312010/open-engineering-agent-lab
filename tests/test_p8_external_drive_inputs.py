@@ -74,6 +74,20 @@ class ExternalDriveInputsTest(unittest.TestCase):
         self.assertEqual(audit["current_radius_audit"]["unavailable"], 1)
 
     @unittest.skipUnless(importlib.util.find_spec("scipy"), "optional SciPy")
+    def test_supported_root_uses_hull_axis_if_point_projections_do_not_bracket(self):
+        points = np.array([1j, 2 - 1j, 3 + 1j, 2 + 1j])
+        hull = module.TrainingHull(points)
+        limits = [-1, 4, -2, 2]
+        domain = module.dq_domain(limits, hull)
+        inverse = module.GuardedMagneticMap(lambda flux: flux - 1.25, domain)
+        self.assertIsNone(module.training_d_axis_interval(hull, [-1, 4, 0.1, 2]))
+        interval = module.training_d_axis_interval(hull, limits)
+        np.testing.assert_allclose(interval, [1, 2.5], rtol=0, atol=1e-14)
+        result = module.supported_pm_flux(points, inverse, domain, interval=interval)
+        self.assertEqual(result["inverse_zero_current_flux_wb"], 1.25)
+        self.assertEqual(inverse.rejected, 0)
+
+    @unittest.skipUnless(importlib.util.find_spec("scipy"), "optional SciPy")
     def test_solver_current_inside_radius_can_fail_training_geometry(self):
         hull = module.TrainingHull(np.array([1, -1, 1j, -1j]))
         calls = [(0.0, 0j, 1, 0), (0.1, 0.1j, 1, 0)]

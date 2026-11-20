@@ -22,7 +22,7 @@ python benchmarks/p8_run_external_drive.py --fit-dir outputs/fit --config drive.
 
 输出目录必须为空。证据校验失败时，命令在创建输出目录前退出。成功时保存时域数据、转速和转矩图、配置与模型哈希、磁图调用计数。`trajectory.npz` 还包含保存时刻的转子 dq 磁链 `flux_dq_wb`。
 
-为命令加上 `--training-domain outputs/motor-splits/train.npz` 可将两个矩形分别与拟合训练文件的电流、磁链凸包取交集。训练文件必须与原拟合输入哈希一致。该模式从支持域内的 d 轴区间求零电流磁链，检查算出的 d、q 电流残差，并记录初始化证据。[Baldor 实测示例](p8-baldor-guarded-study.md)
+为命令加上 `--training-domain outputs/motor-splits/train.npz` 可将两个矩形分别与拟合训练文件的电流、磁链凸包取交集。训练文件必须与原拟合输入哈希一致。该模式从支持域内的 d 轴区间求零电流磁链。训练点投影无法夹住根时，使用凸包和矩形在 d 轴上的连续交段复核。报告记录求根区间与完整 dq 电流残差。[Baldor 实测示例](p8-baldor-guarded-study.md)
 
 ### 积分器磁链审计
 

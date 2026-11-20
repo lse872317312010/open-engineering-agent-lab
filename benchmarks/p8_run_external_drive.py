@@ -69,16 +69,41 @@ def load_training_domain(path, fit):
     return TrainingHull(current), TrainingHull(flux), flux
 
 
-def supported_pm_flux(training_flux, inverse_map, domain, residual_limit=1e-8):
+def training_d_axis_interval(hull, limits):
+    """Intersect the training polygon and configured rectangle with q = 0."""
+    d_min, d_max, q_min, q_max = limits
+    d_normal, _, offset = hull.equations.T
+    if not q_min <= 0 <= q_max or np.any(offset[d_normal == 0] > 0):
+        return None
+    lower = d_normal < 0
+    upper = d_normal > 0
+    lo = float(np.max(-offset[lower] / d_normal[lower], initial=d_min))
+    hi = float(np.min(-offset[upper] / d_normal[upper], initial=d_max))
+    return [lo, hi] if lo < hi else None
+
+
+def supported_pm_flux(training_flux, inverse_map, domain, residual_limit=1e-8, *, interval=None):
     """Find the zero-current flux without querying outside geometric support."""
     from scipy.optimize import root_scalar
 
     axis = np.unique(training_flux.real).astype(complex)
     inside = axis[domain(axis)].real
-    if len(inside) < 2:
+    projections = [float(inside[0]), float(inside[-1])] if len(inside) >= 2 else None
+
+    def d_current(d):
+        return float(inverse_map(d).real)
+
+    # Prefer the previous sampled endpoints, falling back to the continuous intersection
+    # when the training coordinates do not sample both sides of the supported root.
+    for bracket in (projections, interval):
+        if bracket is None or not np.all(domain(np.asarray(bracket, dtype=complex))):
+            continue
+        left, right = (d_current(d) for d in bracket)
+        if min(left, right) <= 0 <= max(left, right):
+            break
+    else:
         raise ValueError("training flux support does not give a d-axis root bracket")
-    bracket = [float(inside[0]), float(inside[-1])]
-    result = root_scalar(lambda d: float(inverse_map(d).real), bracket=bracket, method="brentq")
+    result = root_scalar(d_current, bracket=bracket, method="brentq")
     if not result.converged or not math.isfinite(result.root):
         raise ValueError("zero-current flux solve did not converge within training support")
     residual = float(abs(inverse_map(result.root)))
@@ -369,6 +394,7 @@ def main():
             residual_limit = 1e-8 * max(1.0, fit.get("base_current_a", 1.0))
             initialization = supported_pm_flux(
                 training_flux, plant_map, flux_domain, residual_limit,
+                interval=training_d_axis_interval(flux_hull, flux_bounds),
             )
             plant_par = construct_with_supported_flux(
                 model.SaturatedSynchronousMachinePars, plant_parameters,

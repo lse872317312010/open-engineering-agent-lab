@@ -1,0 +1,36 @@
+{
+  "model_id": "Baldor ECS101M0H7EF4",
+  "upstream_commit": "940d3b2daf3abd3ecca157f93cf4cc5363f5bb80",
+  "motulator_version": "0.25.0",
+  "files": {
+    "fem": {
+      "path": "examples/datasets/baldor_fem.npz",
+      "sha256": "b507d04bb546c8b6bd56d8de4686e9b346e56a5de9e5dbce3c2fbfec18e6b734"
+    },
+    "measurement": {
+      "path": "examples/datasets/baldor_meas.npz",
+      "sha256": "de4df6ddf0dad5a93db0c9baff1f4b2d00e85c94ef3e8ba3737059d0cfec5845"
+    },
+    "flux_map": {
+      "path": "examples/trained_models/baldor_fem_flux_map_pnorm_d12_sub20.npz",
+      "sha256": "5bb7c94109eda111a9b88451a93fe12ad5970d63810257dce0f4116dbef669f4"
+    },
+    "license": {
+      "path": "LICENSE",
+      "sha256": "58c19672e810156320c4a022542006fb35cd8ecedb27b6d5a3698fb6882a162f"
+    }
+  },
+  "nominal": {
+    "pole_pairs": 2,
+    "voltage_v": 460,
+    "current_a": 8.8,
+    "frequency_hz": 60,
+    "power_w": 5600,
+    "torque_nm": 29.7
+  },
+  "screening": {
+    "max_current_pu": 1.0,
+    "max_flux_rmse_pu": 0.02,
+    "max_flux_error_pu": 0.05
+  }
+}

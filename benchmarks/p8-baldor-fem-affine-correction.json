@@ -1,0 +1,9 @@
+{
+  "cross_source_protocol_sha256": "ba6543a1101888dd4796c2ae988a5d8826592eba27f51d2d58ce1896deb13e93",
+  "measured_protocol_sha256": "a04621b672493991b222b5277748692ab5604e294eedab2ecbe6ae78deccb8d8",
+  "point_counts": {"train": 67, "validation": 22, "holdout": 32},
+  "candidates_by_increasing_complexity": ["original", "pm_offset", "isotropic_inductance", "axis_inductance"],
+  "max_flux_rmse_pu": 0.02,
+  "max_flux_error_pu": 0.05,
+  "rated_jacobian_grid_step_a": 0.5
+}

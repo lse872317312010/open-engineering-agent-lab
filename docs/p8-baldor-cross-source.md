@@ -9,3 +9,32 @@
 - 在同一批电流点计算三组磁链矢量误差 `abs(ψa − ψb)`，分别为 GradNet 对实测、GradNet 对有限元角度均值、有限元角度均值对实测。报告 MAE、RMSE、P95、最大值及标幺值。基值取 motulator 的 `BaseValues.from_nominal`。同一电流坐标对应两套来源的各自磁链值。
 - 首轮研究门槛以额定范围 `|i| ≤ 1 p.u.` 的全部 121 个实测点计分。GradNet 对实测的磁链 RMSE 须 ≤ 2% 磁链基值，最大误差须 ≤ 5% 磁链基值。此研究门槛在读取残差前选定，用于筛查额定范围，工程用途的误差预算可另行制定。报告同时保留全部 567 点的统计。
 - 实验按上游原坐标比较，温度和测量不确定度按缺失处理。实测表只有电流和磁链，物理转矩和增量电感需要各自的参考数据，本轮范围为正向磁链。任何门槛失败均保留原始比较与结果。
+
+## 结果
+
+额定范围为 12.4451 A 峰值，磁链基值为 0.996279 Wb。首轮两项门槛均未通过。冻结协议见提交 `ac21805`，本次使用 motulator 0.25.0 运行。
+
+| 同点对照 | 额定 121 点 RMSE | 额定最大误差 | 全部 567 点 RMSE |
+| --- | ---: | ---: | ---: |
+| GradNet 对实测 | 0.095720 Wb（9.61% 基值） | 0.142601 Wb（14.31%） | 0.111145 Wb |
+| GradNet 对 FEM 角度均值 | 0.008409 Wb（0.84%） | 0.020401 Wb（2.05%） | 0.007300 Wb |
+| FEM 角度均值对实测 | 0.095842 Wb（9.62%） | 0.146968 Wb（14.75%） | 0.111699 Wb |
+
+从原始角度样本按电流编号独立累加，复核了三组误差和额定点掩码。额定区 FEM 对实测的 d/q 分量 RMS 分别为 0.07046/0.06497 Wb。零电流 d 轴磁链实测为 0.44415 Wb，FEM 角度均值为 0.39410 Wb，GradNet 为 0.40572 Wb。同点结果把主要误差定位在 FEM 与实测的差异上。发布数据缺少足够的测量条件，具体物理来源仍待核对。本轮未将该模型送入控制仿真。
+
+论文注明磁链由定速试验识别，发布表按 q 轴对称扩展。本页的 567 和 121 是完整表及额定范围内的网格点数。FEM 采用静磁求解。[论文第 IV-A、IV-B 节](https://arxiv.org/html/2602.14947v4)
+
+## 复现
+
+在 Python 3.12 环境安装 `motulator==0.25.0`，然后在本仓库根目录执行。
+
+```bash
+git clone https://github.com/Aalto-Electric-Drives/motulator-gradnet.git work/motulator-gradnet
+git -C work/motulator-gradnet checkout --detach 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
+MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python benchmarks/p8_baldor_cross_source.py \
+  --upstream-root work/motulator-gradnet --protocol benchmarks/p8-baldor-cross-source.json \
+  --output outputs/p8-baldor-cross-source
+```
+
+当前基线预期退出码为 1，同时生成 `summary.json`、`point-results.npz` 和 `flux-error.png`。报告保存协议和逐点数据的 SHA-256。首轮逐点结果 SHA-256 为 `04519b565d46fa4bdaf2e5c52cd7fea28d5209baf210f3a581d1cfcac8f29452`。

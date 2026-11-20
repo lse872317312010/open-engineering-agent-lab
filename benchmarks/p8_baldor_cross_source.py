@@ -13,8 +13,8 @@ def current_grid(d_axis, q_axis):
     return (d_axis[:, None] + 1j * q_axis).ravel()
 
 
-def fem_angle_mean(current, flux, angle):
-    """Validate every sampled angle at every FEM current before averaging."""
+def fem_angle_grid(current, flux, angle):
+    """Validate and order the sampled angles at each FEM current."""
     axis = np.arange(-30, 31)
     expected_current = current_grid(axis, axis)
     expected_angle = np.deg2rad(np.arange(0, 60, 2))
@@ -25,7 +25,59 @@ def fem_angle_mean(current, flux, angle):
     if (not np.all(current[order].reshape(shape) == expected_current[:, None])
             or not np.allclose(angle[order].reshape(shape), expected_angle, rtol=0, atol=1e-12)):
         raise ValueError("Baldor FEM current/angle pairs differ from the frozen grid")
-    return expected_current, flux[order].reshape(shape).mean(axis=1)
+    return expected_current, expected_angle, flux[order].reshape(shape)
+
+
+def error_levels(error, base_flux):
+    rmse = float(np.sqrt(np.mean(error**2)))
+    maximum = float(np.max(error))
+    return {"rmse_wb": rmse, "max_wb": maximum,
+            "rmse_pu": rmse / base_flux, "max_pu": maximum / base_flux}
+
+
+def diagnose_source_difference(current, measured, fem_by_angle, angle, rated, base_flux):
+    """Use the frozen paired inputs to check angular and offset explanations."""
+    fem_mean = fem_by_angle.mean(axis=1)
+    residual = np.abs(fem_mean - measured)
+    sampled_error = np.abs(fem_by_angle[rated] - measured[rated, None])
+    rmse_by_angle = np.sqrt(np.mean(sampled_error**2, axis=0))
+    best_angle = int(np.argmin(rmse_by_angle))
+    radius = np.max(np.abs(fem_by_angle[rated] - fem_mean[rated, None]), axis=1)
+    # A convex combination of the sampled fluxes stays in this enclosing disk.
+    lower_bound = np.maximum(residual[rated] - radius, 0.0)
+
+    order = np.argsort(current)
+    reflected = order[np.searchsorted(current[order], current.conj())]
+    symmetric_fem = 0.5 * (fem_mean + fem_mean[reflected].conj())
+    measurement_symmetry_error = np.abs(measured - measured[reflected].conj())
+
+    origin = np.flatnonzero(current == 0j).item()
+    offset_wb = float((measured[origin] - fem_mean[origin]).real)
+    rated_nonzero = rated & (current != 0j)
+    offset_residual = np.abs(fem_mean[rated_nonzero] + offset_wb - measured[rated_nonzero])
+    return {
+        "rated_points": int(rated.sum()),
+        "fem_mean_vs_measurement": error_levels(residual[rated], base_flux),
+        "rotor_angle": {
+            "sampled_electrical_angles_deg": np.rad2deg(angle).tolist(),
+            "rated_rmse_by_angle_wb": rmse_by_angle.tolist(),
+            "best_fixed_angle_deg": float(np.rad2deg(angle[best_angle])),
+            "best_fixed_angle_errors": error_levels(sampled_error[:, best_angle], base_flux),
+            "any_convex_weighting_error_lower_bound": error_levels(lower_bound, base_flux),
+        },
+        "q_reflection": {
+            "measurement_max_symmetry_error_wb": float(np.max(measurement_symmetry_error)),
+            "symmetric_fem_vs_measurement": error_levels(
+                np.abs(symmetric_fem[rated] - measured[rated]), base_flux
+            ),
+        },
+        "zero_current_d_offset": {
+            "applied_d_axis_offset_wb": offset_wb,
+            "rated_nonzero_points": int(rated_nonzero.sum()),
+            "original_errors": error_levels(residual[rated_nonzero], base_flux),
+            "offset_errors": error_levels(offset_residual, base_flux),
+        },
+    }
 
 
 def save_error_plot(path, current, comparisons, rated_current):
@@ -49,6 +101,8 @@ def main():
     parser.add_argument("--upstream-root", type=Path, required=True)
     parser.add_argument("--protocol", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source-diagnostics", action="store_true",
+                        help="also report post-hoc FEM versus measurement diagnostics")
     args = parser.parse_args()
     if args.output.exists() and any(args.output.iterdir()):
         raise ValueError("output directory must be empty")
@@ -76,7 +130,7 @@ def main():
 
     fem_current, fem_flux = load_points(paths["fem"])
     with np.load(paths["fem"], allow_pickle=False) as raw:
-        fem_current, fem_mean_flux = fem_angle_mean(fem_current, fem_flux, raw["theta_m"])
+        fem_current, angle, fem_by_angle = fem_angle_grid(fem_current, fem_flux, raw["theta_m"])
     current, measured = load_points(paths["measurement"])
     measured_grid = current_grid(np.arange(-20, 21, 2), np.arange(-26, 27, 2))
     if not np.array_equal(np.sort(current), measured_grid):
@@ -84,7 +138,8 @@ def main():
     matched = np.searchsorted(fem_current, current)
     if np.any(matched == len(fem_current)) or not np.array_equal(fem_current[matched], current):
         raise ValueError("measurement currents must match exact FEM grid points")
-    fem_at_measured = fem_mean_flux[matched]
+    matched_fem = fem_by_angle[matched]
+    fem_at_measured = matched_fem.mean(axis=1)
     predicted = np.asarray(gn.FluxMap(gn.load_gradnet(paths["flux_map"]))(current))
     rated = np.abs(current) <= rated_current
     if np.count_nonzero(rated) != 121:
@@ -130,7 +185,16 @@ def main():
             "forward angle-averaged flux comparison only",
         ],
     }
-    (args.output / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    summary_path = args.output / "summary.json"
+    summary_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if args.source_diagnostics:
+        diagnostics = diagnose_source_difference(
+            current, measured, matched_fem, angle, rated, float(base.psi)
+        )
+        diagnostics["screening_summary_sha256"] = file_hash(summary_path)
+        (args.output / "source-diagnostics.json").write_text(
+            json.dumps(diagnostics, indent=2), encoding="utf-8"
+        )
     print(json.dumps(report, indent=2))
     if not report["passed"]:
         raise SystemExit("rated-region FEM-to-measurement flux screening failed")

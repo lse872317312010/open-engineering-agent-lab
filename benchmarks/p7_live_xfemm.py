@@ -48,7 +48,7 @@ class FieldSample:
 
 
 class LiveXFEMM:
-    def __init__(self, executable, folder, mesh_mm=1.0):
+    def __init__(self, executable, folder, mesh_mm=1.0, *, template=None):
         if not math.isfinite(mesh_mm) or mesh_mm <= 0:
             raise ValueError("mesh size must be finite and strictly positive")
         self.executable = Path(executable).resolve(strict=True)
@@ -56,6 +56,9 @@ class LiveXFEMM:
         self.folder.mkdir(parents=True)
         self.mesh_mm = mesh_mm
         self.attempts = 0
+        if template is not None:
+            shutil.copyfile(template, self.folder / "motor.fem")
+            return
         program = LuaProgram()
         build_motor(program, mesh_mm, mesh_mm / 4, 2 * mesh_mm)
         program.mi_saveas("motor.fem")

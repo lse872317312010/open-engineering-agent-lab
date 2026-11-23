@@ -29,13 +29,13 @@ class CoupledStep:
 
 
 def advance(state, dwell_s, voltage_ab, resistance, load, inertia, damping, tangent, field,
-            *, flux_tolerance, speed_tolerance):
+            *, flux_tolerance, speed_tolerance, pole_pairs=1):
     """Solve Faraday's law and rotor momentum with a live field response at each iterate."""
     old_flux = state.flux_ab_wb
     old_speed = state.speed_rad_s
     half = dwell_s / 2
     old_current = state.current_ab_a
-    induced = old_speed * np.array([-old_flux[1], old_flux[0]])
+    induced = pole_pairs * old_speed * np.array([-old_flux[1], old_flux[0]])
     jacobian_i = tangent + half * resistance * np.eye(2)
     induction_scale = np.linalg.norm(tangent, ord=2)
     jacobian = np.zeros((3, 3))

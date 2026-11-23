@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 from p4_native_pi import PI_F32_ABS, PI_F32_HEADER, PI_F32_REL, PI_F32_SOURCE, NativePI32, f32
 from p7_live_coupling import MotorState, advance
+from p7_live_slotted import DEPTH_M as SLOTTED_DEPTH_M
+from p7_live_slotted import POLE_PAIRS, SlottedXFEMM, cross_check
 from p7_live_thermal import StatorThermalFE
 from p7_live_xfemm import LiveXFEMM
 from p7_takeover_pwm import TakeoverPWM
@@ -123,7 +125,8 @@ def simulate(args, case, directory):
     if (type(ticks) is not int or type(thermal_ticks) is not int or thermal_ticks <= 0
             or ticks <= 0 or ticks % thermal_ticks):
         raise ValueError("positive complete thermal windows are required")
-    if not 0 < case["refined_field_mesh_mm"] < case["field_mesh_mm"] <= 1:
+    slotted = args.slotted_bundle is not None
+    if not slotted and not 0 < case["refined_field_mesh_mm"] < case["field_mesh_mm"] <= 1:
         raise ValueError("meshes must satisfy 0 < refined mesh < nominal mesh ≤ 1 mm")
     bus = case["dc_bus_v"]
     inertia, damping = case["rotor_inertia_kg_m2"], case["viscous_damping_nm_per_rad_s"]
@@ -146,23 +149,40 @@ def simulate(args, case, directory):
         write_json(directory / "controller-build.json", {
             **native.build, "library_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
         })
-    field = LiveXFEMM(args.xfemm, directory / "solver", case["field_mesh_mm"])
+    def make_field(folder, refined=False):
+        if slotted:
+            grid = "grid1-open" if refined else "grid0-open"
+            return SlottedXFEMM(args.xfemm, directory / folder, args.slotted_bundle, grid)
+        key = "refined_field_mesh_mm" if refined else "field_mesh_mm"
+        return LiveXFEMM(args.xfemm, directory / folder, case[key])
+
+    field = make_field("solver")
 
     def sample(current_ab, theta):
         return field.solve(inverse_clarke(*current_ab), theta)
 
     initial_theta = case["initial_theta_mechanical_rad"]
-    state = MotorState(np.zeros(2), initial_theta, case["initial_speed_rad_s"],
-                       field.solve([0., 0., 0.], initial_theta, mesh=True))
+    if slotted and initial_theta != 0:
+        raise ValueError("slotted baseline requires native relative zero for cross-validation")
+    field0 = (field.solve([0., 0., 0.], initial_theta) if slotted
+              else field.solve([0., 0., 0.], initial_theta, mesh=True))
+    state = MotorState(np.zeros(2), initial_theta, case["initial_speed_rad_s"], field0)
+    reference_comparison = cross_check(args.slotted_bundle, field0) if slotted else None
+    pairs = POLE_PAIRS if slotted else 1
+    angle0 = math.atan2(state.flux_ab_wb[1], state.flux_ab_wb[0]) if slotted else initial_theta
+
+    def electrical_angle(theta):
+        return angle0 + pairs * (theta - initial_theta) if slotted else theta
     field.save_field(directory / "field-start")
     initial_nodes, initial_elements = state.field.nodes, state.field.elements
     thermal = StatorThermalFE(field.folder, ts * thermal_ticks, case["initial_stator_temp_c"],
-                             case["ambient_c"])
+                             case["ambient_c"],
+                             layout=field.stator_mesh() if slotted else None)
     initial_resistance = thermal.resistance_ohm()
     temp_snapshots = [thermal.relative_temp_k + thermal.ambient_c]
     tangent = flux_tangent(sample, state)
     # Only the PI gains and nonlinear solver's preconditioner use the initial tangent.
-    rotation = np.asarray([park(*axis, initial_theta) for axis in np.eye(2)]).T
+    rotation = np.asarray([park(*axis, electrical_angle(initial_theta)) for axis in np.eye(2)]).T
     ld, lq = np.diag(rotation @ tangent @ rotation.T)
     bw = case["controller_bandwidth_rad_s"]
     pi = CurrentPIParameters(bw * ld, bw * initial_resistance, bw * lq,
@@ -171,8 +191,8 @@ def simulate(args, case, directory):
     controller = CurrentPIState()
     preload = None
     if args.startup == "back-emf":
-        initial_vq = state.speed_rad_s * commissioned["pm_wb"]
-        _, _, preload = average_svpwm(*inverse_park(0., initial_vq, state.theta_rad), bus)
+        initial_vq = pairs * state.speed_rad_s * commissioned["pm_wb"]
+        _, _, preload = average_svpwm(*inverse_park(0., initial_vq, angle0), bus)
     carrier = TakeoverPWM(delay, preload)
     max_pi_error = 0.
     reference_schedule = dict(case["iq_schedule"])
@@ -191,7 +211,7 @@ def simulate(args, case, directory):
         return advance(
             previous, duration, voltage, resistance, load, inertia, damping, tangent, sample,
             flux_tolerance=case["flux_residual_tolerance_wb"],
-            speed_tolerance=case["speed_residual_tolerance_rad_s"],
+            speed_tolerance=case["speed_residual_tolerance_rad_s"], pole_pairs=pairs,
         )
 
     for tick in range(ticks):
@@ -199,13 +219,15 @@ def simulate(args, case, directory):
         resistance = thermal.resistance_ohm()
         reference = reference_schedule.get(tick, reference)
         load = load_schedule.get(tick, load)
-        measured_d, measured_q_start = park(*state.current_ab_a, state.theta_rad)
+        theta_e = electrical_angle(state.theta_rad)
+        we = pairs * state.speed_rad_s
+        measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
         if commissioned is None:
-            flux_d, flux_q = park(*state.flux_ab_wb, state.theta_rad)
+            flux_d, flux_q = park(*state.flux_ab_wb, theta_e)
         else:
             flux_d = commissioned["pm_wb"] + commissioned["ld_h"] * measured_d
             flux_q = commissioned["lq_h"] * measured_q_start
-        fd, fq = -state.speed_rad_s * flux_q, state.speed_rad_s * flux_d
+        fd, fq = -we * flux_q, we * flux_d
         inputs = (0., reference, measured_d, measured_q_start, ts, fd, fq)
         error = 0.
         if native is None:
@@ -215,7 +237,7 @@ def simulate(args, case, directory):
         max_pi_error = max(max_pi_error, error)
         controller = output.next_state
         _, _, duties = average_svpwm(
-            *inverse_park(output.vd_v, output.vq_v, state.theta_rad), bus)
+            *inverse_park(output.vd_v, output.vq_v, theta_e), bus)
         iq_within_period = [measured_q_start]
 
         for h, gates, voltage in switching_intervals(carrier, ts, duties, bus):
@@ -241,7 +263,7 @@ def simulate(args, case, directory):
                 ia, ib, ic = map(float, new_abc)
                 max_phase_current = max(max_phase_current, abs(ia), abs(ib), abs(ic))
                 flux_a, flux_b = state.flux_ab_wb
-                id_end, iq_end = park(*state.current_ab_a, state.theta_rad)
+                id_end, iq_end = park(*state.current_ab_a, electrical_angle(state.theta_rad))
                 iq_within_period.append(iq_end)
                 torque_values.append(state.field.torque_nm)
                 record(directory / "switching.csv", {
@@ -295,8 +317,7 @@ def simulate(args, case, directory):
                         temperature_c=np.asarray(temp_snapshots))
     nominal = sample(state.current_ab_a, state.theta_rad)
     field.save_field(directory / "field-final")
-    refined_driver = LiveXFEMM(args.xfemm, directory / "solver-refined",
-                               case["refined_field_mesh_mm"])
+    refined_driver = make_field("solver-refined", refined=True)
     refined = refined_driver.solve(inverse_clarke(*state.current_ab_a), state.theta_rad)
     refined_driver.save_field(directory / "field-final-refined")
     flux_difference = float(np.linalg.norm(nominal.flux_abc_wb - refined.flux_abc_wb)
@@ -309,20 +330,28 @@ def simulate(args, case, directory):
         >= case["voltage_replay_min_current_difference_a"],
         "live_voltage_changes_fe_flux": replay["flux_difference_wb"]
         >= case["voltage_replay_min_flux_difference_wb"],
-        "q_current_reverses": max(measured_q) > case["reversal_min_sampled_iq_a"]
-        and measured_q[-1] < -case["reversal_min_sampled_iq_a"],
-        "torque_reverses": max(torque_values) > case["reversal_min_torque_nm"]
-        and nominal.torque_nm < -case["reversal_min_torque_nm"],
         "thermal_resistance_used_by_circuit": initial_resistance != resistance,
         "refined_flux": flux_difference <= case["final_mesh_flux_relative_tolerance"],
         "refined_torque": torque_difference <= case["final_mesh_torque_absolute_tolerance_nm"],
     }
+    if slotted:
+        checks["positive_current_response"] = measured_q[-1] >= case["min_final_iq_a"]
+        checks["positive_torque_response"] = nominal.torque_nm >= case["min_final_torque_nm"]
+    else:
+        threshold_i = case["reversal_min_sampled_iq_a"]
+        threshold_torque = case["reversal_min_torque_nm"]
+        checks["q_current_reverses"] = (max(measured_q) > threshold_i
+                                       and measured_q[-1] < -threshold_i)
+        checks["torque_reverses"] = (max(torque_values) > threshold_torque
+                                    and nominal.torque_nm < -threshold_torque)
     checks = {name: bool(value) for name, value in checks.items()}
     summary = {
         "case": case["case"], "passed": all(checks.values()), "checks": checks,
         "controller_backend": args.controller, "startup": args.startup,
         "feedforward": "field" if commissioned is None else "commissioned",
         "initial_pwm_duties": preload, "max_same_input_pi_error": max_pi_error,
+        "pyleecan_femm_cross_check": reference_comparison, "pole_pairs": pairs,
+        "native_integral_scale": SLOTTED_DEPTH_M if slotted else 1.,
         "duration_s": now, "control_ticks": ticks, "gate_dwells": dwell_count,
         "active_gate_dwells": active_dwells, "field_substeps_per_dwell": args.field_substeps,
         "coupled_field_steps": field_steps, "xfemm_solves_nominal": field.attempts,
@@ -354,6 +383,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="new audit directory")
     parser.add_argument("--protocol", type=Path,
                         default=Path(__file__).with_name("p7-live-field-loop.json"))
+    parser.add_argument("--slotted-bundle", type=Path, help="extracted PYLEECAN native evidence")
     parser.add_argument("--controller", choices=("python", "c-f32"), default="python")
     parser.add_argument("--startup", choices=("zero", "back-emf"), default="zero")
     parser.add_argument("--field-substeps", type=int, choices=(1, 2, 4), default=1)
@@ -364,6 +394,7 @@ def main():
     sources = [Path(__file__).with_name(name) for name in (
         "p7_live_field_loop.py", "p7_live_coupling.py", "p7_live_xfemm.py", "p7_live_thermal.py",
         "p7_slotless_model.py", "p7_femm_reference.py", "p7_takeover_pwm.py", "p4_native_pi.py",
+        "p7_live_slotted.py",
     )]
     repo = Path(__file__).resolve().parents[1]
     sources += [repo / "src/oeal" / name for name in (
@@ -387,6 +418,7 @@ def main():
         "command_arguments": {
             "xfemm": str(args.xfemm.resolve()), "protocol": str(args.protocol.resolve()),
             "output": str(args.output.resolve()),
+            "slotted_bundle": str(args.slotted_bundle.resolve()) if args.slotted_bundle else None,
         },
     })
     try:

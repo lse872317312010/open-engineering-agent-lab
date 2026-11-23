@@ -14,10 +14,11 @@ def check_run(directory):
     summary = json.loads((directory / "summary.json").read_text())
     switch = np.genfromtxt(directory / "switching.csv", delimiter=",", names=True)
     control = np.genfromtxt(directory / "control.csv", delimiter=",", names=True)
-    thermal = np.genfromtxt(directory / "thermal.csv", delimiter=",", names=True)
+    thermal = np.atleast_1d(np.genfromtxt(directory / "thermal.csv", delimiter=",", names=True))
     start_log = (directory / "field-start/last-solver.log").read_text().splitlines()
     initial_field = next(line for line in start_log if line.startswith("OEAL "))
     initial = np.fromstring(initial_field.removeprefix("OEAL "), sep=" ")
+    initial[3:7] *= summary.get("native_integral_scale", 1.)
     current = np.array([switch["i_a_a"], switch["i_b_a"], switch["i_c_a"]])
     circuit_i = np.asarray([clarke(*abc)[:2] for abc in current.T])
     circuit_u = np.array([switch["v_alpha_v"], switch["v_beta_v"]]).T

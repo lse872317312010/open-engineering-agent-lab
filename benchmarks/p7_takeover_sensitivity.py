@@ -19,6 +19,7 @@ from oeal.transforms import inverse_clarke, inverse_park, park
 DIRECTORY = Path(__file__).resolve().parent
 CASES = {
     "nominal-speed": (12., (-1., 0., .6, .8, 1., 1.2, 1.4)),
+    "near-nominal": (12., (.9, 1.1)),
     "reverse-speed": (-12., (1.,)),
     "high-speed": (48., (0., .8, 1., 1.2)),
 }

@@ -2,7 +2,7 @@
 
 P8-E 的评分入口接受独立来源在相同 dq 电流点提供的磁链和总电磁转矩。它核对原训练/验证文件、模型权重和来源清单，并检查参考文件是否复用了清单中记录的 CSV 或上游 NPZ。可比较的独立来源允许与拟合样本使用相同电流坐标，报告同时给出精确与 q 轴镜像坐标的重合点数。
 
-参考可通过[开放点表导入](p8-open-point-import.md)生成 NPZ。CSV 需包含 `id_A`、`iq_A`、`psi_d_Wb`、`psi_q_Wb` 及 `torque_Nm`。来源侧车增加 `reference_kind`，取 `measured`、`fem` 或 `synthetic`，并声明 `torque_convention: electromagnetic_total_Nm`。如有上游 NPZ，保留其哈希 `upstream_npz_sha256`。评分核对机型、极对数、dq 约定和相序，报告温度是否相同、不同或未知。数据独立性和测量来源由记录与提供方证据支持，文件校验覆盖已声明的来源身份。
+参考可通过[开放点表导入](p8-open-point-import.md)生成 NPZ。CSV 需包含 `id_A`、`iq_A`、`psi_d_Wb`、`psi_q_Wb` 及 `torque_Nm`。来源侧车增加 `reference_kind`，取 `measured`、`fem` 或 `synthetic`，并声明 `torque_convention: electromagnetic_total_Nm`。如有上游 NPZ，保留其哈希 `upstream_npz_sha256`。评分核对机型、极对数、dq 约定和相序，报告温度是否相同、不同或未知。数据独立性和测量来源由记录与提供方证据支持，文件校验覆盖已声明的来源身份。[两档定速验收](p8-two-speed-capture.md)可从采集窗口生成带原始来源哈希和仪器误差界的参考，并为相序未知的公开拟合来源登记独立相位对齐证据。
 
 评分协议登记拟合摘要的 `fit_summary_sha256`、参考 NPZ 的 `reference_sha256`，以及 `limits` 内的四项正数预算 `flux_rmse_wb`、`flux_max_wb`、`torque_rmse_nm` 和 `torque_max_nm`。在查看误差前保存协议。
 

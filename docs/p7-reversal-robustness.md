@@ -39,7 +39,7 @@
 
 将正偏差组使用的 `Ki = 6000·R(95 °C)` 原样用于 95 °C、−3% 组。事先冻结相同的
 1.60 ms 窗口、输入、场网格及验收门槛。检验积分增益调整能否缩短反向整定，
-同时保留首拍、过冲和全窗三相峰值余量。
+同时保留首拍、过冲和全窗三相峰值余量。`Ki` 在运行起点计算，整窗使用同一个值。
 
 固定 Ki 的负偏差组在截止点仅超出 0.24 mA。为量化时间离散的影响，两种 Ki 都用
 同一组负偏差输入完整重跑，每个 PWM 驻留段从一个场步细分为两个，控制和热更新
@@ -61,14 +61,31 @@
 首拍场步二分后得到 −48.546 mA 和 176.329 mA 峰值，首拍判定一致。复核包含 165 次
 XFEMM 求解，两个末值相差 0.307 mA。
 
-95 °C、+3% 的复核使用 0.38253 Ω 初始相电阻，d、q 两轴的 `Ki` 从 2082.96
-提高到 2295.18 V/(A·s)。反向整定由 0.40 ms 缩短到 0.25 ms，截止采样点误差
-由 52.69 mA 降至 30.28 mA。全窗三相峰值从 0.55223 A 升至 0.56872 A，正向和
-反向过冲分别为 0.00 mA、1.56 mA。复核通过全部约束，结论覆盖这一组热态偏差。
+## 热态 Ki 的两组结果
 
-五组完整仿真各有 32 个控制采样、608 个 PWM 驻留段和 8 次热反馈。证据包保留
-原始控制、开关与温度 CSV，C 编译参数，电磁输入，场解日志和源码哈希。固定 Ki
-和热态 Ki 的 95 °C、+3% 组另附 XFEMM 末态解，可配合对应 `.fem` 文件查看。
+使用 0.38253 Ω 初始相电阻将 d、q 两轴的 `Ki` 从 2082.96 提高到 2295.18 V/(A·s)。
+两种估计偏差下整定均从 0.40 ms 缩短到 0.25 ms，首拍电流与各自的固定 Ki 结果一致。
+
+| 估计偏差 | 截止误差，固定 / 热态 Ki | 三相峰值，固定 / 热态 Ki | 热态 Ki 正向 / 反向过冲 | 热态 Ki 验收 |
+|---|---:|---:|---:|---|
+| −3% | 50.24 / 29.07 mA | 0.53366 / 0.55234 A | 0.00 / 1.03 mA | 通过 |
+| +3% | 52.69 / 30.28 mA | 0.55223 / 0.56872 A | 0.00 / 1.56 mA | 通过 |
+
+## 95 °C、−3% 的场步长复核结果
+
+| 整定方式 | 截止误差，原步长 / 半步长 | 反向整定，原步长 / 半步长 | 半步长三相峰值 | 全窗最大采样差 | 半步长验收 |
+|---|---:|---:|---:|---:|---|
+| 固定 Ki | 50.24 / 50.45 mA | 0.40 / 0.40 ms | 0.53466 A | 3.172 mA（0.85 ms） | 整定时间超限 |
+| 热态 Ki | 29.07 / 30.09 mA | 0.25 / 0.25 ms | 0.55471 A | 5.132 mA（0.30 ms） | 通过 |
+
+两种场步长得到一致的整定时间和验收判定。半步长下，热态 Ki 在截止采样点留出 19.91 mA
+误差带余量。每组场步由 608 增至 1216，半步长工作网格的 XFEMM 调用分别为 4800 和 4885 次，
+约为各自原步长的 2.3 倍。
+截止点及其后所有采样的最大误差与全窗整定时间分别回算，结果与同一 0.35 ms 判据一致。
+
+完整仿真各有 32 个控制采样、608 个 PWM 驻留段和 8 次热反馈。证据包保留原始控制、
+开关与温度 CSV、C 编译参数、电磁输入、场解日志和源码哈希。95 °C、+3% 的两种 Ki
+方案及 −3% 热态 Ki 的半步长组附有 XFEMM 末态解，可配合对应 `.fem` 文件查看。
 
 ## 复现
 
@@ -88,9 +105,17 @@ for name in 25c-minus3 25c-plus3 95c-minus3 95c-plus3; do
     --output "$study/$name"
 done
 python benchmarks/p7_reversal_robustness.py prepare-hot "$study" --nominal "$nominal"
-python benchmarks/p7_live_field_loop.py --xfemm "$solver" \
-  --protocol "$study/inputs/95c-plus3-ki-recheck.json" --controller c-f32 --startup back-emf \
-  --output "$study/95c-plus3-ki-recheck"
+for name in 95c-minus3-ki-recheck 95c-plus3-ki-recheck; do
+  python benchmarks/p7_live_field_loop.py --xfemm "$solver" \
+    --protocol "$study/inputs/$name.json" --controller c-f32 --startup back-emf \
+    --output "$study/$name"
+done
+python benchmarks/p7_live_field_loop.py --xfemm "$solver" --field-substeps 2 \
+  --protocol "$study/inputs/95c-minus3.json" --controller c-f32 --startup back-emf \
+  --output "$study/95c-minus3-fixed-half-step"
+python benchmarks/p7_live_field_loop.py --xfemm "$solver" --field-substeps 2 \
+  --protocol "$study/inputs/95c-minus3-ki-recheck.json" --controller c-f32 --startup back-emf \
+  --output "$study/95c-minus3-ki-half-step"
 python benchmarks/p7_reversal_robustness.py refine-start "$study" --nominal "$nominal" --xfemm "$solver"
 python benchmarks/p7_reversal_robustness.py evaluate "$study" --nominal "$nominal" --web-output "$study/data.js"
 ```

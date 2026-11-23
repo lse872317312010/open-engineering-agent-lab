@@ -175,7 +175,7 @@ def simulate(args, case, directory):
                 new_abc = state.field.current_abc_a
                 # Integrate the square of the linear within-step current interpolation.
                 energy += dt * resistance * (old_abc**2 + old_abc * new_abc + new_abc**2) / 3
-                ia, ib, ic = new_abc
+                ia, ib, ic = map(float, new_abc)
                 max_phase_current = max(max_phase_current, abs(ia), abs(ib), abs(ic))
                 flux_a, flux_b = state.flux_ab_wb
                 id_end, iq_end = park(*state.current_ab_a, state.theta_rad)
@@ -198,8 +198,8 @@ def simulate(args, case, directory):
 
         if abs(now - (tick + 1) * ts) > 1e-14:
             raise RuntimeError("global field clock diverged from the controller clock")
-        measured_q.append(iq_within_period[-1])
-        ripple = max(iq_within_period) - min(iq_within_period)
+        measured_q.append(float(iq_within_period[-1]))
+        ripple = float(max(iq_within_period) - min(iq_within_period))
         max_ripple = max(max_ripple, ripple)
         record(directory / "control.csv", {
             "tick": tick, "start_s": tick * ts, "end_s": now, "iq_reference_a": reference,
@@ -252,6 +252,7 @@ def simulate(args, case, directory):
         "refined_flux": flux_difference <= case["final_mesh_flux_relative_tolerance"],
         "refined_torque": torque_difference <= case["final_mesh_torque_absolute_tolerance_nm"],
     }
+    checks = {name: bool(value) for name, value in checks.items()}
     summary = {
         "case": case["case"], "passed": all(checks.values()), "checks": checks,
         "duration_s": now, "control_ticks": ticks, "gate_dwells": dwell_count,
@@ -267,7 +268,7 @@ def simulate(args, case, directory):
         "max_sampled_iq_a": max(measured_q), "final_iq_a": measured_q[-1],
         "max_torque_nm": max(torque_values), "min_torque_nm": min(torque_values),
         "final_torque_nm": nominal.torque_nm, "final_theta_rad": state.theta_rad,
-        "final_speed_rad_s": state.speed_rad_s,
+        "final_speed_rad_s": float(state.speed_rad_s),
         "initial_resistance_ohm": initial_resistance, "last_resistance_used_ohm": resistance,
         "final_resistance_ohm": thermal.resistance_ohm(),
         "final_winding_temp_c": thermal.winding_temperatures().tolist(),

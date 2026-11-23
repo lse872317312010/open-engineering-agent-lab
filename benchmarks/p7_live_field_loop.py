@@ -264,6 +264,7 @@ def simulate(args, case, directory):
                 ia, ib, ic = map(float, new_abc)
                 max_phase_current = max(max_phase_current, abs(ia), abs(ib), abs(ic))
                 flux_a, flux_b = state.flux_ab_wb
+                flux_abc = state.field.flux_abc_wb
                 id_end, iq_end = park(*state.current_ab_a, electrical_angle(state.theta_rad))
                 iq_within_period.append(iq_end)
                 torque_values.append(state.field.torque_nm)
@@ -273,6 +274,7 @@ def simulate(args, case, directory):
                     "gate_c": gates[2], "v_alpha_v": voltage[0], "v_beta_v": voltage[1],
                     "i_a_a": ia, "i_b_a": ib, "i_c_a": ic, "id_a": id_end, "iq_a": iq_end,
                     "flux_alpha_wb": flux_a, "flux_beta_wb": flux_b,
+                    "flux_a_wb": flux_abc[0], "flux_b_wb": flux_abc[1], "flux_c_wb": flux_abc[2],
                     "gap_bx_t": state.field.gap_b_t[0], "gap_by_t": state.field.gap_b_t[1],
                     "torque_nm": state.field.torque_nm, "theta_rad": state.theta_rad,
                     "speed_rad_s": state.speed_rad_s, "resistance_ohm": resistance,
@@ -388,9 +390,12 @@ def main():
     parser.add_argument("--slotted-bundle", type=Path, help="extracted PYLEECAN native evidence")
     parser.add_argument("--controller", choices=("python", "c-f32"), default="python")
     parser.add_argument("--startup", choices=("zero", "back-emf"), default="zero")
+    parser.add_argument("--carrier-cycles", type=int, choices=(1, 2, 3, 4))
     parser.add_argument("--field-substeps", type=int, choices=(1, 2, 4), default=1)
     args = parser.parse_args()
     case = json.loads(args.protocol.read_text(encoding="utf-8"))
+    if args.carrier_cycles is not None:
+        case["pwm_cycles_per_sample"] = args.carrier_cycles
     args.output.mkdir(parents=True)
     write_json(args.output / "input.json", case)
     sources = [Path(__file__).with_name(name) for name in (

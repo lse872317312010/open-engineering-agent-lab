@@ -29,9 +29,21 @@ def cases():
         yield name, temperature, bias
 
 
+def measure_trial(folder, protocol):
+    measured = measures(folder, protocol)
+    control = load_csv(folder / "control.csv")
+    reverse_tick, reverse_ref = protocol["iq_schedule"][-1]
+    deadline = reverse_tick * protocol["sample_period_s"] + SETTLING_LIMIT_S
+    samples = control[np.isclose(control["end_s"], deadline, atol=1e-13, rtol=0.)]
+    if len(samples) != 1:
+        raise ValueError(f"expected one control sample at the reversal deadline in {folder}")
+    measured["deadline_error_a"] = float(abs(reverse_ref - samples[0]["iq_end_a"]))
+    return measured
+
+
 def nominal_reference(path):
     reference = fixed_protocol(BANDWIDTH)
-    baseline = measures(path, reference)
+    baseline = measure_trial(path, reference)
     if not all(baseline["checks"].values()):
         raise ValueError("expected the accepted 6000 rad/s nominal run")
     summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
@@ -122,7 +134,7 @@ def verify_hot_recheck(root, reference, tuning_r, coefficients):
     path = folder / "summary.json"
     if not path.exists():
         return None
-    measured = measures(folder, hot_recheck_input(reference, tuning_r))
+    measured = measure_trial(folder, hot_recheck_input(reference, tuning_r))
     summary = json.loads(path.read_text(encoding="utf-8"))
     r_hot = summary["initial_resistance_ohm"]
     expected_r = .3 * (1 + .00393 * (95 - 25))
@@ -144,7 +156,7 @@ def verify(root, reference, baseline, nominal_summary):
     for name, temperature, bias in cases():
         folder = root / name
         requested = trial_input(reference, tuning_r, temperature, bias)
-        result = measures(folder, requested)
+        result = measure_trial(folder, requested)
         reported = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
         study_r = reported["initial_resistance_ohm"]
         expected_r = .3 * (1 + .00393 * (temperature - 25))
@@ -171,7 +183,9 @@ def verify(root, reference, baseline, nominal_summary):
 def export_web(root, nominal, reference, result, dest):
     signals = {
         "control": ("start_s", "end_s", "iq_reference_a", "iq_end_a", "vq_command_v"),
-        "switching": ("start_s", "end_s", "iq_a", "i_a_a", "i_b_a", "i_c_a", "torque_nm"),
+        "switching": ("start_s", "end_s", "iq_a", "i_a_a", "i_b_a", "i_c_a", "torque_nm",
+                      "load_nm"),
+        "thermal": ("time_s", "temp_a_c", "temp_b_c", "temp_c_c", "resistance_ohm_next"),
     }
     runs = {}
     source = [("nominal", nominal), *((row[0], root / row[0]) for row in cases())]

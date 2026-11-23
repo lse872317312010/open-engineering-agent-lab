@@ -2,7 +2,7 @@
 
 ## 冻结工况
 
-取上一轮 6,000 rad/s 通过组的输入和 C PI 复算参数。母线 12 V，初速 48 rad/s，
+取上一轮二维无槽电机的 6,000 rad/s 通过组输入和 C PI 复算参数。母线 12 V，初速 48 rad/s，
 60 kHz 载波、20 kHz 控制和一个完整采样的命令延迟。保留 1.60 ms 记录窗、
 0.40 ms 发出的 −0.35 A 反向指令与 0.45 ms 的 3 mN·m 负载阶跃。
 
@@ -35,10 +35,35 @@
 保持比例增益、开关与转矩负载、物理铜阻和估计偏差，使用相同的 1.60 ms 窗口、
 同一门槛。复核时检查实际 C PI 字典只有 `Ki` 两项改变。
 
+## 四工况仿真结果
+
+| 初温 / 估计偏差 | 首拍 q 轴峰值 / 末值 | 全窗三相峰值 | 正向 / 反向过冲 | 截止采样误差 | 反向整定 | 验收 |
+|---|---:|---:|---:|---:|---:|---|
+| 25 °C / −3% | 176.64 / −48.85 mA | 0.58370 A | 11.28 / 36.07 mA | 19.02 mA | 0.20 ms | 通过 |
+| 25 °C / +3% | 187.58 / +47.67 mA | 0.59703 A | 26.81 / 32.84 mA | 17.05 mA | 0.20 ms | 通过 |
+| 95 °C / −3% | 174.11 / −46.47 mA | 0.53366 A | 0.00 / 0.88 mA | 50.24 mA | 0.40 ms | 整定时间超限 |
+| 95 °C / +3% | 185.27 / +44.43 mA | 0.55223 A | 0.00 / 0.86 mA | 52.69 mA | 0.40 ms | 整定时间超限 |
+
+截止采样点在 `t = 0.75 ms`，控制采样间隔为 50 µs。95 °C、−3% 的截止点超出误差带
+0.24 mA。25 °C、+3% 的全窗三相峰值距 0.60 A 限值 2.97 mA。这两项余量来自
+每个 PWM 驻留段一个场步的仿真。25 °C、−3% 组的首拍末值距 50 mA 限值 1.15 mA，
+首拍场步二分后得到 −48.546 mA 和 176.329 mA 峰值，首拍判定一致。复核包含 165 次
+XFEMM 求解，两个末值相差 0.307 mA。
+
+95 °C、+3% 的复核使用 0.38253 Ω 初始相电阻，d、q 两轴的 `Ki` 从 2082.96
+提高到 2295.18 V/(A·s)。反向整定由 0.40 ms 缩短到 0.25 ms，截止采样点误差
+由 52.69 mA 降至 30.28 mA。全窗三相峰值从 0.55223 A 升至 0.56872 A，正向和
+反向过冲分别为 0.00 mA、1.56 mA。复核通过全部约束，结论覆盖这一组热态偏差。
+
+五组完整仿真各有 32 个控制采样、608 个 PWM 驻留段和 8 次热反馈。证据包保留
+原始控制、开关与温度 CSV，C 编译参数，电磁输入，场解日志和源码哈希。固定 Ki
+和热态 Ki 的 95 °C、+3% 组另附 XFEMM 末态解，可配合对应 `.fem` 文件查看。
+
 ## 复现
 
 沿用 [C SIL 与 XFEMM 环境](p7-live-field-sil.md#复现方式)。
 下列命令使用上一轮 6,000 rad/s 证据目录作为名义组。网页证据包内有该目录。
+将证据包内的 `source.zip` 解压到与 `evidence/` 同级，以下命令从解压根目录运行。
 每个试验使用新输出子目录。
 
 ```bash
@@ -57,4 +82,11 @@ python benchmarks/p7_live_field_loop.py --xfemm "$solver" \
   --output "$study/95c-plus3-ki-recheck"
 python benchmarks/p7_reversal_robustness.py refine-start "$study" --nominal "$nominal" --xfemm "$solver"
 python benchmarks/p7_reversal_robustness.py evaluate "$study" --nominal "$nominal" --web-output "$study/data.js"
+```
+
+证据包也能从既有 CSV 独立重算验收，无需再次调用场求解器。
+
+```bash
+python benchmarks/p7_reversal_robustness.py evaluate evidence \
+  --nominal evidence/nominal --web-output data.js
 ```

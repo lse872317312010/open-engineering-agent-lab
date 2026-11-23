@@ -1,0 +1,11 @@
+{
+  "cross_source_protocol_sha256": "ba6543a1101888dd4796c2ae988a5d8826592eba27f51d2d58ce1896deb13e93",
+  "measured_protocol_sha256": "a04621b672493991b222b5277748692ab5604e294eedab2ecbe6ae78deccb8d8",
+  "fit_summary_sha256": "be71f73eea1f8145797aee64ccceda705f16bf4ff241d39645efb511fdab5c44",
+  "limits_pu": {
+    "flux_rmse_wb": 0.02,
+    "flux_max_wb": 0.05,
+    "torque_rmse_nm": 0.05,
+    "torque_max_nm": 0.15
+  }
+}

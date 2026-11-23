@@ -11,57 +11,19 @@ import femm
 import numpy as np
 import psutil
 from p7_femm_probe import real
-from p7_femm_reference import MU0, abc_from_dq, dq_from_abc, maxwell_torque
+from p7_femm_reference import abc_from_dq, dq_from_abc, maxwell_torque
 from p7_femm_sampling import sample_native_b
+from p7_slotless_model import DEPTH_M, build_motor
+from p7_slotless_model import PHASES as PHASES
+from p7_slotless_model import xy as xy
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/p7-femm"
-DEPTH_M = .04
 GRIDS = [(1., .25, 2.), (.5, .125, 1.), (.25, .0625, .5)]
-PHASES = ("A", "B", "C")
-
-
-def xy(radius, angle):
-    return radius*np.cos(angle), radius*np.sin(angle)
 
 
 def motor(h, gap_h, arc):
-    femm.newdocument(0)
-    femm.mi_probdef(0, "millimeters", "planar", 1e-10, 40, 30)
-    femm.mi_smartmesh(0)
-    femm.mi_addmaterial("air", 1, 1, 0, 0, 0)
-    femm.mi_addmaterial("pm", 1.05, 1.05, 1.2/(MU0*1.05), 0, 0)
-    femm.mi_addmaterial("copper", 1, 1, 0, 0, 58)
-    femm.mi_addmaterial("stator", 1000, 1000, 0, 0, 0)
-    femm.mi_addboundprop("A0", 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    for phase in PHASES:
-        femm.mi_addcircprop(phase, 0, 1)
-    for radius in (20., 22., 28., 40.):
-        for k in range(6):
-            femm.mi_addnode(*xy(radius, k*np.pi/3))
-        for k in range(6):
-            femm.mi_addarc(*xy(radius, k*np.pi/3),
-                           *xy(radius, ((k+1) % 6)*np.pi/3), 60, arc)
-        if radius == 40:
-            for k in range(6):
-                femm.mi_selectarcsegment(*xy(radius, (k+.5)*np.pi/3))
-            femm.mi_setarcsegmentprop(arc, "A0", 0, 0)
-            femm.mi_clearselected()
-    for k in range(6):
-        femm.mi_addsegment(*xy(22, k*np.pi/3), *xy(28, k*np.pi/3))
-    for x, material, mesh_size, group in (
-        (0., "pm", h, 1), (21., "air", gap_h, 4), (34., "stator", h, 2)):
-        femm.mi_addblocklabel(x, 0)
-        femm.mi_selectlabel(x, 0)
-        femm.mi_setblockprop(material, 0, mesh_size, "", 0, group, 0)
-        femm.mi_clearselected()
-    for k, (phase, turns) in enumerate((("B", -20), ("A", 20), ("C", -20),
-                                        ("B", 20), ("A", -20), ("C", 20))):
-        location = xy(25, (k+.5)*np.pi/3)
-        femm.mi_addblocklabel(*location)
-        femm.mi_selectlabel(*location)
-        femm.mi_setblockprop("copper", 0, h, phase, 0, 3, turns)
-        femm.mi_clearselected()
+    build_motor(femm, h, gap_h, arc)
 
 
 def gap_samples(count, radius_m=.021, field_mode="on"):

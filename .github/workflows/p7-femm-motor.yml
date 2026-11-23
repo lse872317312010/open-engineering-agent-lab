@@ -2,7 +2,7 @@ name: P7 actual FEMM permanent magnet and motor
 on:
   push:
     branches: [main, codex/p7-femm-motor]
-    paths: ['benchmarks/p7_femm*', 'benchmarks/build_p7_femm*', 'reports/p7-femm*', '.github/workflows/p7-femm-motor.yml']
+    paths: ['benchmarks/p7_femm*', 'benchmarks/p7_slotless_model.py', 'benchmarks/build_p7_femm*', 'reports/p7-femm*', '.github/workflows/p7-femm-motor.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
         id: fields
         with:
           path: outputs/p7-femm/
-          key: femm-fields-v1-${{ hashFiles('benchmarks/p7_femm_motor.py', 'benchmarks/p7_femm_probe.py', 'benchmarks/p7_femm_reference.py', 'benchmarks/p7_femm_sampling.py', 'benchmarks/p7_femm_reuse.py', 'benchmarks/p7_femm_rejected.json', 'src/**/*.py', '.github/workflows/p7-femm-motor.yml') }}
+          key: femm-fields-v1-${{ hashFiles('benchmarks/p7_femm_motor.py', 'benchmarks/p7_slotless_model.py', 'benchmarks/p7_femm_probe.py', 'benchmarks/p7_femm_reference.py', 'benchmarks/p7_femm_sampling.py', 'benchmarks/p7_femm_reuse.py', 'benchmarks/p7_femm_rejected.json', 'src/**/*.py', '.github/workflows/p7-femm-motor.yml') }}
       - uses: actions/download-artifact@v4
         if: steps.fields.outputs.cache-hit != 'true'
         continue-on-error: true

@@ -13,6 +13,19 @@ from p8_magnetic_characteristics import rated_current_grid, sampled_voltage_enve
 from p8_run_external_drive import bounds, dq_domain, load_training_domain, positive, validate_fit
 
 LBF_FT_TO_NM = 0.45359237 * 9.80665 * 0.3048
+MAP_BATCH_POINTS = 32_768
+
+
+def sample_flux(forward, flux_domain, grid):
+    if len(grid) <= MAP_BATCH_POINTS:
+        flux = forward(grid)
+        return flux, flux_domain(flux)
+    flux_blocks, covered_blocks = [], []
+    for start in range(0, len(grid), MAP_BATCH_POINTS):
+        flux = forward(grid[start:start + MAP_BATCH_POINTS])
+        flux_blocks.append(flux)
+        covered_blocks.append(flux_domain(flux))
+    return np.concatenate(flux_blocks), np.concatenate(covered_blocks)
 
 
 def check_reference(reference, fit, radius):
@@ -80,9 +93,8 @@ def main():
     stages, arrays = [], {}
     for index, step in enumerate(protocol["grid_steps_a"]):
         grid = rated_current_grid(radius, positive({"step": step}, "step"), current_domain)
-        flux = forward(grid)
+        flux, support = sample_flux(forward, flux_domain, grid)
         torque = 1.5 * pole_pairs * np.imag(grid * flux.conjugate())
-        support = flux_domain(flux)
         prefix = f"stage_{index}"
         arrays.update({f"{prefix}_current_dq_a": grid, f"{prefix}_flux_dq_wb": flux,
                        f"{prefix}_torque_nm": torque, f"{prefix}_flux_supported": support})

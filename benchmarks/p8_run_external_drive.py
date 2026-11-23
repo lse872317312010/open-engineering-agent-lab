@@ -7,9 +7,16 @@ from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
-from guarded_magnetic_map import GuardedMagneticMap, MagneticDomainError, TrainingHull
+from guarded_magnetic_map import (
+    DQ_SCALAR_TYPES,
+    GuardedMagneticMap,
+    MagneticDomainError,
+    TrainingHull,
+)
 from p8_evaluate_final_holdout import HOLDOUT_METRICS
 from p8_fit_external import check_source_compatibility, load_points, load_source_manifest
+
+RADIUS_MARGIN = 1 + 64 * np.finfo(float).eps
 
 
 def sha(path):
@@ -38,6 +45,8 @@ def bounds(cfg, name):
 
 def rectangle(limits):
     def contains(z):
+        if type(z) in DQ_SCALAR_TYPES:
+            return np.bool_(limits[0] <= z.real <= limits[1] and limits[2] <= z.imag <= limits[3])
         z = np.asarray(z)
         return ((z.real >= limits[0]) & (z.real <= limits[1])
                 & (z.imag >= limits[2]) & (z.imag <= limits[3]))
@@ -45,7 +54,7 @@ def rectangle(limits):
 
 
 def within_radius(dq, radius):
-    return np.abs(dq) <= radius * (1 + 64 * np.finfo(float).eps)
+    return np.abs(dq) <= radius * RADIUS_MARGIN
 
 
 def dq_domain(limits, hull=None, radius=None):

@@ -58,3 +58,33 @@ class GuardedMapTest(unittest.TestCase):
         self.assertEqual(guard.jacobian_evaluations, 1)
         without_jacobian = module.GuardedMagneticMap(lambda x: x, lambda x: True)
         self.assertFalse(hasattr(without_jacobian, "jacobian"))
+
+    def test_scalar_domain_and_value_contract_matches_zero_dimensional_input(self):
+        guard = module.GuardedMagneticMap(lambda x: x, lambda x: np.asarray(np.abs(x) <= 1))
+        for value in (0.2, 0.2j, np.float64(0.2), np.complex128(0.2j), np.array(0.2j)):
+            with self.subTest(value=value):
+                self.assertIs(guard(value), value)
+        for invalid in (1.2j, np.complex128(1.2j), complex(0, float("inf")), True):
+            with self.subTest(invalid=invalid), self.assertRaises(module.MagneticDomainError):
+                guard(invalid)
+        self.assertEqual(guard.evaluations, 5)
+        self.assertEqual(guard.rejected, 4)
+        self.assertEqual(guard.first_rejection["dq"], [0, 1.2])
+        with self.assertRaisesRegex(ValueError, "matching boolean shape"):
+            module.GuardedMagneticMap(lambda x: x, lambda x: np.array([True]))(0j)
+        with self.assertRaisesRegex(ValueError, "nonfinite values"):
+            module.GuardedMagneticMap(lambda x: np.complex128(np.inf), lambda x: True)(0j)
+
+    def test_scalar_and_array_hull_predicates_match_at_facets(self):
+        hull = module.TrainingHull(np.array([-1 - 0.3j, 1 - 0.3j, 0.4 + 1j, -1 + 0.6j]))
+        normals, offsets = hull.equations[:, :2], hull.equations[:, 2]
+        near = hull.tolerance - offsets
+        distances = np.array([np.nextafter(near, -np.inf), near, np.nextafter(near, np.inf)])
+        xy = distances[..., None] * normals
+        expected = np.all(xy @ normals.T + offsets <= hull.tolerance, axis=-1)
+        dq = xy[..., 0] + 1j * xy[..., 1]
+        np.testing.assert_array_equal(hull.contains(dq), expected)
+        for value in dq.flat:
+            coords = np.array([value.real, value.imag])
+            scalar_expected = np.all(coords @ normals.T + offsets <= hull.tolerance)
+            self.assertEqual(hull.contains(value), scalar_expected)

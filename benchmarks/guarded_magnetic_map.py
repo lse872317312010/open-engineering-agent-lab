@@ -1,5 +1,9 @@
 """Reject out-of-domain evaluations of an upstream dq magnetic map."""
+from math import isfinite
+
 import numpy as np
+
+DQ_SCALAR_TYPES = (complex, float, np.complex128, np.float64)
 
 
 class MagneticDomainError(ValueError):
@@ -24,10 +28,15 @@ class TrainingHull:
         self.tolerance = 64 * np.finfo(float).eps * float(max(1.0, np.max(np.abs(xy))))
 
     def contains(self, dq):
-        values = np.asarray(dq)
-        xy = np.stack((values.real, values.imag), axis=-1)
+        if type(dq) in DQ_SCALAR_TYPES:
+            xy = np.array((dq.real, dq.imag))
+        else:
+            values = np.asarray(dq)
+            xy = np.stack((values.real, values.imag), axis=-1)
         normals, offsets = self.equations[:, :2], self.equations[:, 2]
-        return np.all((xy @ normals.T + offsets) <= self.tolerance, axis=-1)
+        projections = xy @ normals.T
+        projections += offsets
+        return np.all(projections <= self.tolerance, axis=-1)
 
 
 class GuardedMagneticMap:
@@ -58,24 +67,41 @@ class GuardedMagneticMap:
         raise MagneticDomainError(reason)
 
     def _check_input(self, dq, operation):
-        values = np.asarray(dq)
-        if not np.issubdtype(values.dtype, np.number) or not np.isfinite(values).all():
+        scalar = type(dq) in DQ_SCALAR_TYPES
+        values = None if scalar else np.asarray(dq)
+        if scalar:
+            finite = isfinite(dq.real) and isfinite(dq.imag)
+        else:
+            finite = np.issubdtype(values.dtype, np.number) and np.isfinite(values).all()
+        if not finite:
             self._reject("map input must be finite numeric dq", operation)
-        allowed = np.asarray(self.domain(dq))
+        decision = self.domain(dq)
+        outside = "map input is outside the declared domain"
+        if scalar and type(decision) in (bool, np.bool_):
+            if not decision:
+                self._reject(outside, operation, dq)
+            return ()
+        if scalar:
+            values = np.asarray(dq)
+        allowed = np.asarray(decision)
         if allowed.dtype != np.bool_ or allowed.shape != values.shape:
             raise ValueError("domain predicate must return matching boolean shape")
         if not allowed.all():
-            self._reject("map input is outside the declared domain", operation, values[~allowed][0])
-        return values
+            self._reject(outside, operation, values[~allowed][0])
+        return values.shape
 
     def __call__(self, dq):
-        values = self._check_input(dq, "value")
+        shape = self._check_input(dq, "value")
         self.evaluations += 1
         output = self.magnetic_map(dq)
-        result = np.asarray(output)
-        if result.shape != values.shape or not np.issubdtype(result.dtype, np.number):
-            raise ValueError("magnetic map output must be numeric and match input shape")
-        if not np.isfinite(result).all():
+        if shape == () and type(output) in DQ_SCALAR_TYPES:
+            finite = isfinite(output.real) and isfinite(output.imag)
+        else:
+            result = np.asarray(output)
+            if result.shape != shape or not np.issubdtype(result.dtype, np.number):
+                raise ValueError("magnetic map output must be numeric and match input shape")
+            finite = np.isfinite(result).all()
+        if not finite:
             raise ValueError("magnetic map returned nonfinite values")
         return output
 
@@ -88,10 +114,10 @@ class GuardedMagneticMap:
             raise AttributeError(name)
 
         def checked_jacobian(dq):
-            values = self._check_input(dq, "jacobian")
+            shape = self._check_input(dq, "jacobian")
             self.jacobian_evaluations += 1
             result = np.asarray(upstream(dq))
-            if result.shape != values.shape + (2, 2) or not np.isfinite(result).all():
+            if result.shape != shape + (2, 2) or not np.isfinite(result).all():
                 raise ValueError("magnetic map Jacobian must be finite and have shape (..., 2, 2)")
             return result
 

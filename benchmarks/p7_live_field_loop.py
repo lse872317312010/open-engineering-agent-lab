@@ -185,8 +185,11 @@ def simulate(args, case, directory):
     rotation = np.asarray([park(*axis, electrical_angle(initial_theta)) for axis in np.eye(2)]).T
     ld, lq = np.diag(rotation @ tangent @ rotation.T)
     bw = case["controller_bandwidth_rad_s"]
-    pi = CurrentPIParameters(bw * ld, bw * initial_resistance, bw * lq,
-                             bw * initial_resistance, bus / np.sqrt(3),
+    tuning_resistance = case.get("controller_tuning_resistance_ohm", initial_resistance)
+    if not math.isfinite(tuning_resistance) or tuning_resistance <= 0:
+        raise ValueError("PI tuning resistance must be finite and positive")
+    pi = CurrentPIParameters(bw * ld, bw * tuning_resistance, bw * lq,
+                             bw * tuning_resistance, bus / np.sqrt(3),
                              case["reference_current_limit_a"], bw)
     controller = CurrentPIState()
     preload = None
@@ -371,6 +374,7 @@ def simulate(args, case, directory):
         "final_torque_nm": nominal.torque_nm, "final_theta_rad": state.theta_rad,
         "final_speed_rad_s": float(state.speed_rad_s),
         "initial_resistance_ohm": initial_resistance, "last_resistance_used_ohm": resistance,
+        "controller_tuning_resistance_ohm": tuning_resistance,
         "final_resistance_ohm": thermal.resistance_ohm(),
         "final_winding_temp_c": thermal.winding_temperatures().tolist(),
         "final_mesh_flux_relative_difference": flux_difference,

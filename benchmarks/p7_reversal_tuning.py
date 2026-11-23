@@ -34,9 +34,9 @@ def prepare(root):
             encoding="utf-8")
 
 
-def measures(directory, bandwidth):
+def measures(directory, protocol):
     case, summary, control, switch = check_run(directory)
-    if case != fixed_protocol(bandwidth):
+    if case != protocol:
         raise ValueError(f"reversal settings differ from the fixed design in {directory}")
     if summary["pwm_carrier_hz"] != 60000. or summary["startup"] != "back-emf":
         raise ValueError("expected 60 kHz and back-EMF preload")
@@ -54,7 +54,7 @@ def measures(directory, bandwidth):
     midpoint = len(iq_samples) // 2 - 1
     record.update(
         midpoint_reverse_error_a=float(control["iq_reference_a"][midpoint] - iq_samples[midpoint]),
-        bandwidth_rad_s=bandwidth, phase_peak_a=phase_peak,
+        bandwidth_rad_s=int(case["controller_bandwidth_rad_s"]), phase_peak_a=phase_peak,
         sampled_positive_overshoot_a=positive_over,
         sampled_reverse_overshoot_a=negative_over, actual_pwm_dwell_count=summary["gate_dwells"],
         max_iq_span_a=float(max(control["iq_peak_to_peak_a"])),
@@ -91,7 +91,8 @@ def verify_previous_prefix(root, prior):
 
 
 def evaluate(root, prior=None):
-    rows = [measures(root / str(bandwidth), bandwidth) for bandwidth in BANDWIDTHS]
+    rows = [measures(root / str(bandwidth), fixed_protocol(bandwidth))
+            for bandwidth in BANDWIDTHS]
     baseline = rows[0]["reversal_settling_s"]
     eligible = []
     for row in rows:

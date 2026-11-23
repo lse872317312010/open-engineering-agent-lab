@@ -23,3 +23,42 @@
 满足条件时，以最短反向整定时间为先，时间并列时选带宽较低的一组。
 优先检查重复的基础工况，后续温度、网格与测量误差另行验证。
 三相峰值及误差带在本章用作仿真对照条件。
+
+## 仿真结果
+
+| PI 带宽参数 | 反向整定 | 0.80 ms 误差幅值 | 反向采样过冲 | 三相峰值 | 判定 |
+|---|---:|---:|---:|---:|---|
+| 4,000 rad/s | 0.55 ms | 91.56 mA | 0.00 mA | 0.4983 A | 基线 |
+| 6,000 rad/s | 0.25 ms | 27.04 mA | 1.34 mA | 0.5585 A | 通过 |
+| 8,000 rad/s | 0.30 ms | 44.62 mA | 101.89 mA | 0.6255 A | 三相峰值与过冲超限 |
+| 10,000 rad/s | 0.45 ms | 81.88 mA | 244.47 mA | 0.7180 A | 三相峰值与过冲超限 |
+
+本轮选择 6,000 rad/s。反向整定比基线快 0.30 ms，缩短 54.5%，
+在 0.80 ms 时的误差从 91.56 mA 减为 27.04 mA。其反向采样过冲为 1.34 mA，
+三相峰值为 0.5585 A。8,000 与 10,000 rad/s 在采样过冲和相电流峰值两项超限。
+四组首拍峰值均为 0.1394 A，符合冻结的接管判据。
+
+四组均完成了 32 个控制样本，原生开关、电路、机械和热日志通过独立核对。
+延长的 4,000 rad/s 基线与上一轮 60 kHz 的前 16 个控制样本、304 个驻留段和
+4 个热窗逐列一致。建议复跑此工况时只改 `controller_bandwidth_rad_s` 为 6,000。
+本结论适用于已复跑的 48 rad/s、65 °C 初温和 1.60 ms 观察窗。
+
+## 复现
+
+沿用 [C SIL 与 XFEMM 联合仿真环境](p7-live-field-sil.md#复现方式)。生成四个固定输入，
+用新目录运行。目录中的 `summary.json` 记录实际 PI 系数，`switching.csv` 保留逐驻留段输出。
+
+```bash
+study=outputs/p7-gain-study
+solver="$(realpath ../xfemm-p7/cfemm/bin/femmcli)"
+python benchmarks/p7_reversal_tuning.py prepare "$study"
+for bandwidth in 4000 6000 8000 10000; do
+  python benchmarks/p7_live_field_loop.py --xfemm "$solver" \
+    --protocol "$study/inputs/$bandwidth.json" --controller c-f32 --startup back-emf \
+    --output "$study/$bandwidth"
+done
+python benchmarks/p7_reversal_tuning.py evaluate "$study" --web-output "$study/data.js"
+```
+
+证据包含上一轮 60 kHz 的前 0.80 ms 原始数据。加入
+`--previous-60khz evidence/previous-60khz` 会逐列比较开关、控制及热日志前缀。

@@ -1,0 +1,11 @@
+{
+  "cross_source_protocol_sha256": "ba6543a1101888dd4796c2ae988a5d8826592eba27f51d2d58ce1896deb13e93",
+  "cross_point_results_sha256": "04519b565d46fa4bdaf2e5c52cd7fea28d5209baf210f3a581d1cfcac8f29452",
+  "measured_protocol_sha256": "a04621b672493991b222b5277748692ab5604e294eedab2ecbe6ae78deccb8d8",
+  "point_counts": {"train": 67, "validation": 22, "holdout": 32},
+  "diagnostic_half_plane": "positive_q",
+  "pole_pairs": 2,
+  "nominal_speed_rpm": 400,
+  "vendor_line_to_line_resistance_ohm": 1.26,
+  "candidates": ["original", "resistance_only", "voltage_offset_only", "resistance_and_voltage_offset"]
+}

@@ -51,7 +51,8 @@ def measures(directory, bandwidth):
     if not math.isclose(phase_peak, summary["max_phase_current_a"], abs_tol=1e-12, rel_tol=0.):
         raise ValueError(f"phase peak did not replay in {directory}")
     record.update(
-        bandwidth_rad_s=bandwidth, phase_peak_a=phase_peak, sampled_positive_overshoot_a=positive_over,
+        bandwidth_rad_s=bandwidth, phase_peak_a=phase_peak,
+        sampled_positive_overshoot_a=positive_over,
         sampled_reverse_overshoot_a=negative_over, actual_pwm_dwell_count=summary["gate_dwells"],
         max_iq_span_a=float(max(control["iq_peak_to_peak_a"])),
         voltage_limited_samples=int(np.count_nonzero(control["voltage_limited"])),

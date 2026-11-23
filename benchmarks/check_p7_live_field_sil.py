@@ -10,7 +10,7 @@ from check_p7_live_field_loop import check_run
 from oeal.transforms import clarke
 
 
-def takeover_metrics(case, summary, control, switch):
+def pwm_delay_voltage_error(case, summary, control, switch):
     bus = case["dc_bus_v"]
     sample = case["sample_period_s"]
     if summary["controller_backend"] != "c-f32" or summary["feedforward"] != "commissioned":
@@ -25,6 +25,12 @@ def takeover_metrics(case, summary, control, switch):
         expected = np.asarray(clarke(*(bus * duty))[:2])
         max_dwell_voltage_error = max(max_dwell_voltage_error,
                                       float(np.max(np.abs(average - expected))))
+    return max_dwell_voltage_error
+
+
+def takeover_metrics(case, summary, control, switch):
+    max_dwell_voltage_error = pwm_delay_voltage_error(case, summary, control, switch)
+    sample = case["sample_period_s"]
     reverse_tick, reverse_a = case["iq_schedule"][-1]
     reverse_error = np.abs(control["iq_end_a"][reverse_tick:] - reverse_a)
     sustained_error = np.maximum.accumulate(reverse_error[::-1])[::-1]
@@ -46,6 +52,7 @@ def main():
     parser.add_argument("cold", type=Path)
     parser.add_argument("preload", type=Path)
     parser.add_argument("preload_half", type=Path)
+    parser.add_argument("--slotted", type=Path)
     args = parser.parse_args()
     runs = [check_run(directory) for directory in (args.cold, args.preload, args.preload_half)]
     cases = [run[0] for run in runs]
@@ -70,10 +77,20 @@ def main():
         "half_step_current_agrees": delta_iq <= .03,
         "half_step_torque_agrees": delta_torque <= .001,
     }
+    slotted = None
+    if args.slotted is not None:
+        case, summary, control, switch = check_run(args.slotted)
+        error = pwm_delay_voltage_error(case, summary, control, switch)
+        slotted = {"max_pwm_delay_replay_error_v": error, "final_iq_a": summary["final_iq_a"],
+                   "final_torque_nm": summary["final_torque_nm"]}
+        checks["slotted_pwm_and_circuit_replay"] = (
+            error <= .004 and summary["pole_pairs"] == 4
+            and summary["pyleecan_femm_cross_check"] is not None
+        )
     passed = all(checks.values())
     print(json.dumps({"passed": passed, "checks": checks, "cold": cold,
                       "preload": preload, "preload_half": half,
-                      "peak_reduction_fraction": 1 - ratio,
+                      "slotted": slotted, "peak_reduction_fraction": 1 - ratio,
                       "half_step_max_sample_iq_difference_a": delta_iq,
                       "half_step_final_torque_difference_nm": delta_torque},
                      indent=2, allow_nan=False))

@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import platform
 import subprocess
 import time
@@ -13,12 +14,18 @@ from itertools import groupby
 from pathlib import Path
 
 import numpy as np
-from motulator.common.model import CarrierComparison
+from p4_native_pi import PI_F32_ABS, PI_F32_HEADER, PI_F32_REL, PI_F32_SOURCE, NativePI32, f32
 from p7_live_coupling import MotorState, advance
 from p7_live_thermal import StatorThermalFE
 from p7_live_xfemm import LiveXFEMM
+from p7_takeover_pwm import TakeoverPWM
 
-from oeal.current_control import CurrentPIParameters, CurrentPIState, current_control_step
+from oeal.current_control import (
+    CurrentPIOutput,
+    CurrentPIParameters,
+    CurrentPIState,
+    current_control_step,
+)
 from oeal.foc import average_svpwm
 from oeal.transforms import clarke, inverse_clarke, inverse_park, park
 
@@ -77,6 +84,36 @@ def switch_no_voltage_replay(state, replay, zero_voltage, voltage, dt, duration_
     }
 
 
+def python_pi(parameters, state, inputs):
+    rd, rq, id_a, iq_a, ts, fd, fq = inputs
+    return current_control_step(
+        parameters, state, reference_d_a=rd, reference_q_a=rq, measured_d_a=id_a,
+        measured_q_a=iq_a, period_s=ts, feedforward_d_v=fd, feedforward_q_v=fq,
+    )
+
+
+def native_pi(native, parameters, state, inputs):
+    parameters, previous, inputs = (
+        f32(asdict(parameters).values()), f32(asdict(state).values()), f32(inputs))
+    status, result = native.step(parameters, previous, inputs)
+    if status:
+        raise RuntimeError(f"native PI rejected a controller sample (status {status})")
+    reference = python_pi(CurrentPIParameters(*parameters), CurrentPIState(*previous), inputs)
+    expected = (reference.vd_v, reference.vq_v, reference.reference_d_a, reference.reference_q_a,
+                reference.voltage_limited, reference.current_reference_limited,
+                reference.next_state.integral_d_v, reference.next_state.integral_q_v)
+    if not all(
+        value == target if index in (4, 5) else math.isclose(
+            value, target, abs_tol=PI_F32_ABS, rel_tol=PI_F32_REL)
+        for index, (value, target) in enumerate(zip(result, expected, strict=True))
+    ):
+        raise RuntimeError("native PI differs from its same-input Python reference")
+    error = max(abs(value - target) for value, target in zip(result, expected, strict=True))
+    vd, vq, rd, rq, limited_v, limited_i, zd, zq = result
+    return CurrentPIOutput(vd, vq, rd, rq, bool(limited_v), bool(limited_i),
+                           CurrentPIState(zd, zq)), error
+
+
 def simulate(args, case, directory):
     started = time.monotonic()
     ts = case["sample_period_s"]
@@ -95,6 +132,20 @@ def simulate(args, case, directory):
     delay = case["duty_delay_samples"]
     if type(delay) is not int or delay < 0:
         raise ValueError("delay must be a nonnegative number of control samples")
+    commissioned = case.get("commissioned_flux")
+    if commissioned is not None:
+        coefficients = [commissioned[key] for key in ("pm_wb", "ld_h", "lq_h")]
+        if not np.isfinite(coefficients).all() or min(coefficients) <= 0:
+            raise ValueError("commissioned flux and incremental inductances must be positive")
+    if args.startup == "back-emf" and (delay != 1 or commissioned is None):
+        raise ValueError("back-EMF startup requires one PWM sample of delay and commissioned flux")
+    native = None
+    if args.controller == "c-f32":
+        library = directory / "liboeal_pi_f32.so"
+        native = NativePI32(library)
+        write_json(directory / "controller-build.json", {
+            **native.build, "library_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
+        })
     field = LiveXFEMM(args.xfemm, directory / "solver", case["field_mesh_mm"])
 
     def sample(current_ab, theta):
@@ -118,7 +169,12 @@ def simulate(args, case, directory):
                              bw * initial_resistance, bus / np.sqrt(3),
                              case["reference_current_limit_a"], bw)
     controller = CurrentPIState()
-    carrier = CarrierComparison(delay=2 * delay, single_update=True, t_d=0)
+    preload = None
+    if args.startup == "back-emf":
+        initial_vq = state.speed_rad_s * commissioned["pm_wb"]
+        _, _, preload = average_svpwm(*inverse_park(0., initial_vq, state.theta_rad), bus)
+    carrier = TakeoverPWM(delay, preload)
+    max_pi_error = 0.
     reference_schedule = dict(case["iq_schedule"])
     load_schedule = dict(case["load_schedule"])
     reference = load = 0.
@@ -144,12 +200,19 @@ def simulate(args, case, directory):
         reference = reference_schedule.get(tick, reference)
         load = load_schedule.get(tick, load)
         measured_d, measured_q_start = park(*state.current_ab_a, state.theta_rad)
-        flux_d, flux_q = park(*state.flux_ab_wb, state.theta_rad)
-        output = current_control_step(
-            pi, controller, reference_d_a=0., reference_q_a=reference,
-            measured_d_a=measured_d, measured_q_a=measured_q_start, period_s=ts,
-            feedforward_d_v=-state.speed_rad_s * flux_q, feedforward_q_v=state.speed_rad_s * flux_d,
-        )
+        if commissioned is None:
+            flux_d, flux_q = park(*state.flux_ab_wb, state.theta_rad)
+        else:
+            flux_d = commissioned["pm_wb"] + commissioned["ld_h"] * measured_d
+            flux_q = commissioned["lq_h"] * measured_q_start
+        fd, fq = -state.speed_rad_s * flux_q, state.speed_rad_s * flux_d
+        inputs = (0., reference, measured_d, measured_q_start, ts, fd, fq)
+        error = 0.
+        if native is None:
+            output = python_pi(pi, controller, inputs)
+        else:
+            output, error = native_pi(native, pi, controller, inputs)
+        max_pi_error = max(max_pi_error, error)
         controller = output.next_state
         _, _, duties = average_svpwm(
             *inverse_park(output.vd_v, output.vq_v, state.theta_rad), bus)
@@ -205,7 +268,9 @@ def simulate(args, case, directory):
             "tick": tick, "start_s": tick * ts, "end_s": now, "iq_reference_a": reference,
             "id_start_a": measured_d, "iq_start_a": measured_q_start, "iq_end_a": measured_q[-1],
             "iq_peak_to_peak_a": ripple, "vd_command_v": output.vd_v,
-            "vq_command_v": output.vq_v, "duty_a": duties[0], "duty_b": duties[1],
+            "vq_command_v": output.vq_v, "feedforward_d_v": fd, "feedforward_q_v": fq,
+            "integral_d_v": controller.integral_d_v, "integral_q_v": controller.integral_q_v,
+            "same_input_pi_error": error, "duty_a": duties[0], "duty_b": duties[1],
             "duty_c": duties[2], "voltage_limited": int(output.voltage_limited),
             "resistance_ohm": resistance,
         })
@@ -255,6 +320,9 @@ def simulate(args, case, directory):
     checks = {name: bool(value) for name, value in checks.items()}
     summary = {
         "case": case["case"], "passed": all(checks.values()), "checks": checks,
+        "controller_backend": args.controller, "startup": args.startup,
+        "feedforward": "field" if commissioned is None else "commissioned",
+        "initial_pwm_duties": preload, "max_same_input_pi_error": max_pi_error,
         "duration_s": now, "control_ticks": ticks, "gate_dwells": dwell_count,
         "active_gate_dwells": active_dwells, "field_substeps_per_dwell": args.field_substeps,
         "coupled_field_steps": field_steps, "xfemm_solves_nominal": field.attempts,
@@ -286,6 +354,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="new audit directory")
     parser.add_argument("--protocol", type=Path,
                         default=Path(__file__).with_name("p7-live-field-loop.json"))
+    parser.add_argument("--controller", choices=("python", "c-f32"), default="python")
+    parser.add_argument("--startup", choices=("zero", "back-emf"), default="zero")
     parser.add_argument("--field-substeps", type=int, choices=(1, 2, 4), default=1)
     args = parser.parse_args()
     case = json.loads(args.protocol.read_text(encoding="utf-8"))
@@ -293,12 +363,14 @@ def main():
     write_json(args.output / "input.json", case)
     sources = [Path(__file__).with_name(name) for name in (
         "p7_live_field_loop.py", "p7_live_coupling.py", "p7_live_xfemm.py", "p7_live_thermal.py",
-        "p7_slotless_model.py", "p7_femm_reference.py",
+        "p7_slotless_model.py", "p7_femm_reference.py", "p7_takeover_pwm.py", "p4_native_pi.py",
     )]
     repo = Path(__file__).resolve().parents[1]
     sources += [repo / "src/oeal" / name for name in (
         "current_control.py", "foc.py", "transforms.py",
     )]
+    if args.controller == "c-f32":
+        sources += [PI_F32_SOURCE, PI_F32_HEADER]
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
                          capture_output=True, text=True, check=False)
     dependencies = ("numpy", "scipy", "motulator", "scikit-fem")
@@ -311,6 +383,7 @@ def main():
         "python": platform.python_version(), "platform": platform.platform(),
         "dependencies": {name: version(name) for name in dependencies},
         "field_substeps": args.field_substeps,
+        "controller": args.controller, "startup": args.startup,
         "command_arguments": {
             "xfemm": str(args.xfemm.resolve()), "protocol": str(args.protocol.resolve()),
             "output": str(args.output.resolve()),

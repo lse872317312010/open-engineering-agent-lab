@@ -1,6 +1,5 @@
 """Binary32 PI host SIL with an error budget fixed before execution."""
 
-import ctypes
 import hashlib
 import json
 import math
@@ -8,52 +7,31 @@ import os
 import subprocess
 from pathlib import Path
 
+from p4_native_pi import PI_F32_ABS as ABSOLUTE
+from p4_native_pi import PI_F32_FLAGS as FLAGS
+from p4_native_pi import PI_F32_REL as RELATIVE
+from p4_native_pi import PI_F32_SOURCE as SOURCE
+from p4_native_pi import NativePI32, f32
 from validate_p4 import python_step
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/p4-f32"
-ABSOLUTE = 2e-4
-RELATIVE = 2e-5
-FLAGS = [
-    "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
-    "-Wdouble-promotion", "-Wconversion", "-ffp-contract=off",
-]
-
-
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def f32(values):
-    return [ctypes.c_float(value).value for value in values]
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    source = ROOT / "firmware/oeal_current_pi_f32.c"
+    source = SOURCE
     library_path = OUT / "liboeal_pi_f32.so"
-    command = ["gcc", *FLAGS, "-shared", "-fPIC", str(source), "-lm", "-o", str(library_path)]
-    subprocess.run(command, check=True)
+    native = NativePI32(library_path)
+    command = native.build["command"]
+    step = native.step
     static = subprocess.run(
         ["gcc", *FLAGS, "-fanalyzer", "-fsyntax-only", str(source)],
         capture_output=True, text=True, check=True,
     )
     (OUT / "static-check.txt").write_text(static.stdout + static.stderr)
-    library = ctypes.CDLL(str(library_path))
-    pointer = ctypes.POINTER(ctypes.c_float)
-    library.oeal_pi_step_f32.argtypes = [pointer] * 4
-    library.oeal_pi_step_f32.restype = ctypes.c_int
-
-    def step(p, state, inputs):
-        pa = (ctypes.c_float * 7)(*p)
-        st = (ctypes.c_float * 2)(*state)
-        inp = (ctypes.c_float * 7)(*inputs)
-        out = (ctypes.c_float * 8)(*([999.0] * 8))
-        before = (bytes(pa), bytes(st), bytes(inp))
-        status = library.oeal_pi_step_f32(pa, st, inp, out)
-        if before != (bytes(pa), bytes(st), bytes(inp)):
-            raise AssertionError("C modified read-only input/state buffers")
-        return status, list(out)
 
     failures, errors = [], []
     worst = {"max_abs_error": 0.0}
@@ -146,7 +124,7 @@ def main():
         status, out = step(parameters, state, inputs)
         if status != 1 or any(out):
             failures.append({"name": name, "reason": "error contract mismatch"})
-    null_output = library.oeal_pi_step_f32(None, None, None, None)
+    null_output = native.kernel(None, None, None, None)
     if null_output != 1:
         failures.append({"name": "null-output", "reason": "null not rejected"})
 

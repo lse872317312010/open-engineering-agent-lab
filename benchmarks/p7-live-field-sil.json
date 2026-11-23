@@ -1,0 +1,56 @@
+{
+  "case": "open-slotless-pmsm-f32-sil-moving-takeover",
+  "xfemm_source_commit": "1dba5a3133ad1619d6c767edd7f6aa52a6d7a085",
+  "field_mesh_mm": 1.0,
+  "refined_field_mesh_mm": 0.5,
+  "dc_bus_v": 12.0,
+  "sample_period_s": 5e-05,
+  "control_ticks": 32,
+  "thermal_ticks": 4,
+  "initial_theta_mechanical_rad": 0.2,
+  "initial_speed_rad_s": 12.0,
+  "initial_stator_temp_c": 65.0,
+  "ambient_c": 25.0,
+  "rotor_inertia_kg_m2": 0.002,
+  "viscous_damping_nm_per_rad_s": 1e-05,
+  "controller_bandwidth_rad_s": 4000.0,
+  "reference_current_limit_a": 1.0,
+  "duty_delay_samples": 1,
+  "iq_schedule": [
+    [
+      0,
+      0.0
+    ],
+    [
+      2,
+      0.45
+    ],
+    [
+      10,
+      -0.35
+    ]
+  ],
+  "load_schedule": [
+    [
+      0,
+      0.0
+    ],
+    [
+      8,
+      0.003
+    ]
+  ],
+  "flux_residual_tolerance_wb": 2e-10,
+  "speed_residual_tolerance_rad_s": 3e-07,
+  "voltage_replay_min_current_difference_a": 0.0001,
+  "voltage_replay_min_flux_difference_wb": 1e-08,
+  "reversal_min_sampled_iq_a": 0.1,
+  "reversal_min_torque_nm": 0.003,
+  "final_mesh_flux_relative_tolerance": 0.002,
+  "final_mesh_torque_absolute_tolerance_nm": 0.00098,
+  "commissioned_flux": {
+    "pm_wb": 0.02602778,
+    "ld_h": 3.13056e-05,
+    "lq_h": 3.13056e-05
+  }
+}

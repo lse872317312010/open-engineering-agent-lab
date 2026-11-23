@@ -6,13 +6,21 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 from p7_export_parameter_curves import columns, initial_field, load_csv
+from p7_live_coupling import MotorState
+from p7_live_field_loop import flux_tangent
+from p7_live_xfemm import LiveXFEMM
 from p7_reversal_tuning import LIMITS, fixed_protocol, measures
+from p7_takeover_sensitivity import run_window
+
+from oeal.transforms import inverse_clarke
 
 BANDWIDTH = 6000
 TEMPERATURES_C = (25, 95)
 BIAS_PC = (-3, 3)
 SETTLING_LIMIT_S = .00035
+HOT_RECHECK = "95c-plus3-ki-recheck"
 
 
 def cases():
@@ -40,6 +48,13 @@ def trial_input(reference, tuning_resistance, temperature, bias):
     return case
 
 
+def hot_recheck_input(reference, tuning_r):
+    case = trial_input(reference, tuning_r, 95, 3)
+    del case["controller_tuning_resistance_ohm"]
+    case["case"] = "p7-hot-ki-resistance-recheck"
+    return case
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                     encoding="utf-8")
@@ -51,6 +66,75 @@ def prepare(root, reference, tuning_resistance):
     for name, temperature, bias in cases():
         write_json(folder / f"{name}.json",
                    trial_input(reference, tuning_resistance, temperature, bias))
+
+
+def refine_start(root, reference, tuning_r, executable):
+    """Halve each first-period field step in the cold, negative-bias corner."""
+    output = root / "cold-start-refined"
+    case = trial_input(reference, tuning_r, 25, -3)
+    field = LiveXFEMM(executable, output / "solver", case["field_mesh_mm"])
+    theta = case["initial_theta_mechanical_rad"]
+
+    def sample(current, angle):
+        return field.solve(inverse_clarke(*current), angle)
+
+    seed = MotorState(np.zeros(2), theta, case["initial_speed_rad_s"],
+                      sample(np.zeros(2), theta))
+    tangent = flux_tangent(sample, seed)
+    result = run_window(seed, sample, tangent, case, 1., 2, output / "startup.csv",
+                        cycles=case["pwm_cycles_per_sample"])
+    write_json(output / "summary.json",
+               {"case_id": "25c-minus3", "input": case, "substeps": 2,
+                "field_solves": field.attempts, **result})
+
+
+def compare_refinement(root, cold, expected_input):
+    path = root / "cold-start-refined" / "summary.json"
+    if not path.exists():
+        return None
+    fine = json.loads(path.read_text(encoding="utf-8"))
+    trace = load_csv(path.with_name("startup.csv"))
+    peak = float(max(abs(trace["iq_a"])))
+    end = float(trace["iq_a"][-1])
+    if (fine["case_id"] != cold["case_id"] or fine["substeps"] != 2
+            or fine["input"] != expected_input
+            or abs(trace["time_s"][-1] - 50e-6) > 1e-14
+            or peak != fine["peak_a"] or end != fine["end_a"]):
+        raise ValueError("the half-step startup evidence could not be replayed")
+    coarse_pass = cold["checks"]["first_dwell_peak"] and cold["checks"]["first_sample"]
+    fine_pass = peak <= LIMITS["first_peak_a"] and abs(end) <= LIMITS["first_sample_abs_a"]
+    return {"case_id": cold["case_id"], "field_solves": fine["field_solves"],
+            "peak_a": peak, "first_sample_a": end, "passed": fine_pass,
+            "same_verdict": fine_pass == coarse_pass,
+            "peak_delta_a": abs(peak - cold["first_period_peak_iq_a"]),
+            "sample_delta_a": abs(end - cold["first_sample_iq_a"])}
+
+
+def apply_settling_gate(result):
+    settling = result["reversal_settling_s"]
+    result["checks"]["settling_time_limit"] = (
+        settling is not None and settling <= SETTLING_LIMIT_S + 1e-12)
+    return all(result["checks"].values())
+
+
+def verify_hot_recheck(root, reference, tuning_r, coefficients):
+    folder = root / HOT_RECHECK
+    path = folder / "summary.json"
+    if not path.exists():
+        return None
+    measured = measures(folder, hot_recheck_input(reference, tuning_r))
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    r_hot = summary["initial_resistance_ohm"]
+    expected_r = .3 * (1 + .00393 * (95 - 25))
+    expected = dict(coefficients, ki_d_v_per_as=BANDWIDTH * r_hot,
+                    ki_q_v_per_as=BANDWIDTH * r_hot)
+    if (abs(r_hot - expected_r) > 1e-12 or summary["controller_tuning_resistance_ohm"] != r_hot
+            or summary["controller"] != expected):
+        raise ValueError("the hot recheck altered a controller parameter other than Ki")
+    measured.update(case_id=HOT_RECHECK, temperature_c=95, emf_bias_pct=3,
+                    initial_resistance_ohm=r_hot, pi=summary["controller"],
+                    passed=apply_settling_gate(measured))
+    return measured
 
 
 def verify(root, reference, baseline, nominal_summary):
@@ -69,11 +153,8 @@ def verify(root, reference, baseline, nominal_summary):
         if (reported["controller_tuning_resistance_ohm"] != tuning_r
                 or reported["controller"] != coefficients):
             raise ValueError(f"controller gains changed in {name}")
-        settling = result["reversal_settling_s"]
-        result["checks"]["settling_time_limit"] = (
-            settling is not None and settling <= SETTLING_LIMIT_S + 1e-12)
         result.update(case_id=name, temperature_c=temperature, emf_bias_pct=bias,
-                      initial_resistance_ohm=study_r, passed=all(result["checks"].values()))
+                      initial_resistance_ohm=study_r, passed=apply_settling_gate(result))
         rows.append(result)
     return {
         "limits": dict(LIMITS, settling_limit_s=SETTLING_LIMIT_S),
@@ -81,6 +162,9 @@ def verify(root, reference, baseline, nominal_summary):
         "nominal": dict(baseline, temperature_c=reference["initial_stator_temp_c"],
                         initial_resistance_ohm=tuning_r, emf_bias_pct=0, case_id="nominal"),
         "all_gains_identical": True, "rows": rows,
+        "hot_recheck": verify_hot_recheck(root, reference, tuning_r, coefficients),
+        "startup_refinement": compare_refinement(
+            root, rows[0], trial_input(reference, tuning_r, 25, -3)),
     }
 
 
@@ -90,7 +174,10 @@ def export_web(root, nominal, reference, result, dest):
         "switching": ("start_s", "end_s", "iq_a", "i_a_a", "i_b_a", "i_c_a", "torque_nm"),
     }
     runs = {}
-    for name, folder in [("nominal", nominal), *((row[0], root / row[0]) for row in cases())]:
+    source = [("nominal", nominal), *((row[0], root / row[0]) for row in cases())]
+    if result["hot_recheck"] is not None:
+        source.append((HOT_RECHECK, root / HOT_RECHECK))
+    for name, folder in source:
         trace = {"initial_torque_nm": initial_field(folder)["torque_nm"]}
         for kind, keys in signals.items():
             available = columns(load_csv(folder / f"{kind}.csv"))
@@ -104,14 +191,24 @@ def export_web(root, nominal, reference, result, dest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "evaluate"))
+    parser.add_argument("action", choices=("prepare", "evaluate", "refine-start", "prepare-hot"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--nominal", type=Path, required=True)
     parser.add_argument("--web-output", type=Path)
+    parser.add_argument("--xfemm", type=Path)
     args = parser.parse_args()
     reference, baseline, summary = nominal_reference(args.nominal)
     if args.action == "prepare":
         prepare(args.root, reference, summary["initial_resistance_ohm"])
+    elif args.action == "prepare-hot":
+        folder = args.root / "inputs"
+        folder.mkdir(parents=True, exist_ok=True)
+        write_json(folder / f"{HOT_RECHECK}.json",
+                   hot_recheck_input(reference, summary["initial_resistance_ohm"]))
+    elif args.action == "refine-start":
+        if not args.xfemm:
+            parser.error("refine-start requires --xfemm")
+        refine_start(args.root, reference, summary["initial_resistance_ohm"], args.xfemm)
     else:
         result = verify(args.root, reference, baseline, summary)
         write_json(args.root / "robustness-comparison.json", result)

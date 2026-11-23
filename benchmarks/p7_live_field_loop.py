@@ -193,7 +193,8 @@ def simulate(args, case, directory):
     if args.startup == "back-emf":
         initial_vq = pairs * state.speed_rad_s * commissioned["pm_wb"]
         _, _, preload = average_svpwm(*inverse_park(0., initial_vq, angle0), bus)
-    carrier = TakeoverPWM(delay, preload)
+    carrier_cycles = case.get("pwm_cycles_per_sample", 1)
+    carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles)
     max_pi_error = 0.
     reference_schedule = dict(case["iq_schedule"])
     load_schedule = dict(case["load_schedule"])
@@ -353,6 +354,7 @@ def simulate(args, case, directory):
         "pyleecan_femm_cross_check": reference_comparison, "pole_pairs": pairs,
         "native_integral_scale": SLOTTED_DEPTH_M if slotted else 1.,
         "duration_s": now, "control_ticks": ticks, "gate_dwells": dwell_count,
+        "pwm_carrier_hz": carrier_cycles / ts,
         "active_gate_dwells": active_dwells, "field_substeps_per_dwell": args.field_substeps,
         "coupled_field_steps": field_steps, "xfemm_solves_nominal": field.attempts,
         "xfemm_solves_refined": refined_driver.attempts, "thermal_steps": ticks // thermal_ticks,

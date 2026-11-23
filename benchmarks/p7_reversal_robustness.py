@@ -20,13 +20,16 @@ BANDWIDTH = 6000
 TEMPERATURES_C = (25, 95)
 BIAS_PC = (-3, 3)
 SETTLING_LIMIT_S = .00035
-HOT_RECHECK = "95c-plus3-ki-recheck"
+HOT_TEMPERATURE_C = 95
+
+
+def case_id(temperature, bias):
+    return f"{temperature}c-{'minus' if bias < 0 else 'plus'}{abs(bias)}"
 
 
 def cases():
     for temperature, bias in itertools.product(TEMPERATURES_C, BIAS_PC):
-        name = f"{temperature}c-{'minus' if bias < 0 else 'plus'}{abs(bias)}"
-        yield name, temperature, bias
+        yield case_id(temperature, bias), temperature, bias
 
 
 def measure_trial(folder, protocol):
@@ -60,8 +63,8 @@ def trial_input(reference, tuning_resistance, temperature, bias):
     return case
 
 
-def hot_recheck_input(reference, tuning_r):
-    case = trial_input(reference, tuning_r, 95, 3)
+def hot_recheck_input(reference, tuning_r, bias):
+    case = trial_input(reference, tuning_r, HOT_TEMPERATURE_C, bias)
     del case["controller_tuning_resistance_ohm"]
     case["case"] = "p7-hot-ki-resistance-recheck"
     return case
@@ -129,12 +132,14 @@ def apply_settling_gate(result):
     return all(result["checks"].values())
 
 
-def verify_hot_recheck(root, reference, tuning_r, coefficients):
-    folder = root / HOT_RECHECK
+def verify_hot_recheck(root, reference, tuning_r, coefficients, bias):
+    fixed_id = case_id(HOT_TEMPERATURE_C, bias)
+    name = f"{fixed_id}-ki-recheck"
+    folder = root / name
     path = folder / "summary.json"
     if not path.exists():
         return None
-    measured = measure_trial(folder, hot_recheck_input(reference, tuning_r))
+    measured = measure_trial(folder, hot_recheck_input(reference, tuning_r, bias))
     summary = json.loads(path.read_text(encoding="utf-8"))
     r_hot = summary["initial_resistance_ohm"]
     expected_r = .3 * (1 + .00393 * (95 - 25))
@@ -143,7 +148,8 @@ def verify_hot_recheck(root, reference, tuning_r, coefficients):
     if (abs(r_hot - expected_r) > 1e-12 or summary["controller_tuning_resistance_ohm"] != r_hot
             or summary["controller"] != expected):
         raise ValueError("the hot recheck altered a controller parameter other than Ki")
-    measured.update(case_id=HOT_RECHECK, temperature_c=95, emf_bias_pct=3,
+    measured.update(case_id=name, fixed_case_id=fixed_id, temperature_c=HOT_TEMPERATURE_C,
+                    emf_bias_pct=bias,
                     initial_resistance_ohm=r_hot, pi=summary["controller"],
                     passed=apply_settling_gate(measured))
     return measured
@@ -168,13 +174,15 @@ def verify(root, reference, baseline, nominal_summary):
         result.update(case_id=name, temperature_c=temperature, emf_bias_pct=bias,
                       initial_resistance_ohm=study_r, passed=apply_settling_gate(result))
         rows.append(result)
+    hot_rechecks = [verify_hot_recheck(root, reference, tuning_r, coefficients, bias)
+                    for bias in BIAS_PC]
     return {
         "limits": dict(LIMITS, settling_limit_s=SETTLING_LIMIT_S),
         "pi": coefficients, "tuning_resistance_ohm": tuning_r,
         "nominal": dict(baseline, temperature_c=reference["initial_stator_temp_c"],
                         initial_resistance_ohm=tuning_r, emf_bias_pct=0, case_id="nominal"),
         "all_gains_identical": True, "rows": rows,
-        "hot_recheck": verify_hot_recheck(root, reference, tuning_r, coefficients),
+        "hot_rechecks": [row for row in hot_rechecks if row is not None],
         "startup_refinement": compare_refinement(
             root, rows[0], trial_input(reference, tuning_r, 25, -3)),
     }
@@ -189,8 +197,7 @@ def export_web(root, nominal, reference, result, dest):
     }
     runs = {}
     source = [("nominal", nominal), *((row[0], root / row[0]) for row in cases())]
-    if result["hot_recheck"] is not None:
-        source.append((HOT_RECHECK, root / HOT_RECHECK))
+    source.extend((row["case_id"], root / row["case_id"]) for row in result["hot_rechecks"])
     for name, folder in source:
         trace = {"initial_torque_nm": initial_field(folder)["torque_nm"]}
         for kind, keys in signals.items():
@@ -217,8 +224,10 @@ def main():
     elif args.action == "prepare-hot":
         folder = args.root / "inputs"
         folder.mkdir(parents=True, exist_ok=True)
-        write_json(folder / f"{HOT_RECHECK}.json",
-                   hot_recheck_input(reference, summary["initial_resistance_ohm"]))
+        for bias in BIAS_PC:
+            name = f"{case_id(HOT_TEMPERATURE_C, bias)}-ki-recheck"
+            write_json(folder / f"{name}.json",
+                       hot_recheck_input(reference, summary["initial_resistance_ohm"], bias))
     elif args.action == "refine-start":
         if not args.xfemm:
             parser.error("refine-start requires --xfemm")

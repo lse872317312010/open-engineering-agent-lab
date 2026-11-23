@@ -34,11 +34,10 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def verify_inputs(fit_dir, train_path, validation_path, holdout_path):
-    """Verify fit inputs and exact or q-reflected separation across all three sets."""
-    paths = (train_path, validation_path, holdout_path)
-    if len({path.resolve() for path in paths}) != len(paths):
-        raise ValueError("training, validation and holdout must be different files")
+def verify_fit_inputs(fit_dir, train_path, validation_path):
+    """Verify the original splits, their manifests and the fitted model files."""
+    if train_path.resolve() == validation_path.resolve():
+        raise ValueError("training and validation must be different files")
     fit = json.loads((fit_dir / "summary.json").read_text(encoding="utf-8"))
     for label, path in (("train", train_path), ("validation", validation_path)):
         if digest(path) != fit["input_sha256"][label]:
@@ -47,17 +46,28 @@ def verify_inputs(fit_dir, train_path, validation_path, holdout_path):
     for name, path in model_paths.items():
         if digest(path) != fit["model_sha256"][name]:
             raise ValueError(f"{name} model does not match fit summary")
-    train_manifest, validation_manifest, holdout_manifest = (
-        load_source_manifest(path) for path in paths
-    )
+    train_manifest, validation_manifest = map(load_source_manifest, (train_path, validation_path))
     pole_pairs = fit["nominal"]["pole_pairs"]
     check_source_compatibility(train_manifest, validation_manifest, pole_pairs)
-    check_source_compatibility(train_manifest, holdout_manifest, pole_pairs)
     if fit.get("source_manifests") != {"train": train_manifest, "validation": validation_manifest}:
         raise ValueError("fit source manifests do not match the input files")
-    train, validation, holdout = (load_points(path) for path in paths)
-    for left, right in ((train, validation), (train, holdout), (validation, holdout)):
-        check_exact_separation(left, right)
+    train, validation = map(load_points, (train_path, validation_path))
+    check_exact_separation(train, validation)
+    return fit, model_paths, train, validation
+
+
+def verify_inputs(fit_dir, train_path, validation_path, holdout_path):
+    """Verify fit inputs and exact or q-reflected separation across all three sets."""
+    paths = (train_path, validation_path, holdout_path)
+    if len({path.resolve() for path in paths}) != len(paths):
+        raise ValueError("training, validation and holdout must be different files")
+    fit, model_paths, train, validation = verify_fit_inputs(fit_dir, train_path, validation_path)
+    holdout_manifest = load_source_manifest(holdout_path)
+    check_source_compatibility(fit["source_manifests"]["train"], holdout_manifest,
+                               fit["nominal"]["pole_pairs"])
+    holdout = load_points(holdout_path)
+    check_exact_separation(train, holdout)
+    check_exact_separation(validation, holdout)
     return fit, model_paths, train, holdout, holdout_manifest
 
 

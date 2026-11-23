@@ -91,7 +91,13 @@ def static_curves(directory):
     expected = periodic_back_emf(flux[:-1], summary["emf_speed_rpm"] * np.pi / 30)
     if not np.allclose(emf, np.vstack((expected, expected[0])), atol=1e-12, rtol=0):
         raise ValueError("open-circuit EMF does not reproduce from the angular flux sampling")
-    return {"summary": summary, "angle": columns(angle), "grid": columns(grid)}
+    values = columns(grid)
+    shape = id_grid.shape
+    # Preserve diagonal measurements and derive the other two Jacobian entries from the same grid.
+    for name, label, axis in (("ldq_diff_h", "flux_d_wb", 1), ("lqd_diff_h", "flux_q_wb", 0)):
+        derivative = np.gradient(grid[label].reshape(shape), currents, axis=axis, edge_order=2)
+        values[name] = derivative.ravel().tolist()
+    return {"summary": summary, "angle": columns(angle), "grid": values}
 
 
 def main():

@@ -34,7 +34,8 @@ def quantities(sample, theta_e):
 def measure(field, bundle, output):
     zero = field.solve([0., 0., 0.], 0.)
     cross = cross_check(bundle, zero)
-    angle_offset = math.atan2(*clarke(*zero.flux_abc_wb)[1::-1])
+    alpha, beta, _ = clarke(*zero.flux_abc_wb)
+    angle_offset = math.atan2(beta, alpha)
     field.save_field(output / "field-open")
     angles = [zero]
     for theta in ANGLES_RAD[1:]:
@@ -105,8 +106,9 @@ def main():
     args.output.mkdir(parents=True)
     solver = SlottedXFEMM(args.xfemm, args.output / "solver", args.bundle, GRID)
     result = measure(solver, args.bundle, args.output)
-    result["oeal_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"],
-                                                    cwd=Path(__file__).parent, text=True).strip()
+    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).parent,
+                         capture_output=True, text=True, check=False)
+    result["oeal_commit"] = git.stdout.strip() or None
     result["xfemm_binary_sha256"] = hashlib.sha256(args.xfemm.read_bytes()).hexdigest()
     write_json(args.output / "summary.json", result)
     return 0 if result["passed"] else 1

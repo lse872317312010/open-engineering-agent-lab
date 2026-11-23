@@ -1,6 +1,7 @@
 """Check the PWM delay and optional initial duty against the voltage integral."""
 
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,8 @@ import pytest
 from oeal.transforms import clarke
 
 pytest.importorskip("motulator")
+if version("motulator") != "0.25.0":
+    pytest.skip("the live field loop uses the motulator 0.25.0 PWM API", allow_module_level=True)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 from p7_takeover_pwm import TakeoverPWM  # noqa: E402
 

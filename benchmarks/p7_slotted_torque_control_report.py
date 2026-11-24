@@ -188,10 +188,14 @@ def replay_experiment(args):
             raise ValueError(f"{name} used a different C controller or electrical calibration")
         control, field, thermal = run["control"], run["switching"], run["thermal"]
         receipts = reference_records(root) if mapped else []
+        reverse_tick = expected["iq_schedule"][-1][0]
+        negative_delay = run["metrics"]["time_to_negative_q_s"]
         score.update(
             name=name, substeps=steps, final_reference_a=control["iq_reference_a"][-1],
             max_reference_a=max(abs(value) for value in control["iq_reference_a"]),
-            first_reverse_reference_a=control["iq_reference_a"][expected["iq_schedule"][-1][0]],
+            first_reverse_reference_a=control["iq_reference_a"][reverse_tick],
+            first_negative_sample_s=(control["start_s"][reverse_tick] + negative_delay
+                                     if negative_delay is not None else None),
             voltage_limited_samples=int(sum(control["voltage_limited"])),
             lookup_samples=len(receipts),
             lookup_limited_samples=sum(row["status"].endswith("limit") for row in receipts),

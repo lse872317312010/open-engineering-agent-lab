@@ -2,6 +2,8 @@
 
 import argparse
 import json
+from bisect import bisect_right
+from itertools import pairwise
 from pathlib import Path
 from statistics import fmean
 
@@ -23,6 +25,22 @@ def timing_protocol(scan, name):
         raise ValueError("the timing trial needs three three-tick blocks after the load step")
     case["sensor_mechanical_bias_samples_deg"] = samples
     return case
+
+
+def first_voltage_split(first, second):
+    traces = first["switching"], second["switching"]
+    starts = [trace["start_s"] for trace in traces]
+    boundaries = sorted(set(starts[0] + starts[1] + [traces[0]["end_s"][-1]]))
+    for left, right in pairwise(boundaries):
+        if right - left <= 1e-12:  # Ignore round-off duplicates at shared edges.
+            continue
+        middle = (left + right) / 2
+        voltages = [tuple(trace[key][bisect_right(times, middle) - 1]
+                          for key in ("v_alpha_v", "v_beta_v"))
+                    for trace, times in zip(traces, starts, strict=True)]
+        if voltages[0] != voltages[1]:
+            return left
+    raise ValueError("the two sensor timings produced identical switched voltages")
 
 
 def experiment(args):
@@ -48,15 +66,25 @@ def experiment(args):
                 raise ValueError(f"different native controller or field calibration in {label}")
             score.pop("sensor_bias_deg")
             scores[label] = dict(score, field_substeps=steps)
-            runs[label], traces[label] = run, trace
+            switching = run["switching"]
+            traces[label] = dict(
+                trace, v_alpha_v=switching["v_alpha_v"], v_beta_v=switching["v_beta_v"],
+                phase_peak_a=[max(abs(a), abs(b), abs(c)) for a, b, c in zip(
+                    switching["i_a_a"], switching["i_b_a"], switching["i_c_a"], strict=True)],
+            )
+            runs[label] = run
     protocol = protocols["early"]
     first_bias = protocol["load_schedule"][-1][0]
-    gate = first_bias + protocol["duty_delay_samples"]
+    delay = protocol["duty_delay_samples"]
+    gate = first_bias + delay
+    applied_end = protocol["control_ticks"] - delay
     prefixes = {
         str(steps): matching_prefix(runs[f"early-{steps}"], runs[f"late-{steps}"],
                                     control_before=first_bias, gates_before=gate)
         for steps in (1, 2)
     }
+    voltage_splits = {str(steps): first_voltage_split(runs[f"early-{steps}"], runs[f"late-{steps}"])
+                      for steps in (1, 2)}
     refinements = []
     for name in PROFILES:
         regular, half = f"{name}-1", f"{name}-2"
@@ -75,9 +103,13 @@ def experiment(args):
         "protocol": protocol, "bias_profiles_deg": profile,
         "mean_underread_deg": -fmean(profile["early"]),
         "post_load_mean_underread_deg": -fmean(profile["early"][first_bias:]),
+        "post_load_mean_underread_for_applied_commands_deg": {
+            name: -fmean(values[first_bias:applied_end]) for name, values in profile.items()
+        },
         "controller_library_sha256": baseline[-1], "electrical_zero_rad": zero,
         "xfemm_sha256": scan["xfemm_sha256"], "cases": list(scores.values()),
         "shared_prefix": prefixes, "step_checks": refinements,
+        "first_distinct_voltage_s": voltage_splits,
         "early_minus_late_speed_rad_s": differences,
     }
     return result, dict(result, traces=traces)

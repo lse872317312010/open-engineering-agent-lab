@@ -81,8 +81,9 @@ def replay_reference(directory, case, control, switching):
     scheduled = latched(case["iq_schedule"], np.arange(case["control_ticks"]))
     ticks = np.flatnonzero(scheduled < 0.)
     end_points = np.r_[np.flatnonzero(np.diff(switching["tick"])), len(switching) - 1]
-    angles = np.rad2deg(np.r_[case["initial_theta_mechanical_rad"],
-                             switching["theta_rad"][end_points[:-1]]])
+    mechanical = np.r_[case["initial_theta_mechanical_rad"],
+                       switching["theta_rad"][end_points[:-1]]]
+    angles = np.rad2deg(mechanical + math.radians(case.get("sensor_mechanical_bias_deg", 0.)))
     reference = scheduled.copy()
     rows = reference_records(directory)
     for tick, row in zip(ticks, rows, strict=True):
@@ -126,14 +127,17 @@ def check_static_points(folder, points, config, zero, digest):
     return checks
 
 
-def matching_prefix(fixed, mapped):
+def matching_prefix(fixed, mapped, *, control_before=None, gates_before=None):
     case = fixed["protocol"]
     reverse_tick = case["iq_schedule"][-1][0]
-    first_new_gate = reverse_tick + case["duty_delay_samples"]
+    if control_before is None:
+        control_before = reverse_tick
+    if gates_before is None:
+        gates_before = reverse_tick + case["duty_delay_samples"]
     lengths = {
-        "control": reverse_tick,
-        "switching": sum(tick < first_new_gate for tick in fixed["switching"]["tick"]),
-        "thermal": first_new_gate // case["thermal_ticks"],
+        "control": control_before,
+        "switching": sum(tick < gates_before for tick in fixed["switching"]["tick"]),
+        "thermal": gates_before // case["thermal_ticks"],
     }
     for name, length in lengths.items():
         first, second = fixed[name], mapped[name]

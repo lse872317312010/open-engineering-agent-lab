@@ -81,10 +81,12 @@ def preload_replay(run, angle_offset):
     case = run["protocol"]
     bus = case["dc_bus_v"]
     initial_vq = POLE_PAIRS * case["initial_speed_rad_s"] * case["commissioned_flux"]["pm_wb"]
-    frame = angle_offset + POLE_PAIRS * case["initial_theta_mechanical_rad"]
+    sensed_angle = case["initial_theta_mechanical_rad"] + math.radians(
+        case.get("sensor_mechanical_bias_deg", 0.))
+    frame = angle_offset + POLE_PAIRS * sensed_angle
     _, _, duties = average_svpwm(*inverse_park(0., initial_vq, frame), bus)
     if not np.allclose(duties, run["summary"]["initial_pwm_duties"], atol=1e-15, rtol=0.):
-        raise ValueError("PWM preload is not expressed in the physical starting frame")
+        raise ValueError("PWM preload does not match the controller's starting frame")
     trace = run["switching"]
     first = np.asarray(trace["tick"]) == 0
     dt = np.asarray(trace["dwell_s"])[first]

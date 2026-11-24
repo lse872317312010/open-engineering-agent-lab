@@ -29,3 +29,39 @@
 第五组作为事先冻结的余量试验。目标额外增加 20 mN·m，约对应 0.05 A 指令，
 与原查表在 −0.03° 偏差下的局部减量同级。所有工况的验收沿用连续两拍 ±0.12 A 电流带、
 ≤1.00 A 三相峰值、窗末低于 −40 mN·m 以及加载后窗末降速。电流指令边界保持 1.00 A。
+
+## 复现
+
+依赖和模型版本沿用 [带载反向](p7-slotted-reversal.md#本地复现)。将复现包内的 `source.zip`
+解压到 `evidence/` 和 `model/` 所在目录。可从归档轨迹直接重建验收与网页数据。
+
+```bash
+set -e
+export OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$PWD/src"
+mkdir -p outputs
+python benchmarks/p7_slotted_torque_disturbance_report.py evaluate \
+  --static-scan evidence/static-scan.json --calibration evidence/calibration \
+  --nominal evidence/nominal --runs evidence/runs --bundle model --point evidence/point \
+  --web-output outputs/replay.js > outputs/report.json
+```
+
+下列命令分别冻结输入并调用原闭环。正常完成的受扰工况都生成 `summary.json`，独立验收
+会另行判定加载后是否降速和其他验收项。
+
+```bash
+solver="$(realpath ../xfemm-p7/cfemm/bin/femmcli)"
+for case in angle-bias light-load combined reserve; do
+  python benchmarks/p7_slotted_torque_disturbance_report.py prepare \
+    --static-scan evidence/static-scan.json --case "$case" --output "outputs/$case.json"
+  result="outputs/$case"
+  if ! python benchmarks/p7_live_field_loop.py --xfemm "$solver" --slotted-bundle model \
+    --protocol "outputs/$case.json" --output "$result" --controller c-f32 --startup back-emf; then
+    test -s "$result/summary.json" && test ! -e "$result/failure.json" || exit 1
+  fi
+done
+```
+
+独立验收利用上一拍真实相电流和转角回算传感器坐标系的 dq、电压前馈与占空比，并重建
+门极延迟、查表指令、电磁与转子方程、热反馈和窗末双网格。载后速度变化从加载时刻算起，
+将相邻场步端点的转矩与黏性阻尼按梯形积分，再加实际阻力矩项。

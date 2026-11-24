@@ -1,10 +1,14 @@
 """Prepare timed encoder underread cases and replay their switched-field evidence."""
 
 import argparse
+import json
 from pathlib import Path
+from statistics import fmean
 
-from p7_live_field_loop import write_json
-from p7_slotted_torque_disturbance_report import disturbance_protocol
+from p7_live_field_loop import sensor_bias_degrees, write_json
+from p7_slotted_start_angle_report import calibrated_offset
+from p7_slotted_torque_control_report import compare_half_step, matching_prefix
+from p7_slotted_torque_disturbance_report import disturbance_protocol, scored_disturbance
 
 PROFILES = ("early", "late")
 
@@ -21,13 +25,84 @@ def timing_protocol(scan, name):
     return case
 
 
+def experiment(args):
+    scan = json.loads(args.scan.read_text(encoding="utf-8"))
+    zero = calibrated_offset(args.calibration, args.bundle)
+    if zero != scan["electrical_zero_rad"]:
+        raise ValueError("the static scan and field calibration differ")
+    protocols = {name: timing_protocol(args.scan, name) for name in PROFILES}
+    profile = {name: sensor_bias_degrees(case) for name, case in protocols.items()}
+    if sorted(profile["early"]) != sorted(profile["late"]):
+        raise ValueError("the two profiles must use exactly the same bias samples")
+    scores, traces, runs = {}, {}, {}
+    baseline = None
+    for steps in (1, 2):
+        for name, expected in protocols.items():
+            label = f"{name}-{steps}"
+            score, signature, trace, run = scored_disturbance(
+                label, args.runs / label, expected, args.bundle, args.point, zero,
+                scan["xfemm_sha256"], field_substeps=steps)
+            if baseline is None:
+                baseline = signature
+            if baseline != signature:
+                raise ValueError(f"different native controller or field calibration in {label}")
+            score.pop("sensor_bias_deg")
+            scores[label] = dict(score, field_substeps=steps)
+            runs[label], traces[label] = run, trace
+    protocol = protocols["early"]
+    first_bias = protocol["load_schedule"][-1][0]
+    gate = first_bias + protocol["duty_delay_samples"]
+    prefixes = {
+        str(steps): matching_prefix(runs[f"early-{steps}"], runs[f"late-{steps}"],
+                                    control_before=first_bias, gates_before=gate)
+        for steps in (1, 2)
+    }
+    refinements = []
+    for name in PROFILES:
+        regular, half = f"{name}-1", f"{name}-2"
+        result = compare_half_step(runs[regular], runs[half])
+        result["same_acceptance_verdicts"] = all(
+            scores[regular][key] == scores[half][key] for key in (
+                "passed", "current_pass", "torque_reverses", "speed_decreases_after_load",
+                "mesh_checks_pass", "reference_limit_pass"))
+        refinements.append(dict(result, profile=name))
+    differences = {
+        str(steps): (scores[f"early-{steps}"]["speed_change_after_load_rad_s"]
+                     - scores[f"late-{steps}"]["speed_change_after_load_rad_s"])
+        for steps in (1, 2)
+    }
+    result = {
+        "protocol": protocol, "bias_profiles_deg": profile,
+        "mean_underread_deg": -fmean(profile["early"]),
+        "post_load_mean_underread_deg": -fmean(profile["early"][first_bias:]),
+        "controller_library_sha256": baseline[-1], "electrical_zero_rad": zero,
+        "xfemm_sha256": scan["xfemm_sha256"], "cases": list(scores.values()),
+        "shared_prefix": prefixes, "step_checks": refinements,
+        "early_minus_late_speed_rad_s": differences,
+    }
+    return result, dict(result, traces=traces)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scan", type=Path, required=True)
-    parser.add_argument("--case", choices=PROFILES, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    commands = parser.add_subparsers(dest="action", required=True)
+    prepare = commands.add_parser("prepare")
+    prepare.add_argument("--scan", type=Path, required=True)
+    prepare.add_argument("--case", choices=PROFILES, required=True)
+    prepare.add_argument("--output", type=Path, required=True)
+    evaluate = commands.add_parser("evaluate")
+    for arg in ("scan", "calibration", "runs", "bundle", "point"):
+        evaluate.add_argument(f"--{arg}", type=Path, required=True)
+    evaluate.add_argument("--web-output", type=Path)
     args = parser.parse_args()
-    write_json(args.output, timing_protocol(args.scan, args.case))
+    if args.action == "prepare":
+        write_json(args.output, timing_protocol(args.scan, args.case))
+    else:
+        result, page = experiment(args)
+        if args.web_output:
+            data = json.dumps(page, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            args.web_output.write_text(f"window.encoderTiming = {data};\n", encoding="utf-8")
+        print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
 
 
 if __name__ == "__main__":

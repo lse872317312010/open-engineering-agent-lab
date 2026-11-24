@@ -21,7 +21,7 @@ def margin_protocol(scan, name):
 
 def bracket(rows, step_checks):
     low, high = rows[1:3]
-    if not (all(check["passed"] and check["same_speed_verdict"] for check in step_checks)
+    if not (all(check["passed"] and check["same_acceptance_verdicts"] for check in step_checks)
             and low["passed"] and high["current_pass"] and high["torque_reverses"]
             and high["mesh_checks_pass"] and high["reference_limit_pass"]
             and high["speed_change_after_load_rad_s"] > 0.
@@ -70,8 +70,11 @@ def experiment(args):
     for name in BIAS_DEG:
         refined = f"{name}-half"
         result = compare_half_step(runs[name], runs[refined])
-        result["same_speed_verdict"] = (scores[name]["speed_decreases_after_load"]
-                                        == scores[refined]["speed_decreases_after_load"])
+        result["same_acceptance_verdicts"] = all(
+            scores[name][key] == scores[refined][key] for key in (
+                "passed", "current_pass", "torque_reverses", "speed_decreases_after_load",
+                "mesh_checks_pass", "reference_limit_pass",
+            ))
         checks.append(dict(result, name=name))
     rows = list(scores.values())
     result = {

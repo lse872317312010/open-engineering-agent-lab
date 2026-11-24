@@ -20,6 +20,7 @@ from p7_live_slotted import DEPTH_M as SLOTTED_DEPTH_M
 from p7_live_slotted import POLE_PAIRS, SlottedXFEMM, cross_check
 from p7_live_thermal import StatorThermalFE
 from p7_live_xfemm import LiveXFEMM
+from p7_slotted_torque_reference import ReverseTorqueReference
 from p7_takeover_pwm import TakeoverPWM
 
 from oeal.current_control import (
@@ -128,6 +129,12 @@ def simulate(args, case, directory):
     slotted = args.slotted_bundle is not None
     if not slotted and not 0 < case["refined_field_mesh_mm"] < case["field_mesh_mm"] <= 1:
         raise ValueError("meshes must satisfy 0 < refined mesh < nominal mesh ≤ 1 mm")
+    torque_map = None
+    if "reverse_torque_map" in case:
+        if not slotted:
+            raise ValueError("a slotted torque reference requires the slotted field model")
+        torque_map = ReverseTorqueReference(case["reverse_torque_map"],
+                                            case["reference_current_limit_a"])
     bus = case["dc_bus_v"]
     inertia, damping = case["rotor_inertia_kg_m2"], case["viscous_damping_nm_per_rad_s"]
     if not np.isfinite([inertia, damping]).all() or inertia <= 0 or damping < 0:
@@ -234,6 +241,17 @@ def simulate(args, case, directory):
         resistance = thermal.resistance_ohm()
         reference = reference_schedule.get(tick, reference)
         load = load_schedule.get(tick, load)
+        current_reference = reference
+        if torque_map is not None and reference < 0:
+            angle_deg = math.degrees(state.theta_rad)
+            selected = torque_map.select(angle_deg)
+            current_reference, estimate, status = selected or (reference, None, "outside_angle")
+            record(directory / "torque-reference.csv", {
+                "tick": tick, "time_s": tick * ts, "angle_deg": angle_deg,
+                "scheduled_iq_a": reference, "iq_reference_a": current_reference,
+                "target_torque_nm": torque_map.target_nm, "mapped_torque_nm": estimate,
+                "status": status,
+            })
         theta_e = electrical_angle(state.theta_rad)
         we = pairs * state.speed_rad_s
         measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
@@ -243,7 +261,7 @@ def simulate(args, case, directory):
             flux_d = commissioned["pm_wb"] + commissioned["ld_h"] * measured_d
             flux_q = commissioned["lq_h"] * measured_q_start
         fd, fq = -we * flux_q, we * flux_d
-        inputs = (0., reference, measured_d, measured_q_start, ts, fd, fq)
+        inputs = (0., current_reference, measured_d, measured_q_start, ts, fd, fq)
         error = 0.
         if native is None:
             output = python_pi(pi, controller, inputs)
@@ -304,7 +322,7 @@ def simulate(args, case, directory):
         ripple = float(max(iq_within_period) - min(iq_within_period))
         max_ripple = max(max_ripple, ripple)
         record(directory / "control.csv", {
-            "tick": tick, "start_s": tick * ts, "end_s": now, "iq_reference_a": reference,
+            "tick": tick, "start_s": tick * ts, "end_s": now, "iq_reference_a": current_reference,
             "id_start_a": measured_d, "iq_start_a": measured_q_start, "iq_end_a": measured_q[-1],
             "iq_peak_to_peak_a": ripple, "vd_command_v": output.vd_v,
             "vq_command_v": output.vq_v, "feedforward_d_v": fd, "feedforward_q_v": fq,
@@ -416,7 +434,7 @@ def main():
     sources = [Path(__file__).with_name(name) for name in (
         "p7_live_field_loop.py", "p7_live_coupling.py", "p7_live_xfemm.py", "p7_live_thermal.py",
         "p7_slotless_model.py", "p7_femm_reference.py", "p7_takeover_pwm.py", "p4_native_pi.py",
-        "p7_live_slotted.py",
+        "p7_live_slotted.py", "p7_slotted_torque_reference.py",
     )]
     repo = Path(__file__).resolve().parents[1]
     sources += [repo / "src/oeal" / name for name in (

@@ -18,6 +18,7 @@ from p7_slotted_reversal_report import (
     solve_point,
 )
 
+from oeal.foc import average_svpwm
 from oeal.transforms import clarke, inverse_clarke, inverse_park
 
 START_DEG = 1.
@@ -76,6 +77,28 @@ def controller_digest(run):
     return build["library_sha256"]
 
 
+def preload_replay(run, angle_offset):
+    case = run["protocol"]
+    bus = case["dc_bus_v"]
+    initial_vq = POLE_PAIRS * case["initial_speed_rad_s"] * case["commissioned_flux"]["pm_wb"]
+    frame = angle_offset + POLE_PAIRS * case["initial_theta_mechanical_rad"]
+    _, _, duties = average_svpwm(*inverse_park(0., initial_vq, frame), bus)
+    if not np.allclose(duties, run["summary"]["initial_pwm_duties"], atol=1e-15, rtol=0.):
+        raise ValueError("PWM preload is not expressed in the physical starting frame")
+    trace = run["switching"]
+    first = np.asarray(trace["tick"]) == 0
+    dt = np.asarray(trace["dwell_s"])[first]
+    ordered = np.column_stack((trace["v_alpha_v"], trace["v_beta_v"]))[first]
+    observed = dt @ ordered / case["sample_period_s"]
+    _, _, at_zero = average_svpwm(*inverse_park(0., initial_vq, angle_offset), bus)
+    expected = clarke(*(bus * duty for duty in duties))[:2]
+    zero = clarke(*(bus * duty for duty in at_zero))[:2]
+    return {
+        "actual_frame_error_v": float(np.max(np.abs(observed - expected))),
+        "zero_frame_error_v": float(np.max(np.abs(observed - zero))),
+    }
+
+
 def phase_summary(data):
     summary = data["summary"]
     checks = summary["checks"]
@@ -122,6 +145,7 @@ def compare(baseline, offset, bundle, point, sweep):
         "electrical_zero_rad": angle_offset,
         "controller_library_sha256": controller_digest(baseline),
         "runs": [phase_summary(original), phase_summary(moved)],
+        "one_degree_preload_replay": preload_replay(moved, angle_offset),
         "maximum_sampled_q_difference_a": max(abs(first - second) for first, second in zip(
             original["control"]["iq_end_a"], moved["control"]["iq_end_a"], strict=True)),
         "static_q_samples": compare_sweep(sweep, angle_offset, digest),

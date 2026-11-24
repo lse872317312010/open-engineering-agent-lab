@@ -115,6 +115,38 @@ def speed_budget(run):
     return dict(contributions, observed_rad_s=observed, residual_rad_s=residual)
 
 
+def scored_disturbance(name, root, expected, bundle, point, zero, digest, *, field_substeps=1):
+    run = evaluate(root, bundle, point, expected, field_substeps=field_substeps,
+                   reference_replay=partial(replay_reference, root))
+    score, signature = checked_loaded_score(root, run, ANGLE_CDEG, zero, digest)
+    sensor, angle_readings = check_sensor_frame(root, run, zero)
+    ctrl, field, thermal = run["control"], run["switching"], run["thermal"]
+    refs = reference_records(root)
+    score.update(
+        name=name, sensor_bias_deg=expected.get("sensor_mechanical_bias_deg", 0.),
+        target_torque_nm=expected["reverse_torque_map"]["target_torque_nm"],
+        load_nm=expected["load_schedule"][-1][1],
+        final_reference_a=ctrl["iq_reference_a"][-1],
+        maximum_reference_a=max(abs(value) for value in ctrl["iq_reference_a"]),
+        lookup_limited_samples=sum(row["status"].endswith("limit") for row in refs),
+        outside_angle_samples=sum(row["status"] == "outside_angle" for row in refs),
+        voltage_limited_samples=int(sum(ctrl["voltage_limited"])),
+    )
+    score["reference_limit_pass"] = score["maximum_reference_a"] <= expected[
+        "reference_current_limit_a"]
+    score["passed"] &= score["reference_limit_pass"] and not score["outside_angle_samples"]
+    score = dict(score, sensor=sensor, speed_budget=speed_budget(run))
+    trace = {
+        "control_end_s": ctrl["end_s"], "iq_a": ctrl["iq_end_a"],
+        "iq_reference_a": ctrl["iq_reference_a"], "field_end_s": field["end_s"],
+        "torque_nm": field["torque_nm"], "speed_rad_s": field["speed_rad_s"],
+        "theta_rad": field["theta_rad"], "read_mechanical_deg": angle_readings,
+        "id_a": field["id_a"],
+        "thermal_end_s": thermal["time_s"], "copper_j": thermal["copper_j"],
+    }
+    return score, signature, trace, run
+
+
 def experiment(args):
     zero = calibrated_offset(args.calibration, args.bundle)
     scan = json.loads(args.static_scan.read_text(encoding="utf-8"))
@@ -126,38 +158,14 @@ def experiment(args):
     cases, traces, loaded = {}, {}, {}
     for name, root in roots.items():
         expected = disturbance_protocol(args.static_scan, name)
-        run = evaluate(root, args.bundle, args.point, expected,
-                       reference_replay=partial(replay_reference, root))
-        score, signature = checked_loaded_score(root, run, ANGLE_CDEG, zero, digest)
+        score, signature, trace, run = scored_disturbance(
+            name, root, expected, args.bundle, args.point, zero, digest)
         if baseline is None:
             baseline = signature
         if signature != baseline:
             raise ValueError(f"{name} used different controller or calibration parameters")
-        sensor, angle_readings = check_sensor_frame(root, run, zero)
-        ctrl, field, thermal = run["control"], run["switching"], run["thermal"]
-        refs = reference_records(root)
-        score.update(
-            name=name, sensor_bias_deg=expected.get("sensor_mechanical_bias_deg", 0.),
-            target_torque_nm=expected["reverse_torque_map"]["target_torque_nm"],
-            load_nm=expected["load_schedule"][-1][1],
-            final_reference_a=ctrl["iq_reference_a"][-1],
-            maximum_reference_a=max(abs(value) for value in ctrl["iq_reference_a"]),
-            lookup_limited_samples=sum(row["status"].endswith("limit") for row in refs),
-            outside_angle_samples=sum(row["status"] == "outside_angle" for row in refs),
-            voltage_limited_samples=int(sum(ctrl["voltage_limited"])),
-        )
-        score["reference_limit_pass"] = score["maximum_reference_a"] <= expected[
-            "reference_current_limit_a"]
-        score["passed"] &= score["reference_limit_pass"] and not score["outside_angle_samples"]
-        cases[name] = dict(score, sensor=sensor, speed_budget=speed_budget(run))
-        traces[name] = {
-            "control_end_s": ctrl["end_s"], "iq_a": ctrl["iq_end_a"],
-            "iq_reference_a": ctrl["iq_reference_a"], "field_end_s": field["end_s"],
-            "torque_nm": field["torque_nm"], "speed_rad_s": field["speed_rad_s"],
-            "theta_rad": field["theta_rad"], "read_mechanical_deg": angle_readings,
-            "id_a": field["id_a"],
-            "thermal_end_s": thermal["time_s"], "copper_j": thermal["copper_j"],
-        }
+        cases[name] = score
+        traces[name] = trace
         loaded[name] = run
 
     protocol = loaded["nominal"]["protocol"]

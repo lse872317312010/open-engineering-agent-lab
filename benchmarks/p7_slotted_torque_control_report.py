@@ -206,14 +206,14 @@ def replay_experiment(args):
         score["reference_limit_pass"] = score["max_reference_a"] <= current_limit
         score["passed"] &= score["reference_limit_pass"] and not score["outside_angle_samples"]
         scores.append(score)
-        traces[name] = {
-            "control_time_s": control["end_s"], "iq_reference_a": control["iq_reference_a"],
-            "iq_a": control["iq_end_a"], "field_time_s": field["end_s"],
-            "torque_nm": field["torque_nm"], "speed_rad_s": field["speed_rad_s"],
-            "angle_rad": field["theta_rad"], "id_a": field["id_a"],
-            "vq_v": run["applied_voltage"]["vq_v"], "thermal_time_s": thermal["time_s"],
-            "copper_j": thermal["copper_j"],
-        }
+        if name != "baseline-19":
+            traces[name] = {
+                "control_time_s": control["end_s"], "iq_reference_a": control["iq_reference_a"],
+                "iq_a": control["iq_end_a"], "field_time_s": field["end_s"],
+                "torque_nm": field["torque_nm"], "speed_rad_s": field["speed_rad_s"],
+                "angle_rad": field["theta_rad"], "vq_v": run["applied_voltage"]["vq_v"],
+                "thermal_time_s": thermal["time_s"], "copper_j": thermal["copper_j"],
+            }
         all_runs[name] = run
     config = all_runs["map-22"]["protocol"]["reverse_torque_map"]
     result = {

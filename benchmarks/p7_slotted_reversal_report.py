@@ -126,17 +126,23 @@ def latched(schedule, ticks):
     return values[np.searchsorted(edges, ticks, side="right") - 1]
 
 
-def verify_trace(case, summary, control, switch, thermal, reference):
+def verify_trace(case, summary, control, switch, thermal, reference, *, expected_reference=None):
     period = case["sample_period_s"]
     thermal_ticks = case["thermal_ticks"]
     samples = np.arange(case["control_ticks"])
     ticks = switch["tick"].astype(int)
+    if expected_reference is None:
+        valid_reference = np.array_equal(control["iq_reference_a"],
+                                         latched(case["iq_schedule"], samples))
+    else:
+        valid_reference = np.allclose(control["iq_reference_a"], expected_reference,
+                                      atol=1e-12, rtol=0.)
     if (not np.array_equal(control["tick"], samples) or not np.array_equal(switch["tick"], ticks)
             or not np.array_equal(np.unique(ticks), samples)
             or np.any(np.diff(ticks) < 0)
             or not np.allclose(control["start_s"], samples * period, atol=1e-14, rtol=0.)
             or not np.allclose(control["end_s"], (samples + 1) * period, atol=1e-14, rtol=0.)
-            or not np.array_equal(control["iq_reference_a"], latched(case["iq_schedule"], samples))
+            or not valid_reference
             or not np.array_equal(switch["load_nm"], latched(case["load_schedule"], ticks))):
         raise ValueError("current or load schedule differs from the frozen control clock")
     end_points = np.r_[np.flatnonzero(np.diff(ticks)), len(ticks) - 1]
@@ -180,10 +186,10 @@ def verify_trace(case, summary, control, switch, thermal, reference):
 def metrics(case, summary, control, switch, thermal, snapshots, phase_peak):
     limits = case["reversal_acceptance"]
     delay_error = pwm_delay_voltage_error(case, summary, control, switch)
-    reverse_tick, final_ref = case["iq_schedule"][-1]
+    reverse_tick, _ = case["iq_schedule"][-1]
     load_tick, load_nm = case["load_schedule"][-1]
     phase_q = control["iq_end_a"]
-    q_errors = np.abs(phase_q[reverse_tick:] - final_ref)
+    q_errors = np.abs(phase_q[reverse_tick:] - control["iq_reference_a"][reverse_tick:])
     within = np.maximum.accumulate(q_errors[::-1])[::-1] <= limits["final_tracking_band_a"]
     samples_in_band = int(np.count_nonzero(within))
     negative = np.flatnonzero(phase_q[reverse_tick:] < 0.)
@@ -226,12 +232,12 @@ def metrics(case, summary, control, switch, thermal, snapshots, phase_peak):
     }
 
 
-def evaluate(directory, bundle, point, expected):
+def evaluate(directory, bundle, point, expected, *, field_substeps=1, reference_replay=None):
     case, summary, control, switch = check_run(directory, require_acceptance=False)
     provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
     if (case != expected or summary["pole_pairs"] != POLE_PAIRS or summary["startup"] != "back-emf"
             or summary["pwm_carrier_hz"] != 1 / case["sample_period_s"]
-            or summary["field_substeps_per_dwell"] != 1):
+            or summary["field_substeps_per_dwell"] != field_substeps):
         raise ValueError("expected the frozen public slotted back-EMF reversal trial")
 
     for grid, digest in MODELS.items():
@@ -246,7 +252,9 @@ def evaluate(directory, bundle, point, expected):
         raise ValueError("the original native zero-current field cross-check could not be replayed")
     captures = {name: logged_sample(directory / name) for name in FIGURES}
     thermal = load_csv(directory / "thermal.csv")
-    phase_peak, applied_voltage = verify_trace(case, summary, control, switch, thermal, reference)
+    commands = reference_replay(case, control, switch) if reference_replay is not None else None
+    phase_peak, applied_voltage = verify_trace(case, summary, control, switch, thermal, reference,
+                                               expected_reference=commands)
 
     independent = read_point(point, NOMINAL_GRID, provenance["xfemm_binary_sha256"])
     return {

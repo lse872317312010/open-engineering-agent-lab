@@ -149,44 +149,51 @@ def static_report(directory, zero, digest, bundle, xfemm=None, jobs=1):
     }
 
 
+def checked_loaded_score(root, run, angle, zero, digest):
+    summary = run["summary"]
+    provenance = json.loads((root / "provenance.json").read_text(encoding="utf-8"))
+    signature = (summary["controller"], summary["pyleecan_femm_cross_check"],
+                 controller_digest(root))
+    if provenance["xfemm_binary_sha256"] != digest:
+        raise ValueError(f"unexpected native solver in {root}")
+    trace = run["switching"]
+    current = [trace[f"i_{phase}_a"][-1] for phase in "abc"]
+    captures = {}
+    for name in ("field-final", "field-final-refined"):
+        check_field_angle(root / name, summary["final_theta_rad"])
+        sample = logged_sample(root / name)
+        if not np.allclose(sample.current_abc_a, current, atol=1e-12, rtol=0.):
+            raise ValueError(f"final mesh excitation differs from trace in {root}")
+        captures[name] = sample
+    score = phase_summary(run)
+    case = run["protocol"]
+    minimum_torque = case["reversal_min_torque_nm"]
+    peak = max(score["initial_torque_nm"], max(trace["torque_nm"]))
+    reversed_torque = peak > minimum_torque and score["final_torque_nm"] < -minimum_torque
+    if (score["torque_reverses"] != reversed_torque
+            or abs(score["final_torque_nm"] - trace["torque_nm"][-1]) > 1e-12):
+        raise ValueError(f"torque reversal gate differs from the native torque trace in {root}")
+    minimum_iq = case["reversal_min_sampled_iq_a"]
+    iq = run["control"]["iq_end_a"]
+    reversed_current = max(iq) > minimum_iq and iq[-1] < -minimum_iq
+    if reversed_current != summary["checks"]["q_current_reverses"]:
+        raise ValueError(f"current reversal gate differs from the control trace in {root}")
+    score.update(final_review_torque_nm=captures["field-final-refined"].torque_nm,
+                 angle_cdeg=angle, field_solves=summary["xfemm_solves_nominal"],
+                 preload_error_v=preload_replay(run, zero)["actual_frame_error_v"])
+    return score, signature
+
+
 def loaded_report(roots, bundle, point, zero, digest):
     result, traces = [], []
     baseline = None
     for angle, root in roots:
         run = evaluate(root, bundle, point, benchmark_protocol(angle / 100))
-        summary = run["summary"]
-        provenance = json.loads((root / "provenance.json").read_text(encoding="utf-8"))
-        signature = (summary["controller"], summary["pyleecan_femm_cross_check"],
-                     controller_digest(root))
+        score, signature = checked_loaded_score(root, run, angle, zero, digest)
         if baseline is None:
             baseline = signature
-        if signature != baseline or provenance["xfemm_binary_sha256"] != digest:
-            raise ValueError(f"solver, calibrated gains or C binary differ at {angle / 100:g} deg")
-        trace = run["switching"]
-        current = [trace[f"i_{phase}_a"][-1] for phase in "abc"]
-        captures = {}
-        for name in ("field-final", "field-final-refined"):
-            check_field_angle(root / name, summary["final_theta_rad"])
-            sample = logged_sample(root / name)
-            if not np.allclose(sample.current_abc_a, current, atol=1e-12, rtol=0.):
-                raise ValueError(f"final mesh excitation differs from trace in {root}")
-            captures[name] = sample
-        score = phase_summary(run)
-        case = run["protocol"]
-        minimum_torque = case["reversal_min_torque_nm"]
-        peak = max(score["initial_torque_nm"], max(trace["torque_nm"]))
-        reversed_torque = peak > minimum_torque and score["final_torque_nm"] < -minimum_torque
-        if (score["torque_reverses"] != reversed_torque
-                or abs(score["final_torque_nm"] - trace["torque_nm"][-1]) > 1e-12):
-            raise ValueError(f"torque reversal gate differs from the native torque trace in {root}")
-        minimum_iq = case["reversal_min_sampled_iq_a"]
-        iq = run["control"]["iq_end_a"]
-        reversed_current = max(iq) > minimum_iq and iq[-1] < -minimum_iq
-        if reversed_current != summary["checks"]["q_current_reverses"]:
-            raise ValueError(f"current reversal gate differs from the control trace in {root}")
-        score.update(final_review_torque_nm=captures["field-final-refined"].torque_nm,
-                     angle_cdeg=angle, field_solves=summary["xfemm_solves_nominal"],
-                     preload_error_v=preload_replay(run, zero)["actual_frame_error_v"])
+        if signature != baseline:
+            raise ValueError(f"calibrated gains or C binary differ at {angle / 100:g} deg")
         result.append(score)
         traces.append({
             "angle_cdeg": angle, "control_time_s": run["control"]["end_s"],

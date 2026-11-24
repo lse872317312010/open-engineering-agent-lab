@@ -340,7 +340,7 @@ def simulate(args, case, directory):
         "refined_flux": flux_difference <= case["final_mesh_flux_relative_tolerance"],
         "refined_torque": torque_difference <= case["final_mesh_torque_absolute_tolerance_nm"],
     }
-    if slotted:
+    if slotted and "reversal_min_sampled_iq_a" not in case:
         checks["positive_current_response"] = measured_q[-1] >= case["min_final_iq_a"]
         checks["positive_torque_response"] = nominal.torque_nm >= case["min_final_torque_nm"]
     else:

@@ -37,7 +37,8 @@ mkdir -p outputs
 python benchmarks/p7_slotted_torque_control_report.py evaluate \
   --static-scan evidence/static-scan.json --calibration evidence/calibration \
   --fixed evidence/fixed --runs evidence/runs --bundle model --point evidence/point \
-  --holdouts evidence/holdout --web-output outputs/replay.js > outputs/report.json
+  --holdouts evidence/holdout --limit-edge evidence/limit-edge \
+  --web-output outputs/replay.js > outputs/report.json
 ```
 
 从相同的静态扫点重新冻结 0.28° 查表输入，然后分别跑整驻留与半驻留场步。

@@ -22,6 +22,7 @@ from oeal.transforms import inverse_clarke, inverse_park
 ADAPTED_CDEG = (22, 28)
 TARGET_TORQUE_NM = -.12
 HOLDOUTS = ((.27, -.76), (.37, -.92))
+LIMIT_EDGE = ((.41, -1.), (.42, -1.))
 
 
 def protocol_from_scan(scan, angle_cdeg):
@@ -103,10 +104,10 @@ def replay_reference(directory, case, control, switching):
     return reference
 
 
-def check_holdouts(folder, config, zero, digest):
+def check_static_points(folder, points, config, zero, digest):
     table = interpolator(config)
     checks = []
-    for angle, iq in HOLDOUTS:
+    for angle, iq in points:
         frame = zero + POLE_PAIRS * math.radians(angle)
         current = inverse_clarke(*inverse_park(0., iq, frame))
         torques = {}
@@ -218,7 +219,8 @@ def replay_experiment(args):
     result = {
         "protocol": benchmark_protocol(), "map": config, "electrical_zero_rad": zero,
         "xfemm_sha256": digest, "controller_library_sha256": baseline[-1], "cases": scores,
-        "holdouts": check_holdouts(args.holdouts, config, zero, digest),
+        "holdouts": check_static_points(args.holdouts, HOLDOUTS, config, zero, digest),
+        "limit_edge": check_static_points(args.limit_edge, LIMIT_EDGE, config, zero, digest),
         "prefix": {str(angle): matching_prefix(all_runs[f"fixed-{angle}"], all_runs[f"map-{angle}"])
                    for angle in ADAPTED_CDEG},
         "half_step": compare_half_step(all_runs["map-28"], all_runs["half-28"]),
@@ -234,7 +236,8 @@ def main():
     prepare.add_argument("--angle-cdeg", type=int, choices=ADAPTED_CDEG, required=True)
     prepare.add_argument("--output", type=Path, required=True)
     report = commands.add_parser("evaluate")
-    for name in ("static-scan", "calibration", "fixed", "runs", "bundle", "point", "holdouts"):
+    for name in ("static-scan", "calibration", "fixed", "runs", "bundle", "point", "holdouts",
+                 "limit-edge"):
         report.add_argument(f"--{name}", type=Path, required=True)
     report.add_argument("--web-output", type=Path)
     args = parser.parse_args()

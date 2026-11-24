@@ -26,6 +26,7 @@ from p7_live_xfemm import FieldSample
 from oeal.transforms import clarke, park
 
 PROTOCOL = Path(__file__).with_name("p7-live-slotted-reversal.json")
+EXTENSION_TICKS = 16
 NOMINAL_GRID = "grid0-open"
 FIGURES = ("field-start", "field-final", "field-final-refined")
 
@@ -131,7 +132,7 @@ def metrics(case, summary, control, switch, thermal, snapshots, phase_peak):
     negative = np.flatnonzero(phase_q[reverse_tick:] < 0.)
     t0 = control["start_s"][reverse_tick]
     load_rows = switch["tick"] >= load_tick
-    before_load = switch["speed_rad_s"][np.flatnonzero(load_rows)[0] - 1]
+    before_load = float(switch["speed_rad_s"][np.flatnonzero(load_rows)[0] - 1])
     final = snapshots["field-final"]
     refined = snapshots["field-final-refined"]
     flux_delta = float(np.linalg.norm(final.flux_abc_wb - refined.flux_abc_wb)
@@ -168,10 +169,9 @@ def metrics(case, summary, control, switch, thermal, snapshots, phase_peak):
     }
 
 
-def evaluate(directory, bundle, point):
+def evaluate(directory, bundle, point, expected):
     case, summary, control, switch = check_run(directory, require_acceptance=False)
     provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
-    expected = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     if (case != expected or summary["pole_pairs"] != POLE_PAIRS or summary["startup"] != "back-emf"
             or summary["pwm_carrier_hz"] != 1 / case["sample_period_s"]
             or summary["field_substeps_per_dwell"] != 1):
@@ -201,6 +201,20 @@ def evaluate(directory, bundle, point):
     }
 
 
+def compare_extension(base, extension):
+    counts = {}
+    for name in ("control", "switching", "thermal"):
+        first, second = base[name], extension[name]
+        rows = len(next(iter(first.values())))
+        if first.keys() != second.keys() or any(first[key] != second[key][:rows] for key in first):
+            raise ValueError(f"the appended window changed the original {name} records")
+        counts[name] = rows
+    return {
+        "original_metrics": base["metrics"], "original_duration_s": base["summary"]["duration_s"],
+        "matching_prefix_rows": counts,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -210,17 +224,31 @@ def main():
     point.add_argument("--output", type=Path, required=True)
     point.add_argument("--angle-deg", type=float, required=True)
     point.add_argument("--current-abc", type=float, nargs=3, required=True)
+    extension = commands.add_parser("prepare-extension")
+    extension.add_argument("--output", type=Path, required=True)
     report = commands.add_parser("evaluate")
     report.add_argument("run", type=Path)
     report.add_argument("--bundle", type=Path, required=True)
     report.add_argument("--point", type=Path, required=True)
+    report.add_argument("--extension", type=Path)
     report.add_argument("--web-output", type=Path)
     args = parser.parse_args()
+    protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    extended = dict(protocol, control_ticks=EXTENSION_TICKS)
     if args.action == "point":
         result = solve_point(args.bundle, args.xfemm, args.output, args.angle_deg, args.current_abc)
+    elif args.action == "prepare-extension":
+        write_json(args.output, extended)
+        result = extended
     else:
-        data = evaluate(args.run, args.bundle, args.point)
+        data = evaluate(args.run, args.bundle, args.point, protocol)
+        if args.extension:
+            amended = evaluate(args.extension, args.bundle, args.point, extended)
+            amended["extension"] = compare_extension(data, amended)
+            data = amended
         result = data["metrics"]
+        if args.extension:
+            result = {"extended_metrics": result, "comparison": data["extension"]}
         if args.web_output:
             args.web_output.write_text("window.slottedReversal = " +
                                        json.dumps(data, ensure_ascii=False, allow_nan=False,

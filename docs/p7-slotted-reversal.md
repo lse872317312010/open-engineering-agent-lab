@@ -35,6 +35,26 @@
 工作网格含 19,715 节点、37,930 单元。网页磁密图由该 `.ans` 中的线性三角元磁矢势梯度得到，
 金线标示组号 11 的绕组边界。
 
+## 0.70 ms 原窗结果
+
+14 个控制采样、98 个 PWM 驻留段和 7 个热反馈窗全部完成。反向指令在 0.25 ms 发出，
+门极在 0.30 ms 起应用对应占空比。反向指令后 0.20 ms，q 轴采样首次转负。
+50 mN·m 负载从 0.35 ms 起作用，窗末转速相比负载施加时下降 18.885 mrad/s。
+
+| 项目 | 记录值 | 判定 |
+|---|---:|---|
+| q 轴正峰 / 末值 | +0.461702 / −0.507908 A | 电流反向通过 |
+| 电磁转矩正峰 / 末值 | +207.047 / −148.914 mN·m | 转矩反向通过 |
+| 末两拍误差幅值 | 127.89 / 92.09 mA | 仅末拍在 ±120 mA 内，连续两拍未达标 |
+| 场步端点三相峰值 | 0.441309 A | 通过 1.0 A 门槛 |
+| 门极平均电压与延迟命令最大差 | 1.631 mV | 通过 4 mV 门槛 |
+| 末态双网格磁链相对差 / 转矩绝对差 | 0.11566% / 2.493 mN·m | 通过 |
+
+与同初态的零电压复跑相比，首个有功驻留段的电流与磁链矢量分别改变 5.893 mA、
+7.567 µWb。窗口累计铜耗为 35.042 µJ，最大末态绕组温升为 0.140 µK。
+门极、电路、机械和热平衡均从日志回算。零流跨求解器的磁链差为 0.01154%。
+工作网格共调用 XFEMM 398 次，主机用时约 21.0 min。结果用于二维、理想开关的离线比较。
+
 ## 本地复现
 
 沿用 [XFEMM、GCC 与 Python 环境](p7-live-field-sil.md#复现方式)。下载证据并把其中的
@@ -59,4 +79,14 @@ python benchmarks/p7_slotted_reversal_report.py evaluate outputs/run \
 ```bash
 python benchmarks/p7_slotted_reversal_report.py evaluate evidence/run \
   --bundle model --point evidence/point --web-output replay-data.js
+```
+
+延长窗由同一冻结输入生成。先运行下列命令完成第二组，再将 `--extension outputs/extension`
+加到新仿真轨迹的回算命令中。带延长窗的归档可传入 `--extension evidence/extension`。
+
+```bash
+python benchmarks/p7_slotted_reversal_report.py prepare-extension --output outputs/extension-input.json
+python benchmarks/p7_live_field_loop.py --xfemm "$solver" --slotted-bundle model \
+  --protocol outputs/extension-input.json --controller c-f32 \
+  --startup back-emf --output outputs/extension
 ```

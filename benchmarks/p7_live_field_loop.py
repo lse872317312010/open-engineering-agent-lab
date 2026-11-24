@@ -129,6 +129,12 @@ def simulate(args, case, directory):
     slotted = args.slotted_bundle is not None
     if not slotted and not 0 < case["refined_field_mesh_mm"] < case["field_mesh_mm"] <= 1:
         raise ValueError("meshes must satisfy 0 < refined mesh < nominal mesh ≤ 1 mm")
+    log_sensor_angle = "sensor_mechanical_bias_deg" in case
+    bias_deg = case.get("sensor_mechanical_bias_deg", 0.)
+    if (type(bias_deg) not in (int, float) or not math.isfinite(bias_deg)
+            or (log_sensor_angle and not slotted)):
+        raise ValueError("slotted sensor bias must be finite mechanical degrees")
+    sensor_bias = math.radians(bias_deg)
     torque_map = None
     if "reverse_torque_map" in case:
         if not slotted:
@@ -188,6 +194,7 @@ def simulate(args, case, directory):
 
     def electrical_angle(theta):
         return angle0 + pairs * theta if slotted else theta
+
     field.save_field(directory / "field-start")
     initial_nodes, initial_elements = state.field.nodes, state.field.elements
     thermal = StatorThermalFE(field.folder, ts * thermal_ticks, case["initial_stator_temp_c"],
@@ -212,7 +219,7 @@ def simulate(args, case, directory):
     preload = None
     if args.startup == "back-emf":
         initial_vq = pairs * state.speed_rad_s * commissioned["pm_wb"]
-        voltage_ab = inverse_park(0., initial_vq, electrical_angle(initial_theta))
+        voltage_ab = inverse_park(0., initial_vq, electrical_angle(initial_theta + sensor_bias))
         _, _, preload = average_svpwm(*voltage_ab, bus)
     carrier_cycles = case.get("pwm_cycles_per_sample", 1)
     carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles)
@@ -241,9 +248,10 @@ def simulate(args, case, directory):
         resistance = thermal.resistance_ohm()
         reference = reference_schedule.get(tick, reference)
         load = load_schedule.get(tick, load)
+        sensed_theta = state.theta_rad + sensor_bias
         current_reference = reference
         if torque_map is not None and reference < 0:
-            angle_deg = math.degrees(state.theta_rad)
+            angle_deg = math.degrees(sensed_theta)
             selected = torque_map.select(angle_deg)
             current_reference, estimate, status = selected or (reference, None, "outside_angle")
             record(directory / "torque-reference.csv", {
@@ -252,9 +260,16 @@ def simulate(args, case, directory):
                 "target_torque_nm": torque_map.target_nm, "mapped_torque_nm": estimate,
                 "status": status,
             })
-        theta_e = electrical_angle(state.theta_rad)
+        theta_e = electrical_angle(sensed_theta)
         we = pairs * state.speed_rad_s
         measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
+        if log_sensor_angle:
+            record(directory / "sensor-angle.csv", {
+                "tick": tick, "time_s": tick * ts,
+                "true_mechanical_deg": math.degrees(state.theta_rad),
+                "read_mechanical_deg": math.degrees(sensed_theta), "read_electrical_rad": theta_e,
+                "id_read_a": measured_d, "iq_read_a": measured_q_start,
+            })
         if commissioned is None:
             flux_d, flux_q = park(*state.flux_ab_wb, theta_e)
         else:
@@ -271,7 +286,9 @@ def simulate(args, case, directory):
         controller = output.next_state
         _, _, duties = average_svpwm(
             *inverse_park(output.vd_v, output.vq_v, theta_e), bus)
-        iq_within_period = [measured_q_start]
+        true_q_start = (park(*state.current_ab_a, electrical_angle(state.theta_rad))[1]
+                        if sensor_bias else measured_q_start)
+        iq_within_period = [true_q_start]
 
         for h, gates, voltage in switching_intervals(carrier, ts, duties, bus):
             dwell_count += 1

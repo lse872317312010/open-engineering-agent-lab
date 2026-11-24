@@ -39,6 +39,16 @@
 的总转矩为正。为核对转角影响，补做 0°、1° 的零流和相同励磁对照，每点使用两个已有网格。
 记录各点的总转矩、零流转矩及同角差值。该试验属于静态场点，沿用相同坐标和 50 mm 叠长。
 
+| 相对机械角 | 网格 | 零流转矩 | 励磁总转矩 | 同角差值 |
+|---|---|---:|---:|---:|
+| 0° | 工作 | −0.649 mN·m | −239.286 mN·m | −238.637 mN·m |
+| 0° | 复核 | +2.017 mN·m | −237.157 mN·m | −239.174 mN·m |
+| 1° | 工作 | +656.599 mN·m | +418.115 mN·m | −238.484 mN·m |
+| 1° | 复核 | +661.903 mN·m | +422.886 mN·m | −239.017 mN·m |
+
+同角电流差值在两处均为负。1° 的零流转矩超过该负向差值的幅值，总转矩为正。
+四组同角同电流跨网格转矩最大差为 5.304 mN·m。静态结果来自这一公开模型的加权应力积分。
+
 ## 0.70 ms 原窗结果
 
 14 个控制采样、98 个 PWM 驻留段和 7 个热反馈窗全部完成。反向指令在 0.25 ms 发出，
@@ -64,6 +74,7 @@
 沿用 [XFEMM、GCC 与 Python 环境](p7-live-field-sil.md#复现方式)。下载证据并把其中的
 `source.zip` 解压到 `model/` 与 `evidence/` 所在的根目录。从该目录运行以下命令。
 模型、输入、轨迹和工作点目录随证据提供。使用新输出目录。
+已经从网页证据包解压复算同一独立工作点，并在解包目录重新编译 C，完成既有 4 拍正向有槽工况。
 
 ```bash
 solver="$(realpath ../xfemm-p7/cfemm/bin/femmcli)"
@@ -93,4 +104,14 @@ python benchmarks/p7_slotted_reversal_report.py prepare-extension --output outpu
 python benchmarks/p7_live_field_loop.py --xfemm "$solver" --slotted-bundle model \
   --protocol outputs/extension-input.json --controller c-f32 \
   --startup back-emf --output outputs/extension
+```
+
+静态转角对照可分别用两个原生网格生成，并在回算命令中加入 `--angle-audit outputs/angle-audit`。
+归档对应 `--angle-audit evidence/angle-audit`。
+
+```bash
+for grid in grid0-open grid1-open; do
+  python benchmarks/p7_slotted_reversal_report.py audit-angle --bundle model --xfemm "$solver" \
+    --output outputs/angle-audit --grid "$grid"
+done
 ```

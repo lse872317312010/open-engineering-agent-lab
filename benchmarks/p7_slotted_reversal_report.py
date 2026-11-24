@@ -16,6 +16,7 @@ from p7_live_slotted import (
     DEPTH_M,
     MODEL_FILE,
     MODELS,
+    ORIGIN_DEG,
     POLE_PAIRS,
     SlottedXFEMM,
     checked,
@@ -76,6 +77,43 @@ def solve_angle_audit(bundle, xfemm, output, grid):
     for angle, _, current, name in angle_cases():
         sample = solve_point(bundle, xfemm, output / grid / name, angle, current, grid)
         print(f"{grid} {name}: {sample['torque_nm']:.9f} N m", flush=True)
+
+
+def read_point(folder, grid, xfemm_digest):
+    record = json.loads((folder / "point.json").read_text(encoding="utf-8"))
+    sample = sample_record(logged_sample(folder / "field"))
+    angle = ORIGIN_DEG + math.degrees(math.radians(record["relative_mechanical_deg"]))
+    script = (folder / "field/query.lua").read_text(encoding="utf-8")
+    if (any(record[key] != value for key, value in sample.items())
+            or record["model_grid"] != grid or record["model_sha256"] != MODELS[grid]
+            or record["xfemm_sha256"] != xfemm_digest
+            or f'mi_modifyboundprop("bc_ag2",10,{angle:.17g})' not in script):
+        raise ValueError(f"the reported field point disagrees with its native capture in {folder}")
+    return record
+
+
+def evaluate_angle_audit(root, xfemm_digest):
+    recordings = {}
+    for grid in MODELS:
+        for angle, state, current, name in angle_cases():
+            record = read_point(root / grid / name, grid, xfemm_digest)
+            if (record["relative_mechanical_deg"] != angle
+                    or record["current_abc_a"] != list(current)):
+                raise ValueError(f"unexpected excitation or position for {grid} {name}")
+            recordings[angle, grid, state] = record["torque_nm"]
+    values = []
+    for angle in AUDIT_ANGLES:
+        for grid in sorted(MODELS):
+            zero = recordings[angle, grid, "zero"]
+            excited = recordings[angle, grid, "excited"]
+            values.append({"angle_deg": angle, "grid": grid, "zero_torque_nm": zero,
+                           "excited_torque_nm": excited, "delta_torque_nm": excited - zero})
+    maximum_mesh_difference = max(
+        abs(recordings[angle, "grid0-open", label] - recordings[angle, "grid1-open", label])
+        for angle, label, _, _ in angle_cases()
+    )
+    return {"excitation_abc_a": list(AUDIT_EXCITATION), "rows": values,
+            "max_mesh_torque_difference_nm": maximum_mesh_difference}
 
 
 def latched(schedule, ticks):
@@ -200,12 +238,7 @@ def evaluate(directory, bundle, point, expected):
     thermal = load_csv(directory / "thermal.csv")
     phase_peak, applied_voltage = verify_trace(case, summary, control, switch, thermal, initial)
 
-    independent = json.loads((point / "point.json").read_text(encoding="utf-8"))
-    recorded_point = sample_record(logged_sample(point / "field"))
-    if (any(independent[key] != value for key, value in recorded_point.items())
-            or independent["model_sha256"] != MODELS[NOMINAL_GRID]
-            or independent["xfemm_sha256"] != provenance["xfemm_binary_sha256"]):
-        raise ValueError("the independent current excitation does not match the recorded field")
+    independent = read_point(point, NOMINAL_GRID, provenance["xfemm_binary_sha256"])
     return {
         "protocol": case, "summary": summary, "static_point": independent,
         "metrics": metrics(case, summary, control, switch, thermal, captures, phase_peak),
@@ -251,6 +284,7 @@ def main():
     report.add_argument("--bundle", type=Path, required=True)
     report.add_argument("--point", type=Path, required=True)
     report.add_argument("--extension", type=Path)
+    report.add_argument("--angle-audit", type=Path)
     report.add_argument("--web-output", type=Path)
     args = parser.parse_args()
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
@@ -273,6 +307,10 @@ def main():
         result = data["metrics"]
         if args.extension:
             result = {"extended_metrics": result, "comparison": data["extension"]}
+        if args.angle_audit:
+            data["angle_audit"] = evaluate_angle_audit(args.angle_audit,
+                                                     data["static_point"]["xfemm_sha256"])
+            result = {**result, "angle_audit": data["angle_audit"]}
         if args.web_output:
             args.web_output.write_text("window.slottedReversal = " +
                                        json.dumps(data, ensure_ascii=False, allow_nan=False,

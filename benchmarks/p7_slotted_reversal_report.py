@@ -82,14 +82,19 @@ def solve_angle_audit(bundle, xfemm, output, grid):
 def read_point(folder, grid, xfemm_digest):
     record = json.loads((folder / "point.json").read_text(encoding="utf-8"))
     sample = sample_record(logged_sample(folder / "field"))
-    angle = ORIGIN_DEG + math.degrees(math.radians(record["relative_mechanical_deg"]))
-    script = (folder / "field/query.lua").read_text(encoding="utf-8")
+    check_field_angle(folder / "field", math.radians(record["relative_mechanical_deg"]))
     if (any(record[key] != value for key, value in sample.items())
             or record["model_grid"] != grid or record["model_sha256"] != MODELS[grid]
-            or record["xfemm_sha256"] != xfemm_digest
-            or f'mi_modifyboundprop("bc_ag2",10,{angle:.17g})' not in script):
+            or record["xfemm_sha256"] != xfemm_digest):
         raise ValueError(f"the reported field point disagrees with its native capture in {folder}")
     return record
+
+
+def check_field_angle(folder, theta):
+    angle = ORIGIN_DEG + math.degrees(theta)
+    script = (folder / "query.lua").read_text(encoding="utf-8")
+    if f'mi_modifyboundprop("bc_ag2",10,{angle:.17g})' not in script:
+        raise ValueError(f"the native angle differs from its declared setting in {folder}")
 
 
 def evaluate_angle_audit(root, xfemm_digest):
@@ -121,7 +126,7 @@ def latched(schedule, ticks):
     return values[np.searchsorted(edges, ticks, side="right") - 1]
 
 
-def verify_trace(case, summary, control, switch, thermal, initial):
+def verify_trace(case, summary, control, switch, thermal, reference):
     period = case["sample_period_s"]
     thermal_ticks = case["thermal_ticks"]
     samples = np.arange(case["control_ticks"])
@@ -147,7 +152,7 @@ def verify_trace(case, summary, control, switch, thermal, initial):
     flux_ab = [clarke(*row)[:2] for row in phase_flux]
     gates = np.column_stack([switch[f"gate_{phase}"] for phase in "abc"])
     voltages = [clarke(*row)[:2] for row in case["dc_bus_v"] * gates]
-    alpha, beta, _ = clarke(*initial.flux_abc_wb)
+    alpha, beta, _ = clarke(*reference.flux_abc_wb)
     angle0 = math.atan2(beta, alpha)
     dq = [park(*clarke(*row)[:2], angle0 + POLE_PAIRS * angle)
           for row, angle in zip(phases, switch["theta_rad"], strict=True)]
@@ -231,18 +236,23 @@ def evaluate(directory, bundle, point, expected):
 
     for grid, digest in MODELS.items():
         checked(bundle / grid / MODEL_FILE, digest)
-    initial = logged_sample(directory / "field-start")
-    if cross_check(bundle, initial) != summary["pyleecan_femm_cross_check"]:
+    start = directory / "field-start"
+    initial_theta = case["initial_theta_mechanical_rad"]
+    check_field_angle(start, initial_theta)
+    reference_folder = directory / "field-reference" if initial_theta else start
+    check_field_angle(reference_folder, 0.)
+    reference = logged_sample(reference_folder)
+    if cross_check(bundle, reference) != summary["pyleecan_femm_cross_check"]:
         raise ValueError("the original native zero-current field cross-check could not be replayed")
     captures = {name: logged_sample(directory / name) for name in FIGURES}
     thermal = load_csv(directory / "thermal.csv")
-    phase_peak, applied_voltage = verify_trace(case, summary, control, switch, thermal, initial)
+    phase_peak, applied_voltage = verify_trace(case, summary, control, switch, thermal, reference)
 
     independent = read_point(point, NOMINAL_GRID, provenance["xfemm_binary_sha256"])
     return {
         "protocol": case, "summary": summary, "static_point": independent,
         "metrics": metrics(case, summary, control, switch, thermal, captures, phase_peak),
-        "initial": sample_record(initial), "control": columns(control),
+        "initial": sample_record(captures["field-start"]), "control": columns(control),
         "switching": columns(switch), "thermal": columns(thermal),
         "applied_voltage": applied_voltage,
     }

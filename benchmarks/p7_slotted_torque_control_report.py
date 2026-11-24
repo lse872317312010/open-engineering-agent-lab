@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from p7_live_field_loop import write_json
+from p7_live_field_loop import sensor_bias_degrees, write_json
 from p7_live_slotted import MODELS, POLE_PAIRS
 from p7_slotted_reversal_report import evaluate, latched, read_point
 from p7_slotted_start_angle_report import benchmark_protocol, calibrated_offset
@@ -83,7 +83,7 @@ def replay_reference(directory, case, control, switching):
     end_points = np.r_[np.flatnonzero(np.diff(switching["tick"])), len(switching) - 1]
     mechanical = np.r_[case["initial_theta_mechanical_rad"],
                        switching["theta_rad"][end_points[:-1]]]
-    angles = np.rad2deg(mechanical + math.radians(case.get("sensor_mechanical_bias_deg", 0.)))
+    angles = np.rad2deg(mechanical + np.deg2rad(sensor_bias_degrees(case)))
     reference = scheduled.copy()
     rows = reference_records(directory)
     for tick, row in zip(ticks, rows, strict=True):

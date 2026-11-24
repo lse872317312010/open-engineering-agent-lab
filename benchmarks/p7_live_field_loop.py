@@ -117,6 +117,22 @@ def native_pi(native, parameters, state, inputs):
                            CurrentPIState(zd, zq)), error
 
 
+def sensor_bias_degrees(case):
+    key = "sensor_mechanical_bias_samples_deg"
+    ticks = case["control_ticks"]
+    if key in case:
+        values = case[key]
+        if "sensor_mechanical_bias_deg" in case:
+            raise ValueError("use one sensor bias specification")
+        if not isinstance(values, list) or len(values) != ticks:
+            raise ValueError("sensor bias samples must have one value per control tick")
+    else:
+        values = [case.get("sensor_mechanical_bias_deg", 0.)] * ticks
+    if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
+        raise ValueError("sensor bias must be finite mechanical degrees")
+    return values
+
+
 def simulate(args, case, directory):
     started = time.monotonic()
     ts = case["sample_period_s"]
@@ -129,12 +145,11 @@ def simulate(args, case, directory):
     slotted = args.slotted_bundle is not None
     if not slotted and not 0 < case["refined_field_mesh_mm"] < case["field_mesh_mm"] <= 1:
         raise ValueError("meshes must satisfy 0 < refined mesh < nominal mesh ≤ 1 mm")
-    log_sensor_angle = "sensor_mechanical_bias_deg" in case
-    bias_deg = case.get("sensor_mechanical_bias_deg", 0.)
-    if (type(bias_deg) not in (int, float) or not math.isfinite(bias_deg)
-            or (log_sensor_angle and not slotted)):
-        raise ValueError("slotted sensor bias must be finite mechanical degrees")
-    sensor_bias = math.radians(bias_deg)
+    log_sensor_angle = any(key in case for key in (
+        "sensor_mechanical_bias_deg", "sensor_mechanical_bias_samples_deg"))
+    if log_sensor_angle and not slotted:
+        raise ValueError("sensor bias requires the slotted field model")
+    sensor_biases = [math.radians(value) for value in sensor_bias_degrees(case)]
     torque_map = None
     if "reverse_torque_map" in case:
         if not slotted:
@@ -219,7 +234,8 @@ def simulate(args, case, directory):
     preload = None
     if args.startup == "back-emf":
         initial_vq = pairs * state.speed_rad_s * commissioned["pm_wb"]
-        voltage_ab = inverse_park(0., initial_vq, electrical_angle(initial_theta + sensor_bias))
+        start_electrical = electrical_angle(initial_theta + sensor_biases[0])
+        voltage_ab = inverse_park(0., initial_vq, start_electrical)
         _, _, preload = average_svpwm(*voltage_ab, bus)
     carrier_cycles = case.get("pwm_cycles_per_sample", 1)
     carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles)
@@ -248,6 +264,7 @@ def simulate(args, case, directory):
         resistance = thermal.resistance_ohm()
         reference = reference_schedule.get(tick, reference)
         load = load_schedule.get(tick, load)
+        sensor_bias = sensor_biases[tick]
         sensed_theta = state.theta_rad + sensor_bias
         current_reference = reference
         if torque_map is not None and reference < 0:

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from p7_live_field_loop import write_json
+from p7_live_field_loop import sensor_bias_degrees, write_json
 from p7_live_slotted import MODELS, POLE_PAIRS, cross_check
 from p7_slotted_reversal_report import (
     EXTENSION_TICKS,
@@ -81,8 +81,7 @@ def preload_replay(run, angle_offset):
     case = run["protocol"]
     bus = case["dc_bus_v"]
     initial_vq = POLE_PAIRS * case["initial_speed_rad_s"] * case["commissioned_flux"]["pm_wb"]
-    sensed_angle = case["initial_theta_mechanical_rad"] + math.radians(
-        case.get("sensor_mechanical_bias_deg", 0.))
+    sensed_angle = case["initial_theta_mechanical_rad"] + math.radians(sensor_bias_degrees(case)[0])
     frame = angle_offset + POLE_PAIRS * sensed_angle
     _, _, duties = average_svpwm(*inverse_park(0., initial_vq, frame), bus)
     if not np.allclose(duties, run["summary"]["initial_pwm_duties"], atol=1e-15, rtol=0.):

@@ -2,13 +2,12 @@
 
 import argparse
 import json
-import math
 from functools import partial
 from pathlib import Path
 
 import numpy as np
 from p7_export_parameter_curves import load_csv
-from p7_live_field_loop import write_json
+from p7_live_field_loop import sensor_bias_degrees, write_json
 from p7_live_slotted import POLE_PAIRS
 from p7_slotted_reversal_report import evaluate
 from p7_slotted_start_angle_report import calibrated_offset
@@ -45,7 +44,7 @@ def disturbance_protocol(scan, name):
 
 def check_sensor_frame(root, run, zero):
     case, ctrl, trace = run["protocol"], run["control"], run["switching"]
-    angle_bias = math.radians(case.get("sensor_mechanical_bias_deg", 0.))
+    angle_bias = np.deg2rad(sensor_bias_degrees(case))
     end_ticks = np.r_[np.flatnonzero(np.diff(trace["tick"])), len(trace["tick"]) - 1]
     prior = end_ticks[:-1]
     real = np.r_[case["initial_theta_mechanical_rad"], np.asarray(trace["theta_rad"])[prior]]
@@ -73,7 +72,8 @@ def check_sensor_frame(root, run, zero):
     if max(dq_error, duty_error, feedforward_error) > 1e-12:
         raise ValueError(f"controller feedback or PWM differs from the sensor frame in {root}")
 
-    log = "sensor_mechanical_bias_deg" in case
+    log = any(key in case for key in (
+        "sensor_mechanical_bias_deg", "sensor_mechanical_bias_samples_deg"))
     if log:
         sensor = load_csv(root / "sensor-angle.csv")
         for column, values in {

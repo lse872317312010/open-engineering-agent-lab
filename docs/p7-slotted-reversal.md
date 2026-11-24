@@ -22,3 +22,37 @@
 与延迟一拍的命令最大分量差小于等于 4 mV。独立回算磁链、电流、机械、铜耗、热平衡和反馈时钟。
 原生零流场对照仍采用原先同模型跨求解器的阈值，末态双网格按输入中的 0.4% 磁链差与
 8 mN·m 转矩差验收。在首个有功驻留段以同初态零电压复跑，核对施加门极电压引起的电流和磁链变化。
+网页的实际 q 轴电压均值由各控制拍内的驻留段电压积分，再投影到该拍起点的转子坐标系。
+
+## 独立电磁工作点
+
+相对机械角为 0°，对应原生模型的绝对角 22.5°。给定相电流 [0, +0.519615, −0.519615] A，
+得到三相磁链 [+64.8346, −32.4839, −33.8866] mWb、加权应力转矩 +237.988 mN·m。
+工作网格含 19,715 节点、37,930 单元。网页磁密图由该 `.ans` 中的线性三角元磁矢势梯度得到，
+金线标示组号 11 的绕组边界。
+
+## 本地复现
+
+沿用 [XFEMM、GCC 与 Python 环境](p7-live-field-sil.md#复现方式)。下载证据并把其中的
+`source.zip` 解压到 `model/` 与 `evidence/` 所在的根目录。从该目录运行以下命令。
+模型、输入、轨迹和工作点目录随证据提供。使用新输出目录。
+
+```bash
+solver="$(realpath ../xfemm-p7/cfemm/bin/femmcli)"
+export OPENBLAS_NUM_THREADS=1
+python benchmarks/p7_slotted_reversal_report.py point --xfemm "$solver" \
+  --bundle model --output outputs/point --angle-deg 0 \
+  --current-abc 0 0.5196152422706632 -0.5196152422706632
+python benchmarks/p7_live_field_loop.py --xfemm "$solver" --slotted-bundle model \
+  --protocol benchmarks/p7-live-slotted-reversal.json --controller c-f32 \
+  --startup back-emf --output outputs/run
+python benchmarks/p7_slotted_reversal_report.py evaluate outputs/run \
+  --bundle model --point outputs/point --web-output outputs/data.js
+```
+
+回算归档结果时，读取原始 CSV、零流 FEMM 结果和 XFEMM 关键场解日志。
+
+```bash
+python benchmarks/p7_slotted_reversal_report.py evaluate evidence/run \
+  --bundle model --point evidence/point --web-output replay-data.js
+```

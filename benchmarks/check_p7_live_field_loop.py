@@ -9,7 +9,7 @@ import numpy as np
 from oeal.transforms import clarke
 
 
-def check_run(directory):
+def check_run(directory, *, require_acceptance=True):
     case = json.loads((directory / "input.json").read_text())
     summary = json.loads((directory / "summary.json").read_text())
     switch = np.genfromtxt(directory / "switching.csv", delimiter=",", names=True)
@@ -48,7 +48,7 @@ def check_run(directory):
         [joule[:, windows == n].sum(axis=1) for n in range(len(thermal))])
     # Detect any coordinate, indexing or scheduling mismatch between the independent logs.
     checks = {
-        "run_passed": summary["passed"],
+        "run_passed": not require_acceptance or summary["passed"],
         "clocks_contiguous": np.max(np.abs(switch["start_s"] - np.r_[0, switch["end_s"][:-1]]))
         <= 1e-14 and abs(switch["end_s"][-1] - summary["duration_s"]) <= 1e-14,
         "three_wire_balance": np.max(np.abs(current.sum(axis=0))) <= 1e-12,

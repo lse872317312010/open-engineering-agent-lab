@@ -162,17 +162,25 @@ def simulate(args, case, directory):
         return field.solve(inverse_clarke(*current_ab), theta)
 
     initial_theta = case["initial_theta_mechanical_rad"]
-    if slotted and initial_theta != 0:
-        raise ValueError("slotted baseline requires native relative zero for cross-validation")
-    field0 = (field.solve([0., 0., 0.], initial_theta) if slotted
-              else field.solve([0., 0., 0.], initial_theta, mesh=True))
-    state = MotorState(np.zeros(2), initial_theta, case["initial_speed_rad_s"], field0)
-    reference_comparison = cross_check(args.slotted_bundle, field0) if slotted else None
+    if not math.isfinite(initial_theta):
+        raise ValueError("initial mechanical angle must be finite")
+    start_speed = case["initial_speed_rad_s"]
+    calibration_theta = 0. if slotted else initial_theta
+    calibration_field = (field.solve([0., 0., 0.], calibration_theta) if slotted
+                         else field.solve([0., 0., 0.], calibration_theta, mesh=True))
+    calibration = MotorState(np.zeros(2), calibration_theta, start_speed, calibration_field)
+    reference_comparison = cross_check(args.slotted_bundle, calibration_field) if slotted else None
+    state = calibration
+    if initial_theta != calibration_theta:
+        field.save_field(directory / "field-reference")
+        initial_field = field.solve([0., 0., 0.], initial_theta)
+        state = MotorState(np.zeros(2), initial_theta, start_speed, initial_field)
     pairs = POLE_PAIRS if slotted else 1
-    angle0 = math.atan2(state.flux_ab_wb[1], state.flux_ab_wb[0]) if slotted else initial_theta
+    angle0 = (math.atan2(calibration.flux_ab_wb[1], calibration.flux_ab_wb[0])
+              if slotted else initial_theta)
 
     def electrical_angle(theta):
-        return angle0 + pairs * (theta - initial_theta) if slotted else theta
+        return angle0 + pairs * theta if slotted else theta
     field.save_field(directory / "field-start")
     initial_nodes, initial_elements = state.field.nodes, state.field.elements
     thermal = StatorThermalFE(field.folder, ts * thermal_ticks, case["initial_stator_temp_c"],
@@ -181,9 +189,11 @@ def simulate(args, case, directory):
     initial_resistance = thermal.resistance_ohm()
     temp_snapshots = [thermal.relative_temp_k + thermal.ambient_c]
     tangent = flux_tangent(sample, state)
-    # Only the PI gains and nonlinear solver's preconditioner use the initial tangent.
-    rotation = np.asarray([park(*axis, electrical_angle(initial_theta)) for axis in np.eye(2)]).T
-    ld, lq = np.diag(rotation @ tangent @ rotation.T)
+    # Tune slotted PI gains at the calibrated zero, and precondition at the actual start.
+    tuning_tangent = tangent if state is calibration else flux_tangent(sample, calibration)
+    rotation = np.asarray([park(*axis, electrical_angle(calibration_theta))
+                           for axis in np.eye(2)]).T
+    ld, lq = np.diag(rotation @ tuning_tangent @ rotation.T)
     bw = case["controller_bandwidth_rad_s"]
     tuning_resistance = case.get("controller_tuning_resistance_ohm", initial_resistance)
     if not math.isfinite(tuning_resistance) or tuning_resistance <= 0:
@@ -195,7 +205,8 @@ def simulate(args, case, directory):
     preload = None
     if args.startup == "back-emf":
         initial_vq = pairs * state.speed_rad_s * commissioned["pm_wb"]
-        _, _, preload = average_svpwm(*inverse_park(0., initial_vq, angle0), bus)
+        voltage_ab = inverse_park(0., initial_vq, electrical_angle(initial_theta))
+        _, _, preload = average_svpwm(*voltage_ab, bus)
     carrier_cycles = case.get("pwm_cycles_per_sample", 1)
     carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles)
     max_pi_error = 0.

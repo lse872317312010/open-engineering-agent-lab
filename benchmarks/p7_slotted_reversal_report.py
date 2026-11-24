@@ -29,6 +29,8 @@ PROTOCOL = Path(__file__).with_name("p7-live-slotted-reversal.json")
 EXTENSION_TICKS = 16
 NOMINAL_GRID = "grid0-open"
 FIGURES = ("field-start", "field-final", "field-final-refined")
+AUDIT_ANGLES = (0., 1.)
+AUDIT_EXCITATION = (0., -0.5196152422706632, 0.5196152422706632)
 
 
 def sample_record(sample):
@@ -50,18 +52,30 @@ def logged_sample(folder):
                        AGE_FIELD_SCALE * values[7:9], int(values[9]), int(values[10]))
 
 
-def solve_point(bundle, xfemm, output, angle, current):
+def solve_point(bundle, xfemm, output, angle, current, grid=NOMINAL_GRID):
     if not np.isfinite([angle, *current]).all() or abs(sum(current)) > 1e-10:
         raise ValueError("the three-wire field point needs finite, balanced phase currents")
     output.mkdir(parents=True)
-    solver = SlottedXFEMM(xfemm, output / "solver", bundle, NOMINAL_GRID)
+    solver = SlottedXFEMM(xfemm, output / "solver", bundle, grid)
     sample = solver.solve(current, math.radians(angle))
     solver.save_field(output / "field")
-    result = dict(sample_record(sample), relative_mechanical_deg=angle, model_grid=NOMINAL_GRID,
-                  model_sha256=MODELS[NOMINAL_GRID],
+    result = dict(sample_record(sample), relative_mechanical_deg=angle, model_grid=grid,
+                  model_sha256=MODELS[grid],
                   xfemm_sha256=hashlib.sha256(xfemm.read_bytes()).hexdigest())
     write_json(output / "point.json", result)
     return result
+
+
+def angle_cases():
+    for angle in AUDIT_ANGLES:
+        for name, current in (("zero", (0., 0., 0.)), ("excited", AUDIT_EXCITATION)):
+            yield angle, name, current, f"{angle:g}-deg-{name}"
+
+
+def solve_angle_audit(bundle, xfemm, output, grid):
+    for angle, _, current, name in angle_cases():
+        sample = solve_point(bundle, xfemm, output / grid / name, angle, current, grid)
+        print(f"{grid} {name}: {sample['torque_nm']:.9f} N m", flush=True)
 
 
 def latched(schedule, ticks):
@@ -224,6 +238,12 @@ def main():
     point.add_argument("--output", type=Path, required=True)
     point.add_argument("--angle-deg", type=float, required=True)
     point.add_argument("--current-abc", type=float, nargs=3, required=True)
+    point.add_argument("--grid", choices=tuple(MODELS), default=NOMINAL_GRID)
+    audit = commands.add_parser("audit-angle")
+    audit.add_argument("--bundle", type=Path, required=True)
+    audit.add_argument("--xfemm", type=Path, required=True)
+    audit.add_argument("--output", type=Path, required=True)
+    audit.add_argument("--grid", choices=tuple(MODELS), required=True)
     extension = commands.add_parser("prepare-extension")
     extension.add_argument("--output", type=Path, required=True)
     report = commands.add_parser("evaluate")
@@ -236,7 +256,11 @@ def main():
     protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     extended = dict(protocol, control_ticks=EXTENSION_TICKS)
     if args.action == "point":
-        result = solve_point(args.bundle, args.xfemm, args.output, args.angle_deg, args.current_abc)
+        result = solve_point(args.bundle, args.xfemm, args.output, args.angle_deg,
+                             args.current_abc, args.grid)
+    elif args.action == "audit-angle":
+        solve_angle_audit(args.bundle, args.xfemm, args.output, args.grid)
+        return
     elif args.action == "prepare-extension":
         write_json(args.output, extended)
         result = extended

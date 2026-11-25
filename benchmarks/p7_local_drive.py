@@ -1,0 +1,199 @@
+"""Configure, execute and independently reduce a switched SPMSM local-field-table trial."""
+
+import argparse
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from check_p7_live_field_loop import check_run
+from check_p7_live_field_sil import pwm_delay_voltage_error
+from p7_drive_experiment import SCHEMA, average_torque_per_tick, protocol
+from p7_live_field_loop import write_json
+from p7_slotted_reversal_report import logged_sample
+from p7_slotted_torque_control_report import reference_records, replay_reference
+
+REQUEST = "oeal.local-drive.v1"
+RESULT = "oeal.local-response.v1"
+
+
+def configure(kit, request):
+    extra = {"ticks", "angle_deg", "speed_rad_s"}
+    if (
+        not isinstance(request, dict)
+        or request.get("schema") != REQUEST
+        or not extra <= request.keys()
+    ):
+        raise ValueError("expected a complete local-drive v1 request")
+    base = {key: value for key, value in request.items() if key not in extra}
+    base["schema"] = SCHEMA
+    case = protocol(kit, base)
+    ticks = request["ticks"]
+    if type(ticks) is not int or ticks < case["control_ticks"] or ticks % case["thermal_ticks"]:
+        raise ValueError("use at least 16 control ticks and whole two-tick thermal windows")
+    angle, speed = request["angle_deg"], request["speed_rad_s"]
+    if (
+        any(type(v) not in (int, float) or not math.isfinite(v) for v in (angle, speed))
+        or not 0 <= angle <= 1
+    ):
+        raise ValueError("use a mechanical start angle in [0, 1] degrees and finite speed")
+    case["control_ticks"] = ticks
+    case["initial_speed_rad_s"] = speed
+    case["initial_theta_mechanical_rad"] = math.radians(angle)
+    biases = case["sensor_mechanical_bias_samples_deg"]
+    biases.extend([biases[-1]] * (ticks - len(biases)))
+    return case
+
+
+def reduce_run(root):
+    case, summary, control, field = check_run(root, require_acceptance=False)
+    reference = replay_reference(root, case, control, field)
+    if not np.allclose(control["iq_reference_a"], reference, rtol=0.0, atol=1e-12):
+        raise ValueError("control log differs from independent command lookup")
+    initial = logged_sample(root / "field-start")
+    torque = average_torque_per_tick(
+        field, initial.torque_nm, case["control_ticks"], case["sample_period_s"]
+    )
+    at_end = np.r_[np.flatnonzero(np.diff(field["tick"])), len(field) - 1]
+    if not np.allclose(field["end_s"][at_end], control["end_s"], atol=1e-14, rtol=0.0):
+        raise ValueError("gate dwells do not end on control boundaries")
+    refs = {int(row["tick"]): row for row in reference_records(root)}
+    rows = []
+    for i, end in enumerate(at_end):
+        ref = refs.get(i)
+        target = 1000 * float(ref["target_torque_nm"]) if ref else None
+        mapped = ref["mapped_torque_nm"] if ref else ""
+        mean_mnm = 1000 * torque[i]
+        rows.append(
+            {
+                "tick": i,
+                "start_ms": control["start_s"][i] * 1000,
+                "end_ms": control["end_s"][i] * 1000,
+                "mean_mnm": mean_mnm,
+                "target_mnm": target,
+                "error_mnm": mean_mnm - target if target is not None else None,
+                "mapped_mnm": 1000 * float(mapped) if mapped else None,
+                "lookup": ref["status"] if ref else "forward",
+                "angle_deg": math.degrees(field["theta_rad"][end]),
+                "speed_rad_s": field["speed_rad_s"][end],
+                "iq_a": control["iq_end_a"][i],
+                "iq_ref_a": reference[i],
+                "voltage_limited": bool(control["voltage_limited"][i]),
+            }
+        )
+    limit = next((r["start_ms"] for r in rows if r["lookup"] == "negative_limit"), None)
+    closest = min(
+        (r for r in rows if r["target_mnm"] is not None), key=lambda r: abs(r["error_mnm"])
+    )
+    fastest = summary.get("transient_field") == "local-field-table"
+    return {
+        "schema": RESULT,
+        "backend": "table" if fastest else "xfemm",
+        "rows": rows,
+        "config": case,
+        "duration_ms": rows[-1]["end_ms"],
+        "first_current_limit_ms": limit,
+        "closest_tick": closest["tick"],
+        "pwm_error_v": pwm_delay_voltage_error(case, summary, control, field),
+        "runtime_s": summary["wall_time_s"],
+        "queries": summary.get("table_queries", 0),
+        "native_solves": summary["xfemm_solves_nominal"] + summary["xfemm_solves_refined"],
+        "mesh_torque_delta_mnm": 1000 * summary["final_mesh_torque_absolute_difference_nm"],
+        "table_sha256": summary.get("table_sha256"),
+    }
+
+
+def report_html(response, path):
+    import plotly.graph_objects as go
+    from p7_drive_html import save_report
+    from plotly.subplots import make_subplots
+
+    rows = response["rows"]
+    fig = make_subplots(
+        rows=3,
+        cols=1,
+        shared_xaxes=True,
+        subplot_titles=("周期平均转矩与反向目标 (mN·m)", "q 轴电流 (A)", "机械角 (°)"),
+    )
+    for row, key, label in (
+        (1, "mean_mnm", "实际周期均值"),
+        (1, "target_mnm", "反向目标"),
+        (1, "mapped_mnm", "静态命令对应转矩"),
+        (2, "iq_a", "拍末电流"),
+        (2, "iq_ref_a", "本拍指令"),
+        (3, "angle_deg", "真实机械角"),
+    ):
+        fig.add_trace(
+            go.Scatter(
+                x=[r["end_ms"] for r in rows], y=[r[key] for r in rows], mode="lines", name=label
+            ),
+            row=row,
+            col=1,
+        )
+    fig.update_layout(template="plotly_white", height=880, hovermode="x unified")
+    fig.update_xaxes(title_text="控制拍末时间 (ms)", row=3, col=1)
+    save_report(
+        path,
+        "SPMSM_001 快速场表实验",
+        (
+            f"观察窗 {response['duration_ms']:.3f} ms，"
+            f"末周期平均转矩 {rows[-1]['mean_mnm']:.3f} mN·m。"
+            "控制、理想开关和定子热场按原时钟推进。场表覆盖相对机械角 0 至 1°。"
+        ),
+        fig,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("request", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--xfemm", type=Path, required=True)
+    parser.add_argument("--kit", type=Path, required=True)
+    args = parser.parse_args()
+    kit = args.kit.resolve()
+    table = kit / "model/local-field-table.json"
+    if not table.is_file():
+        parser.error("use the fast kit containing model/local-field-table.json")
+    request = json.loads(args.request.read_text())
+    case = configure(kit, request)
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    write_json(out / "request.json", request)
+    write_json(out / "input.json", case)
+    log = out / "run"
+    cmd = [
+        sys.executable,
+        str(Path(__file__).with_name("p7_live_field_loop.py")),
+        "--xfemm",
+        str(args.xfemm.resolve()),
+        "--slotted-bundle",
+        str(kit / "model"),
+        "--field-table",
+        str(table),
+        "--protocol",
+        str(out / "input.json"),
+        "--output",
+        str(log),
+        "--controller",
+        "c-f32",
+        "--startup",
+        "back-emf",
+    ]
+    status = subprocess.run(cmd).returncode
+    if (
+        status not in (0, 1)
+        or not (log / "summary.json").is_file()
+        or (log / "failure.json").exists()
+    ):
+        raise RuntimeError(f"incomplete local-field simulation, see {log}")
+    result = reduce_run(log)
+    report_html(result, out / "result.html")
+    write_json(out / "result.json", result)
+    print(f"{out / 'result.html'}")
+
+
+if __name__ == "__main__":
+    main()

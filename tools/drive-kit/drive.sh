@@ -5,6 +5,9 @@ runtime="$kit/.drive-runtime"
 mkdir -p "$runtime"
 if [[ $# == 0 || ${1:-} == '--help' ]]; then
     echo 'bash drive.sh replay pass|fail --output DIR'
+    if [[ -f "$kit/model/local-field-table.json" ]]; then
+        echo 'bash drive.sh fast requests/long.json --output DIR'
+    fi
     echo 'bash drive.sh field field-request.json --output DIR'
     echo 'bash drive.sh run request.json --output DIR'
     echo 'Prerequisites: Linux, Python 3.12 with venv, git, flock, make and GCC/G++.'
@@ -19,7 +22,7 @@ if [[ ! -x "$runtime/venv/bin/python" || ! -f "$runtime/python-$dep_hash" ]]; th
     touch "$runtime/python-$dep_hash"
 fi
 python_bin="$runtime/venv/bin/python"
-if [[ $1 == run || $1 == field ]]; then
+if [[ $1 == run || $1 == field || $1 == fast ]]; then
     if [[ -n ${XFEMM_BIN:-} ]]; then
         solver=$(realpath "$XFEMM_BIN")
     else
@@ -46,6 +49,10 @@ flock -u 9
 exec 9>&-
 export OPENBLAS_NUM_THREADS=1
 export PYTHONPATH="$kit/src"
+if [[ $1 == fast ]]; then
+    shift
+    exec "$python_bin" "$kit/benchmarks/p7_local_drive.py" --kit "$kit" "$@"
+fi
 if [[ $1 == field ]]; then
     shift
     exec "$python_bin" "$kit/benchmarks/p7_drive_field_point.py" --bundle "$kit/model" "$@"

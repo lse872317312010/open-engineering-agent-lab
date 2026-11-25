@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("evidence", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--field-table", type=Path)
     args = parser.parse_args()
     with ZipFile(args.evidence) as evidence, ZipFile(args.output, "w", ZIP_DEFLATED) as out:
         manifest = {}
@@ -30,6 +31,15 @@ def main():
                 add(name, (ROOT / name).read_bytes())
         for name in ("p7_drive_experiment.py", "p7_drive_field_point.py", "p7_drive_html.py"):
             add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
+        if args.field_table:
+            for name in ("p7_local_drive.py", "p7_local_field_table.py",
+                         "p7_local_field_validation.py"):
+                add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
+            add("model/local-field-table.json", args.field_table.read_bytes())
+            request = {"schema": "oeal.local-drive.v1", "profile": "early", "load_mnm": 42,
+                       "bandwidth_rad_s": 4500, "target_mnm": -120, "ticks": 80,
+                       "angle_deg": .28, "speed_rad_s": 2.}
+            add("requests/long.json", (json.dumps(request, indent=2) + "\n").encode())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

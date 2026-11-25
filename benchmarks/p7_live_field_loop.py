@@ -207,6 +207,18 @@ def simulate(args, case, directory):
     angle0 = (math.atan2(calibration.flux_ab_wb[1], calibration.flux_ab_wb[0])
               if slotted else initial_theta)
 
+    table = None
+    transient_sample = sample
+    table_path = getattr(args, "field_table", None)
+    if table_path is not None:
+        from p7_local_field_table import LocalFieldTable
+
+        if not slotted:
+            raise ValueError("a field table requires the slotted native bundle")
+        table = LocalFieldTable(table_path, angle0)
+        same_binary = table.solver_sha256 == hashlib.sha256(args.xfemm.read_bytes()).hexdigest()
+        transient_sample = table.sample
+
     def electrical_angle(theta):
         return angle0 + pairs * theta if slotted else theta
 
@@ -215,6 +227,14 @@ def simulate(args, case, directory):
     thermal = StatorThermalFE(field.folder, ts * thermal_ticks, case["initial_stator_temp_c"],
                              case["ambient_c"],
                              layout=field.stator_mesh() if slotted else None)
+    if table is not None and not same_binary:
+        # Check a loaded point for portability across builds of the pinned XFEMM source.
+        current = np.asarray(inverse_park(0., -.6, angle0 + pairs * initial_theta))
+        native_point = sample(current, initial_theta)
+        mapped_point = table.sample(current, initial_theta)
+        if (np.max(np.abs(native_point.flux_abc_wb - mapped_point.flux_abc_wb)) > .00015
+                or abs(native_point.torque_nm - mapped_point.torque_nm) > .008):
+            raise ValueError("local XFEMM transfer check failed; rebuild the field table")
     initial_resistance = thermal.resistance_ohm()
     temp_snapshots = [thermal.relative_temp_k + thermal.ambient_c]
     tangent = flux_tangent(sample, state)
@@ -254,7 +274,8 @@ def simulate(args, case, directory):
 
     def advance_with_voltage(previous, duration, voltage, resistance, load):
         return advance(
-            previous, duration, voltage, resistance, load, inertia, damping, tangent, sample,
+            previous, duration, voltage, resistance, load, inertia, damping, tangent,
+            transient_sample,
             flux_tolerance=case["flux_residual_tolerance_wb"],
             speed_tolerance=case["speed_residual_tolerance_rad_s"], pole_pairs=pairs,
         )
@@ -444,6 +465,13 @@ def simulate(args, case, directory):
         "final_mesh_torque_absolute_difference_nm": torque_difference,
         "voltage_replay": replay, "wall_time_s": time.monotonic() - started,
     }
+    if table is not None:
+        summary["transient_field"] = "local-field-table"
+        summary["same_table_solver_binary"] = same_binary
+        summary["table_queries"] = table.calls
+        summary["table_sha256"] = hashlib.sha256(table_path.read_bytes()).hexdigest()
+        checks["voltage_changes_table_flux"] = checks.pop("live_voltage_changes_fe_flux")
+        summary["final_table_torque_nm"] = state.field.torque_nm
     write_json(directory / "summary.json", summary)
     return summary
 
@@ -459,6 +487,8 @@ def main():
     parser.add_argument("--startup", choices=("zero", "back-emf"), default="zero")
     parser.add_argument("--carrier-cycles", type=int, choices=(1, 2, 3, 4))
     parser.add_argument("--field-substeps", type=int, choices=(1, 2, 4), default=1)
+    parser.add_argument("--field-table", type=Path,
+                        help="replace only the transient field response with a bounded table")
     args = parser.parse_args()
     case = json.loads(args.protocol.read_text(encoding="utf-8"))
     if args.carrier_cycles is not None:
@@ -474,6 +504,8 @@ def main():
     sources += [repo / "src/oeal" / name for name in (
         "current_control.py", "foc.py", "transforms.py",
     )]
+    if args.field_table is not None:
+        sources.append(Path(__file__).with_name("p7_local_field_table.py"))
     if args.controller == "c-f32":
         sources += [PI_F32_SOURCE, PI_F32_HEADER]
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
@@ -481,6 +513,8 @@ def main():
     dependencies = ("numpy", "scipy", "motulator", "scikit-fem")
     write_json(args.output / "provenance.json", {
         "oeal_head": git.stdout.strip() or None,
+        **({"transient_field": "local-field-table", "table_sha256": hashlib.sha256(
+            args.field_table.read_bytes()).hexdigest()} if args.field_table else {}),
         "source_sha256": {str(path.resolve().relative_to(repo)): hashlib.sha256(
             path.read_bytes()).hexdigest() for path in sources},
         "xfemm_binary_sha256": hashlib.sha256(args.xfemm.read_bytes()).hexdigest(),

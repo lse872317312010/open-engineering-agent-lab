@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--field-table", type=Path)
     parser.add_argument("--cycle-envelope", type=Path)
     parser.add_argument("--cycle-plant", type=Path)
+    parser.add_argument("--review-grid", type=Path)
     args = parser.parse_args()
     if args.cycle_plant and not args.cycle_envelope:
         parser.error("cycle plant trials require a cycle envelope")
@@ -61,6 +62,10 @@ def main():
             add("model/cycle-plant.json", args.cycle_plant.read_bytes())
             turn = request | {"speed_rad_s": 20, "ticks": 2400}
             add("requests/turn.json", (json.dumps(turn, indent=2) + "\n").encode())
+        if args.review_grid:
+            add("model/grid2-open/Femm/SPMSM_001_model.fem", args.review_grid.read_bytes())
+            name = "benchmarks/p7_cycle_mesh.py"
+            add(name, (ROOT / name).read_bytes())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

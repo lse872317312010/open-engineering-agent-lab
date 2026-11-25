@@ -20,6 +20,10 @@ MODELS = {
     "grid1-open": "f343ef7c3f881555c29aa7216d50711685e69dafb5ef5a57d150328f57633d29",
     "grid0-open": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
 }
+NATIVE_GRIDS = {
+    **MODELS,
+    "grid2-open": "fc1d6ecd52820dc7d00f53af2505590ebfd5a8a0af773f8f1d97affbf284eb2f",
+}
 ROTOR_GROUPS = (20, 21, 22, 23, 24, 25, 26, 27, 28, 220, 221, 222, 223, 224, 225, 226, 227)
 
 
@@ -45,7 +49,7 @@ def cross_check(bundle, solved):
 
 class SlottedXFEMM(LiveXFEMM):
     def __init__(self, executable, folder, bundle, grid):
-        template = checked(Path(bundle) / grid / MODEL_FILE, MODELS[grid])
+        template = checked(Path(bundle) / grid / MODEL_FILE, NATIVE_GRIDS[grid])
         super().__init__(executable, folder, template=template)
 
     def solve(self, current_abc, theta_rad):

@@ -77,6 +77,7 @@ mo_close()
               "bx_t": bx_flat, "by_t": by_flat,
               "solution_sha256": hashlib.sha256((folder / "trial.ans").read_bytes()).hexdigest()}
     write_json(out / "field-map.json", result)
+    return result
 
 
 def main():
@@ -94,7 +95,10 @@ def main():
     digest = hashlib.sha256(solver.read_bytes()).hexdigest()
     point = read_point(out, grid, digest)
     write_json(out / "request.json", spec)
-    sample_field(solver, out / "field", out, point)
+    from p7_drive_html import field_html
+
+    field = sample_field(solver, out / "field", out, point)
+    field_html(field, out / "field.html")
     print(out / "field-map.json")
 
 

@@ -12,10 +12,11 @@ if [[ $# == 0 || ${1:-} == '--help' ]]; then
 fi
 exec 9>"$runtime/setup.lock"
 flock 9
-if [[ ! -f "$runtime/python-ready" ]]; then
+dep_hash=$(sha256sum "$kit/requirements-drive.txt" | cut -d' ' -f1)
+if [[ ! -x "$runtime/venv/bin/python" || ! -f "$runtime/python-$dep_hash" ]]; then
     python3.12 -m venv "$runtime/venv"
     "$runtime/venv/bin/python" -m pip install -r "$kit/requirements-drive.txt"
-    touch "$runtime/python-ready"
+    touch "$runtime/python-$dep_hash"
 fi
 python_bin="$runtime/venv/bin/python"
 if [[ $1 == run || $1 == field ]]; then

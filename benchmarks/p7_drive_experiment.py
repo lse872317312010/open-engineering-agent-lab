@@ -155,6 +155,9 @@ def main():
         point, root = kit / "evidence/point", kit / "evidence/runs" / name
     result = score_result(kit, request, root, point)
     result["mode"] = args.command
+    from p7_drive_html import drive_html
+
+    drive_html(result, out / "result.html")
     pending = out / ".result.json.tmp"
     write_json(pending, result)
     pending.replace(out / "result.json")

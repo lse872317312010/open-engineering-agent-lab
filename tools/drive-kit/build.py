@@ -28,7 +28,7 @@ def main():
                 if name.endswith("/") or not name.startswith(("src/", "firmware/", "benchmarks/")):
                     continue
                 add(name, (ROOT / name).read_bytes())
-        for name in ("p7_drive_experiment.py", "p7_drive_field_point.py"):
+        for name in ("p7_drive_experiment.py", "p7_drive_field_point.py", "p7_drive_html.py"):
             add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",

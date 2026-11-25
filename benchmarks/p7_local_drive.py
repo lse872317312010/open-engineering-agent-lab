@@ -120,7 +120,7 @@ def reduce_run(root, envelope=None):
     closest = min(
         (r for r in rows if r["target_mnm"] is not None), key=lambda r: abs(r["error_mnm"])
     )
-    fastest = summary.get("transient_field") == "local-field-table"
+    fastest = summary.get("transient_field") in {"local-field-table", "cycle-field-table"}
     thermal = np.atleast_1d(np.genfromtxt(root / "thermal.csv", delimiter=",", names=True))
     sensor = np.atleast_1d(np.genfromtxt(root / "sensor-angle.csv", delimiter=",", names=True))
     clocks = {
@@ -135,6 +135,7 @@ def reduce_run(root, envelope=None):
     return {
         "schema": RESULT,
         "signals": clocks,
+        "transient_field": summary.get("transient_field", "xfemm"),
         "backend": "table" if fastest else "xfemm",
         "rows": rows,
         "config": case,
@@ -184,6 +185,8 @@ def report_html(response, path):
         if response["backend"] == "xfemm"
         else "驻留步场表覆盖相对机械角 0 至 1°。"
     )
+    if response.get("transient_field") == "cycle-field-table":
+        field_description = "驻留步使用可周期延拓的三维 dq 磁链与转矩场表。"
     save_report(
         path,
         "SPMSM_001 电驱耦合实验",
@@ -203,16 +206,21 @@ def main():
     parser.add_argument("--xfemm", type=Path, required=True)
     parser.add_argument("--kit", type=Path, required=True)
     parser.add_argument("--native", action="store_true", help="use native transient field solves")
+    parser.add_argument("--wide", action="store_true", help="use the full-cycle transient table")
     parser.add_argument("--cycle", action="store_true", help="apply the full-cycle torque governor")
     args = parser.parse_args()
     kit = args.kit.resolve()
     table = kit / "model/local-field-table.json"
+    if args.wide:
+        if args.native or not args.cycle:
+            parser.error("--wide requires the field-table cycle mode")
+        table = kit / "model/cycle-plant.json"
     if args.native and not args.cycle:
         parser.error("--native uses the cycle allocator")
     if not args.native and not table.is_file():
-        parser.error("use the fast kit containing model/local-field-table.json")
+        parser.error(f"experimental kit lacks {table.name}")
     request = json.loads(args.request.read_text())
-    case = configure(kit, request, native_cycle=args.native, cycle=args.cycle)
+    case = configure(kit, request, native_cycle=args.native or args.wide, cycle=args.cycle)
     out = args.output.resolve()
     out.mkdir(parents=True)
     write_json(out / "request.json", request)
@@ -234,6 +242,8 @@ def main():
         "--startup",
         "back-emf",
     ]
+    if args.wide:
+        cmd.append("--periodic-field")
     if not args.native:
         cmd.extend(["--field-table", str(table)])
     envelope = kit / "model/cycle-envelope.json" if args.cycle else None

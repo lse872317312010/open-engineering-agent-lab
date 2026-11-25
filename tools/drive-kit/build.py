@@ -17,7 +17,10 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--field-table", type=Path)
     parser.add_argument("--cycle-envelope", type=Path)
+    parser.add_argument("--cycle-plant", type=Path)
     args = parser.parse_args()
+    if args.cycle_plant and not args.cycle_envelope:
+        parser.error("cycle plant trials require a cycle envelope")
     if args.cycle_envelope and not args.field_table:
         parser.error("cycle trials use the local transient field table")
     with ZipFile(args.evidence) as evidence, ZipFile(args.output, "w", ZIP_DEFLATED) as out:
@@ -51,6 +54,12 @@ def main():
             add("model/cycle-envelope.json", args.cycle_envelope.read_bytes())
             quarter = trimmed | {"angle_deg": 22.5, "ticks": 16}
             add("requests/quarter.json", (json.dumps(quarter, indent=2) + "\n").encode())
+        if args.cycle_plant:
+            name = "benchmarks/p7_cycle_plant.py"
+            add(name, (ROOT / name).read_bytes())
+            add("model/cycle-plant.json", args.cycle_plant.read_bytes())
+            turn = request | {"speed_rad_s": 20, "ticks": 2400}
+            add("requests/turn.json", (json.dumps(turn, indent=2) + "\n").encode())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

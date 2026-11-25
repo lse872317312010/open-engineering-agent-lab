@@ -221,7 +221,12 @@ def simulate(args, case, directory):
 
         if not slotted:
             raise ValueError("a field table requires the slotted native bundle")
-        table = LocalFieldTable(table_path, angle0)
+        if getattr(args, "periodic_field", False):
+            from p7_cycle_plant import CyclePlant
+
+            table = CyclePlant(table_path, angle0)
+        else:
+            table = LocalFieldTable(table_path, angle0)
         same_binary = table.solver_sha256 == hashlib.sha256(args.xfemm.read_bytes()).hexdigest()
         transient_sample = table.sample
 
@@ -500,7 +505,8 @@ def simulate(args, case, directory):
     if envelope is not None:
         summary["cycle_envelope_sha256"] = hashlib.sha256(envelope_path.read_bytes()).hexdigest()
     if table is not None:
-        summary["transient_field"] = "local-field-table"
+        summary["transient_field"] = ("cycle-field-table" if getattr(args, "periodic_field", False)
+                                      else "local-field-table")
         summary["same_table_solver_binary"] = same_binary
         summary["table_queries"] = table.calls
         summary["table_sha256"] = hashlib.sha256(table_path.read_bytes()).hexdigest()
@@ -525,7 +531,11 @@ def main():
                         help="replace only the transient field response with a bounded table")
     parser.add_argument("--cycle-envelope", type=Path,
                         help="allocate the reverse torque request using the full-cycle field map")
+    parser.add_argument("--periodic-field", action="store_true",
+                        help="use the full-cycle dq table supplied via --field-table")
     args = parser.parse_args()
+    if args.periodic_field and not args.field_table:
+        parser.error("--periodic-field requires --field-table")
     case = json.loads(args.protocol.read_text(encoding="utf-8"))
     if args.carrier_cycles is not None:
         case["pwm_cycles_per_sample"] = args.carrier_cycles
@@ -542,6 +552,8 @@ def main():
     )]
     if args.field_table is not None:
         sources.append(Path(__file__).with_name("p7_local_field_table.py"))
+    if args.periodic_field:
+        sources.append(Path(__file__).with_name("p7_cycle_plant.py"))
     if args.cycle_envelope:
         sources.append(Path(__file__).with_name("p7_cycle_envelope.py"))
     if args.controller == "c-f32":
@@ -551,7 +563,8 @@ def main():
     dependencies = ("numpy", "scipy", "motulator", "scikit-fem")
     write_json(args.output / "provenance.json", {
         "oeal_head": git.stdout.strip() or None,
-        **({"transient_field": "local-field-table", "table_sha256": hashlib.sha256(
+        **({"transient_field": "cycle-field-table" if args.periodic_field else "local-field-table",
+            "table_sha256": hashlib.sha256(
             args.field_table.read_bytes()).hexdigest()} if args.field_table else {}),
         **({"cycle_envelope_sha256": hashlib.sha256(args.cycle_envelope.read_bytes()).hexdigest()}
            if args.cycle_envelope else {}),

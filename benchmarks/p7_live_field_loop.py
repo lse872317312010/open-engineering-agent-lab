@@ -166,6 +166,7 @@ def simulate(args, case, directory):
     bridge = case.get("bridge")
     if bridge is not None:
         validate(bridge, ts / case.get("pwm_cycles_per_sample", 1))
+        offset = np.asarray(bridge["offset_abc_a"]) - bridge.get("zero_abc_a", 0.)
     bus = case["dc_bus_v"]
     inertia, damping = case["rotor_inertia_kg_m2"], case["viscous_damping_nm_per_rad_s"]
     if not np.isfinite([inertia, damping]).all() or inertia <= 0 or damping < 0:
@@ -325,7 +326,7 @@ def simulate(args, case, directory):
         theta_e = electrical_angle(sensed_theta)
         sensed = state.current_ab_a
         if bridge:
-            sensed = sensed_ab(sensed, bridge["offset_abc_a"])
+            sensed = sensed_ab(sensed, offset)
         measured_d, measured_q_start = park(*sensed, theta_e)
         current_reference = reference
         if target_nm is not None and reference < 0:

@@ -37,7 +37,7 @@ def audit(case, control, field, sensor):
     ix = np.r_[0, np.flatnonzero(np.diff(field["tick"])) + 1]
     if len(ix) != len(control) or not np.array_equal(sensor["tick"], control["tick"]):
         raise ValueError("sampled current clock mismatch")
-    sensed = start[ix] + device["offset_abc_a"]
+    sensed = start[ix] + device["offset_abc_a"] - device.get("zero_abc_a", 0.)
     dq = np.asarray(
         [
             park(*clarke(*p)[:2], angle)

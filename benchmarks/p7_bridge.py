@@ -9,15 +9,18 @@ from oeal.transforms import clarke
 
 def validate(settings, period):
     keys = {"deadtime_ns", "on_resistance_ohm", "diode_drop_v", "offset_abc_a"}
-    if not isinstance(settings, dict) or set(settings) != keys:
+    if not isinstance(settings, dict) or set(settings) - {"zero_abc_a"} != keys:
         raise ValueError(
             "bridge requires deadtime_ns, on_resistance_ohm, diode_drop_v, offset_abc_a"
         )
     offsets = settings["offset_abc_a"]
     if not isinstance(offsets, list) or len(offsets) != 3:
         raise ValueError("use three phase-current offsets")
+    zero = settings.get("zero_abc_a", [0.0, 0.0, 0.0])
+    if not isinstance(zero, list) or len(zero) != 3:
+        raise ValueError("use three phase-current zero estimates")
     values = [settings[k] for k in ("deadtime_ns", "on_resistance_ohm", "diode_drop_v")]
-    if any(type(x) not in (float, int) or not math.isfinite(x) for x in [*values, *offsets]):
+    if any(type(x) not in (float, int) or not math.isfinite(x) for x in [*values, *offsets, *zero]):
         raise ValueError("bridge parameters must be finite numbers")
     if min(values) < 0 or values[0] * 1e-9 >= period / 2:
         raise ValueError("use nonnegative device parameters and dead time below half a PWM cycle")

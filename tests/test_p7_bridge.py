@@ -23,7 +23,13 @@ def test_poles_and_readback_follow_electrical_signs():
     np.testing.assert_allclose(poles, [-0.7, 0.014, 0.021])
     np.testing.assert_allclose(sensed_ab(np.zeros(2), [0.01, -0.01, 0]), [0.01, -0.01 / np.sqrt(3)])
     np.testing.assert_allclose(sensed_ab(np.zeros(2), [0.01, 0.01, 0.01]), 0, atol=1e-15)
-    for bad in ({"deadtime_ns": 25000}, {"diode_drop_v": -1}, {"offset_abc_a": [0, 1]}):
+    for bad in (
+        {"deadtime_ns": 25000},
+        {"diode_drop_v": -1},
+        {"offset_abc_a": [0, 1]},
+        {"zero_abc_a": [0]},
+        {"zero_abc_a": [0, float("inf"), 0]},
+    ):
         with pytest.raises(ValueError):
             validate(SETTINGS | bad, 50e-6)
 

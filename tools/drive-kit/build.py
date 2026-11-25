@@ -37,7 +37,7 @@ def main():
                     continue
                 add(name, (ROOT / name).read_bytes())
         for name in ("p7_drive_experiment.py", "p7_drive_field_point.py", "p7_drive_html.py",
-                     "p7_bridge.py", "p7_bridge_audit.py"):
+                     "p7_bridge.py", "p7_bridge_audit.py", "p7_current_zero.py"):
             add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
         if args.field_table:
             for name in ("p7_local_drive.py", "p7_local_field_table.py",
@@ -94,6 +94,9 @@ def main():
                     name = f"requests/bridge-{label}-half.json"
                     add(name, (json.dumps(payload, indent=2) + "\n").encode())
             add("docs/p7-bridge-effects.md", (ROOT / "docs/p7-bridge-effects.md").read_bytes())
+            for sample in ("train.csv", "holdout.csv"):
+                add("calibration/" + sample, (ROOT / "examples/current-zero" / sample).read_bytes())
+            add("docs/p7-current-zero.md", (ROOT / "docs/p7-current-zero.md").read_bytes())
             name = "docs/p7-delay-governor.md"
             add(name, (ROOT / name).read_bytes())
         if args.review_grid:

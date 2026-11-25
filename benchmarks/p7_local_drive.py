@@ -172,14 +172,18 @@ def report_html(response, path):
     for row, key, label in (
         (1, "mean_mnm", "实际周期均值"),
         (1, "target_mnm", "反向目标"),
-        (1, "mapped_mnm", "静态命令对应转矩"),
+        (1, "mapped_mnm", "已发指令对应转矩"),
+        (1, "present_mnm", "本拍静态可行转矩"),
         (2, "iq_a", "拍末电流"),
         (2, "iq_ref_a", "本拍指令"),
         (3, "angle_deg", "真实机械角"),
     ):
+        if not any(r.get(key) is not None for r in rows):
+            continue
         fig.add_trace(
             go.Scatter(
-                x=[r["end_ms"] for r in rows], y=[r[key] for r in rows], mode="lines", name=label
+                x=[r["end_ms"] for r in rows], y=[r.get(key) for r in rows],
+                mode="lines", name=label,
             ),
             row=row,
             col=1,

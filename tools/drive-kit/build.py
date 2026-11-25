@@ -69,6 +69,11 @@ def main():
                     add(f"requests/{label}-{tag}.json", (json.dumps(run, indent=2) + "\n").encode())
             margin = turn | {"allocator": "preview", "current_limit_a": 0.92}
             add("requests/turn-margin.json", (json.dumps(margin, indent=2) + "\n").encode())
+            margin["allocator"] = "preview-slew"
+            for label, changes in (("turn-slew-margin", {}), ("bus-low", {"dc_bus_v": 11.4}),
+                                   ("bus-high", {"dc_bus_v": 12.6})):
+                payload = json.dumps(margin | changes, indent=2) + "\n"
+                add(f"requests/{label}.json", payload.encode())
             name = "docs/p7-delay-governor.md"
             add(name, (ROOT / name).read_bytes())
         if args.review_grid:

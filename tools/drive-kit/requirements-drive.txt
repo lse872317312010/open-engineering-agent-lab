@@ -1,0 +1,5 @@
+numpy==2.2.6
+scipy==1.15.3
+motulator==0.25.0
+scikit-fem==11.0.0
+cmake==3.31.6

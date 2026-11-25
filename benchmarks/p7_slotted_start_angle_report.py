@@ -31,8 +31,8 @@ def benchmark_protocol(angle=0.):
                 initial_theta_mechanical_rad=math.radians(angle))
 
 
-def calibrated_offset(baseline, bundle):
-    folder = baseline / "field-start"
+def calibrated_offset(baseline, bundle, *, field_dir="field-start"):
+    folder = baseline / field_dir
     check_field_angle(folder, 0.)
     reference = logged_sample(folder)
     cross_check(bundle, reference)

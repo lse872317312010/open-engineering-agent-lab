@@ -1,0 +1,58 @@
+"""Assemble the portable SPMSM_001 kit from the published load evidence and this checkout."""
+
+import argparse
+import hashlib
+import io
+import json
+import subprocess
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("evidence", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    with ZipFile(args.evidence) as evidence, ZipFile(args.output, "w", ZIP_DEFLATED) as out:
+        manifest = {}
+
+        def add(name, content):
+            manifest[name] = hashlib.sha256(content).hexdigest()
+            out.writestr(name, content)
+
+        with ZipFile(io.BytesIO(evidence.read("source.zip"))) as source:
+            for name in source.namelist():
+                if name.endswith("/") or not name.startswith(("src/", "firmware/", "benchmarks/")):
+                    continue
+                add(name, (ROOT / name).read_bytes())
+        for name in ("p7_drive_experiment.py", "p7_drive_field_point.py"):
+            add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
+        for name in evidence.namelist():
+            if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
+                                "evidence/runs/early-42/", "evidence/runs/late-39/")):
+                add(name, evidence.read(name))
+        for name in ("drive.sh", "requirements-drive.txt", "开始.md"):
+            add(name, Path(__file__).with_name(name).read_bytes())
+        for name in ("LICENSE", "docs/drive-control-knowledge-contract.md",
+                     "research/licenses/pyleecan-Apache2.txt"):
+            add(name, (ROOT / name).read_bytes())
+        presets = (("early-42", "early", 42, 4000), ("late-39", "late", 39, 4000),
+                   ("late-38.75", "late", 38.75, 4000), ("early-41.75", "early", 41.75, 4000),
+                   ("early-42-bw4500", "early", 42, 4500))
+        for label, profile, load, bandwidth in presets:
+            request = {"schema": "oeal.drive-request.v1", "profile": profile, "load_mnm": load,
+                       "bandwidth_rad_s": bandwidth, "target_mnm": -120}
+            add(f"requests/{label}.json", (json.dumps(request, indent=2) + "\n").encode())
+        field = {"schema": "oeal.field-request.v1", "angle_deg": .25,
+                 "current_abc_a": [0, .4, -.4], "grid": "grid0-open"}
+        add("requests/field.json", (json.dumps(field, indent=2) + "\n").encode())
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        out.writestr("manifest.json", json.dumps({"base_commit": head, "sha256": manifest},
+                                                 indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

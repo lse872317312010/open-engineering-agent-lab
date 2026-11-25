@@ -20,7 +20,6 @@ def audit(run, bundle, xfemm, output, jobs):
     response = reduce_run(run)
     if response["backend"] != "table":
         raise ValueError("supply a switched trajectory generated with the field table")
-    case = response["config"]
     field = np.genfromtxt(run / "switching.csv", delimiter=",", names=True)
     output.mkdir(parents=True)
 
@@ -53,6 +52,12 @@ def audit(run, bundle, xfemm, output, jobs):
         writer = csv.DictWriter(stream, fieldnames=list(points[0]))
         writer.writeheader()
         writer.writerows(points)
+    summarize(run, xfemm, output, response, field, points)
+
+
+def summarize(run, xfemm, output, response, field, points):
+    """Integrate audited boundary torques on the same switching clock as the fast run."""
+    case = response["config"]
     initial = logged_sample(run / "field-start")
     history = {
         "torque_nm": [p["native_mnm"] / 1000 for p in points],
@@ -86,7 +91,7 @@ def audit(run, bundle, xfemm, output, jobs):
         rows=periods,
         max_mean_delta_mnm=max(abs(p["delta_mnm"]) for p in periods),
         max_flux_delta_mwb=max(p["max_flux_delta_mwb"] for p in points),
-        tail_hits=sum(abs(x) <= 8 for x in tail),
+        tail_hits=sum(1 for x in tail if abs(x) <= 8),
         tail_target_errors_mnm=tail,
     )
     write_json(output / "trajectory.json", record)

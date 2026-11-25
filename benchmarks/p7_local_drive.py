@@ -250,12 +250,12 @@ def main():
     if envelope:
         cmd.extend(["--cycle-envelope", str(envelope)])
     status = subprocess.run(cmd).returncode
-    if (
-        status not in (0, 1)
-        or not (log / "summary.json").is_file()
-        or (log / "failure.json").exists()
-    ):
-        raise RuntimeError(f"incomplete local-field simulation, see {log}")
+    failure = log / "failure.json"
+    if failure.is_file():
+        reason = json.loads(failure.read_text())["error"]
+        raise RuntimeError(f"drive simulation stopped: {reason}. See {log}")
+    if status not in (0, 1) or not (log / "summary.json").is_file():
+        raise RuntimeError(f"incomplete drive simulation, see {log}")
     result = reduce_run(log, envelope)
     if envelope:
         result["schema"] = "oeal.cycle-trial.v1"

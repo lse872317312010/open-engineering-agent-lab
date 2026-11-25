@@ -57,7 +57,8 @@ def test_periodic_plant_preserves_flux_frame_and_turns(tmp_path):
     from itertools import product
 
     pytest.importorskip("skfem")
-    from p7_cycle_plant import D, Q, GRID, MODELS, CyclePlant
+    from p7_cycle_plant import GRID, MODELS, CyclePlant, D, Q
+
     from oeal.transforms import inverse_clarke, inverse_park
 
     zero = 0.22

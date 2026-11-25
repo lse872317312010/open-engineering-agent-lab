@@ -1,6 +1,6 @@
 # Open Engineering Agent Lab
 
-**SPMSM_001 电驱实验台**支持配置三相励磁与机械角、求解独立电磁场点，再用同机原生场模型运行 C 电流控制器、三相 PWM、转子和定子热反馈。网页可生成输入，并导入本机结果与原始基准叠图。[电磁场实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-field.html) · [闭环实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-experiment.html) · [长窗转矩与原生复核](https://oeal-engineering-workbench.lse87231731.chatgpt.site/local-field.html) · [实验包使用说明](tools/drive-kit/开始.md)
+**SPMSM_001 电驱实验台**支持配置三相励磁与机械角、求解独立电磁场点，再用同机原生场模型运行 C 电流控制器、三相 PWM、转子和定子热反馈。网页可生成输入，并导入本机结果与原始基准叠图。[电磁场实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-field.html) · [闭环实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-experiment.html) · [长窗转矩与原生复核](https://oeal-engineering-workbench.lse87231731.chatgpt.site/local-field.html) · [整电周期转矩边界](https://oeal-engineering-workbench.lse87231731.chatgpt.site/cycle-envelope.html) · [实验包使用说明](tools/drive-kit/开始.md)
 
 **2026-11-17 开发约束：** 优先集成成熟开源电机仿真、控制与优化工具，不自研已有能力的求解器、控制器或优化器；必要的适配、编排和验证保留。逆变器非线性暂不考虑。首个外部磁链模型接口见 [开源联合实验](docs/open-motor-model.md)。
 

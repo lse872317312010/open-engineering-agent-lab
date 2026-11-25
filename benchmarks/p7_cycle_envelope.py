@@ -71,7 +71,7 @@ class CycleEnvelope:
         frac = q - AXIS[k]
         return (val[k] + frac * (val[k + 1] - val[k]), slope[k] + frac * (slope[k + 1] - slope[k]))
 
-    def command(self, angle, target, speed, bus, limit=1.0, resistance=None):
+    def command(self, angle, target, speed, bus, limit=1.0, resistance=None, *, transition=None):
         r = self.resistance if resistance is None else resistance
         if (
             not np.isfinite([angle, target, speed, bus, limit, r]).all()
@@ -84,6 +84,13 @@ class CycleEnvelope:
         frame = self.zero + 4 * math.radians(angle % PERIOD_DEG)
         unit = np.asarray(inverse_clarke(*inverse_park(0.0, 1.0, frame)))
         volts = speed * deriv[:, 1:] + r * AXIS[:, None] * unit
+        if transition is not None:
+            anchor, duration = transition
+            if not -1 <= anchor <= 1 or not math.isfinite(duration) or duration <= 0:
+                raise ValueError("invalid current transition")
+            k = int(anchor >= 0)
+            anchor_flux = vals[k, 1:] + (anchor - AXIS[k]) * (vals[k + 1, 1:] - vals[k, 1:])
+            volts += (vals[:, 1:] - anchor_flux) / duration
         torque = vals[:, 0]
         intervals = windows(volts, bus, limit)
         if not intervals:

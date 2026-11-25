@@ -283,7 +283,10 @@ def simulate(args, case, directory):
     max_pi_error = 0.
     reference_schedule = dict(case["iq_schedule"])
     load_schedule = dict(case["load_schedule"])
-    reference = load = 0.
+    reference = load = previous_current_reference = 0.
+    mode = case.get("cycle_allocator", "static")
+    if mode not in ("static", "preview", "preview-slew") or (mode != "static" and envelope is None):
+        raise ValueError("invalid cycle allocator mode")
     now = 0.
     energy = np.zeros(3)
     max_flux_error = max_speed_error = max_heat_error = max_phase_current = 0.
@@ -308,6 +311,8 @@ def simulate(args, case, directory):
         load = load_schedule.get(tick, load)
         sensor_bias = sensor_biases[tick]
         sensed_theta = state.theta_rad + sensor_bias
+        theta_e = electrical_angle(sensed_theta)
+        measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
         current_reference = reference
         if target_nm is not None and reference < 0:
             angle_deg = math.degrees(sensed_theta)
@@ -317,13 +322,28 @@ def simulate(args, case, directory):
             else:
                 command = envelope.command(angle_deg, target_nm, state.speed_rad_s,
                                            bus, case["reference_current_limit_a"], resistance)
+                forecast = {}
+                if mode != "static":
+                    horizon = delay * ts + 1 / bw + ts / 2
+                    preview_deg = angle_deg + math.degrees(state.speed_rad_s * horizon)
+                    error_q = measured_q_start - previous_current_reference
+                    anchor = previous_current_reference + error_q * math.exp(-bw * delay * ts)
+                    anchor = max(-1., min(1., anchor))
+                    forecast = {"present_nm": command["applied_nm"], "preview_deg": preview_deg,
+                                "horizon_s": horizon, "anchor_q_a": anchor}
+                    if command["iq_a"] is None:
+                        raise ValueError(f"no sustainable id=0 current at control tick {tick}")
+                    transition = (anchor, 1 / bw) if mode == "preview-slew" else None
+                    command = envelope.command(preview_deg, target_nm, state.speed_rad_s, bus,
+                                               case["reference_current_limit_a"], resistance,
+                                               transition=transition)
                 status = command["status"]
                 record(directory / "envelope-command.csv", {
                     "tick": tick, "read_deg": angle_deg, "speed_rad_s": state.speed_rad_s,
                     "resistance_ohm": resistance, "min_nm": command["min_nm"],
                     "max_nm": command["max_nm"], "required_v": command["required_v"],
                     "iq_a": command["iq_a"], "applied_nm": command["applied_nm"],
-                    "status": status,
+                    "status": status, **forecast,
                 })
                 if command["iq_a"] is None:
                     raise ValueError(f"no sustainable id=0 current at control tick {tick}")
@@ -335,9 +355,8 @@ def simulate(args, case, directory):
                 "target_torque_nm": target_nm, "mapped_torque_nm": estimate,
                 "status": status,
             })
-        theta_e = electrical_angle(sensed_theta)
+        previous_current_reference = current_reference
         we = pairs * state.speed_rad_s
-        measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
         if log_sensor_angle:
             record(directory / "sensor-angle.csv", {
                 "tick": tick, "time_s": tick * ts,

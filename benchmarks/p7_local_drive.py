@@ -28,7 +28,7 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
-    options = {"dc_bus_v", "current_limit_a"} if cycle else set()
+    options = {"dc_bus_v", "current_limit_a", "allocator"} if cycle else set()
     base = {
         key: value
         for key, value in request.items()
@@ -37,6 +37,11 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
     base["schema"] = SCHEMA
     case = protocol(kit, base)
     if cycle:
+        mode = request.get("allocator", "static")
+        if mode not in ("static", "preview", "preview-slew"):
+            raise ValueError("unknown torque allocator mode")
+        if mode != "static":
+            case["cycle_allocator"] = mode
         bus = request.get("dc_bus_v", case["dc_bus_v"])
         limit = request.get("current_limit_a", case["reference_current_limit_a"])
         if (
@@ -265,6 +270,9 @@ def main():
             for command in csv.DictReader(stream):
                 row = result["rows"][int(command["tick"])]
                 row["required_v"] = float(command["required_v"])
+                if "present_nm" in command:
+                    row["present_mnm"] = 1000 * float(command["present_nm"])
+                    row["preview_deg"] = float(command["preview_deg"])
                 row["min_torque_nm"] = float(command["min_nm"])
                 row["max_torque_nm"] = float(command["max_nm"])
         result["cycle_envelope_sha256"] = json.loads((log / "summary.json").read_text())[

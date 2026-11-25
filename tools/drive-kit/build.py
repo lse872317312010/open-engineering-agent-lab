@@ -62,10 +62,18 @@ def main():
             add("model/cycle-plant.json", args.cycle_plant.read_bytes())
             turn = request | {"speed_rad_s": 20, "ticks": 2400}
             add("requests/turn.json", (json.dumps(turn, indent=2) + "\n").encode())
+            for label, base in (("turn", turn), ("trim", trimmed), ("native", turn | {"ticks": 16})):
+                for tag, mode in (("preview", "preview"), ("slew", "preview-slew")):
+                    run = base | {"allocator": mode}
+                    add(f"requests/{label}-{tag}.json", (json.dumps(run, indent=2) + "\n").encode())
+            margin = turn | {"allocator": "preview", "current_limit_a": 0.92}
+            add("requests/turn-margin.json", (json.dumps(margin, indent=2) + "\n").encode())
+            name = "docs/p7-delay-governor.md"
+            add(name, (ROOT / name).read_bytes())
         if args.review_grid:
             add("model/grid2-open/Femm/SPMSM_001_model.fem", args.review_grid.read_bytes())
-            name = "benchmarks/p7_cycle_mesh.py"
-            add(name, (ROOT / name).read_bytes())
+            for name in ("benchmarks/p7_cycle_mesh.py", "benchmarks/p7_mesh_hotspot.py"):
+                add(name, (ROOT / name).read_bytes())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

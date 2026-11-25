@@ -95,3 +95,19 @@ def test_periodic_plant_preserves_flux_frame_and_turns(tmp_path):
         )
     with pytest.raises(ValueError, match="outside"):
         plant.sample(inverse_park(0.61, 0, zero), 0.0)
+
+
+def test_transition_obeys_flux_voltage_between_two_current_nodes():
+    env = example()
+    env.coeff[3, :, :, 1:] = np.outer([-1, 0, 1], [0.01, -0.01, 0])
+    # At zero angle the b-c resistance drop is sqrt(3)*q. The a-b
+    # transient drop is 20*(q-anchor); a 2 V bus cannot jump 1 A.
+    env.coeff[3, :, :, 1:] += 0.5  # common flux offset cancels
+    steady = env.command(0, -0.4, 0, 2)
+    limited = env.command(0, -0.4, 0, 2, transition=(0, 0.001))
+    assert steady["iq_a"] == pytest.approx(-1)
+    assert -0.12 < limited["iq_a"] < -0.09
+    assert limited["required_v"] == pytest.approx(2)
+    assert env.command(0, -0.4, 0, 2, transition=(-1, 0.001))["iq_a"] == pytest.approx(-1)
+    with pytest.raises(ValueError):
+        env.command(0, -0.4, 0, 2, transition=(0, 0))

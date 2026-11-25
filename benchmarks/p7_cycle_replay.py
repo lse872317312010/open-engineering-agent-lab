@@ -40,11 +40,44 @@ def replay(root, path, case, control, field):
             rtol=0,
         ):
             raise ValueError("governor inputs differ from sampled mechanical or thermal state")
+        mode = case.get("cycle_allocator", "static")
+        if mode != "static":
+            current_static = env.command(
+                angle,
+                target,
+                omega,
+                case["dc_bus_v"],
+                case["reference_current_limit_a"],
+                resistance,
+            )
+            ts, bw, delay = (
+                case["sample_period_s"],
+                case["controller_bandwidth_rad_s"],
+                case["duty_delay_samples"],
+            )
+            lead = (delay + 0.5) * ts + 1 / bw
+            angle += math.degrees(omega * lead)
+            last_q = reference[i - 1] if i else 0.0
+            sensed_q = control["iq_start_a"][i]
+            anchor = float(
+                np.clip(sensed_q + (last_q - sensed_q) * (-math.expm1(-bw * delay * ts)), -1, 1)
+            )
+            predicted = [current_static["applied_nm"], angle, lead, anchor]
+            if not np.allclose(
+                predicted,
+                [float(row[k]) for k in ("present_nm", "preview_deg", "horizon_s", "anchor_q_a")],
+                atol=1e-10,
+                rtol=0,
+            ):
+                raise ValueError("preview uses different timing or sampled state")
         val, dv = env.nodes(angle)
         unit = np.asarray(
             inverse_clarke(*inverse_park(0.0, 1.0, env.zero + 4 * math.radians(angle)))
         )
         phases = omega * dv[:, 1:] + resistance * AXIS[:, None] * unit
+        if mode == "preview-slew":
+            flux = np.array([np.interp(anchor, AXIS, curve) for curve in val[:, 1:].T])
+            phases += bw * (val[:, 1:] - flux)
         q = float(row["iq_a"])
         k = 0 if q < 0 else 1
         applied = float(np.interp(q, AXIS, val[:, 0]))

@@ -20,6 +20,9 @@ def audit(run, bundle, xfemm, output, jobs, replay=False):
     response = reduce_run(run)
     if response["backend"] != "table":
         raise ValueError("supply a switched trajectory generated with the field table")
+    solver_digest = sha(xfemm) if xfemm is not None else None
+    if not replay and (solver_digest is None or bundle is None):
+        raise ValueError("native capture requires a model bundle and XFEMM")
     field = np.genfromtxt(run / "switching.csv", delimiter=",", names=True)
     output.mkdir(parents=True, exist_ok=replay)
     stored = []
@@ -29,8 +32,17 @@ def audit(run, bundle, xfemm, output, jobs, replay=False):
         if len(stored) != len(field):
             raise ValueError("native capture count differs from the switching trace")
         prior = output / "trajectory.json"
-        if prior.is_file() and json.loads(prior.read_text())["xfemm_sha256"] != sha(xfemm):
-            raise ValueError("use the solver binary recorded by the capture")
+        if prior.is_file():
+            metadata = json.loads(prior.read_text())
+            if (
+                metadata["input_sha256"] != sha(run / "input.json")
+                or metadata["source_trace_sha256"] != sha(run / "switching.csv")
+                or metadata["table_sha256"] != response["table_sha256"]
+            ):
+                raise ValueError("the replay inputs differ from the original capture")
+            solver_digest = metadata["xfemm_sha256"]
+        if solver_digest is None:
+            raise ValueError("supply the original XFEMM binary to recover an unscored capture")
 
     def probe(index):
         row = field[index]
@@ -49,7 +61,9 @@ def audit(run, bundle, xfemm, output, jobs, replay=False):
             if sample_record(logged_sample(folder)) != sample_record(actual):
                 raise ValueError(f"raw field log disagrees at dwell {index}")
         if not np.allclose(actual.current_abc_a, current, atol=1e-12, rtol=0.0):
-            raise ValueError(f"native excitation differs from the switching record at dwell {index}")
+            raise ValueError(
+                f"native excitation differs from the switching record at dwell {index}"
+            )
         check_field_angle(folder, angle)
         phase_flux = np.array([row[f"flux_{p}_wb"] for p in "abc"])
         return dict(
@@ -71,10 +85,10 @@ def audit(run, bundle, xfemm, output, jobs, replay=False):
             writer = csv.DictWriter(stream, fieldnames=list(points[0]))
             writer.writeheader()
             writer.writerows(points)
-    summarize(run, xfemm, output, response, field, points)
+    summarize(run, solver_digest, output, response, field, points)
 
 
-def summarize(run, xfemm, output, response, field, points):
+def summarize(run, solver_digest, output, response, field, points):
     """Integrate audited boundary torques on the same switching clock as the fast run."""
     case = response["config"]
     initial = logged_sample(run / "field-start")
@@ -101,7 +115,7 @@ def summarize(run, xfemm, output, response, field, points):
     ]
     record = dict(
         grid=GRID,
-        xfemm_sha256=sha(xfemm),
+        xfemm_sha256=solver_digest,
         table_sha256=response["table_sha256"],
         input_sha256=sha(run / "input.json"),
         source_trace_sha256=sha(run / "switching.csv"),
@@ -119,8 +133,10 @@ def summarize(run, xfemm, output, response, field, points):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("run", "bundle", "xfemm", "output"):
+    for key in ("run", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--xfemm", type=Path)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--replay", action="store_true", help="verify and reduce captured logs")
     args = parser.parse_args()

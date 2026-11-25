@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from p4_native_pi import PI_F32_ABS, PI_F32_HEADER, PI_F32_REL, PI_F32_SOURCE, NativePI32, f32
+from p7_bridge import gated_intervals, pole_voltages, sensed_ab, validate
 from p7_live_coupling import MotorState, advance
 from p7_live_slotted import DEPTH_M as SLOTTED_DEPTH_M
 from p7_live_slotted import POLE_PAIRS, SlottedXFEMM, cross_check
@@ -162,6 +163,9 @@ def simulate(args, case, directory):
         if envelope_path is None:
             torque_map = ReverseTorqueReference(case["reverse_torque_map"],
                                                 case["reference_current_limit_a"])
+    bridge = case.get("bridge")
+    if bridge is not None:
+        validate(bridge, ts / case.get("pwm_cycles_per_sample", 1))
     bus = case["dc_bus_v"]
     inertia, damping = case["rotor_inertia_kg_m2"], case["viscous_damping_nm_per_rad_s"]
     if not np.isfinite([inertia, damping]).all() or inertia <= 0 or damping < 0:
@@ -280,6 +284,10 @@ def simulate(args, case, directory):
         _, _, preload = average_svpwm(*voltage_ab, bus)
     carrier_cycles = case.get("pwm_cycles_per_sample", 1)
     carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles)
+    physical_carrier = None
+    if bridge:
+        physical_carrier = TakeoverPWM(delay, preload, cycles_per_sample=carrier_cycles,
+                                       deadtime_s=bridge["deadtime_ns"] * 1e-9)
     max_pi_error = 0.
     reference_schedule = dict(case["iq_schedule"])
     load_schedule = dict(case["load_schedule"])
@@ -305,6 +313,9 @@ def simulate(args, case, directory):
         )
 
     for tick in range(ticks):
+        if args.field_substeps > 1:
+            # Anchor subdivided intervals to the sampled clock to avoid cumulative roundoff.
+            now = tick * ts
         # Both sampled signals are latched for the control interval.
         resistance = thermal.resistance_ohm()
         reference = reference_schedule.get(tick, reference)
@@ -312,7 +323,10 @@ def simulate(args, case, directory):
         sensor_bias = sensor_biases[tick]
         sensed_theta = state.theta_rad + sensor_bias
         theta_e = electrical_angle(sensed_theta)
-        measured_d, measured_q_start = park(*state.current_ab_a, theta_e)
+        sensed = state.current_ab_a
+        if bridge:
+            sensed = sensed_ab(sensed, bridge["offset_abc_a"])
+        measured_d, measured_q_start = park(*sensed, theta_e)
         current_reference = reference
         if target_nm is not None and reference < 0:
             angle_deg = math.degrees(sensed_theta)
@@ -381,21 +395,30 @@ def simulate(args, case, directory):
         _, _, duties = average_svpwm(
             *inverse_park(output.vd_v, output.vq_v, theta_e), bus)
         true_q_start = (park(*state.current_ab_a, electrical_angle(state.theta_rad))[1]
-                        if sensor_bias else measured_q_start)
+                        if sensor_bias or bridge else measured_q_start)
         iq_within_period = [true_q_start]
 
-        for h, gates, voltage in switching_intervals(carrier, ts, duties, bus):
+        intervals = switching_intervals(carrier, ts, duties, bus)
+        physical = physical_carrier(ts, duties) if physical_carrier is not None else None
+        for h, gates, ideal_voltage, blank in gated_intervals(intervals, physical):
             dwell_count += 1
-            energized = np.any(voltage)
+            energized = np.any(ideal_voltage)
             active_dwells += int(energized)
             dt = h / args.field_substeps
             for piece in range(args.field_substeps):
                 before = state
+                voltage = ideal_voltage
+                bridge_row = {}
+                if bridge:
+                    poles = pole_voltages(gates, blank, before.field.current_abc_a, bus, bridge)
+                    voltage = np.asarray(clarke(*poles)[:2])
+                    bridge_row = {f"blank_{p}": int(b) for p, b in zip("abc", blank, strict=True)}
+                    bridge_row.update({f"pole_{p}_v": v for p, v in zip("abc", poles, strict=True)})
                 step = advance_with_voltage(before, dt, voltage, resistance, load)
                 state = step.state
                 max_flux_error = max(max_flux_error, step.flux_residual_wb)
                 max_speed_error = max(max_speed_error, step.speed_residual_rad_s)
-                if replay is None and energized:
+                if replay is None and np.any(voltage) and energized:
                     zero = advance_with_voltage(
                         before, dt, np.zeros(2), resistance, load).state
                     replay = switch_no_voltage_replay(before, state, zero, voltage, dt, now + dt)
@@ -422,7 +445,7 @@ def simulate(args, case, directory):
                     "torque_nm": state.field.torque_nm, "theta_rad": state.theta_rad,
                     "speed_rad_s": state.speed_rad_s, "resistance_ohm": resistance,
                     "load_nm": load, "flux_residual_wb": step.flux_residual_wb,
-                    "speed_residual_rad_s": step.speed_residual_rad_s,
+                    "speed_residual_rad_s": step.speed_residual_rad_s, **bridge_row,
                 })
                 field_steps += 1
                 now += dt
@@ -569,6 +592,8 @@ def main():
     sources += [repo / "src/oeal" / name for name in (
         "current_control.py", "foc.py", "transforms.py",
     )]
+    if "bridge" in case:
+        sources.append(Path(__file__).with_name("p7_bridge.py"))
     if args.field_table is not None:
         sources.append(Path(__file__).with_name("p7_local_field_table.py"))
     if args.periodic_field:

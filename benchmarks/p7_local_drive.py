@@ -28,7 +28,8 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
-    options = {"dc_bus_v", "current_limit_a", "allocator"} if cycle else set()
+    cycle_options = {"dc_bus_v", "current_limit_a", "allocator", "bridge", "field_substeps"}
+    options = cycle_options if cycle else set()
     base = {
         key: value
         for key, value in request.items()
@@ -37,6 +38,16 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
     base["schema"] = SCHEMA
     case = protocol(kit, base)
     if cycle:
+        steps = request.get("field_substeps", 1)
+        if type(steps) is not int or steps not in (1, 2):
+            raise ValueError("use one or two field integration steps per gate dwell")
+        if steps != 1:
+            case["field_substeps"] = steps
+        if "bridge" in request:
+            from p7_bridge import validate
+
+            validate(request["bridge"], case["sample_period_s"] / case["pwm_cycles_per_sample"])
+            case["bridge"] = request["bridge"]
         mode = request.get("allocator", "static")
         if mode not in ("static", "preview", "preview-slew"):
             raise ValueError("unknown torque allocator mode")
@@ -129,6 +140,9 @@ def reduce_run(root, envelope=None):
     fastest = summary.get("transient_field") in {"local-field-table", "cycle-field-table"}
     thermal = np.atleast_1d(np.genfromtxt(root / "thermal.csv", delimiter=",", names=True))
     sensor = np.atleast_1d(np.genfromtxt(root / "sensor-angle.csv", delimiter=",", names=True))
+    from p7_bridge_audit import audit
+
+    bridge_errors = audit(case, control, field, sensor)
     clocks = {
         name: {column: data[column].tolist() for column in data.dtype.names}
         for name, data in (
@@ -140,6 +154,7 @@ def reduce_run(root, envelope=None):
     }
     return {
         "schema": RESULT,
+        **({"bridge_audit": bridge_errors} if bridge_errors else {}),
         "signals": clocks,
         "transient_field": summary.get("transient_field", "xfemm"),
         "backend": "table" if fastest else "xfemm",
@@ -197,13 +212,14 @@ def report_html(response, path):
     )
     if response.get("transient_field") == "cycle-field-table":
         field_description = "驻留步使用可周期延拓的三维 dq 磁链与转矩场表。"
+    bridge_label = "含桥臂非理想项的逆变器" if "bridge" in response["config"] else "理想开关"
     save_report(
         path,
         "SPMSM_001 电驱耦合实验",
         (
             f"观察窗 {response['duration_ms']:.3f} ms，"
             f"末周期平均转矩 {rows[-1]['mean_mnm']:.3f} mN·m。"
-            f"控制、理想开关和定子热场按原时钟推进。{field_description}"
+            f"控制、{bridge_label}和定子热场按原时钟推进。{field_description}"
         ),
         fig,
     )
@@ -252,6 +268,8 @@ def main():
         "--startup",
         "back-emf",
     ]
+    if "field_substeps" in case:
+        cmd.extend(["--field-substeps", str(case["field_substeps"])])
     if args.wide:
         cmd.append("--periodic-field")
     if not args.native:
@@ -267,6 +285,8 @@ def main():
     if status not in (0, 1) or not (log / "summary.json").is_file():
         raise RuntimeError(f"incomplete drive simulation, see {log}")
     result = reduce_run(log, envelope)
+    if "bridge" in case:
+        result["request"] = request
     if envelope:
         result["schema"] = "oeal.cycle-trial.v1"
         result["native_checks"] = json.loads((log / "summary.json").read_text())["checks"]

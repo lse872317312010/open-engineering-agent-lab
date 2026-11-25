@@ -18,6 +18,10 @@ def pwm_delay_voltage_error(case, summary, control, switch):
     first = np.asarray(summary["initial_pwm_duties"] or [0., 0., 0.])
     commands = np.column_stack([control[label] for label in ("duty_a", "duty_b", "duty_c")])
     gate_voltage = np.column_stack([switch[label] for label in ("v_alpha_v", "v_beta_v")])
+    if "bridge" in case:
+        # Audit the delayed PWM command before physical conduction modifies its voltage.
+        gates = np.column_stack([switch[f"gate_{p}"] for p in "abc"])
+        gate_voltage = np.asarray([clarke(*(bus * row))[:2] for row in gates])
     max_dwell_voltage_error = 0.
     for tick, duty in enumerate(np.vstack([first, commands[:-1]])):
         used = switch["tick"] == tick

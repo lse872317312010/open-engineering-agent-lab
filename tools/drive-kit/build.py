@@ -36,7 +36,8 @@ def main():
                 if name.endswith("/") or not name.startswith(("src/", "firmware/", "benchmarks/")):
                     continue
                 add(name, (ROOT / name).read_bytes())
-        for name in ("p7_drive_experiment.py", "p7_drive_field_point.py", "p7_drive_html.py"):
+        for name in ("p7_drive_experiment.py", "p7_drive_field_point.py", "p7_drive_html.py",
+                     "p7_bridge.py", "p7_bridge_audit.py"):
             add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
         if args.field_table:
             for name in ("p7_local_drive.py", "p7_local_field_table.py",
@@ -77,6 +78,22 @@ def main():
             for label, voltage in (("guard-low", 11.4), ("guard-nom", 12), ("guard-high", 12.6)):
                 payload = margin | {"dc_bus_v": voltage, "current_limit_a": 0.88}
                 add(f"requests/{label}.json", (json.dumps(payload, indent=2) + "\n").encode())
+            base = margin | {"dc_bus_v": 11.4, "current_limit_a": .88}
+            cases = (("zero", 0, 0, 0, 0), ("deadtime", 500, 0, 0, 0),
+                     ("device", 0, .035, .7, 0), ("sense", 0, 0, 0, .01),
+                     ("sense-neg", 0, 0, 0, -.01), ("combined", 500, .035, .7, .01),
+                     ("opposite", 500, .035, .7, -.01), ("power", 500, .035, .7, 0))
+            for label, dt, ron, vf, bias in cases:
+                bridge = dict(deadtime_ns=dt, on_resistance_ohm=ron, diode_drop_v=vf,
+                              offset_abc_a=[bias, -bias, 0])
+                payload = base | {"bridge": bridge}
+                name = f"requests/bridge-{label}.json"
+                add(name, (json.dumps(payload, indent=2) + "\n").encode())
+                if label in ("sense-neg", "opposite"):
+                    payload["field_substeps"] = 2
+                    name = f"requests/bridge-{label}-half.json"
+                    add(name, (json.dumps(payload, indent=2) + "\n").encode())
+            add("docs/p7-bridge-effects.md", (ROOT / "docs/p7-bridge-effects.md").read_bytes())
             name = "docs/p7-delay-governor.md"
             add(name, (ROOT / name).read_bytes())
         if args.review_grid:

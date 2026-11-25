@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from check_p7_live_field_loop import check_run
+from p7_bridge import pole_voltages
 from p7_live_coupling import MotorState, advance
 from p7_live_slotted import NATIVE_GRIDS, SlottedXFEMM
 from p7_local_field_table import sha
@@ -56,7 +57,21 @@ def replay(run, bundle, xfemm, grid, output):
         row = field[i]
         gates = [row[f"gate_{p}"] for p in "abc"]
         voltage = np.asarray(clarke(*gates)[:2]) * case["dc_bus_v"]
-        if not np.allclose(voltage, [row["v_alpha_v"], row["v_beta_v"]], atol=1e-12, rtol=0):
+        recorded = voltage
+        if "bridge" in case:
+            blank = [row[f"blank_{p}"] for p in "abc"]
+            prior = [field[i - 1][k] for k in phase_keys]
+            recorded = np.asarray(
+                clarke(*pole_voltages(gates, blank, prior, case["dc_bus_v"], case["bridge"]))[:2]
+            )
+            voltage = np.asarray(
+                clarke(
+                    *pole_voltages(
+                        gates, blank, state.field.current_abc_a, case["dc_bus_v"], case["bridge"]
+                    )
+                )[:2]
+            )
+        if not np.allclose(recorded, [row["v_alpha_v"], row["v_beta_v"]], atol=1e-12, rtol=0):
             raise ValueError("gate sequence and applied voltage disagree")
         step = advance(
             state,

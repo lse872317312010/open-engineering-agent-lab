@@ -74,6 +74,9 @@ def main():
                                    ("bus-high", {"dc_bus_v": 12.6})):
                 payload = json.dumps(margin | changes, indent=2) + "\n"
                 add(f"requests/{label}.json", payload.encode())
+            for label, voltage in (("guard-low", 11.4), ("guard-nom", 12), ("guard-high", 12.6)):
+                payload = margin | {"dc_bus_v": voltage, "current_limit_a": 0.88}
+                add(f"requests/{label}.json", (json.dumps(payload, indent=2) + "\n").encode())
             name = "docs/p7-delay-governor.md"
             add(name, (ROOT / name).read_bytes())
         if args.review_grid:

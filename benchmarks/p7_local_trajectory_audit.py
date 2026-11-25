@@ -16,22 +16,40 @@ from p7_local_field_table import GRID, sha
 from p7_slotted_reversal_report import check_field_angle, logged_sample, sample_record
 
 
-def audit(run, bundle, xfemm, output, jobs):
+def audit(run, bundle, xfemm, output, jobs, replay=False):
     response = reduce_run(run)
     if response["backend"] != "table":
         raise ValueError("supply a switched trajectory generated with the field table")
     field = np.genfromtxt(run / "switching.csv", delimiter=",", names=True)
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, exist_ok=replay)
+    stored = []
+    if replay:
+        with (output / "endpoints.csv").open(newline="") as stream:
+            stored = list(csv.DictReader(stream))
+        if len(stored) != len(field):
+            raise ValueError("native capture count differs from the switching trace")
+        prior = output / "trajectory.json"
+        if prior.is_file() and json.loads(prior.read_text())["xfemm_sha256"] != sha(xfemm):
+            raise ValueError("use the solver binary recorded by the capture")
 
     def probe(index):
         row = field[index]
         folder = output / f"point-{index:04}"
         angle = float(row["theta_rad"])
         current = [float(row[f"i_{phase}_a"]) for phase in "abc"]
-        solver = SlottedXFEMM(xfemm, folder, bundle, GRID)
-        actual = solver.solve(current, angle)
-        if sample_record(logged_sample(folder)) != sample_record(actual):
-            raise ValueError(f"raw field log disagrees at dwell {index}")
+        if replay:
+            if sha(folder / "last-solver.log") != stored[index]["log_sha256"] or (
+                sha(folder / "query.lua") != stored[index]["query_sha256"]
+            ):
+                raise ValueError(f"capture hashes disagree at dwell {index}")
+            actual = logged_sample(folder)
+        else:
+            solver = SlottedXFEMM(xfemm, folder, bundle, GRID)
+            actual = solver.solve(current, angle)
+            if sample_record(logged_sample(folder)) != sample_record(actual):
+                raise ValueError(f"raw field log disagrees at dwell {index}")
+        if not np.allclose(actual.current_abc_a, current, atol=1e-12, rtol=0.0):
+            raise ValueError(f"native excitation differs from the switching record at dwell {index}")
         check_field_angle(folder, angle)
         phase_flux = np.array([row[f"flux_{p}_wb"] for p in "abc"])
         return dict(
@@ -48,10 +66,11 @@ def audit(run, bundle, xfemm, output, jobs):
 
     with ThreadPoolExecutor(max_workers=jobs) as workers:
         points = list(workers.map(probe, range(len(field))))
-    with (output / "endpoints.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(points[0]))
-        writer.writeheader()
-        writer.writerows(points)
+    if not replay:
+        with (output / "endpoints.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(points[0]))
+            writer.writeheader()
+            writer.writerows(points)
     summarize(run, xfemm, output, response, field, points)
 
 
@@ -103,5 +122,6 @@ if __name__ == "__main__":
     for key in ("run", "bundle", "xfemm", "output"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--replay", action="store_true", help="verify and reduce captured logs")
     args = parser.parse_args()
-    audit(args.run, args.bundle, args.xfemm, args.output, args.jobs)
+    audit(args.run, args.bundle, args.xfemm, args.output, args.jobs, args.replay)

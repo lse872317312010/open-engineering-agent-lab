@@ -27,7 +27,7 @@ def configure(kit, request):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
-    base = {key: value for key, value in request.items() if key not in extra}
+    base = {key: value for key, value in request.items() if key not in extra | {"encoder_offset_deg"}}
     base["schema"] = SCHEMA
     case = protocol(kit, base)
     ticks = request["ticks"]
@@ -42,7 +42,13 @@ def configure(kit, request):
     case["control_ticks"] = ticks
     case["initial_speed_rad_s"] = speed
     case["initial_theta_mechanical_rad"] = math.radians(angle)
+    offset = request.get("encoder_offset_deg", 0.0)
+    if type(offset) not in (float, int) or not math.isfinite(offset):
+        raise ValueError("encoder offset must be a finite mechanical angle in degrees")
     biases = case["sensor_mechanical_bias_samples_deg"]
+    if offset:
+        biases[:] = [bias + offset for bias in biases]
+        case["encoder_offset_applied_deg"] = offset
     biases.extend([biases[-1]] * (ticks - len(biases)))
     return case
 

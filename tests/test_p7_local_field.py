@@ -48,3 +48,23 @@ def test_table_transforms_flux_and_rejects_uncharacterized_states(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="excitation"):
         ft.LocalFieldTable(path, zero)
+
+
+def test_local_request_applies_offset_to_sensor_only_and_holds_tail(monkeypatch):
+    import p7_local_drive as drive
+
+    def base(kit, request):
+        assert set(request) == {"schema", "profile", "load_mnm", "bandwidth_rad_s", "target_mnm"}
+        return {"control_ticks": 16, "thermal_ticks": 2,
+                "sensor_mechanical_bias_samples_deg": [-0.027] + [-0.015] * 15}
+
+    monkeypatch.setattr(drive, "protocol", base)
+    req = dict(schema=drive.REQUEST, ticks=20, angle_deg=0.28, speed_rad_s=0.4, load_mnm=42,
+               target_mnm=-120, bandwidth_rad_s=4500, profile="early")
+    original = drive.configure(None, req)
+    adjusted = drive.configure(None, req | {"encoder_offset_deg": 0.015})
+    assert original["sensor_mechanical_bias_samples_deg"][-1] == -0.015
+    assert adjusted["sensor_mechanical_bias_samples_deg"] == pytest.approx([-0.012] + [0.] * 19)
+    assert adjusted["initial_theta_mechanical_rad"] == original["initial_theta_mechanical_rad"]
+    with pytest.raises(ValueError):
+        drive.configure(None, req | {"encoder_offset_deg": float("nan")})

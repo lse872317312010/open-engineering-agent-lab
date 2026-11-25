@@ -40,6 +40,8 @@ def main():
                        "bandwidth_rad_s": 4500, "target_mnm": -120, "ticks": 80,
                        "angle_deg": .28, "speed_rad_s": 2.}
             add("requests/long.json", (json.dumps(request, indent=2) + "\n").encode())
+            trimmed = request | {"speed_rad_s": 0.4, "encoder_offset_deg": 0.015}
+            add("requests/long-trimmed.json", (json.dumps(trimmed, indent=2) + "\n").encode())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

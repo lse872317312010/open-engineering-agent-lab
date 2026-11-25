@@ -62,7 +62,8 @@ def main():
             add("model/cycle-plant.json", args.cycle_plant.read_bytes())
             turn = request | {"speed_rad_s": 20, "ticks": 2400}
             add("requests/turn.json", (json.dumps(turn, indent=2) + "\n").encode())
-            for label, base in (("turn", turn), ("trim", trimmed), ("native", turn | {"ticks": 16})):
+            examples = (("turn", turn), ("trim", trimmed), ("native", turn | {"ticks": 16}))
+            for label, base in examples:
                 for tag, mode in (("preview", "preview"), ("slew", "preview-slew")):
                     run = base | {"allocator": mode}
                     add(f"requests/{label}-{tag}.json", (json.dumps(run, indent=2) + "\n").encode())

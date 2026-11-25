@@ -27,7 +27,9 @@ def configure(kit, request):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
-    base = {key: value for key, value in request.items() if key not in extra | {"encoder_offset_deg"}}
+    base = {
+        key: value for key, value in request.items() if key not in extra | {"encoder_offset_deg"}
+    }
     base["schema"] = SCHEMA
     case = protocol(kit, base)
     ticks = request["ticks"]

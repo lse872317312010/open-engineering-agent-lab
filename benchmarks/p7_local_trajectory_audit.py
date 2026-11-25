@@ -1,0 +1,102 @@
+"""Re-solve every dwell boundary on a prescribed fast trajectory and integrate native torques."""
+
+import argparse
+import csv
+import json
+import math
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from p7_drive_experiment import average_torque_per_tick
+from p7_live_field_loop import write_json
+from p7_live_slotted import SlottedXFEMM
+from p7_local_drive import reduce_run
+from p7_local_field_table import GRID, sha
+from p7_slotted_reversal_report import check_field_angle, logged_sample, sample_record
+
+
+def audit(run, bundle, xfemm, output, jobs):
+    response = reduce_run(run)
+    if response["backend"] != "table":
+        raise ValueError("supply a switched trajectory generated with the field table")
+    case = response["config"]
+    field = np.genfromtxt(run / "switching.csv", delimiter=",", names=True)
+    output.mkdir(parents=True)
+
+    def probe(index):
+        row = field[index]
+        folder = output / f"point-{index:04}"
+        angle = float(row["theta_rad"])
+        current = [float(row[f"i_{phase}_a"]) for phase in "abc"]
+        solver = SlottedXFEMM(xfemm, folder, bundle, GRID)
+        actual = solver.solve(current, angle)
+        if sample_record(logged_sample(folder)) != sample_record(actual):
+            raise ValueError(f"raw field log disagrees at dwell {index}")
+        check_field_angle(folder, angle)
+        phase_flux = np.array([row[f"flux_{p}_wb"] for p in "abc"])
+        return dict(
+            index=index,
+            tick=int(row["tick"]),
+            end_ms=1000 * row["end_s"],
+            theta_deg=math.degrees(angle),
+            native_mnm=1000 * actual.torque_nm,
+            table_mnm=1000 * row["torque_nm"],
+            max_flux_delta_mwb=1000 * float(max(abs(actual.flux_abc_wb - phase_flux))),
+            query_sha256=sha(folder / "query.lua"),
+            log_sha256=sha(folder / "last-solver.log"),
+        )
+
+    with ThreadPoolExecutor(max_workers=jobs) as workers:
+        points = list(workers.map(probe, range(len(field))))
+    with (output / "endpoints.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(points[0]))
+        writer.writeheader()
+        writer.writerows(points)
+    initial = logged_sample(run / "field-start")
+    history = {
+        "torque_nm": [p["native_mnm"] / 1000 for p in points],
+        "tick": field["tick"],
+        "dwell_s": field["dwell_s"],
+    }
+    native_means = average_torque_per_tick(
+        history, initial.torque_nm, case["control_ticks"], case["sample_period_s"]
+    )
+    periods = [
+        dict(
+            tick=r["tick"],
+            end_ms=r["end_ms"],
+            native_mean_mnm=1000 * value,
+            delta_mnm=1000 * value - r["mean_mnm"],
+        )
+        for r, value in zip(response["rows"], native_means, strict=True)
+    ]
+    tail = [
+        p["native_mean_mnm"] - r["target_mnm"]
+        for p, r in zip(periods[-5:], response["rows"][-5:], strict=True)
+    ]
+    record = dict(
+        grid=GRID,
+        xfemm_sha256=sha(xfemm),
+        table_sha256=response["table_sha256"],
+        input_sha256=sha(run / "input.json"),
+        source_trace_sha256=sha(run / "switching.csv"),
+        prescribed_states=True,
+        dwell_count=len(points),
+        rows=periods,
+        max_mean_delta_mnm=max(abs(p["delta_mnm"]) for p in periods),
+        max_flux_delta_mwb=max(p["max_flux_delta_mwb"] for p in points),
+        tail_hits=sum(abs(x) <= 8 for x in tail),
+        tail_target_errors_mnm=tail,
+    )
+    write_json(output / "trajectory.json", record)
+    print(json.dumps({k: v for k, v in record.items() if k != "rows"}))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("run", "bundle", "xfemm", "output"):
+        parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--jobs", type=int, default=2)
+    args = parser.parse_args()
+    audit(args.run, args.bundle, args.xfemm, args.output, args.jobs)

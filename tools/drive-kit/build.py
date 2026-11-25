@@ -33,7 +33,7 @@ def main():
             add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
         if args.field_table:
             for name in ("p7_local_drive.py", "p7_local_field_table.py",
-                         "p7_local_field_validation.py"):
+                         "p7_local_field_validation.py", "p7_local_trajectory_audit.py"):
                 add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
             add("model/local-field-table.json", args.field_table.read_bytes())
             request = {"schema": "oeal.local-drive.v1", "profile": "early", "load_mnm": 42,

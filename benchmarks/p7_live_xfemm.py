@@ -48,6 +48,8 @@ class FieldSample:
 
 
 class LiveXFEMM:
+    solver_timeout_s = 30
+
     def __init__(self, executable, folder, mesh_mm=1.0, *, template=None):
         if not math.isfinite(mesh_mm) or mesh_mm <= 0:
             raise ValueError("mesh size must be finite and strictly positive")
@@ -75,7 +77,8 @@ class LiveXFEMM:
         path = self.folder / name
         path.write_text(script + "\n", encoding="ascii")
         result = subprocess.run([str(self.executable), "--quiet", "--lua-script", name],
-                                cwd=self.folder, capture_output=True, text=True, timeout=30)
+                                cwd=self.folder, capture_output=True, text=True,
+                                timeout=self.solver_timeout_s)
         (self.folder / "last-solver.log").write_text(result.stdout + result.stderr,
                                                      encoding="utf-8")
         if result.returncode:

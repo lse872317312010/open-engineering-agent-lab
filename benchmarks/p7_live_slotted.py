@@ -50,6 +50,8 @@ def cross_check(bundle, solved):
 class SlottedXFEMM(LiveXFEMM):
     def __init__(self, executable, folder, bundle, grid):
         template = checked(Path(bundle) / grid / MODEL_FILE, NATIVE_GRIDS[grid])
+        if grid == "grid2-open":
+            self.solver_timeout_s = 180
         super().__init__(executable, folder, template=template)
 
     def solve(self, current_abc, theta_rad):

@@ -51,7 +51,7 @@ def main():
             add("requests/long-trimmed.json", (json.dumps(trimmed, indent=2) + "\n").encode())
         if args.cycle_envelope:
             for name in ("p7_cycle_capture.py", "p7_cycle_envelope.py", "p7_cycle_replay.py",
-                         "p7_cycle_physics.py", "p7_cycle_verify.py"):
+                         "p7_cycle_physics.py", "p7_cycle_verify.py", "p7_peak_replay.py"):
                 add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
             add("model/cycle-envelope.json", args.cycle_envelope.read_bytes())
             quarter = trimmed | {"angle_deg": 22.5, "ticks": 16}

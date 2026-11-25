@@ -1,6 +1,7 @@
 """Independent voltage, complementary blanking and sampled offset limits."""
 
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,8 @@ def test_poles_and_readback_follow_electrical_signs():
 
 def test_carrier_transition_timing_and_short_pulses():
     pytest.importorskip("motulator")
+    if version("motulator") != "0.25.0":
+        pytest.skip("carrier timing requires the drive kit’s pinned motulator 0.25.0")
     from p7_live_field_loop import switching_intervals
     from p7_takeover_pwm import TakeoverPWM
 

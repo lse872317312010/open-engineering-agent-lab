@@ -1,6 +1,7 @@
 """Configure, execute and independently reduce a switched SPMSM local-field-table trial."""
 
 import argparse
+import csv
 import json
 import math
 import subprocess
@@ -259,6 +260,13 @@ def main():
     result = reduce_run(log, envelope)
     if envelope:
         result["schema"] = "oeal.cycle-trial.v1"
+        result["native_checks"] = json.loads((log / "summary.json").read_text())["checks"]
+        with (log / "envelope-command.csv").open() as stream:
+            for command in csv.DictReader(stream):
+                row = result["rows"][int(command["tick"])]
+                row["required_v"] = float(command["required_v"])
+                row["min_torque_nm"] = float(command["min_nm"])
+                row["max_torque_nm"] = float(command["max_nm"])
         result["cycle_envelope_sha256"] = json.loads((log / "summary.json").read_text())[
             "cycle_envelope_sha256"
         ]

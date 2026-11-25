@@ -8,6 +8,10 @@ if [[ $# == 0 || ${1:-} == '--help' ]]; then
     if [[ -f "$kit/model/local-field-table.json" ]]; then
         echo 'bash drive.sh fast requests/long.json --output DIR'
     fi
+    if [[ -f "$kit/model/cycle-envelope.json" ]]; then
+        echo 'bash drive.sh cycle requests/long.json --output DIR'
+        echo 'bash drive.sh cycle-native requests/quarter.json --output DIR'
+    fi
     echo 'bash drive.sh field field-request.json --output DIR'
     echo 'bash drive.sh run request.json --output DIR'
     echo 'Prerequisites: Linux, Python 3.12 with venv, git, flock, make and GCC/G++.'
@@ -22,7 +26,7 @@ if [[ ! -x "$runtime/venv/bin/python" || ! -f "$runtime/python-$dep_hash" ]]; th
     touch "$runtime/python-$dep_hash"
 fi
 python_bin="$runtime/venv/bin/python"
-if [[ $1 == run || $1 == field || $1 == fast ]]; then
+if [[ $1 == run || $1 == field || $1 == fast || $1 == cycle || $1 == cycle-native ]]; then
     if [[ -n ${XFEMM_BIN:-} ]]; then
         solver=$(realpath "$XFEMM_BIN")
     else
@@ -49,6 +53,14 @@ flock -u 9
 exec 9>&-
 export OPENBLAS_NUM_THREADS=1
 export PYTHONPATH="$kit/src"
+if [[ $1 == cycle-native ]]; then
+    shift
+    exec "$python_bin" "$kit/benchmarks/p7_local_drive.py" --kit "$kit" --cycle --native "$@"
+fi
+if [[ $1 == cycle ]]; then
+    shift
+    exec "$python_bin" "$kit/benchmarks/p7_local_drive.py" --kit "$kit" --cycle "$@"
+fi
 if [[ $1 == fast ]]; then
     shift
     exec "$python_bin" "$kit/benchmarks/p7_local_drive.py" --kit "$kit" "$@"

@@ -19,7 +19,7 @@ REQUEST = "oeal.local-drive.v1"
 RESULT = "oeal.local-response.v1"
 
 
-def configure(kit, request):
+def configure(kit, request, *, native_cycle=False, cycle=False):
     extra = {"ticks", "angle_deg", "speed_rad_s"}
     if (
         not isinstance(request, dict)
@@ -27,20 +27,40 @@ def configure(kit, request):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
+    options = {"dc_bus_v", "current_limit_a"} if cycle else set()
     base = {
-        key: value for key, value in request.items() if key not in extra | {"encoder_offset_deg"}
+        key: value
+        for key, value in request.items()
+        if key not in extra | {"encoder_offset_deg"} | options
     }
     base["schema"] = SCHEMA
     case = protocol(kit, base)
+    if cycle:
+        bus = request.get("dc_bus_v", case["dc_bus_v"])
+        limit = request.get("current_limit_a", case["reference_current_limit_a"])
+        if (
+            any(type(v) not in (int, float) or not math.isfinite(v) for v in (bus, limit))
+            or bus <= 0
+            or not 0 < limit <= 1
+        ):
+            raise ValueError("cycle trials need a positive bus and 0 < current limit <= 1 A")
+        case["dc_bus_v"] = bus
+        case["reference_current_limit_a"] = limit
+        case["iq_schedule"] = [
+            [tick, max(-limit, min(limit, q))] for tick, q in case["iq_schedule"]
+        ]
     ticks = request["ticks"]
     if type(ticks) is not int or ticks < case["control_ticks"] or ticks % case["thermal_ticks"]:
         raise ValueError("use at least 16 control ticks and whole two-tick thermal windows")
     angle, speed = request["angle_deg"], request["speed_rad_s"]
+    max_angle = 90 if native_cycle else 1
     if (
         any(type(v) not in (int, float) or not math.isfinite(v) for v in (angle, speed))
-        or not 0 <= angle <= 1
+        or not 0 <= angle <= max_angle
     ):
-        raise ValueError("use a mechanical start angle in [0, 1] degrees and finite speed")
+        raise ValueError(
+            f"use a mechanical start angle in [0, {max_angle}] degrees and finite speed"
+        )
     case["control_ticks"] = ticks
     case["initial_speed_rad_s"] = speed
     case["initial_theta_mechanical_rad"] = math.radians(angle)
@@ -55,9 +75,14 @@ def configure(kit, request):
     return case
 
 
-def reduce_run(root):
+def reduce_run(root, envelope=None):
     case, summary, control, field = check_run(root, require_acceptance=False)
-    reference = replay_reference(root, case, control, field)
+    if envelope is None:
+        reference = replay_reference(root, case, control, field)
+    else:
+        from p7_cycle_replay import replay
+
+        reference = replay(root, envelope, case, control, field)
     if not np.allclose(control["iq_reference_a"], reference, rtol=0.0, atol=1e-12):
         raise ValueError("control log differs from independent command lookup")
     initial = logged_sample(root / "field-start")
@@ -154,13 +179,18 @@ def report_html(response, path):
         )
     fig.update_layout(template="plotly_white", height=880, hovermode="x unified")
     fig.update_xaxes(title_text="控制拍末时间 (ms)", row=3, col=1)
+    field_description = (
+        "驻留步使用原生 XFEMM 场解。"
+        if response["backend"] == "xfemm"
+        else "驻留步场表覆盖相对机械角 0 至 1°。"
+    )
     save_report(
         path,
-        "SPMSM_001 快速场表实验",
+        "SPMSM_001 电驱耦合实验",
         (
             f"观察窗 {response['duration_ms']:.3f} ms，"
             f"末周期平均转矩 {rows[-1]['mean_mnm']:.3f} mN·m。"
-            "控制、理想开关和定子热场按原时钟推进。场表覆盖相对机械角 0 至 1°。"
+            f"控制、理想开关和定子热场按原时钟推进。{field_description}"
         ),
         fig,
     )
@@ -172,13 +202,17 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--xfemm", type=Path, required=True)
     parser.add_argument("--kit", type=Path, required=True)
+    parser.add_argument("--native", action="store_true", help="use native transient field solves")
+    parser.add_argument("--cycle", action="store_true", help="apply the full-cycle torque governor")
     args = parser.parse_args()
     kit = args.kit.resolve()
     table = kit / "model/local-field-table.json"
-    if not table.is_file():
+    if args.native and not args.cycle:
+        parser.error("--native uses the cycle allocator")
+    if not args.native and not table.is_file():
         parser.error("use the fast kit containing model/local-field-table.json")
     request = json.loads(args.request.read_text())
-    case = configure(kit, request)
+    case = configure(kit, request, native_cycle=args.native, cycle=args.cycle)
     out = args.output.resolve()
     out.mkdir(parents=True)
     write_json(out / "request.json", request)
@@ -191,8 +225,6 @@ def main():
         str(args.xfemm.resolve()),
         "--slotted-bundle",
         str(kit / "model"),
-        "--field-table",
-        str(table),
         "--protocol",
         str(out / "input.json"),
         "--output",
@@ -202,6 +234,11 @@ def main():
         "--startup",
         "back-emf",
     ]
+    if not args.native:
+        cmd.extend(["--field-table", str(table)])
+    envelope = kit / "model/cycle-envelope.json" if args.cycle else None
+    if envelope:
+        cmd.extend(["--cycle-envelope", str(envelope)])
     status = subprocess.run(cmd).returncode
     if (
         status not in (0, 1)
@@ -209,7 +246,12 @@ def main():
         or (log / "failure.json").exists()
     ):
         raise RuntimeError(f"incomplete local-field simulation, see {log}")
-    result = reduce_run(log)
+    result = reduce_run(log, envelope)
+    if envelope:
+        result["schema"] = "oeal.cycle-trial.v1"
+        result["cycle_envelope_sha256"] = json.loads((log / "summary.json").read_text())[
+            "cycle_envelope_sha256"
+        ]
     report_html(result, out / "result.html")
     write_json(out / "result.json", result)
     print(f"{out / 'result.html'}")

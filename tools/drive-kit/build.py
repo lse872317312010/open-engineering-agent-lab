@@ -16,7 +16,10 @@ def main():
     parser.add_argument("evidence", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--field-table", type=Path)
+    parser.add_argument("--cycle-envelope", type=Path)
     args = parser.parse_args()
+    if args.cycle_envelope and not args.field_table:
+        parser.error("cycle trials use the local transient field table")
     with ZipFile(args.evidence) as evidence, ZipFile(args.output, "w", ZIP_DEFLATED) as out:
         manifest = {}
 
@@ -42,6 +45,12 @@ def main():
             add("requests/long.json", (json.dumps(request, indent=2) + "\n").encode())
             trimmed = request | {"speed_rad_s": 0.4, "encoder_offset_deg": 0.015}
             add("requests/long-trimmed.json", (json.dumps(trimmed, indent=2) + "\n").encode())
+        if args.cycle_envelope:
+            for name in ("p7_cycle_capture.py", "p7_cycle_envelope.py", "p7_cycle_replay.py"):
+                add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
+            add("model/cycle-envelope.json", args.cycle_envelope.read_bytes())
+            quarter = trimmed | {"angle_deg": 22.5, "ticks": 16}
+            add("requests/quarter.json", (json.dumps(quarter, indent=2) + "\n").encode())
         for name in evidence.namelist():
             if name.startswith(("model/", "evidence/point/", "evidence/static-scan.json",
                                 "evidence/runs/early-42/", "evidence/runs/late-39/")):

@@ -150,12 +150,18 @@ def simulate(args, case, directory):
     if log_sensor_angle and not slotted:
         raise ValueError("sensor bias requires the slotted field model")
     sensor_biases = [math.radians(value) for value in sensor_bias_degrees(case)]
+    envelope_path = getattr(args, "cycle_envelope", None)
     torque_map = None
+    target_nm = None
     if "reverse_torque_map" in case:
         if not slotted:
             raise ValueError("a slotted torque reference requires the slotted field model")
-        torque_map = ReverseTorqueReference(case["reverse_torque_map"],
-                                            case["reference_current_limit_a"])
+        target_nm = case["reverse_torque_map"]["target_torque_nm"]
+        if not math.isfinite(target_nm) or target_nm >= 0:
+            raise ValueError("reverse torque request must be finite and negative")
+        if envelope_path is None:
+            torque_map = ReverseTorqueReference(case["reverse_torque_map"],
+                                                case["reference_current_limit_a"])
     bus = case["dc_bus_v"]
     inertia, damping = case["rotor_inertia_kg_m2"], case["viscous_damping_nm_per_rad_s"]
     if not np.isfinite([inertia, damping]).all() or inertia <= 0 or damping < 0:
@@ -218,6 +224,16 @@ def simulate(args, case, directory):
         table = LocalFieldTable(table_path, angle0)
         same_binary = table.solver_sha256 == hashlib.sha256(args.xfemm.read_bytes()).hexdigest()
         transient_sample = table.sample
+
+    envelope = None
+    if envelope_path is not None:
+        from p7_cycle_envelope import CycleEnvelope
+        from p7_live_slotted import MODELS
+
+        envelope = CycleEnvelope(json.loads(envelope_path.read_text()))
+        if (not slotted or target_nm is None or envelope.mesh != MODELS
+                or abs(envelope.zero - angle0) > 1e-6):
+            raise ValueError("cycle reference needs the matching calibrated SPMSM model")
 
     def electrical_angle(theta):
         return angle0 + pairs * theta if slotted else theta
@@ -288,14 +304,30 @@ def simulate(args, case, directory):
         sensor_bias = sensor_biases[tick]
         sensed_theta = state.theta_rad + sensor_bias
         current_reference = reference
-        if torque_map is not None and reference < 0:
+        if target_nm is not None and reference < 0:
             angle_deg = math.degrees(sensed_theta)
-            selected = torque_map.select(angle_deg)
-            current_reference, estimate, status = selected or (reference, None, "outside_angle")
+            if envelope is None:
+                selected = torque_map.select(angle_deg)
+                current_reference, estimate, status = selected or (reference, None, "outside_angle")
+            else:
+                command = envelope.command(angle_deg, target_nm, state.speed_rad_s,
+                                           bus, case["reference_current_limit_a"], resistance)
+                status = command["status"]
+                record(directory / "envelope-command.csv", {
+                    "tick": tick, "read_deg": angle_deg, "speed_rad_s": state.speed_rad_s,
+                    "resistance_ohm": resistance, "min_nm": command["min_nm"],
+                    "max_nm": command["max_nm"], "required_v": command["required_v"],
+                    "iq_a": command["iq_a"], "applied_nm": command["applied_nm"],
+                    "status": status,
+                })
+                if command["iq_a"] is None:
+                    raise ValueError(f"no sustainable id=0 current at control tick {tick}")
+                current_reference = command["iq_a"]
+                estimate = command["applied_nm"]
             record(directory / "torque-reference.csv", {
                 "tick": tick, "time_s": tick * ts, "angle_deg": angle_deg,
                 "scheduled_iq_a": reference, "iq_reference_a": current_reference,
-                "target_torque_nm": torque_map.target_nm, "mapped_torque_nm": estimate,
+                "target_torque_nm": target_nm, "mapped_torque_nm": estimate,
                 "status": status,
             })
         theta_e = electrical_angle(sensed_theta)
@@ -465,6 +497,8 @@ def simulate(args, case, directory):
         "final_mesh_torque_absolute_difference_nm": torque_difference,
         "voltage_replay": replay, "wall_time_s": time.monotonic() - started,
     }
+    if envelope is not None:
+        summary["cycle_envelope_sha256"] = hashlib.sha256(envelope_path.read_bytes()).hexdigest()
     if table is not None:
         summary["transient_field"] = "local-field-table"
         summary["same_table_solver_binary"] = same_binary
@@ -489,6 +523,8 @@ def main():
     parser.add_argument("--field-substeps", type=int, choices=(1, 2, 4), default=1)
     parser.add_argument("--field-table", type=Path,
                         help="replace only the transient field response with a bounded table")
+    parser.add_argument("--cycle-envelope", type=Path,
+                        help="allocate the reverse torque request using the full-cycle field map")
     args = parser.parse_args()
     case = json.loads(args.protocol.read_text(encoding="utf-8"))
     if args.carrier_cycles is not None:
@@ -506,6 +542,8 @@ def main():
     )]
     if args.field_table is not None:
         sources.append(Path(__file__).with_name("p7_local_field_table.py"))
+    if args.cycle_envelope:
+        sources.append(Path(__file__).with_name("p7_cycle_envelope.py"))
     if args.controller == "c-f32":
         sources += [PI_F32_SOURCE, PI_F32_HEADER]
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
@@ -515,6 +553,8 @@ def main():
         "oeal_head": git.stdout.strip() or None,
         **({"transient_field": "local-field-table", "table_sha256": hashlib.sha256(
             args.field_table.read_bytes()).hexdigest()} if args.field_table else {}),
+        **({"cycle_envelope_sha256": hashlib.sha256(args.cycle_envelope.read_bytes()).hexdigest()}
+           if args.cycle_envelope else {}),
         "source_sha256": {str(path.resolve().relative_to(repo)): hashlib.sha256(
             path.read_bytes()).hexdigest() for path in sources},
         "xfemm_binary_sha256": hashlib.sha256(args.xfemm.read_bytes()).hexdigest(),

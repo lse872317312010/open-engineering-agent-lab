@@ -118,7 +118,11 @@ class LocalFieldTable:
         frame = self.zero + POLE_PAIRS * theta
         d, q = park(*current_ab, frame)
         location = (math.degrees(theta), d, q)
-        if np.any(location < self.lower - 1e-12) or np.any(location > self.upper + 1e-12):
+        if (
+            not np.isfinite(location).all()
+            or np.any(location < self.lower - 1e-12)
+            or np.any(location > self.upper + 1e-12)
+        ):
             raise ValueError(f"field query outside (angle_deg, id_a, iq_a) grid: {location}")
         point = np.clip(location, self.lower, self.upper)
         fd, fq, f0, torque, br, bt = self.interpolator(point[None, :])[0]

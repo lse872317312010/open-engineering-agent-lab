@@ -88,8 +88,20 @@ def reduce_run(root):
         (r for r in rows if r["target_mnm"] is not None), key=lambda r: abs(r["error_mnm"])
     )
     fastest = summary.get("transient_field") == "local-field-table"
+    thermal = np.atleast_1d(np.genfromtxt(root / "thermal.csv", delimiter=",", names=True))
+    sensor = np.atleast_1d(np.genfromtxt(root / "sensor-angle.csv", delimiter=",", names=True))
+    clocks = {
+        name: {column: data[column].tolist() for column in data.dtype.names}
+        for name, data in (
+            ("dwell", field),
+            ("control", control),
+            ("thermal", thermal),
+            ("sensor", sensor),
+        )
+    }
     return {
         "schema": RESULT,
+        "signals": clocks,
         "backend": "table" if fastest else "xfemm",
         "rows": rows,
         "config": case,

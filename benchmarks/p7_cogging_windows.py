@@ -7,7 +7,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
-from p7_cogging_scan import sha
+from p7_local_field_table import sha
 
 
 def windows(angle, time, torque, target, period):

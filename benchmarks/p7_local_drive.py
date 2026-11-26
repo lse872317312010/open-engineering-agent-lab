@@ -28,7 +28,9 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
         or not extra <= request.keys()
     ):
         raise ValueError("expected a complete local-drive v1 request")
-    cycle_options = {"dc_bus_v", "current_limit_a", "allocator", "bridge", "field_substeps"}
+    cycle_options = {
+        "dc_bus_v", "current_limit_a", "allocator", "bridge", "field_substeps", "mean_feedback_gain"
+    }
     options = cycle_options if cycle else set()
     base = {
         key: value
@@ -49,8 +51,15 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
             validate(request["bridge"], case["sample_period_s"] / case["pwm_cycles_per_sample"])
             case["bridge"] = request["bridge"]
         mode = request.get("allocator", "static")
-        if mode not in ("static", "preview", "preview-slew"):
+        if mode not in ("static", "preview", "preview-slew", "period-mean"):
             raise ValueError("unknown torque allocator mode")
+        if mode == "period-mean":
+            gain = request.get("mean_feedback_gain", 0.65)
+            if type(gain) not in (float, int) or not 0 <= gain <= 1:
+                raise ValueError("mean_feedback_gain must be in [0, 1]")
+            case["mean_feedback_gain"] = gain
+        elif "mean_feedback_gain" in request:
+            raise ValueError("mean_feedback_gain requires the period-mean allocator")
         if mode != "static":
             case["cycle_allocator"] = mode
         bus = request.get("dc_bus_v", case["dc_bus_v"])
@@ -96,6 +105,10 @@ def reduce_run(root, envelope=None):
     case, summary, control, field = check_run(root, require_acceptance=False)
     if envelope is None:
         reference = replay_reference(root, case, control, field)
+    elif case.get("cycle_allocator") == "period-mean":
+        from p7_mean_brake_replay import replay_mean
+
+        reference = replay_mean(root, envelope, case, control)
     else:
         from p7_cycle_replay import replay
 
@@ -184,10 +197,11 @@ def report_html(response, path):
         shared_xaxes=True,
         subplot_titles=("周期平均转矩与反向目标 (mN·m)", "q 轴电流 (A)", "机械角 (°)"),
     )
+    mapped_label = "指令对应角平均转矩" if "mean_updates" in response else "已发指令对应转矩"
     for row, key, label in (
         (1, "mean_mnm", "实际周期均值"),
         (1, "target_mnm", "反向目标"),
-        (1, "mapped_mnm", "已发指令对应转矩"),
+        (1, "mapped_mnm", mapped_label),
         (1, "present_mnm", "本拍静态可行转矩"),
         (2, "iq_a", "拍末电流"),
         (2, "iq_ref_a", "本拍指令"),
@@ -285,20 +299,33 @@ def main():
     if status not in (0, 1) or not (log / "summary.json").is_file():
         raise RuntimeError(f"incomplete drive simulation, see {log}")
     result = reduce_run(log, envelope)
-    if "bridge" in case:
+    if "bridge" in case or case.get("cycle_allocator") == "period-mean":
         result["request"] = request
     if envelope:
         result["schema"] = "oeal.cycle-trial.v1"
         result["native_checks"] = json.loads((log / "summary.json").read_text())["checks"]
-        with (log / "envelope-command.csv").open() as stream:
-            for command in csv.DictReader(stream):
-                row = result["rows"][int(command["tick"])]
-                row["required_v"] = float(command["required_v"])
-                if "present_nm" in command:
-                    row["present_mnm"] = 1000 * float(command["present_nm"])
-                    row["preview_deg"] = float(command["preview_deg"])
-                row["min_torque_nm"] = float(command["min_nm"])
-                row["max_torque_nm"] = float(command["max_nm"])
+        if case.get("cycle_allocator") == "period-mean":
+            with (log / "mean-command.csv").open() as stream:
+                result["mean_observer"] = [
+                    {k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)
+                ]
+            update_log = log / "mean-update.csv"
+            result["mean_updates"] = []
+            if update_log.exists():
+                with update_log.open() as stream:
+                    result["mean_updates"] = [
+                        {k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)
+                    ]
+        else:
+            with (log / "envelope-command.csv").open() as stream:
+                for command in csv.DictReader(stream):
+                    row = result["rows"][int(command["tick"])]
+                    row["required_v"] = float(command["required_v"])
+                    if "present_nm" in command:
+                        row["present_mnm"] = 1000 * float(command["present_nm"])
+                        row["preview_deg"] = float(command["preview_deg"])
+                    row["min_torque_nm"] = float(command["min_nm"])
+                    row["max_torque_nm"] = float(command["max_nm"])
         result["cycle_envelope_sha256"] = json.loads((log / "summary.json").read_text())[
             "cycle_envelope_sha256"
         ]

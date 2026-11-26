@@ -1,0 +1,98 @@
+"""Check the mean controller from sampled encoder/current traces with offline window integration."""
+
+import csv
+import json
+import math
+
+import numpy as np
+from p7_cycle_envelope import AXIS, CycleEnvelope
+from p7_local_field_table import sha
+
+
+def records(path):
+    with path.open() as stream:
+        return list(csv.DictReader(stream))
+
+
+def crossing(a, t, v, index, edge):
+    if a[index] == edge:
+        return t[index], v[index]
+    f = (edge - a[index - 1]) / (a[index] - a[index - 1])
+    return t[index - 1] + f * (t[index] - t[index - 1]), v[index - 1] + f * (
+        v[index] - v[index - 1]
+    )
+
+
+def replay_mean(root, path, case, control):
+    if json.loads((root / "summary.json").read_text())["cycle_envelope_sha256"] != sha(path):
+        raise ValueError("period-mean model hash mismatch")
+    env = CycleEnvelope(json.loads(path.read_text()))
+    sensor = records(root / "sensor-angle.csv")
+    obs = records(root / "mean-command.csv")
+    n = len(control)
+    active = np.full(n, float(case["iq_schedule"][0][1]))
+    for tick, q in case["iq_schedule"]:
+        active[tick:] = q
+    ix = np.flatnonzero(active < 0)
+    if [int(row["tick"]) for row in obs] != ix.tolist() or len(sensor) != n:
+        raise ValueError("incomplete mean observer clock")
+    estimate = np.zeros(n)
+    angle = np.array([float(r["read_mechanical_deg"]) for r in sensor])
+    for tick, row in zip(ix, obs, strict=True):
+        q = control["iq_start_a"][tick]
+        estimate[tick] = np.interp(q, AXIS, env.nodes(angle[tick])[0][:, 0])
+        if (
+            abs(angle[tick] - float(row["angle_deg"])) > 1e-10
+            or abs(estimate[tick] - float(row["estimated_nm"])) > 1e-10
+            or int(row["clipped_sample"]) != int(abs(q) > 1)
+        ):
+            raise ValueError("sampled angle/current disagrees with torque observer")
+    means = np.mean([env.nodes(a / 2)[0][:, 0] for a in range(180)], axis=0)
+    limit = case["reference_current_limit_a"]
+    target = case["reverse_torque_map"]["target_torque_nm"]
+    initial = float(np.clip(np.interp(target, means, AXIS), -limit, limit))
+    ref = active.copy()
+    event_path = root / "mean-update.csv"
+    logged = records(event_path) if event_path.exists() else []
+    expected = []
+    for interval in np.split(ix, np.flatnonzero(np.diff(ix) != 1) + 1):
+        if not len(interval):
+            continue
+        q = initial
+        for part in np.split(interval, np.flatnonzero(np.diff(angle[interval]) < 0) + 1):
+            a = angle[part]
+            t = part * case["sample_period_s"]
+            v = estimate[part]
+            ref[part] = q
+            for sector in range(math.ceil(a[0] / 15), math.floor(a[-1] / 15)):
+                lo, hi = sector * 15, (sector + 1) * 15
+                # Use the first sample on a plateau to mark the time of an angular crossing.
+                left, right = np.searchsorted(a, [lo, hi])
+
+                t0, y0 = crossing(a, t, v, left, lo)
+                t1, y1 = crossing(a, t, v, right, hi)
+                inner = (t > t0) & (t < t1)
+                mean = np.trapezoid(np.r_[y0, v[inner], y1], np.r_[t0, t[inner], t1]) / (t1 - t0)
+                k = int(q >= 0)
+                q = float(
+                    np.clip(
+                        q
+                        + case["mean_feedback_gain"] * (target - mean) / (means[k + 1] - means[k]),
+                        -limit,
+                        limit,
+                    )
+                )
+                ref[part[right:]] = q
+                expected.append([part[right], hi, t1, mean, q])
+    measured = [
+        [
+            float(r[k])
+            for k in ("tick", "end_deg", "crossing_s", "estimated_mean_nm", "iq_reference_a")
+        ]
+        for r in logged
+    ]
+    if len(expected) != len(measured) or not np.allclose(expected, measured, atol=1e-10, rtol=0):
+        raise ValueError("offline window integral disagrees with a controller update")
+    if not np.allclose(ref[ix], [float(r["iq_reference_a"]) for r in obs], atol=1e-10, rtol=0):
+        raise ValueError("period-mean reference differs from independently integrated windows")
+    return ref

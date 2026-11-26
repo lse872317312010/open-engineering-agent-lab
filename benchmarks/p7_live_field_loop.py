@@ -294,8 +294,16 @@ def simulate(args, case, directory):
     load_schedule = dict(case["load_schedule"])
     reference = load = previous_current_reference = 0.
     mode = case.get("cycle_allocator", "static")
-    if mode not in ("static", "preview", "preview-slew") or (mode != "static" and envelope is None):
+    if mode not in ("static", "preview", "preview-slew", "period-mean") or (
+        mode != "static" and envelope is None
+    ):
         raise ValueError("invalid cycle allocator mode")
+    mean_brake = None
+    if mode == "period-mean":
+        from p7_mean_brake import PeriodMeanBrake
+
+        mean_brake = PeriodMeanBrake(envelope, target_nm, case["reference_current_limit_a"],
+                                     case["mean_feedback_gain"])
     now = 0.
     energy = np.zeros(3)
     max_flux_error = max_speed_error = max_heat_error = max_phase_current = 0.
@@ -331,7 +339,23 @@ def simulate(args, case, directory):
         current_reference = reference
         if target_nm is not None and reference < 0:
             angle_deg = math.degrees(sensed_theta)
-            if envelope is None:
+            if mean_brake is not None:
+                current_reference, observed, events = mean_brake.command(
+                    tick * ts, angle_deg, measured_q_start
+                )
+                estimate = float(np.interp(current_reference, [-1, 0, 1], mean_brake.nodes))
+                status = "period_mean"
+                record(directory / "mean-command.csv", {
+                    "tick": tick, "angle_deg": angle_deg, "estimated_nm": observed,
+                    "iq_reference_a": current_reference,
+                    "clipped_sample": int(abs(measured_q_start) > 1),
+                })
+                for boundary, crossing, average, next_q in events:
+                    record(directory / "mean-update.csv", {
+                        "tick": tick, "end_deg": boundary, "crossing_s": crossing,
+                        "estimated_mean_nm": average, "iq_reference_a": next_q,
+                    })
+            elif envelope is None:
                 selected = torque_map.select(angle_deg)
                 current_reference, estimate, status = selected or (reference, None, "outside_angle")
             else:
@@ -370,9 +394,11 @@ def simulate(args, case, directory):
                 "target_torque_nm": target_nm, "mapped_torque_nm": estimate,
                 "status": status,
             })
+        elif mean_brake is not None:
+            mean_brake.reset()
         previous_current_reference = current_reference
         we = pairs * state.speed_rad_s
-        if log_sensor_angle:
+        if log_sensor_angle or mean_brake is not None:
             record(directory / "sensor-angle.csv", {
                 "tick": tick, "time_s": tick * ts,
                 "true_mechanical_deg": math.degrees(state.theta_rad),
@@ -599,6 +625,8 @@ def main():
         sources.append(Path(__file__).with_name("p7_local_field_table.py"))
     if args.periodic_field:
         sources.append(Path(__file__).with_name("p7_cycle_plant.py"))
+    if case.get("cycle_allocator") == "period-mean":
+        sources.append(Path(__file__).with_name("p7_mean_brake.py"))
     if args.cycle_envelope:
         sources.append(Path(__file__).with_name("p7_cycle_envelope.py"))
     if args.controller == "c-f32":

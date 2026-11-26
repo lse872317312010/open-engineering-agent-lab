@@ -54,3 +54,59 @@ def test_mesh_correction_uses_time_weight_and_dense_mean():
     assert row["estimated_refined_mnm"] == pytest.approx(-119.5)
     with pytest.raises(ValueError, match="31"):
         analyze(points[:-1], [dict(start_deg=0, end_deg=15, mean_mnm=-120)])
+
+
+def test_ripple_uses_cogging_phase_and_reserves_bias_current():
+    class PeriodicField(LinearField):
+        def nodes(self, angle):
+            return (super().nodes(angle)[0] + 0.8 * np.sin(np.deg2rad(24 * angle)),)
+
+    controller = PeriodMeanBrake(PeriodicField(), -0.7, 0.88, 0.0, 0.48)
+    for tick, angle in enumerate([0, 3.75, 7.5, 11.25, 15, 18.75]):
+        command = controller.command(tick, angle, 0.0)[0]
+        assert command == pytest.approx(-0.7 - 0.18 * np.sin(np.deg2rad(24 * angle)))
+    flat = PeriodMeanBrake(LinearField(), -0.3, 0.88, 0.0, 0.48)
+    assert flat.command(0.0, 3.75, 0.0)[0] == pytest.approx(-0.3)
+
+
+def test_ripple_check_requires_three_matching_sectors_and_all_three_gates():
+    from copy import deepcopy
+
+    from p7_ripple_review import compare
+
+    base = dict(
+        request={"dc_bus_v": 11.4, "allocator": "period-mean"},
+        target_mnm=-120,
+        result_sha256="abc",
+        windows=[
+            dict(
+                start_deg=i,
+                end_deg=i + 15,
+                peak_to_peak_mnm=100,
+                instant_error_rms_mnm=50,
+                mean_mnm=-120,
+            )
+            for i in (0, 15, 30)
+        ],
+    )
+    d = deepcopy(base)
+    d["request"]["ripple_amplitude_a"] = 0.48
+    d["pass"] = True
+    for w in d["windows"]:
+        w["peak_to_peak_mnm"] = 89
+    compare(d, base)
+    assert d["ripple_pass"] and d["worst_reduction_pct"] == pytest.approx(11)
+    for w in d["windows"]:
+        w["peak_to_peak_mnm"] = 90
+    compare(d, base)
+    assert d["ripple_pass"] and d["worst_reduction_pct"] == 10
+    d["pass"] = False
+    compare(d, base)
+    assert not d["ripple_pass"]
+    d["pass"] = True
+    d["windows"][-1]["end_deg"] = 60
+    compare(d, base)
+    assert d["worst_reduction_pct"] is None and not d["ripple_pass"]
+    d["request"]["dc_bus_v"] = 13.0
+    with pytest.raises(ValueError, match="match"):
+        compare(d, base)

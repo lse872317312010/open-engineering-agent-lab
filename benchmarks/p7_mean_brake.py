@@ -14,11 +14,23 @@ def mean_nodes(envelope):
 
 
 class PeriodMeanBrake:
-    def __init__(self, envelope, target, limit, gain):
+    def __init__(self, envelope, target, limit, gain, ripple_amplitude=0.0):
         self.envelope = envelope
         self.target = target
         self.limit = limit
         self.gain = gain
+        if type(ripple_amplitude) not in (int, float) or not 0 <= ripple_amplitude <= 1:
+            raise ValueError("ripple amplitude must be between 0 and 1 A")
+        self.ripple_amplitude = ripple_amplitude
+        self.harmonic = np.zeros(2)
+        if ripple_amplitude:
+            angles = np.arange(180) / 2
+            phase = np.deg2rad(24 * angles)
+            cogging = np.asarray([envelope.nodes(a)[0][1, 0] for a in angles])
+            coefficients = 2 * np.array([np.cos(phase), np.sin(phase)]) @ cogging / len(angles)
+            norm = np.linalg.norm(coefficients)
+            if norm >= 1e-9:
+                self.harmonic = coefficients / norm
         self.nodes = mean_nodes(envelope)
         self.reset()
 
@@ -61,4 +73,9 @@ class PeriodMeanBrake:
             if self.start is not None:
                 self.integral += (left_y + sample) * (time - left_t) / 2
         self.previous = time, angle, sample
-        return self.q, sample, events
+        command = self.q
+        if self.ripple_amplitude:
+            phase = math.radians(24 * (angle % 15))
+            shape = self.harmonic[0] * math.cos(phase) + self.harmonic[1] * math.sin(phase)
+            command -= min(self.ripple_amplitude, self.limit - abs(self.q)) * shape
+        return command, sample, events

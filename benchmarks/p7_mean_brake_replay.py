@@ -93,6 +93,21 @@ def replay_mean(root, path, case, control):
     ]
     if len(expected) != len(measured) or not np.allclose(expected, measured, atol=1e-10, rtol=0):
         raise ValueError("offline window integral disagrees with a controller update")
+    if case.get("ripple_amplitude_a", 0):
+        # Six cogging periods occupy the 90-degree transform record.
+        zero = [env.nodes(i / 2)[0][1, 0] for i in range(180)]
+        coefficient = np.fft.rfft(zero)[6] * (2 / 180)
+        shape = np.zeros(len(ix))
+        if abs(coefficient) >= 1e-9:
+            phase = np.deg2rad(24 * (angle[ix] % 15))
+            shape = np.real(coefficient * np.exp(1j * phase)) / abs(coefficient)
+        amplitude = np.minimum(case["ripple_amplitude_a"], limit - np.abs(ref[ix]))
+        injection = -amplitude * shape
+        if not np.allclose(ref[ix], [float(r["iq_base_a"]) for r in obs], atol=1e-10, rtol=0):
+            raise ValueError("period base reference disagrees with independent window replay")
+        if not np.allclose(injection, [float(r["injection_a"]) for r in obs], atol=1e-10, rtol=0):
+            raise ValueError("encoder-phase injection disagrees with Fourier replay")
+        ref[ix] += injection
     if not np.allclose(ref[ix], [float(r["iq_reference_a"]) for r in obs], atol=1e-10, rtol=0):
         raise ValueError("period-mean reference differs from independently integrated windows")
     return ref

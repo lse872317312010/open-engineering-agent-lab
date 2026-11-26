@@ -302,8 +302,10 @@ def simulate(args, case, directory):
     if mode == "period-mean":
         from p7_mean_brake import PeriodMeanBrake
 
-        mean_brake = PeriodMeanBrake(envelope, target_nm, case["reference_current_limit_a"],
-                                     case["mean_feedback_gain"])
+        mean_brake = PeriodMeanBrake(
+            envelope, target_nm, case["reference_current_limit_a"], case["mean_feedback_gain"],
+            case.get("ripple_amplitude_a", 0.0),
+        )
     now = 0.
     energy = np.zeros(3)
     max_flux_error = max_speed_error = max_heat_error = max_phase_current = 0.
@@ -349,6 +351,8 @@ def simulate(args, case, directory):
                     "tick": tick, "angle_deg": angle_deg, "estimated_nm": observed,
                     "iq_reference_a": current_reference,
                     "clipped_sample": int(abs(measured_q_start) > 1),
+                    **({"iq_base_a": mean_brake.q, "injection_a": current_reference - mean_brake.q}
+                       if mean_brake.ripple_amplitude else {}),
                 })
                 for boundary, crossing, average, next_q in events:
                     record(directory / "mean-update.csv", {

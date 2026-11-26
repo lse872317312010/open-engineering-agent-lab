@@ -29,7 +29,8 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
     ):
         raise ValueError("expected a complete local-drive v1 request")
     cycle_options = {
-        "dc_bus_v", "current_limit_a", "allocator", "bridge", "field_substeps", "mean_feedback_gain"
+        "dc_bus_v", "current_limit_a", "allocator", "bridge", "field_substeps",
+        "mean_feedback_gain", "ripple_amplitude_a",
     }
     options = cycle_options if cycle else set()
     base = {
@@ -53,6 +54,11 @@ def configure(kit, request, *, native_cycle=False, cycle=False):
         mode = request.get("allocator", "static")
         if mode not in ("static", "preview", "preview-slew", "period-mean"):
             raise ValueError("unknown torque allocator mode")
+        if "ripple_amplitude_a" in request:
+            amp = request["ripple_amplitude_a"]
+            if mode != "period-mean" or type(amp) not in (int, float) or not 0 <= amp <= 1:
+                raise ValueError("ripple_amplitude_a requires period-mean and 0 to 1 A")
+            case["ripple_amplitude_a"] = amp
         if mode == "period-mean":
             gain = request.get("mean_feedback_gain", 0.65)
             if type(gain) not in (float, int) or not 0 <= gain <= 1:

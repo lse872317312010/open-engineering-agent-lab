@@ -54,7 +54,8 @@ def main():
             for name in ("p7_cycle_capture.py", "p7_cycle_envelope.py", "p7_cycle_replay.py",
                          "p7_cycle_physics.py", "p7_cycle_verify.py", "p7_peak_replay.py",
                          "p7_mean_brake.py", "p7_mean_brake_replay.py", "p7_cogging_windows.py",
-                         "p7_mean_brake_report.py", "p7_mean_mesh_review.py"):
+                         "p7_mean_brake_report.py", "p7_mean_mesh_review.py",
+                         "p7_ripple_review.py", "p7_ripple_extrema.py"):
                 add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
             add("model/cycle-envelope.json", args.cycle_envelope.read_bytes())
             quarter = trimmed | {"angle_deg": 22.5, "ticks": 16}
@@ -63,12 +64,15 @@ def main():
             name = "benchmarks/p7_cycle_plant.py"
             add(name, (ROOT / name).read_bytes())
             add("model/cycle-plant.json", args.cycle_plant.read_bytes())
+            add("docs/p7-ripple-brake.md", (ROOT / "docs/p7-ripple-brake.md").read_bytes())
             add("docs/p7-mean-brake.md", (ROOT / "docs/p7-mean-brake.md").read_bytes())
             turn = request | {"speed_rad_s": 20, "ticks": 2400}
             add("requests/turn.json", (json.dumps(turn, indent=2) + "\n").encode())
             mean = turn | {"allocator": "period-mean", "mean_feedback_gain": 0.65,
                            "current_limit_a": 0.88, "dc_bus_v": 11.4}
             add("requests/turn-mean.json", (json.dumps(mean, indent=2) + "\n").encode())
+            ripple = mean | {"ripple_amplitude_a": 0.45}
+            add("requests/turn-ripple.json", (json.dumps(ripple, indent=2) + "\n").encode())
             examples = (("turn", turn), ("trim", trimmed), ("native", turn | {"ticks": 16}))
             for label, base in examples:
                 for tag, mode in (("preview", "preview"), ("slew", "preview-slew")):

@@ -22,9 +22,19 @@ def test_slot_control_fails_closed_with_unexpected_number_of_labels(tmp_path):
     path = tmp_path / "case.fem"
     text = (
         '<BlockName> = "Stator-0 Iron"\n<BlockName> = "Js0+"\n'
-        '[NumBlockLabels] = 1\n0 0 2 0.1 1 0 11 34 0\n'
+        "[NumBlockLabels] = 1\n0 0 2 0.1 1 0 11 34 0\n"
     )
     path.write_text(text)
     with pytest.raises(ValueError, match="24 copper"):
         filled_copy(path)
     assert path.read_text() == text
+
+
+def test_time_average_interpolates_both_crossings_and_excludes_partial_periods():
+    from p7_cogging_windows import windows
+
+    angle = np.array([14, 16, 32, 45, 47])
+    records = windows(angle, 0.1 * angle, 2 * angle - 100, -40, 15)
+    assert [(r["start_deg"], r["end_deg"]) for r in records] == [(15, 30), (30, 45)]
+    np.testing.assert_allclose([r["mean_mnm"] for r in records], [-55, -25])
+    np.testing.assert_allclose([r["instant_error_rms_mnm"] for r in records], np.sqrt(300))

@@ -25,3 +25,7 @@ PYTHONPATH=src .drive-runtime/venv/bin/python benchmarks/p7_cogging_scan.py mode
 ```
 
 网页的实测入口读取 `angle_deg,torque_mnm`，将测量机械角加手动零位偏移后折回 15° 周期。用户选择转矩方向，以每个记录点等权计算误差 RMS 与均值。记录稀疏时同时查看角度覆盖；加载的测量不参与有限元求解。
+
+## 与带载闭环的连接
+
+沿上一轮三条已算轨迹，在反转请求有效区间仅保留完整的 15° 机械角窗口。直接在驻留端点之间线性插值角度跨越时刻与转矩，按时间梯形积分得到每窗平均转矩；瞬时误差平方采用分段线性转矩下的解析积分。排除首尾不完整角段。11.4 V 下共七个完整周期，平均转矩依次约为 −61.6、−52.6、−51.1、−46.8、−32.6、−27.7、−26.2 mN·m，原请求为 −120 mN·m。该定义与每拍瞬时转矩跟踪分别报告，不会通过平滑替代原验收。可对任一随包请求运行 `bash drive.sh cycle-wide requests/cogging-baseline.json --output outputs/baseline`，再用 `PYTHONPATH=src .drive-runtime/venv/bin/python benchmarks/p7_cogging_windows.py outputs/baseline/result.json windows.json` 重建窗口。

@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +25,7 @@ def windows(angle, time, torque, target, period):
         raise ValueError("need finite forward angular motion and ordered dwell times")
     edges = np.arange(math.ceil(angle[0] / period), math.floor(angle[-1] / period) + 1) * period
     records = []
-    for start, end in zip(edges, edges[1:]):
+    for start, end in pairwise(edges):
         inside = (angle > start) & (angle < end)
         t = np.r_[np.interp(start, angle, time), time[inside], np.interp(end, angle, time)]
         values = np.r_[

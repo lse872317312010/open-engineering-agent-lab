@@ -29,8 +29,8 @@ def test_feedforward_clipping_and_reversal_restart():
     ff = PeriodMeanBrake(LinearField(), -0.3, 0.6, 0.0)
     ff.command(0, 0, 1.2)
     q, y, updates = ff.command(1, 15, 1.4)
-    np.testing.assert_allclose([q, y], [-.3, 1.])
-    np.testing.assert_allclose(updates, [[15, 1., 1., -.3]])
+    np.testing.assert_allclose([q, y], [-0.3, 1.0])
+    np.testing.assert_allclose(updates, [[15, 1.0, 1.0, -0.3]])
     fb = PeriodMeanBrake(LinearField(), -0.3, 0.6, 1.0)
     fb.command(0, 0, 1.0)
     assert fb.command(1, 15, 1.0)[0] == -0.6
@@ -39,3 +39,18 @@ def test_feedforward_clipping_and_reversal_restart():
     assert fb.command(4, 30, -1.0)[0] == pytest.approx(0.1)
     fb.reset()
     assert fb.command(0, 0, 0)[0] == pytest.approx(-0.3)
+
+
+def test_mesh_correction_uses_time_weight_and_dense_mean():
+    from p7_mean_mesh_review import analyze
+
+    points = [
+        dict(angle_deg=k / 2, time_s=(k / 30) ** 2, table_mnm=400, refined_mnm=400 + (k / 30) ** 2)
+        for k in range(31)
+    ]
+    (row,) = analyze(points, [dict(start_deg=0, end_deg=15, mean_mnm=-120)])
+    assert row["correction_mnm"] == pytest.approx(0.5)
+    assert row["correction_1deg_mnm"] == pytest.approx(0.5)
+    assert row["estimated_refined_mnm"] == pytest.approx(-119.5)
+    with pytest.raises(ValueError, match="31"):
+        analyze(points[:-1], [dict(start_deg=0, end_deg=15, mean_mnm=-120)])

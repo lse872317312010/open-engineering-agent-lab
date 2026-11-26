@@ -20,3 +20,11 @@ PYTHONPATH=src .drive-runtime/venv/bin/python benchmarks/p7_mean_brake_report.py
 ## 这组试验的适用范围
 
 四组功率级的周期反馈都通过了上述平均转矩及电流检查。独立终点转矩网格差仍超过原检查线 8 mN·m。原始有槽电机的瞬时转矩波动很大，本轮反馈改善的是平均值。控制器观察器与被控电机共用同一电机的建模来源，轴端实测数据尚待接入。对零速、持续反向和长时间热稳态须另设工况。
+
+## 独立网格上的轨迹抽查
+
+另可对同一次场表轨迹的末三个整窗运行以下命令。将相电流、时间和场表转矩插值到固定的机械角位置，用加密原生网格 grid1-open 重新求解转矩。按时间平均两者之差，加回全驻留轨迹的窗口均值。步长 0.5°，与嵌套的 1° 积分比较。该检查固定电流及转角，衡量指定轨迹下的空间离散偏差，仍需全程细网格闭环验证轨迹本身。
+
+```bash
+PYTHONPATH=src .drive-runtime/venv/bin/python benchmarks/p7_mean_mesh_review.py outputs/brake/result.json model .drive-runtime/xfemm/cfemm/bin/femmcli outputs/mesh-review --workers 2
+```

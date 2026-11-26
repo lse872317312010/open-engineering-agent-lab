@@ -54,7 +54,7 @@ def main():
             for name in ("p7_cycle_capture.py", "p7_cycle_envelope.py", "p7_cycle_replay.py",
                          "p7_cycle_physics.py", "p7_cycle_verify.py", "p7_peak_replay.py",
                          "p7_mean_brake.py", "p7_mean_brake_replay.py", "p7_cogging_windows.py",
-                         "p7_mean_brake_report.py"):
+                         "p7_mean_brake_report.py", "p7_mean_mesh_review.py"):
                 add(f"benchmarks/{name}", (ROOT / "benchmarks" / name).read_bytes())
             add("model/cycle-envelope.json", args.cycle_envelope.read_bytes())
             quarter = trimmed | {"angle_deg": 22.5, "ticks": 16}

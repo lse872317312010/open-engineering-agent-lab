@@ -9,6 +9,7 @@ import numpy as np
 from p7_cogging_windows import review
 from p7_live_slotted import NATIVE_GRIDS, SlottedXFEMM
 from p7_local_field_table import sha
+from p7_ripple_review import without_amplitude
 
 
 def extrema(dwell, window):
@@ -46,12 +47,23 @@ def solve(job):
     return point | {"refined_mnm": 1000 * sample.torque_nm}
 
 
-def run(path, model, solver, output, workers):
+def run(path, model, solver, output, workers, also_match=None):
     info = review(path)
     if len(info["windows"]) < 3:
         raise ValueError("need three complete sectors")
     dwell = json.loads(path.read_text())["signals"]["dwell"]
-    points = [p for w in info["windows"][-3:] for p in extrema(dwell, w)]
+    edges = {w["end_deg"] for w in info["windows"][-3:]}
+    if also_match:
+        other = review(also_match)
+        if without_amplitude(other["request"]) != without_amplitude(info["request"]):
+            raise ValueError("matched comparison requires the same operating point")
+        if len(other["windows"]) < 3:
+            raise ValueError("comparison needs three complete sectors")
+        edges.update(w["end_deg"] for w in other["windows"][-3:])
+    windows = [w for w in info["windows"] if w["end_deg"] in edges]
+    if len(windows) != len(edges):
+        raise ValueError("missing requested angular sector on source trajectory")
+    points = [p for w in windows for p in extrema(dwell, w)]
     jobs = [(p, model, solver, output / f"{p['end_deg']:g}-{p['kind']}") for p in points]
     with ProcessPoolExecutor(max_workers=workers) as pool:
         records = list(pool.map(solve, jobs))
@@ -70,5 +82,6 @@ if __name__ == "__main__":
     for key in ("result", "model", "solver", "output"):
         p.add_argument(key, type=Path)
     p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--also-match", type=Path, help="also solve the last three sectors of this run")
     args = p.parse_args()
-    run(args.result, args.model, args.solver, args.output, args.workers)
+    run(args.result, args.model, args.solver, args.output, args.workers, args.also_match)

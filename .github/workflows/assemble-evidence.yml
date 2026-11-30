@@ -1,0 +1,173 @@
+name: Assemble evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful producer workflow run ID
+        required: true
+        type: string
+      phases:
+        description: Comma-separated phase list (pilot supports p8-external-fit)
+        default: p8-external-fit
+        required: true
+        type: string
+      tag:
+        description: Existing Git tag at the producer commit (leave blank for artifact only)
+        required: false
+        type: string
+  workflow_run:
+    workflows: ["P8 external magnetic fit smoke"]
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  assemble:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+         github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      producer_sha: ${{ steps.producer.outputs.git_sha }}
+      bundle_name: evidence-bundle-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Resolve trusted producer run
+        id: producer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          EVENT_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PHASES: ${{ inputs.phases || 'p8-external-fit' }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          if [[ ! "$PHASES" =~ ^[[:space:]]*p8-external-fit[[:space:]]*$ ]]; then
+            echo "Supported phase list: p8-external-fit" >&2
+            exit 1
+          fi
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e --arg branch "$DEFAULT_BRANCH" --arg repo "$GITHUB_REPOSITORY" '
+            .path == ".github/workflows/p8-external-fit.yml" and
+            .status == "completed" and .conclusion == "success" and
+            .head_repository.full_name == $repo and .head_branch == $branch and
+            .event == "workflow_dispatch" and
+            (.head_sha | test("^[0-9a-f]{40}$"))
+          ' <<< "$run" >/dev/null
+          producer_sha=$(jq -r .head_sha <<< "$run")
+          comparison=$(gh api "repos/$GITHUB_REPOSITORY/compare/$producer_sha...$GITHUB_SHA" \
+            --jq .status)
+          if [[ "$comparison" != identical && "$comparison" != ahead ]]; then
+            echo "Producer commit is outside the assembler's default branch history." >&2
+            exit 1
+          fi
+          attempt=$(jq -r .run_attempt <<< "$run")
+          if [[ -n "$EVENT_ATTEMPT" && "$EVENT_ATTEMPT" != "$attempt" ]]; then
+            echo "Producer was rerun. Use the latest successful run attempt." >&2
+            exit 1
+          fi
+          {
+            echo "run_id=$RUN_ID"
+            echo "git_sha=$producer_sha"
+            echo "attempt=$attempt"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: p8-external-fit-smoke
+          path: incoming/p8-external-fit
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.producer.outputs.run_id }}
+      - name: Verify and bundle evidence
+        env:
+          PRODUCER_SHA: ${{ steps.producer.outputs.git_sha }}
+          RUN_ID: ${{ steps.producer.outputs.run_id }}
+          ATTEMPT: ${{ steps.producer.outputs.attempt }}
+        run: |
+          python3 tools/evidence_manifest.py verify incoming/p8-external-fit \
+            --phase p8-external-fit --git-sha "$PRODUCER_SHA" --run-id "$RUN_ID" \
+            --attempt "$ATTEMPT"
+          mkdir bundle
+          tar -C incoming -czf bundle/oeal-evidence.tar.gz p8-external-fit
+          cd bundle
+          sha256sum oeal-evidence.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidence-bundle-${{ github.run_attempt }}
+          path: bundle/
+          if-no-files-found: error
+
+  attest:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ needs.assemble.outputs.bundle_name }}
+      - run: sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: oeal-evidence.tar.gz
+
+  release:
+    needs: [assemble, attest]
+    if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Require release approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '.protection_rules[] | select(.type == "required_reviewers" and
+                 (.reviewers | length > 0)) | .type' | grep -x required_reviewers
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '.[] | select(.state == "approved" and .user.type == "User") |
+                 .environments[] | select(.name == "release") | .name' | grep -x release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ needs.assemble.outputs.bundle_name }}
+      - name: Publish evidence for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PRODUCER_SHA: ${{ needs.assemble.outputs.producer_sha }}
+        run: |
+          [[ "$TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._/-]*$ ]]
+          ref="refs/tags/$TAG"
+          git check-ref-format "$ref"
+          target=$(git ls-remote --exit-code "https://github.com/$GITHUB_REPOSITORY.git" \
+            "$ref" "$ref^{}" | awk -v ref="$ref" '
+              $2 == ref { direct = $1 }
+              $2 == (ref "^{}") { peeled = $1 }
+              END { print (peeled ? peeled : direct) }
+            ')
+          [[ "$target" == "$PRODUCER_SHA" ]]
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" oeal-evidence.tar.gz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Evidence $TAG" \
+            --notes "Evidence for producer commit $PRODUCER_SHA."

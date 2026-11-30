@@ -15,16 +15,16 @@ permissions:
 
 jobs:
   fit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Aalto-Electric-Drives/motulator-gradnet
           ref: 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
           path: upstream-gradnet
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Install upstream
@@ -78,11 +78,31 @@ jobs:
             --validation outputs/p8-splits/validation.npz \
             --nominal outputs/p8-external-input/nominal.json --epochs 20 \
             --output outputs/p8-external-fit 2>&1 | tee outputs/p8-external-input/run.log
-      - uses: actions/upload-artifact@v4
+      - name: Record evidence manifest
+        shell: bash
+        run: |
+          expected_commit=$(git -C upstream-gradnet rev-parse HEAD)
+          seed=$(python -c '
+          import json, sys
+          from pathlib import Path
+          summary = json.loads(Path("outputs/p8-external-fit/summary.json").read_text())
+          if summary["upstream_commit"] != sys.argv[1]:
+              sys.exit("GradNet summary commit differs from the checked-out commit")
+          print(summary["upstream_seed"])
+          ' "$expected_commit")
+          python tools/evidence_manifest.py generate outputs --phase p8-external-fit \
+            --tier smoke --seed "$seed" \
+            --upstream motulator=0.25.0 --upstream "motulator_gradnet=$expected_commit" \
+            --input p8-external-input/points.csv --input p8-external-input/metadata.json \
+            --input p8-external-input/nominal.json --input p8-splits/train.npz \
+            --input p8-splits/validation.npz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: p8-external-fit-smoke
+          overwrite: true
           path: |
+            outputs/manifest.json
             outputs/p8-external-input/
             outputs/p8-splits/
             outputs/p8-external-fit/

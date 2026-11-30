@@ -15,6 +15,26 @@ spec.loader.exec_module(module)
 
 
 class ExternalFitInputTest(unittest.TestCase):
+    def test_seed_provenance_tracks_upstream_signature_and_commit(self):
+        def pinned_train():
+            pass
+
+        def configurable_train(*, seed):
+            pass
+
+        self.assertEqual(
+            module.training_seed(pinned_train, module.PINNED_GRADNET),
+            ({}, {"upstream_seed": 42, "seed_source": "upstream_default"}),
+        )
+        self.assertEqual(
+            module.training_seed(pinned_train, None),
+            ({}, {"upstream_seed": None, "seed_source": "upstream_default"}),
+        )
+        self.assertEqual(
+            module.training_seed(configurable_train, None),
+            ({"seed": 42}, {"upstream_seed": 42, "seed_source": "explicit"}),
+        )
+
     def test_loads_complex_paired_data(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "map.npz"

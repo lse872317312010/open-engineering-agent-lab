@@ -90,6 +90,7 @@ jobs:
               sys.exit("GradNet summary commit differs from the checked-out commit")
           print(summary["upstream_seed"])
           ' "$expected_commit")
+          rm -f outputs/.gitkeep
           python tools/evidence_manifest.py generate outputs --phase p8-external-fit \
             --tier smoke --seed "$seed" \
             --upstream motulator=0.25.0 --upstream "motulator_gradnet=$expected_commit" \

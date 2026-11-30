@@ -18,7 +18,7 @@
 | `evidence_tier` | 阶段声明的证据等级。P8 试点使用 `smoke` |
 | `created_at_utc` | 生成时间，ISO 8601 UTC 并以 `Z` 结尾 |
 
-路径相对于 artifact 根目录，统一使用 `/`。清单校验逐文件重算 64 位小写十六进制 SHA-256，并拒绝多余文件、缺失文件、重复路径和内容变更。artifact 不含符号链接或隐藏路径。
+路径相对于 artifact 根目录，统一使用 `/`。清单校验逐文件重算 64 位小写十六进制 SHA-256，并拒绝多余文件、缺失文件、重复路径和内容变更。扫描时会忽略文件名恰为 `.gitkeep` 的普通占位文件。上传 artifact 时应排除这些占位文件，其他隐藏路径和符号链接仍会被拒绝。
 
 新生成器同时写入原有的 `source_commit` 和 `artifacts` 字段，分别对应 `git_sha` 和从路径映射到摘要的字典。已有 producer 可以继续使用 `benchmarks/evidence_manifest.py`，接入组装层时生成带 schema 的清单。
 

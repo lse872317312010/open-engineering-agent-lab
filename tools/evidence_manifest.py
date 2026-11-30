@@ -25,7 +25,10 @@ def inventory(root):
     files = {}
     for item in sorted(root.rglob("*")):
         relative = item.relative_to(root)
-        if item.is_symlink() or any(
+        is_symlink = item.is_symlink()
+        if item.name == ".gitkeep" and not is_symlink and item.is_file():
+            continue
+        if is_symlink or any(
             part.startswith(".") or "\\" in part or ":" in part for part in relative.parts
         ):
             raise ValueError(f"unsupported artifact path: {relative}")

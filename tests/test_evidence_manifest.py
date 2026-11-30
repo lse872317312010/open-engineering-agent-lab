@@ -63,3 +63,32 @@ class EvidenceManifestTest(TestCase):
             artifact.write_bytes(b"modified")
             with self.assertRaisesRegex(ValueError, "changed inputs file"):
                 evidence_manifest.verify(root)
+
+    def test_gitkeep_is_ignored_during_generation_and_verification(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".gitkeep").touch()
+            (root / "result.txt").write_bytes(b"abc")
+            env = {
+                "GITHUB_SHA": GIT_SHA,
+                "GITHUB_RUN_ID": "17",
+                "GITHUB_RUN_ATTEMPT": "2",
+            }
+            with patch.dict(os.environ, env):
+                manifest = evidence_manifest.generate(root, "p8-external-fit", [], {}, 42, "smoke")
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(manifest["outputs"], [{"path": "result.txt", "sha256": ABC_SHA}])
+            self.assertEqual(manifest["artifacts"], {"result.txt": ABC_SHA})
+            self.assertEqual(evidence_manifest.verify(root), manifest)
+
+    def test_rejects_other_hidden_files_and_gitkeep_directories(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            secret = root / ".secret"
+            secret.touch()
+            with self.assertRaisesRegex(ValueError, r"unsupported artifact path: \.secret"):
+                evidence_manifest.inventory(root)
+            secret.unlink()
+            (root / ".gitkeep").mkdir()
+            with self.assertRaisesRegex(ValueError, r"unsupported artifact path: \.gitkeep"):
+                evidence_manifest.inventory(root)

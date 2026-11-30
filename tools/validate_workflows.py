@@ -6,13 +6,29 @@ from pathlib import Path
 import yaml
 
 PIN = re.compile(r"[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40}")
+LOCAL_ACTION = re.compile(r"\./[a-zA-Z0-9_./-]+")
+REPO = Path(__file__).resolve().parents[1]
+
+
+def valid_use(value):
+    if not isinstance(value, str):
+        return False
+    if PIN.fullmatch(value):
+        return True
+    if not LOCAL_ACTION.fullmatch(value) or {"", ".", ".."}.intersection(value[2:].split("/")):
+        return False
+    directory = REPO / value
+    return any(
+        (directory / filename).is_file() and (directory / filename).resolve().is_relative_to(REPO)
+        for filename in ("action.yml", "action.yaml", "Dockerfile")
+    )
 
 
 def check_nodes(node):
     if isinstance(node, dict):
         for key, value in node.items():
-            if key == "uses" and (not isinstance(value, str) or not PIN.fullmatch(value)):
-                yield f"uses must reference a full commit SHA: {value!r}"
+            if key == "uses" and not valid_use(value):
+                yield f"uses must reference a full commit SHA or a local action: {value!r}"
             yield from check_nodes(value)
     elif isinstance(node, list):
         for item in node:
@@ -22,7 +38,7 @@ def check_nodes(node):
 
 
 def main():
-    root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+    root = REPO / ".github" / "workflows"
     paths = sorted([*root.glob("*.yml"), *root.glob("*.yaml")])
     if not paths:
         raise SystemExit("No workflows found")

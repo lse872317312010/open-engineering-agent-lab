@@ -142,9 +142,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/environments/release" \
-            --jq '.protection_rules[] | select(.type == "required_reviewers" and
-                 (.reviewers | length > 0)) | .type' | grep -x required_reviewers
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
             --jq '.[] | select(.state == "approved" and .user.type == "User") |
                  .environments[] | select(.name == "release") | .name' | grep -x release

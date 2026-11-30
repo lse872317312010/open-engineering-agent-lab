@@ -1,0 +1,72 @@
+name: Set up FEMM
+description: Install and register the pinned Windows FEMM build and record its provenance.
+inputs:
+  provenance-dir:
+    description: Directory for installer-provenance.json and executable-version.txt.
+    default: outputs
+  femm-dir:
+    description: FEMM installation directory.
+    default: 'C:\femm42'
+outputs:
+  installer_sha256:
+    description: Verified SHA-256 of the downloaded installer.
+    value: ${{ steps.install.outputs.installer_sha256 }}
+  executable_sha256:
+    description: Verified SHA-256 of the installed FEMM executable.
+    value: ${{ steps.install.outputs.executable_sha256 }}
+  version:
+    description: Windows executable version or pinned distribution version.
+    value: ${{ steps.install.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: pwsh
+      env:
+        PROVENANCE_DIR: ${{ inputs.provenance-dir }}
+        FEMM_DIR: ${{ inputs.femm-dir }}
+      run: |
+        $url = 'https://www.femm.info/doku/lib/exe/fetch.php?media=upload:files:femm42bin_x64_21apr2019.exe'
+        $installer = Join-Path $env:RUNNER_TEMP 'femm-installer.exe'
+        Invoke-WebRequest -Uri $url -OutFile $installer
+        $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+        $bytes = [System.IO.File]::ReadAllBytes($installer)
+        if ($bytes.Length -lt 1000000 -or $bytes[0] -ne 77 -or $bytes[1] -ne 90) {
+          throw "Official download is not a complete Windows PE installer"
+        }
+        $expected = '17384e8990b6305ec8ffef1f75b6ef091a266b6e49b30c151cd1daca2e952043'
+        if ($digest -ne $expected) { throw "FEMM installer SHA256 differs from frozen provenance" }
+
+        New-Item -ItemType Directory -Path $env:PROVENANCE_DIR -Force | Out-Null
+        $record = @{url=$url; sha256=$digest; bytes=$bytes.Length}
+        $record | ConvertTo-Json |
+          Set-Content -LiteralPath (Join-Path $env:PROVENANCE_DIR 'installer-provenance.json')
+        Write-Output ("femm-installer-sha256: " + $digest)
+
+        $femmDir = [System.IO.Path]::GetFullPath($env:FEMM_DIR)
+        $installDir = '/DIR="{0}"' -f $femmDir
+        $proc = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT',
+          '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', $installDir -Wait -PassThru
+        if ($proc.ExitCode -ne 0) { throw "Installer failed: $($proc.ExitCode)" }
+        $executable = Join-Path $femmDir 'bin\femm.exe'
+        if (!(Test-Path -LiteralPath $executable -PathType Leaf)) {
+          throw "FEMM executable not installed"
+        }
+        $actualExe = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualExe -ne '5e83cf0899cabae2017868ddcce338e3ba4ac25d1bf8e511eac77eda2bc92a21') {
+          throw "FEMM runtime executable digest changed"
+        }
+        $proc = Start-Process -FilePath $executable -ArgumentList '/regserver' -Wait -PassThru
+        if ($proc.ExitCode -ne 0) { throw "FEMM registration failed: $($proc.ExitCode)" }
+
+        $versionInfo = (Get-Item -LiteralPath $executable).VersionInfo
+        $versionInfo | Format-List |
+          Out-File -LiteralPath (Join-Path $env:PROVENANCE_DIR 'executable-version.txt')
+        $version = $versionInfo.FileVersion
+        if (!$version) { $version = $versionInfo.ProductVersion }
+        if (!$version) { $version = '4.2 (21Apr2019)' }
+        @(
+          "installer_sha256=$digest"
+          "executable_sha256=$actualExe"
+          "version=$version"
+        ) | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8

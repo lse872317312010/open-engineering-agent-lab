@@ -15,7 +15,7 @@ flowchart LR
 
 在默认分支上手动运行 **P8 external magnetic fit smoke**。成功后会触发组装。也可以在默认分支手动运行 **Assemble evidence**，提供 producer 的 `run_id` 和逗号分隔的 `phases`。目前支持的列表只有 `p8-external-fit`。组装使用该 run 最新的成功 attempt 和当前保留的 artifact。重跑 producer 时，同名 artifact 会被替换。PR 和 fork 的结果留在各自的 producer run 中。
 
-留空 `tag` 即可下载 bundle artifact。要发布，手动传入指向 producer 提交的已有 tag。发布 job 使用 `release` 环境，并检查环境上配置的 required reviewers 和本次组装 run 的审批记录。试点首次发布前需由维护者单独配置该环境的人工审批。已有同名 Release 时 `gh release create` 会失败，可由维护者检查现有资产。发布应使用稳定的 tag，审核期间移动 tag 会使提交校验失败。
+留空 `tag` 即可下载 bundle artifact。要发布，手动传入指向 producer 提交的已有 tag。首次发布前，维护者必须在仓库 **Settings → Environments** 创建 `release` 环境并配置 **Required reviewers**。缺少此配置时，GitHub 不会按预期暂停发布 job 等待人工审批。发布 job 还会检查当前组装 run 的审批记录，缺少 `release` 审批记录时会失败。已有同名 Release 时 `gh release create` 会失败，可由维护者检查现有资产。发布应使用稳定的 tag，审核期间移动 tag 会使提交校验失败。
 
 ## 接入 producer
 
@@ -45,4 +45,4 @@ Actions artifact 有保留期。长期归档可使用经批准的 Release，或�
 
 ## 后续工作
 
-接入更多 producer 并验证 Windows 到 Linux 的 artifact 交接。单独试点 FEMM 安装 composite action，核验安装包和运行时 exe 的 SHA-256，再考虑迁移其他 Windows producer。三套 motulator pin 的统一由独立任务评估。
+接入更多 producer 并验证 Windows 到 Linux 的 artifact 交接。在托管 Windows runner 上验证 `p7-femm-nonlinear-probe.yml` 的 FEMM 安装、注册和 provenance 文件后，再考虑迁移其他 Windows producer。三套 motulator pin 的统一由独立任务评估。

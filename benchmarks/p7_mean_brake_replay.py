@@ -117,6 +117,59 @@ def replay_mean(root, path, case, control, *, envelope_sha256=None):
             if len(interval):
                 elapsed_ms = (interval - interval[0]) * case["sample_period_s"] * 1000
                 ref[interval] *= np.clip(elapsed_ms / case["brake_ramp_ms"], 0, 1)
+    if case.get("impulse_gain_a_per_nms", 0):
+        ticks = np.arange(n)
+        old = np.maximum(0, ticks - 5)
+        theta = np.deg2rad(angle)
+        ts = case["sample_period_s"]
+        speed = (theta - theta[old]) / (ts * np.maximum(1, ticks - old))
+        load = np.zeros(n)
+        for tick, value in case["load_schedule"]:
+            load[tick:] = value * case.get("impulse_load_scale", 1.0)
+        integral = np.r_[0, np.cumsum(load[:-1] * ts)]
+        valid = ix[ix > 0]
+        file = root / "impulse-control.csv"
+        logged = records(file) if file.exists() else []
+        if [int(row["tick"]) for row in logged] != valid.tolist():
+            raise ValueError("incomplete impulse feedback clock")
+        expected_rows = []
+        for part in np.split(valid, np.flatnonzero(np.diff(valid) != 1) + 1):
+            if not len(part):
+                continue
+            start = part[0]
+            elapsed = (part - start) * ts
+            est = (
+                case["rotor_inertia_kg_m2"] * (speed[part] - speed[start])
+                + integral[part]
+                - integral[start]
+                + case["viscous_damping_nm_per_rad_s"] * (theta[part] - theta[start])
+            )
+            request = elapsed * target
+            raw = case["impulse_gain_a_per_nms"] * (request - est)
+            trim = np.clip(raw, -0.2, 0.2)
+            if case.get("brake_ramp_ms", 0):
+                trim *= np.minimum(1, elapsed * 1000 / case["brake_ramp_ms"])
+            trim[elapsed < case.get("impulse_enable_ms", 0) / 1000] = 0
+            base = ref[part].copy()
+            ref[part] = np.clip(base + trim, -limit, limit)
+            expected_rows.extend(
+                np.column_stack(
+                    (part * ts, speed[part], est, request, base, raw, ref[part] - base, ref[part])
+                )
+            )
+        keys = (
+            "time_s",
+            "speed_read_rad_s",
+            "impulse_est_nms",
+            "impulse_ref_nms",
+            "base_a",
+            "trim_requested_a",
+            "trim_applied_a",
+            "command_a",
+        )
+        actual = [[float(row[k]) for k in keys] for row in logged]
+        if not np.allclose(expected_rows, actual, atol=1e-9, rtol=0):
+            raise ValueError("encoder impulse audit disagrees with the applied controller")
     if not np.allclose(ref[ix], [float(r["iq_reference_a"]) for r in obs], atol=1e-10, rtol=0):
         raise ValueError("period-mean reference differs from independently integrated windows")
     return ref

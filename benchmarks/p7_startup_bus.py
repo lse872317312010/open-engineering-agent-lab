@@ -285,6 +285,10 @@ def main():
     p.add_argument(
         "--ripple-amplitude-a", type=float, help="override periodic q-axis compensation amplitude"
     )
+    p.add_argument(
+        "--impulse-load-scale", type=float, help="estimated load / scheduled physical load"
+    )
+    p.add_argument("--impulse-gain", type=float, help="shaft impulse error to q current, A/(N m s)")
     p.add_argument("--observer-bias", type=Path, help="frozen sector bias calibration JSON")
     p.add_argument("--brake-ramp-ms", type=float, help="duration from zero to full braking current")
     p.add_argument(
@@ -294,6 +298,11 @@ def main():
     )
     p.add_argument("--initial-angle-deg", type=float, help="initial mechanical angle in degrees")
     p.add_argument("--load-nm", type=float, help="opposing load after the scheduled load step")
+    p.add_argument(
+        "--impulse-enable-ms",
+        type=float,
+        help="trim delay from the braking request in milliseconds",
+    )
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
         p.error("--ovp-offset-v requires --chopper-ohm")
@@ -325,6 +334,28 @@ def main():
         if not math.isfinite(a.load_nm) or a.load_nm < 0 or len(case["load_schedule"]) != 2:
             p.error("load override requires a nonnegative load and a two-stage schedule")
         case["load_schedule"][1][1] = a.load_nm
+    if a.impulse_gain is not None:
+        if not math.isfinite(a.impulse_gain) or a.impulse_gain < 0:
+            p.error("impulse gain must be finite and nonnegative")
+        case["impulse_gain_a_per_nms"] = a.impulse_gain
+    if a.impulse_enable_ms is not None:
+        if (
+            not math.isfinite(a.impulse_enable_ms)
+            or a.impulse_enable_ms < 0
+            or not case.get("impulse_gain_a_per_nms")
+        ):
+            p.error("impulse enable delay requires active feedback and a finite nonnegative time")
+        case["impulse_enable_ms"] = a.impulse_enable_ms
+    if a.impulse_load_scale is not None:
+        if (
+            not math.isfinite(a.impulse_load_scale)
+            or a.impulse_load_scale < 0
+            or not case.get("impulse_gain_a_per_nms")
+        ):
+            p.error(
+                "estimated load scale must be finite and nonnegative with impulse feedback"
+            )
+        case["impulse_load_scale"] = a.impulse_load_scale
     if a.observer_bias is not None:
         case["mean_bias"] = json.loads(a.observer_bias.read_bytes())
     if "mean_bias" in case:
@@ -388,6 +419,9 @@ def main():
             a.load_nm,
             a.mean_feedback_gain,
             a.observer_bias,
+            a.impulse_gain,
+            a.impulse_load_scale,
+            a.impulse_enable_ms,
         )
     ):
         active_protocol = a.output / "effective-protocol.json"

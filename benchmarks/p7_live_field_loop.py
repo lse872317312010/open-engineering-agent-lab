@@ -308,6 +308,13 @@ def simulate(args, case, directory, *, startup_bus=None):
             case.get("brake_ramp_ms", 0.0) / 1000,
             case.get("mean_bias", {}).get("bias_nm"),
         )
+    impulse = None
+    if case.get("impulse_gain_a_per_nms", 0):
+        from p7_impulse_feedback import ImpulseFeedback
+
+        if mean_brake is None:
+            raise ValueError("impulse trim requires the period-mean controller")
+        impulse = ImpulseFeedback(case)
     now = 0.
     energy = np.zeros(3)
     max_flux_error = max_speed_error = max_heat_error = max_phase_current = 0.
@@ -354,6 +361,12 @@ def simulate(args, case, directory, *, startup_bus=None):
                 current_reference, observed, events = mean_brake.command(
                     tick * ts, angle_deg, measured_q_start
                 )
+                if impulse is not None:
+                    current_reference, impulse_sample = impulse.sample(
+                        tick, sensed_theta, load, target_nm, current_reference
+                    )
+                    if impulse_sample is not None:
+                        record(directory / "impulse-control.csv", impulse_sample)
                 estimate = float(np.interp(current_reference, [-1, 0, 1], mean_brake.nodes))
                 status = "period_mean"
                 record(directory / "mean-command.csv", {
@@ -409,6 +422,8 @@ def simulate(args, case, directory, *, startup_bus=None):
             })
         elif mean_brake is not None:
             mean_brake.reset()
+            if impulse is not None:
+                impulse.sample(tick, sensed_theta, load, None, current_reference)
         previous_current_reference = current_reference
         we = pairs * state.speed_rad_s
         if log_sensor_angle or mean_brake is not None:

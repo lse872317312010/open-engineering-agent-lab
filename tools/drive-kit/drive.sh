@@ -15,6 +15,9 @@ if [[ $# == 0 || ${1:-} == '--help' ]]; then
         fi
         echo 'bash drive.sh cycle-native requests/quarter.json --output DIR'
     fi
+    if [[ -f "$kit/requests/startup/protocol.json" ]]; then
+        echo 'bash drive.sh startup-bus OUTPUT_DIR [--source-ohm R] [--threshold A] [--no-sink] [--fixed-reading]'
+    fi
     echo 'bash drive.sh field field-request.json --output DIR'
     echo 'bash drive.sh run request.json --output DIR'
     echo 'Prerequisites: Linux, Python 3.12 with venv, git, flock, make and GCC/G++.'
@@ -29,7 +32,7 @@ if [[ ! -x "$runtime/venv/bin/python" || ! -f "$runtime/python-$dep_hash" ]]; th
     touch "$runtime/python-$dep_hash"
 fi
 python_bin="$runtime/venv/bin/python"
-if [[ $1 == run || $1 == field || $1 == fast || $1 == cycle || $1 == cycle-native || $1 == cycle-wide ]]; then
+if [[ $1 == run || $1 == field || $1 == fast || $1 == cycle || $1 == cycle-native || $1 == cycle-wide || $1 == startup-bus ]]; then
     if [[ -n ${XFEMM_BIN:-} ]]; then
         solver=$(realpath "$XFEMM_BIN")
     else
@@ -50,12 +53,18 @@ if [[ $1 == run || $1 == field || $1 == fast || $1 == cycle || $1 == cycle-nativ
             touch "$runtime/solver-ready"
         fi
     fi
-    set -- "$@" --xfemm "$solver"
+    if [[ $1 != startup-bus ]]; then
+        set -- "$@" --xfemm "$solver"
+    fi
 fi
 flock -u 9
 exec 9>&-
 export OPENBLAS_NUM_THREADS=1
 export PYTHONPATH="$kit/src"
+if [[ $1 == startup-bus ]]; then
+    shift
+    exec "$python_bin" "$kit/benchmarks/p7_startup_bus.py" "$kit/requests/startup/protocol.json" "$kit/model" "$solver" "$@"
+fi
 if [[ $1 == cycle-wide ]]; then
     shift
     exec "$python_bin" "$kit/benchmarks/p7_local_drive.py" --kit "$kit" --cycle --wide "$@"

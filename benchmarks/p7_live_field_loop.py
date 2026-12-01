@@ -8,7 +8,7 @@ import math
 import platform
 import subprocess
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from importlib.metadata import version
 from itertools import groupby
 from pathlib import Path
@@ -134,7 +134,7 @@ def sensor_bias_degrees(case):
     return values
 
 
-def simulate(args, case, directory):
+def simulate(args, case, directory, *, startup_bus=None):
     started = time.monotonic()
     ts = case["sample_period_s"]
     if not np.isfinite(ts) or ts <= 0:
@@ -315,15 +315,17 @@ def simulate(args, case, directory):
     measured_q = []
     torque_values = [state.field.torque_nm]
 
-    def advance_with_voltage(previous, duration, voltage, resistance, load):
+    def advance_with_voltage(previous, duration, voltage, resistance, load, feedback=None):
         return advance(
             previous, duration, voltage, resistance, load, inertia, damping, tangent,
             transient_sample,
             flux_tolerance=case["flux_residual_tolerance_wb"],
             speed_tolerance=case["speed_residual_tolerance_rad_s"], pole_pairs=pairs,
+            voltage_from_current=feedback,
         )
 
-    for tick in range(ticks):
+    run_ticks = min(ticks, startup_bus.limit_ticks) if startup_bus is not None else ticks
+    for tick in range(run_ticks):
         if args.field_substeps > 1:
             # Anchor subdivided intervals to the sampled clock to avoid cumulative roundoff.
             now = tick * ts
@@ -337,6 +339,11 @@ def simulate(args, case, directory):
         sensed = state.current_ab_a
         if bridge:
             sensed = sensed_ab(sensed, offset)
+        if startup_bus is not None:
+            if startup_bus.detect(tick, sensed):
+                return startup_bus.finish(directory, case, table, state, tick, True, resistance)
+            bus = startup_bus.sampled_voltage()
+            pi = replace(pi, voltage_limit_v=bus / np.sqrt(3))
         measured_d, measured_q_start = park(*sensed, theta_e)
         current_reference = reference
         if target_nm is not None and reference < 0:
@@ -440,12 +447,18 @@ def simulate(args, case, directory):
                 before = state
                 voltage = ideal_voltage
                 bridge_row = {}
-                if bridge:
+                if startup_bus is not None:
+                    step, voltage, poles, bridge_row = startup_bus.switched(
+                        before, dt, gates, blank, bridge, advance_with_voltage, resistance, load)
+                elif bridge:
                     poles = pole_voltages(gates, blank, before.field.current_abc_a, bus, bridge)
                     voltage = np.asarray(clarke(*poles)[:2])
-                    bridge_row = {f"blank_{p}": int(b) for p, b in zip("abc", blank, strict=True)}
+                if bridge:
+                    bridge_row.update({f"blank_{p}": int(b)
+                                       for p, b in zip("abc", blank, strict=True)})
                     bridge_row.update({f"pole_{p}_v": v for p, v in zip("abc", poles, strict=True)})
-                step = advance_with_voltage(before, dt, voltage, resistance, load)
+                if startup_bus is None:
+                    step = advance_with_voltage(before, dt, voltage, resistance, load)
                 state = step.state
                 max_flux_error = max(max_flux_error, step.flux_residual_wb)
                 max_speed_error = max(max_speed_error, step.speed_residual_rad_s)
@@ -492,6 +505,7 @@ def simulate(args, case, directory):
             "iq_peak_to_peak_a": ripple, "vd_command_v": output.vd_v,
             "vq_command_v": output.vq_v, "feedforward_d_v": fd, "feedforward_q_v": fq,
             "integral_d_v": controller.integral_d_v, "integral_q_v": controller.integral_q_v,
+            **({"bus_read_v": bus} if startup_bus is not None else {}),
             "same_input_pi_error": error, "duty_a": duties[0], "duty_b": duties[1],
             "duty_c": duties[2], "voltage_limited": int(output.voltage_limited),
             "resistance_ohm": resistance,
@@ -510,6 +524,11 @@ def simulate(args, case, directory):
             energy.fill(0)
         print(f"{tick + 1}/{ticks} samples, t={1e3 * now:.3f} ms, "
               f"iq={measured_q[-1]:+.4f} A, {field.attempts} field solves", flush=True)
+
+    if startup_bus is not None:
+        tripped = startup_bus.hit is not None and startup_bus.hit + 1 == run_ticks
+        return startup_bus.finish(directory, case, table, state, run_ticks, tripped,
+                                  thermal.resistance_ohm())
 
     np.savez_compressed(directory / "thermal-fields.npz", xy_m=thermal.mesh.p.T,
                         triangles=thermal.mesh.t.T, copper=thermal.copper_elements,

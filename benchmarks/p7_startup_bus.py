@@ -1,0 +1,223 @@
+"""Source, capacitor and receptive path coupled from the first switching dwell."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+from p7_bridge import pole_voltages
+from p7_dc_link import returned_current
+from p7_gate_trip import diode_step
+from p7_live_field_loop import record, simulate
+from p7_local_field_table import sha
+
+from oeal.transforms import clarke, inverse_clarke
+
+
+class StartupBus:
+    def __init__(self, nominal, threshold, source_r, sink, sense, limit_ticks, tail_us):
+        if (
+            min(nominal, threshold, tail_us) <= 0
+            or not np.isfinite([nominal, threshold, tail_us]).all()
+        ):
+            raise ValueError("positive finite voltage, threshold and interval required")
+        if source_r is not None and not (math.isfinite(source_r) and source_r > 0):
+            raise ValueError("source resistance must be positive")
+        if sink and nominal > 12:
+            raise ValueError("initial voltage must not exceed the sink reference")
+        self.substeps = round(2000 / tail_us)
+        if not self.substeps or abs(self.substeps * tail_us - 2000) > 1e-8:
+            raise ValueError("post-trip interval must divide 2000 microseconds")
+        self.nominal = self.v = nominal
+        self.threshold, self.source_r, self.sink, self.sense = threshold, source_r, sink, sense
+        self.limit_ticks, self.tail_us = limit_ticks, tail_us
+        self.cap = 100e-6
+        self.hit = None
+        self.j_source = self.j_source_r = self.j_inv = self.j_sink = self.j_sink_r = 0.0
+
+    def detect(self, tick, sensed_ab):
+        if self.hit is None and max(abs(v) for v in inverse_clarke(*sensed_ab)) >= self.threshold:
+            self.hit = tick
+        return self.hit is not None and tick == self.hit + 1
+
+    def sampled_voltage(self):
+        return self.v if self.sense else self.nominal
+
+    def midpoint(self, dt, bridge_a):
+        if self.source_r is None:
+            return self.nominal
+        k = dt / (2 * self.cap)
+        free = self.v - k * bridge_a
+        if free < self.nominal:
+            return self.nominal + (free - self.nominal) / (1 + k / self.source_r)
+        if self.sink and free > 12:
+            return 12 + (free - 12) / (1 + k / 2)
+        return free
+
+    def commit(self, dt, bridge_a):
+        mid = self.midpoint(dt, bridge_a)
+        source = bridge_a if self.source_r is None else max(0, (self.nominal - mid) / self.source_r)
+        sink = max(0, (mid - 12) / 2) if self.sink and self.source_r is not None else 0
+        self.v = 2 * mid - self.v
+        if not self.v > 0:
+            raise ValueError("invalid DC bus voltage; refine the dwell or check source capacity")
+        self.j_source += dt * self.nominal * source
+        self.j_source_r += dt * (self.source_r or 0) * source**2
+        self.j_inv += dt * mid * bridge_a
+        self.j_sink += dt * 12 * sink
+        self.j_sink_r += dt * 2 * sink**2
+        stored = self.cap * (self.v**2 - self.nominal**2) / 2 if self.source_r is not None else 0
+        return dict(
+            bus_v=self.v,
+            mid_bus_v=mid,
+            bridge_a=bridge_a,
+            source_a=source,
+            sink_a=sink,
+            source_j=self.j_source,
+            source_r_j=self.j_source_r,
+            bridge_j=self.j_inv,
+            sink_j=self.j_sink,
+            sink_r_j=self.j_sink_r,
+            capacitor_j=stored,
+            balance_j=self.j_source
+            - self.j_source_r
+            - self.j_inv
+            - self.j_sink
+            - self.j_sink_r
+            - stored,
+        )
+
+    def switched(self, before, dt, gates, blank, bridge, advance_with_voltage, resistance, load):
+        old = before.field.current_abc_a
+        high = np.where(blank, np.where(old == 0, gates, old < 0), gates)
+
+        def bridge_current(ab):
+            return float(high @ ((old + inverse_clarke(*ab)) / 2))
+
+        def poles_at(ab):
+            return pole_voltages(gates, blank, old, self.midpoint(dt, bridge_current(ab)), bridge)
+
+        def applied(ab):
+            return np.array(clarke(*poles_at(ab))[:2])
+
+        initial = applied(before.current_ab_a)
+        step = advance_with_voltage(
+            before, dt, initial, resistance, load, applied if self.source_r is not None else None
+        )
+        ab = step.state.current_ab_a
+        poles = poles_at(ab)
+        link_row = self.commit(dt, bridge_current(ab))
+        return step, np.array(clarke(*poles)[:2]), poles, link_row
+
+    def finish(self, directory, case, table, state, tick, tripped, resistance):
+        off = tick * case["sample_period_s"]
+        mode = (0, 0, 0)
+        if tripped:
+            for step in range(self.substeps):
+                dt = self.tail_us * 1e-6
+                now = off + step * dt
+                load = next(
+                    v
+                    for t, v in reversed(case["load_schedule"])
+                    if t * case["sample_period_s"] <= now + 1e-12
+                )
+                if any(
+                    now + 1e-12 < t * case["sample_period_s"] < now + dt - 1e-12
+                    for t, _ in case["load_schedule"]
+                ):
+                    raise ValueError("align post-cutoff steps with load changes")
+                old_i = returned_current(state.field.current_abc_a)
+                mid = self.v
+                for _ in range(40):
+                    nxt, next_mode, poles = diode_step(
+                        state, dt, table, case | {"dc_bus_v": mid}, resistance, load, mode
+                    )
+                    amps = -(old_i + returned_current(nxt.field.current_abc_a)) / 2
+                    new_mid = self.midpoint(dt, amps)
+                    if abs(new_mid - mid) < 1e-10:
+                        break
+                    mid = new_mid
+                else:
+                    raise ValueError("post-trip link did not converge")
+                state, mode = nxt, next_mode
+                record(
+                    directory / "freewheel.csv",
+                    dict(
+                        end_s=now + dt,
+                        dwell_s=dt,
+                        **{
+                            f"i_{p}_a": a
+                            for p, a in zip("abc", state.field.current_abc_a, strict=True)
+                        },
+                        **{f"pole_{p}_v": v for p, v in zip("abc", poles, strict=True)},
+                        torque_nm=state.field.torque_nm,
+                        speed_rad_s=state.speed_rad_s,
+                        **self.commit(dt, amps),
+                    ),
+                )
+        return dict(
+            schema="oeal.startup-bus.v1",
+            source_v=self.nominal,
+            capacitance_uf=100 if self.source_r else None,
+            source_ohm=self.source_r,
+            sink=self.sink,
+            sampled=self.sense,
+            threshold_a=self.threshold,
+            detect_tick=self.hit,
+            off_tick=tick if tripped else None,
+            tail_us=self.tail_us,
+        )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for key in ("protocol", "model", "solver", "output"):
+        p.add_argument(key, type=Path)
+    p.add_argument("--source-ohm", type=float)
+    p.add_argument("--no-sink", action="store_true")
+    p.add_argument("--fixed-reading", action="store_true")
+    p.add_argument("--threshold", type=float, default=0.95)
+    p.add_argument("--substeps", type=int, choices=(1, 2, 4), default=1)
+    a = p.parse_args()
+    case = json.loads(a.protocol.read_text())
+    if not case.get("bridge") or case.get("cycle_allocator") != "period-mean":
+        p.error("use the nonideal SPMSM period-mean protocol")
+    args = SimpleNamespace(
+        slotted_bundle=a.model,
+        xfemm=a.solver,
+        field_table=a.model / "cycle-plant.json",
+        cycle_envelope=a.model / "cycle-envelope.json",
+        periodic_field=True,
+        startup="back-emf",
+        controller="c-f32",
+        field_substeps=a.substeps,
+    )
+    study = StartupBus(
+        case["dc_bus_v"],
+        a.threshold,
+        a.source_ohm,
+        not a.no_sink and a.source_ohm is not None,
+        not a.fixed_reading,
+        80,
+        5 / a.substeps,
+    )
+    a.output.mkdir(parents=True, exist_ok=False)
+    report = simulate(args, case, a.output, startup_bus=study)
+    report.update(
+        protocol_sha256=sha(a.protocol),
+        table_sha256=sha(args.field_table),
+        envelope_sha256=sha(args.cycle_envelope),
+        solver_sha256=sha(a.solver),
+        field_substeps=a.substeps,
+    )
+    (a.output / "startup.json").write_text(json.dumps(report, allow_nan=False, indent=2) + "\n")
+    from p7_startup_review import review
+
+    audited = review(a.output, case, report)
+    (a.output / "review.json").write_text(json.dumps(audited, allow_nan=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

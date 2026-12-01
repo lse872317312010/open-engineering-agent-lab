@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**同窗制动性能。** 在 32 ms 观察窗中比较相过流封锁、三档 q 轴纹波补偿、整齿槽周期转矩及能量收支。[试验与复算](docs/p7-braking-performance.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/braking-performance)
+
 **保护采样链路。** 54 组 SPMSM_001 制动工况展示引脚电压、RC 输出、ADC 读数和 ESR 耗散。[求解与复算](docs/p7-ovp-clock.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/ovp-clock)
 
 **母线过压裕量。** 27 组容量、检测偏差与延迟工况已复算。200 µs 的九个组合均低于 16 V，最小裕量 0.107 V。[配置与复算](docs/p7-ovp-margin.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/ovp-margin)

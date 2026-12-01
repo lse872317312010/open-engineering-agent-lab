@@ -15,7 +15,11 @@ def close(a, b, tol=1e-9):
 
 def review(directory, case, meta):
     pre = csv_rows(directory / "switching.csv")
-    post = csv_rows(directory / "freewheel.csv") if meta["off_tick"] is not None else []
+    post = []
+    if meta["off_tick"] is not None and not math.isclose(
+        meta.get("end_s", -1), meta["off_tick"] * case["sample_period_s"], abs_tol=1e-13
+    ):
+        post = csv_rows(directory / "freewheel.csv")
     control = csv_rows(directory / "control.csv")
     front, ch = meta["frontend"], meta["chopper"]
     ts = case["sample_period_s"]
@@ -164,7 +168,7 @@ def review(directory, case, meta):
         discharge_mj=energy * 1000,
         esr_mj=heat * 1000,
         end_ms=now * 1000,
-        off_ms=meta["off_tick"] * ts * 1000 if post else None,
+        off_ms=meta["off_tick"] * ts * 1000 if meta["off_tick"] is not None else None,
         max_balance_j=balance,
     )
     return dict(

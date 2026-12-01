@@ -134,3 +134,39 @@ def test_series_resistance_closes_terminal_charge_and_source_energy():
         assert row["filtered_v"] == row["bus_v"]
         assert row["balance_j"] == pytest.approx(0, abs=1e-14)
         assert row["mid_bus_v"] == pytest.approx((row["bus_start_v"] + row["bus_v"]) / 2)
+
+
+def test_common_stop_time_keeps_the_same_endpoint_for_different_gate_cutoffs():
+    from p7_protection_frontend import ProtectionFrontend
+
+    for cutoff in (0.00135, 0.00145, 0.032):
+        clock = ProtectionFrontend(10.8, 50e-6, 37.5, 75, 0.1)
+        bus = StartupBus(
+            10.8,
+            0.95,
+            1,
+            False,
+            True,
+            640,
+            5,
+            BrakingChopper(14, 13, 8, 2),
+            capacitance_uf=80,
+            frontend=clock,
+            end_s=0.032,
+        )
+        # Pretend the ADC boundaries preceding the cutoff have already been visited.
+        clock.adc = [None] * round(cutoff / clock.period)
+        bus.chopper.last_tick = len(clock.adc) - 1
+        parts = list(bus.tail_parts(cutoff))
+        assert sum(h for _, h in parts) == pytest.approx(0.032 - cutoff, abs=1e-12)
+        if parts:
+            assert sum(parts[-1]) == pytest.approx(0.032, abs=1e-12)
+        else:
+            assert cutoff == 0.032
+
+
+def test_legacy_freewheel_observation_window_stays_two_milliseconds():
+    bus = StartupBus(10.8, 0.95, 1, False, True, 80, 5)
+    parts = list(bus.tail_parts(0.00135))
+    assert len(parts) == 400
+    assert sum(parts[-1]) == pytest.approx(0.00335)

@@ -31,6 +31,7 @@ class StartupBus:
         chopper=None,
         capacitance_uf=100,
         frontend=None,
+        end_s=None,
     ):
         if (
             min(nominal, threshold, tail_us) <= 0
@@ -51,6 +52,11 @@ class StartupBus:
             raise ValueError("use a finite source and disable the 12 V absorber for chopper runs")
         if frontend is not None and chopper is None:
             raise ValueError("a protection frontend requires an active chopper configuration")
+        if end_s is not None and (not math.isfinite(end_s) or end_s <= 0 or frontend is None):
+            raise ValueError(
+                "fixed end time requires a finite positive duration and protection frontend"
+            )
+        self.end_s = end_s
         self.frontend = frontend
         self.chopper = chopper
         if not math.isfinite(capacitance_uf) or capacitance_uf <= 0:
@@ -69,7 +75,10 @@ class StartupBus:
 
     def tail_parts(self, off):
         dt = self.tail_us * 1e-6
-        for k in range(self.substeps):
+        steps = self.substeps if self.end_s is None else round((self.end_s - off) / dt)
+        if steps < 0 or (self.end_s is not None and abs(off + steps * dt - self.end_s) > 1e-12):
+            raise ValueError("post-trip steps must match the requested observation clock")
+        for k in range(steps):
             now = off + k * dt
             for piece in self.field_parts(now, dt, 1):
                 yield now, piece
@@ -227,6 +236,11 @@ class StartupBus:
                             for p, a in zip("abc", state.field.current_abc_a, strict=True)
                         },
                         **{f"pole_{p}_v": v for p, v in zip("abc", poles, strict=True)},
+                        **(
+                            dict(theta_rad=state.theta_rad, load_nm=load, resistance_ohm=resistance)
+                            if self.end_s is not None
+                            else {}
+                        ),
                         torque_nm=state.field.torque_nm,
                         speed_rad_s=state.speed_rad_s,
                         **self.commit(dt, amps),
@@ -235,6 +249,7 @@ class StartupBus:
         return dict(
             **({"chopper": self.chopper.config()} if self.chopper else {}),
             **({"frontend": self.frontend.config()} if self.frontend is not None else {}),
+            **({"end_s": self.end_s} if self.end_s is not None else {}),
             schema="oeal.startup-bus.v1",
             source_v=self.nominal,
             capacitance_uf=self.capacitance_uf if self.source_r else None,
@@ -266,6 +281,10 @@ def main():
     p.add_argument("--ovp-phase-us", type=float)
     p.add_argument("--ovp-filter-us", type=float)
     p.add_argument("--cap-esr-ohm", type=float)
+    p.add_argument("--end-ms", type=float, help="common absolute stop time on the control grid")
+    p.add_argument(
+        "--ripple-amplitude-a", type=float, help="override periodic q-axis compensation amplitude"
+    )
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
         p.error("--ovp-offset-v requires --chopper-ohm")
@@ -274,6 +293,13 @@ def main():
     case = json.loads(a.protocol.read_text())
     if not case.get("bridge") or case.get("cycle_allocator") != "period-mean":
         p.error("use the nonideal SPMSM period-mean protocol")
+    if a.ripple_amplitude_a is not None:
+        if (
+            not math.isfinite(a.ripple_amplitude_a)
+            or not 0 <= a.ripple_amplitude_a <= case["reference_current_limit_a"]
+        ):
+            p.error("ripple amplitude must be finite and within the protocol current limit")
+        case["ripple_amplitude_a"] = a.ripple_amplitude_a
     args = SimpleNamespace(
         slotted_bundle=a.model,
         xfemm=a.solver,
@@ -284,18 +310,30 @@ def main():
         controller="c-f32",
         field_substeps=a.substeps,
     )
+    ticks = 80
+    if a.end_ms is not None:
+        if not math.isfinite(a.end_ms):
+            p.error("--end-ms must be finite")
+        duration = a.end_ms / 1000
+        ticks = round(duration / case["sample_period_s"])
+        if (
+            not 0 < ticks <= case["control_ticks"]
+            or abs(ticks * case["sample_period_s"] - duration) > 1e-12
+        ):
+            p.error("--end-ms must be a positive control grid time within the protocol")
     study = StartupBus(
         case["dc_bus_v"],
         a.threshold,
         a.source_ohm,
         not a.no_sink and a.source_ohm is not None,
         not a.fixed_reading,
-        80,
+        ticks,
         5 / a.substeps,
         BrakingChopper(a.on_v, a.off_v, a.chopper_ohm, a.delay_ticks, a.ovp_offset_v)
         if a.chopper_ohm is not None
         else None,
         capacitance_uf=a.capacitance_uf,
+        end_s=a.end_ms / 1000 if a.end_ms is not None else None,
         frontend=ProtectionFrontend(
             case["dc_bus_v"],
             case["sample_period_s"],
@@ -307,9 +345,14 @@ def main():
         else None,
     )
     a.output.mkdir(parents=True, exist_ok=False)
+    active_protocol = a.protocol
+    if a.ripple_amplitude_a is not None:
+        active_protocol = a.output / "effective-protocol.json"
+        active_protocol.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n")
     report = simulate(args, case, a.output, startup_bus=study)
     report.update(
-        protocol_sha256=sha(a.protocol),
+        **({"base_protocol_sha256": sha(a.protocol)} if active_protocol != a.protocol else {}),
+        protocol_sha256=sha(active_protocol),
         table_sha256=sha(args.field_table),
         envelope_sha256=sha(args.cycle_envelope),
         solver_sha256=sha(a.solver),

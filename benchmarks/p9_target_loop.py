@@ -208,13 +208,29 @@ def metrics(rows):
 
 
 def trial(
-    table, upstream, core, tuned, key, angle, load_torque, sign, controller, substeps, output
+    table,
+    upstream,
+    core,
+    tuned,
+    key,
+    angle,
+    load_torque,
+    sign,
+    controller,
+    substeps,
+    output,
+    *,
+    controller_instance=None,
+    diagnostic_fields=(),
+    advance_interval=None,
 ):
     ab = np.zeros(2)
     theta = math.radians(angle)
     state = MotorState(ab, theta, 0.0, table.sample(ab, theta))
     tangent = current_tangent(table, state)
-    if controller == "native_foc":
+    if controller_instance is not None:
+        ctrl = controller_instance
+    elif controller == "native_foc":
         ctrl = NativeFOC(core, *tuned)
     else:
         ctrl = candidate(
@@ -231,6 +247,7 @@ def trial(
     neutral = (0.5, 0.5, 0.5)
     pending = neutral
     rows = [sample(state, table, 0, sign, 0.0, neutral, neutral, (0.0, 0.0), {}, 0.0, 0.0)]
+    rows[0].update(dict.fromkeys(diagnostic_fields, ""))
     event, status = None, "completed"
     for tick in range(round(END / TS)):
         t = tick * TS
@@ -248,14 +265,23 @@ def trial(
         v_ab = np.asarray(clarke(*(float(x) * BUS for x in applied))[:2])
         f_max = w_max = 0.0
         try:
-            for i in range(substeps):
-                state, fr, wr = field_step(
-                    table, state, t + i * TS / substeps, TS / substeps, v_ab, load, tangent
+            if advance_interval is None:
+                for i in range(substeps):
+                    state, fr, wr = field_step(
+                        table, state, t + i * TS / substeps, TS / substeps, v_ab, load, tangent
+                    )
+                    f_max, w_max = max(f_max, fr), max(w_max, wr)
+            else:
+                state, f_max, w_max, v_ab = advance_interval(
+                    table, state, t, applied, load, tangent, substeps
                 )
-                f_max, w_max = max(f_max, fr), max(w_max, wr)
         except DomainStop as stop:
             event, status = stop.detail, "field_domain_stop"
             event.update(command_tick=tick, requested_duty=list(duty), applied_duty=list(applied))
+            if diagnostic_fields:
+                event["controller_diagnostics"] = {
+                    k: ctrl.diagnostics[k] for k in diagnostic_fields
+                }
             break
         rows.append(
             sample(
@@ -272,6 +298,7 @@ def trial(
                 w_max,
             )
         )
+        rows[-1].update({k: ctrl.diagnostics[k] for k in diagnostic_fields})
         currents = state.field.current_abc_a
         if max(abs(currents)) >= TRIP:
             status = "sampled_overcurrent"

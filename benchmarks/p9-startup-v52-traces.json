@@ -1,0 +1,40 @@
+{
+  "prior_commit": "2bf696b",
+  "source": "Published v52 complete kit, expected/result and expected/refined/report.json",
+  "reports": {
+    "1": {
+      "v52_report_sha256": "23915a6c8235bd2f862208ca2b0f4f5cee936c2da37e051a359cace14c28bc2f",
+      "traces": {
+        "nominal": {
+          "native_foc": "c8aa41df52ca7f58c1c799dc8f0a21ed44a94d92329a8835bd57fa29ce124326",
+          "target_gain": "5f1f21069a09f53739fd127306860319d73f687cec8224f13443e5386c153a72"
+        },
+        "holdout": {
+          "native_foc": "7d5b54f7600f67ae9e499c8469aaa610f076268e2fe85e224029ff812c613269",
+          "target_gain": "fb6c93d0f8a9442d528d0ce1fcccb27baa8c2c4a5773e96d75fcd6e07d27a8b0"
+        },
+        "mirror": {
+          "native_foc": "9bca9f783e1cd811087e0fc21c619f3a2c3e5babe7ccc83f85ed5cb0cb7a7bfe",
+          "target_gain": "60ca9133139ad32d5fd352d911a0be9f1f43135ed1ec632fbe41afd336a6c8ed"
+        }
+      }
+    },
+    "2": {
+      "v52_report_sha256": "f25319322661fbfab4b87f48e459856b419306111b7d42bbd21b67850ce8875e",
+      "traces": {
+        "nominal": {
+          "native_foc": "8ab455c378b6da2e4f1a57bae1a0fd0818f6601355a9541c2b8c330575347a1e",
+          "target_gain": "aa119f449bc6ea41865662b4763ffcc6d14705454766cf2f193d3fbe3bd59518"
+        },
+        "holdout": {
+          "native_foc": "50d45641bd217eb4b0fe516e7e05e7246521bbf175b858661f7e047e05a9f68b",
+          "target_gain": "e697ccdea76dbccd9d4c691242b8e94ff59f8efa1d7c2dbdcb0ad62a093891b6"
+        },
+        "mirror": {
+          "native_foc": "81495596d0048afc3f5c72223e39cacc61efb3d83a25972db701978cb53652cf",
+          "target_gain": "cfeecd92b7fb1dcf133c50b01acd0e9a12febf49d70d8c0c6d2fa7f040615bfe"
+        }
+      }
+    }
+  }
+}

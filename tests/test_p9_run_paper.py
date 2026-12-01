@@ -61,3 +61,107 @@ def test_target_table_override_is_specific_to_transfer_mode(tmp_path, capsys):
         runner.main([SECOND["doi"], "--table", "field.json", "--output", str(target)])
     assert "--table applies to --target-spmsm" in capsys.readouterr().err
     assert not target.exists()
+
+
+def test_startup_mode_belongs_to_pmsm_and_excludes_other_transfer(tmp_path, capsys):
+    for flags, paper, message in (
+        (["--target-startup"], REF, "ECCE 2022 DOI"),
+        (["--target-startup", "--target-spmsm"], SECOND, "not allowed"),
+        (
+            ["--target-startup", "--table", str(tmp_path / "missing")],
+            SECOND,
+            "paper-startup-control.zip",
+        ),
+    ):
+        output = tmp_path / "new"
+        with pytest.raises(SystemExit):
+            runner.main([paper["doi"], "--output", str(output), *flags])
+        assert message in capsys.readouterr().err
+        assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "fail_at", [None, "p9_startup_switching.py", "missing_output", "changed_input"]
+)
+def test_startup_launcher_dispatches_auditable_outputs_atomically(tmp_path, monkeypatch, fail_at):
+    from types import SimpleNamespace
+
+    root = tmp_path / "kit"
+    benchmarks = root / "benchmarks"
+    catalog_text = runner.CATALOG.read_bytes()
+    monkeypatch.setattr(runner, "ROOT", benchmarks)
+    monkeypatch.setattr(runner, "CATALOG", benchmarks / "p9-paper-catalog.json")
+    upstream = root / "upstream"
+    (upstream / "motulator").mkdir(parents=True)
+    table = root / "inputs/cycle-plant.json"
+    table.parent.mkdir()
+    table.write_text("table bytes")
+    dest = tmp_path / "evidence"
+    _, inputs = runner.startup_experiment(upstream, table, dest)
+    for p in inputs:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(p.name)
+    runner.CATALOG.write_bytes(catalog_text)
+    (root / "SHA256SUMS").write_text("kit manifest")
+    calls = []
+    cfg = {"upstream_commit": "test-commit", "source_tree_sha256": "test-digest"}
+
+    def execute(argv, env, check):
+        name = Path(argv[1]).name
+        calls.append(name)
+        assert str(root / "src") == env["PYTHONPATH"].split(runner.os.pathsep)[0]
+        assert not check
+        if name == fail_at:
+            return SimpleNamespace(returncode=41)
+        if name == "p9_startup_authority.py":
+            if fail_at == "missing_output":
+                return SimpleNamespace(returncode=0)
+            if fail_at == "changed_input":
+                table.write_text("changed during run")
+        path = Path(argv[argv.index("--output") + 1])
+        if name == "p9_target_startup.py":
+            path = path / "report.json"
+            payload = {"cases": [{"controllers": {"target_gain": {"controller_config": cfg}}}]}
+        elif name == "p9_startup_switching.py":
+            path = path / "switching.json"
+            payload = {"case": "switching"}
+        else:
+            payload = {"stage": name}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", execute)
+    args = [SECOND["doi"], "--target-startup", "--output", str(dest)]
+    if fail_at in ("missing_output", "changed_input"):
+        with pytest.raises(RuntimeError, match="Missing startup-stage|changed during"):
+            runner.main(args)
+        assert not dest.exists()
+        return
+    rc = runner.main(args)
+    if fail_at:
+        assert rc == 41 and not dest.exists() and not list(tmp_path.glob(".p9-*"))
+        return
+    assert rc == 0
+    assert calls == [
+        "p9_target_startup.py",
+        "p9_target_startup.py",
+        "p9_startup_verify.py",
+        "p9_startup_switching.py",
+        "p9_startup_authority.py",
+    ]
+    record = json.loads((dest / "run.json").read_bytes())
+    assert record["experiment"] == "spmsm_target_startup" and record["paper"]["kind"] == "doi"
+    assert record["upstream_commit"] == cfg["upstream_commit"]
+    assert record["upstream_python_tree_sha256"] == cfg["source_tree_sha256"]
+    assert record["kit_manifest_sha256"] == runner.digest(root / "SHA256SUMS")
+    sources = {p.relative_to(root).as_posix(): runner.digest(p) for p in inputs}
+    assert record["inputs_sha256"] == {**sources, "inputs/cycle-plant.json": runner.digest(table)}
+    artifacts = {
+        "primary/report.json",
+        "refined/report.json",
+        "verification.json",
+        "switching/switching.json",
+        "authority.json",
+    }
+    assert record["artifacts_sha256"] == {k: runner.digest(dest / k) for k in artifacts}

@@ -17,6 +17,9 @@ PMSM = "obs-vhz-ecce2022-fig4"
 TARGET_KIT = (
     "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-target-loop.zip"
 )
+STARTUP_KIT = (
+    "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-startup-control.zip"
+)
 
 
 def digest(path):
@@ -132,6 +135,72 @@ def target_experiment(upstream, table, result):
     return commands, sources
 
 
+def startup_experiment(upstream, table, result):
+    runner = ROOT / "p9_target_startup.py"
+    verifier = ROOT / "p9_startup_verify.py"
+    switching = ROOT / "p9_startup_switching.py"
+    authority = ROOT / "p9_startup_authority.py"
+    anchors = ROOT / "assets/p9-v52-startup-baselines.json"
+    primary, refined = result / "primary", result / "refined"
+    args = ["--table", table, "--upstream", upstream]
+    commands = [
+        [runner, *args, "--output", primary],
+        [runner, *args, "--output", refined, "--substeps", "2"],
+        [
+            verifier,
+            "--table",
+            table,
+            "--primary",
+            primary,
+            "--refined",
+            refined,
+            "--baseline-manifest",
+            anchors,
+            "--output",
+            result / "verification.json",
+        ],
+        [switching, *args, "--primary", primary, "--output", result / "switching"],
+        [authority, "--table", table, "--output", result / "authority.json"],
+    ]
+    # Retain the solver, signal conventions, independent metrics and actual kernel sources.
+    sources = [runner, verifier, switching, authority, anchors, CATALOG]
+    sources.extend(
+        ROOT / name
+        for name in (
+            "p9_run_paper.py",
+            "p9-startup-v52-traces.json",
+            "p9_v52_startup_baselines.py",
+            "p9_target_verify.py",
+            "p9_startup_guard.py",
+            "p9_target_controller.py",
+            "p9_target_loop.py",
+            "p9_pmsm_preflight.py",
+            "p4_native_pi.py",
+            "p7_cycle_plant.py",
+            "p7_live_coupling.py",
+            "p7_live_slotted.py",
+            "p7_live_xfemm.py",
+            "p7_local_field_table.py",
+            "p7_slotless_model.py",
+            "p7_femm_reference.py",
+        )
+    )
+    sources.extend(
+        ROOT.parent / name
+        for name in (
+            "firmware/oeal_current_pi_f32.c",
+            "firmware/oeal_current_pi_f32.h",
+            "src/oeal/__init__.py",
+            "src/oeal/transforms.py",
+            "src/oeal/current_control.py",
+            "src/oeal/foc.py",
+            "src/oeal/models/__init__.py",
+            "src/oeal/models/pmsm.py",
+        )
+    )
+    return commands, sources
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paper", help="DOI, official source URL or path to the registered PDF")
@@ -146,10 +215,16 @@ def main(argv=None):
         action="store_true",
         help="also run 0.5x, 1x and 1.5x rated-load sensitivity cases",
     )
-    parser.add_argument(
+    transfer = parser.add_mutually_exclusive_group()
+    transfer.add_argument(
         "--target-spmsm",
         action="store_true",
         help="run the Fig. 4 controller transfer on the SPMSM_001 field plant",
+    )
+    transfer.add_argument(
+        "--target-startup",
+        action="store_true",
+        help="compare startup current limiting and alignment on the SPMSM_001 field plant",
     )
     parser.add_argument(
         "--table", type=Path, help="target field-table override; default is inputs/cycle-plant.json"
@@ -165,18 +240,21 @@ def main(argv=None):
         parser.error(
             "--load-sweep applies to Fig. 13; Fig. 4 runs its controller cases by default."
         )
-    if args.target_spmsm and case_id != PMSM:
+    target = args.target_spmsm or args.target_startup
+    if target and case_id != PMSM:
         parser.error("The target SPMSM controller trial is registered for the ECCE 2022 DOI.")
-    if args.table and not args.target_spmsm:
-        parser.error("--table applies to --target-spmsm")
+    if args.table and not target:
+        parser.error("--table applies to --target-spmsm or --target-startup")
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"Choose a new output directory: {output}")
-    kit_url = TARGET_KIT if args.target_spmsm else case["download"]
-    kit_root = ROOT.parent if args.target_spmsm else ROOT
+    kit_url = case["download"]
+    if target:
+        kit_url = STARTUP_KIT if args.target_startup else TARGET_KIT
+    kit_root = ROOT.parent if target else ROOT
     upstream = (args.upstream or kit_root / "upstream").resolve()
     table = (args.table or kit_root / "inputs/cycle-plant.json").resolve()
-    if args.target_spmsm and not table.is_file():
+    if target and not table.is_file():
         parser.error(f"Missing target field table. Supply --table PATH or prepare {kit_url}")
     if not (upstream / "motulator").is_dir():
         parser.error(
@@ -186,15 +264,18 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
         result = Path(tmp) / "results"
-        if args.target_spmsm:
+        if args.target_startup:
+            commands, inputs = startup_experiment(upstream, table, result)
+        elif args.target_spmsm:
             commands, inputs = target_experiment(upstream, table, result)
         else:
             commands, inputs = experiment(case_id, upstream, result)
         for path in inputs:
             if not path.is_file():
                 parser.error(f"Missing {path.name} for this case. Unpack {kit_url}")
+        startup_snapshot = {p: digest(p) for p in [*inputs, table]} if args.target_startup else {}
         env = {**os.environ, "MPLBACKEND": "Agg"}
-        if args.target_spmsm:
+        if target:
             env["PYTHONPATH"] = os.pathsep.join(
                 str(p) for p in (kit_root / "src", env.get("PYTHONPATH")) if p
             )
@@ -219,6 +300,20 @@ def main(argv=None):
         }
         if not files:
             raise RuntimeError("Experiment adapter produced no result files")
+        if args.target_startup:
+            required = {
+                "primary/report.json",
+                "refined/report.json",
+                "verification.json",
+                "switching/switching.json",
+                "authority.json",
+            }
+            missing = sorted(required.difference(files))
+            if missing:
+                raise RuntimeError("Missing startup-stage evidence: " + ", ".join(missing))
+            if any(digest(path) != original for path, original in startup_snapshot.items()):
+                raise RuntimeError("Startup source or input changed during this experiment")
+        source_root = kit_root if args.target_startup else ROOT
         provenance = {
             "schema": "oeal.p9.paper-run.v1",
             "case_id": case_id,
@@ -227,11 +322,21 @@ def main(argv=None):
             "figure": case["figure"],
             "load_sweep": args.load_sweep,
             "catalog_sha256": digest(CATALOG),
-            "inputs_sha256": {p.relative_to(ROOT).as_posix(): digest(p) for p in inputs},
+            "inputs_sha256": {p.relative_to(source_root).as_posix(): digest(p) for p in inputs},
             "artifacts_sha256": files,
         }
-        if args.target_spmsm:
-            provenance.update(experiment="spmsm_target_loop", field_table_sha256=digest(table))
+        if target:
+            field_hash = digest(table)
+            provenance.update(
+                experiment="spmsm_target_startup" if args.target_startup else "spmsm_target_loop",
+                field_table_sha256=field_hash,
+            )
+            if args.target_startup:
+                provenance["inputs_sha256"]["inputs/cycle-plant.json"] = field_hash
+                primary = json.loads((result / "primary/report.json").read_text())
+                cfg = primary["cases"][0]["controllers"]["target_gain"]["controller_config"]
+                provenance["upstream_python_tree_sha256"] = cfg["source_tree_sha256"]
+                provenance["upstream_commit"] = cfg["upstream_commit"]
             manifest = kit_root / "SHA256SUMS"
             if manifest.is_file():
                 provenance["kit_manifest_sha256"] = digest(manifest)
@@ -239,7 +344,9 @@ def main(argv=None):
             json.dumps(provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         result.rename(output)
-    label = "SPMSM_001 target loop" if args.target_spmsm else f"Figure {case['figure']}"
+    label = f"Figure {case['figure']}"
+    if target:
+        label = "SPMSM_001 target startup" if args.target_startup else "SPMSM_001 target loop"
     print(f"{label} evidence: {output}")
     return 0
 

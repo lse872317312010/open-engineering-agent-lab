@@ -29,7 +29,7 @@ class CoupledStep:
 
 
 def advance(state, dwell_s, voltage_ab, resistance, load, inertia, damping, tangent, field,
-            *, flux_tolerance, speed_tolerance, pole_pairs=1):
+            *, flux_tolerance, speed_tolerance, pole_pairs=1, voltage_from_current=None):
     """Solve Faraday's law and rotor momentum with a live field response at each iterate."""
     old_flux = state.flux_ab_wb
     old_speed = state.speed_rad_s
@@ -55,8 +55,9 @@ def advance(state, dwell_s, voltage_ab, resistance, load, inertia, damping, tang
             theta = state.theta_rad + half * (old_speed + z[2])
             trial = MotorState(z[:2].copy(), theta, z[2], field(z[:2], theta))
             cached = z.copy()
+        applied = voltage_ab if voltage_from_current is None else voltage_from_current(z[:2])
         flux_error = trial.flux_ab_wb - old_flux - dwell_s * (
-            voltage_ab - .5 * resistance * (old_current + z[:2]))
+            applied - .5 * resistance * (old_current + z[:2]))
         speed_error = z[2] - old_speed - half / inertia * (
             state.field.torque_nm + trial.field.torque_nm - 2 * load
             - damping * (old_speed + z[2]))

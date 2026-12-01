@@ -96,7 +96,7 @@ def diode_step(state, dt, plant, case, resistance, load, previous_mode):
     raise ValueError("no admissible diode state inside the characterized field table")
 
 
-def simulate(result, plant, threshold, delay, consecutive, dt_us, duration_ms):
+def simulate(result, plant, threshold, delay, consecutive, dt_us, duration_ms, *, dc_link=None):
     if (
         type(delay) is not int
         or delay < 0
@@ -184,6 +184,9 @@ def simulate(result, plant, threshold, delay, consecutive, dt_us, duration_ms):
     pending = next(schedule, None)
     load = next(v for t, v in reversed(case["load_schedule"]) if t <= tick)
     mode = (0, 0, 0)
+    bridge_step = diode_step if dc_link is None else dc_link.step
+    if dc_link is not None:
+        record["samples"][0].update(dc_link.initialize(case["dc_bus_v"], abc))
     for step in range(count):
         start = now + step * dt_us * 1e-6
         if pending and pending[0] <= start + 1e-12:
@@ -191,7 +194,7 @@ def simulate(result, plant, threshold, delay, consecutive, dt_us, duration_ms):
             pending = next(schedule, None)
         if pending and pending[0] < start + dt_us * 1e-6 - 1e-12:
             raise ValueError("align time step with the load change")
-        state, mode, poles = diode_step(
+        state, mode, poles = bridge_step(
             state, dt_us * 1e-6, plant, case, dwell["resistance_ohm"][idx], load, mode
         )
         record["samples"].append(
@@ -204,6 +207,8 @@ def simulate(result, plant, threshold, delay, consecutive, dt_us, duration_ms):
                 pole_v=poles.tolist(),
             )
         )
+        if dc_link is not None:
+            record["samples"][-1].update(dc_link.sample)
     after = np.max(np.abs([s["abc_a"] for s in record["samples"]]), axis=1)
     record.update(
         post_peak_a=float(max(after)),

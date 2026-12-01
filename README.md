@@ -2,6 +2,8 @@
 
 **SPMSM_001 电驱实验台**支持配置三相励磁与机械角、求解独立电磁场点，再用同机原生场模型运行 C 电流控制器、三相 PWM、转子和定子热反馈。网页可生成输入，并导入本机结果与原始基准叠图。[电磁场实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-field.html) · [闭环实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-experiment.html) · [长窗转矩与原生复核](https://oeal-engineering-workbench.lse87231731.chatgpt.site/local-field.html) · [整电周期转矩边界](https://oeal-engineering-workbench.lse87231731.chatgpt.site/cycle-envelope.html) · [实验包使用说明](tools/drive-kit/开始.md)
 
+**封锁后的直流母线。** 14 组工况比较电容容差、回馈吸收与理想刚性母线，保留电流、转矩、母线峰值及能量分配。[试验说明](docs/p7-dc-link.md) · [工作台曲线](https://oeal-engineering-workbench.lse87231731.chatgpt.site/dc-link)
+
 **2026-12-01 验证基线。** P8 外部磁图入口已接入 GitHub 主线的最终留出门槛、求解器内部磁链域检查和同点推理基准。工程分支接入两层 CI 证据流水线，首个 P8 拟合试验包已按 GitHub 运行身份和逐文件摘要复核。SPMSM_001 的门极保护实验给出 4 种工况、72 组设置及关断后的续流轨迹。[阶段状态与下一项验证](docs/stage-status.md) · [工作台证据入口](https://oeal-engineering-workbench.lse87231731.chatgpt.site/#baseline)
 
 **2026-11-17 开发约束：** 优先集成成熟开源电机仿真、控制与优化工具，不自研已有能力的求解器、控制器或优化器；必要的适配、编排和验证保留。逆变器非线性暂不考虑。首个外部磁链模型接口见 [开源联合实验](docs/open-motor-model.md)。

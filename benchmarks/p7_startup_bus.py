@@ -19,7 +19,16 @@ from oeal.transforms import clarke, inverse_clarke
 
 class StartupBus:
     def __init__(
-        self, nominal, threshold, source_r, sink, sense, limit_ticks, tail_us, chopper=None
+        self,
+        nominal,
+        threshold,
+        source_r,
+        sink,
+        sense,
+        limit_ticks,
+        tail_us,
+        chopper=None,
+        capacitance_uf=100,
     ):
         if (
             min(nominal, threshold, tail_us) <= 0
@@ -39,7 +48,10 @@ class StartupBus:
         if chopper is not None and (sink or source_r is None):
             raise ValueError("use a finite source and disable the 12 V absorber for chopper runs")
         self.chopper = chopper
-        self.cap = 100e-6
+        if not math.isfinite(capacitance_uf) or capacitance_uf <= 0:
+            raise ValueError("capacitance must be positive and finite")
+        self.capacitance_uf = capacitance_uf
+        self.cap = capacitance_uf / 1e6
         self.hit = None
         self.j_source = self.j_source_r = self.j_inv = self.j_sink = self.j_sink_r = 0.0
 
@@ -192,7 +204,7 @@ class StartupBus:
             **({"chopper": self.chopper.config()} if self.chopper else {}),
             schema="oeal.startup-bus.v1",
             source_v=self.nominal,
-            capacitance_uf=100 if self.source_r else None,
+            capacitance_uf=self.capacitance_uf if self.source_r else None,
             source_ohm=self.source_r,
             sink=self.sink,
             sampled=self.sense,
@@ -216,7 +228,13 @@ def main():
     p.add_argument("--on-v", type=float, default=14)
     p.add_argument("--off-v", type=float, default=13)
     p.add_argument("--delay-ticks", type=int, default=0)
+    p.add_argument("--capacitance-uf", type=float, default=100)
+    p.add_argument("--ovp-offset-v", type=float, default=0)
     a = p.parse_args()
+    if a.ovp_offset_v and a.chopper_ohm is None:
+        p.error("--ovp-offset-v requires --chopper-ohm")
+    if a.capacitance_uf != 100 and a.source_ohm is None:
+        p.error("--capacitance-uf requires a finite source")
     case = json.loads(a.protocol.read_text())
     if not case.get("bridge") or case.get("cycle_allocator") != "period-mean":
         p.error("use the nonideal SPMSM period-mean protocol")
@@ -238,9 +256,10 @@ def main():
         not a.fixed_reading,
         80,
         5 / a.substeps,
-        BrakingChopper(a.on_v, a.off_v, a.chopper_ohm, a.delay_ticks)
+        BrakingChopper(a.on_v, a.off_v, a.chopper_ohm, a.delay_ticks, a.ovp_offset_v)
         if a.chopper_ohm is not None
         else None,
+        capacitance_uf=a.capacitance_uf,
     )
     a.output.mkdir(parents=True, exist_ok=False)
     report = simulate(args, case, a.output, startup_bus=study)

@@ -64,3 +64,30 @@ def test_active_brake_resistor_closes_charge_and_energy_on_both_source_branches(
 def test_invalid_chopper_inputs(on, off, ohm, delay):
     with pytest.raises(ValueError):
         BrakingChopper(on, off, ohm, delay)
+
+
+def test_protection_offset_only_applies_to_hysteresis_measurement():
+    chopper = BrakingChopper(14, 13, 8, 0, -0.2)
+    bus = StartupBus(10.8, 0.95, 1, False, True, 80, 5, chopper, capacitance_uf=80)
+    bus.v = 14.1
+    bus.detect(0, np.zeros(2))
+    assert not chopper.active and bus.sampled_voltage() == 14.1
+    for tick, voltage in [(1, 14.3), (2, 13.1)]:
+        bus.v = voltage
+        bus.detect(tick, np.zeros(2))
+    assert chopper.events == [(1, "detect", 14.3), (1, "on", 14.3), (2, "off", 13.1)]
+    bus.v = 14
+    row = bus.commit(10e-6, -0.8)
+    assert row["bus_v"] == pytest.approx(14.1)
+    assert row["capacitor_j"] == pytest.approx(80e-6 * (14.1**2 - 10.8**2) / 2)
+
+
+@pytest.mark.parametrize("cap", [0, -80, float("nan"), float("inf")])
+def test_invalid_capacitance(cap):
+    with pytest.raises(ValueError, match="capacitance"):
+        StartupBus(10.8, 0.95, 1, False, True, 80, 5, capacitance_uf=cap)
+
+
+def test_invalid_overvoltage_measurement_offset():
+    with pytest.raises(ValueError, match="offset"):
+        BrakingChopper(14, 13, 8, 0, float("nan"))

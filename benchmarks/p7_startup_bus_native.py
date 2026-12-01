@@ -28,6 +28,8 @@ def replay(run, protocol, model, solver, output):
     if not index:
         raise ValueError("requires a 16 V crossing with a recorded preceding dwell")
     prev, row = rows[index - 1 : index + 1]
+    if row.get("chopper_on", 0):
+        raise ValueError("crossing dwell must have an open discharge switch for native replay")
     abc = np.array([prev[f"i_{p}_a"] for p in "abc"])
     gates = np.array([row[f"gate_{p}"] for p in "abc"])
     blank = np.array([row[f"blank_{p}"] for p in "abc"], dtype=bool)

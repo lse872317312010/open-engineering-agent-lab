@@ -18,17 +18,22 @@ def audit_chopper(rows, ts, source_v, config):
     """Reconstruct switching decisions independently from recorded bus boundaries."""
     pending = None
     active = False
+    samples = {"ms": [], "actual_v": [], "measured_v": []}
     next_sample = 0
     events = []
     start = 0.0
     voltage = source_v
     for row in rows:
         if abs(start - next_sample * ts) < 1e-12:
-            if active and voltage <= config["off_v"]:
+            measured = voltage + config.get("offset_v", 0)
+            samples["ms"].append(next_sample * ts * 1000)
+            samples["actual_v"].append(voltage)
+            samples["measured_v"].append(measured)
+            if active and measured <= config["off_v"]:
                 active = False
                 events.append((next_sample, "off", voltage))
             elif not active:
-                if pending is None and voltage >= config["on_v"]:
+                if pending is None and measured >= config["on_v"]:
                     events.append((next_sample, "detect", voltage))
                     pending = next_sample + config["delay_ticks"]
                 if pending == next_sample:
@@ -41,6 +46,7 @@ def audit_chopper(rows, ts, source_v, config):
         voltage, start = row["bus_v"], row["end_s"]
     if events != [tuple(e) for e in config["events"]]:
         raise ValueError("overvoltage event log differs from independent reconstruction")
+    return samples
 
 
 def review(folder, case, meta):
@@ -73,8 +79,11 @@ def review(folder, case, meta):
         ]
     }
     discharge_a, discharge_j, chopper_on = [0.0], [0.0], [0]
+    protection = {}
     if "chopper" in meta:
-        audit_chopper(pre + post, ts, case["dc_bus_v"], meta["chopper"])
+        protection["protection_samples"] = audit_chopper(
+            pre + post, ts, case["dc_bus_v"], meta["chopper"]
+        )
     torque = first.torque_nm
     sv = case["dc_bus_v"]
     v = sv
@@ -216,6 +225,7 @@ def review(folder, case, meta):
             peak_resistor_w=max(discharge_a) ** 2 * meta["chopper"]["ohm"],
         )
     return dict(
+        **protection,
         schema="oeal.startup-review.v1",
         config=meta,
         metrics=metrics,

@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
+from p7_braking_chopper import BrakingChopper  # noqa: E402
 from p7_startup_bus import StartupBus  # noqa: E402
 
 
@@ -31,3 +32,35 @@ def test_latched_sample_drives_next_tick_and_fixed_reading_is_independent():
     assert link.detect(2, np.zeros(2))
     link.commit(5e-6, -0.5)
     assert link.v > 10.8 and link.sampled_voltage() == 10.8
+
+
+def test_chopper_latches_pending_command_until_due_and_releases_with_hysteresis():
+    chopper = BrakingChopper(14, 13, 8, 2)
+    for tick, voltage in enumerate([13.99, 14, 13.4, 12.5, 13.1, 13]):
+        chopper.sample(tick, voltage)
+        chopper.sample(tick, voltage)
+    assert [event[:2] for event in chopper.events] == [(1, "detect"), (3, "on"), (5, "off")]
+    with pytest.raises(ValueError, match="discontinuous"):
+        chopper.sample(7, 14)
+
+
+@pytest.mark.parametrize("regen", [0.8, -1.5])
+def test_active_brake_resistor_closes_charge_and_energy_on_both_source_branches(regen):
+    brake = BrakingChopper(14, 13, 8, 0)
+    bus = StartupBus(10.8, 0.95, 1, False, True, 80, 5, brake)
+    brake.sample(0, 14)
+    for _ in range(35):
+        start = bus.v
+        row = bus.commit(5e-6, regen)
+        assert bus.cap * (bus.v - start) == pytest.approx(
+            5e-6 * (row["source_a"] - regen - row["discharge_a"]), abs=1e-16
+        )
+        assert row["balance_j"] == pytest.approx(0, abs=1e-14)
+    assert row["discharge_j"] > 0
+    assert (row["source_a"] > 0) == (regen > 0)
+
+
+@pytest.mark.parametrize("on,off,ohm,delay", [(13, 14, 8, 0), (14, 13, 0, 0), (14, 13, 8, -1)])
+def test_invalid_chopper_inputs(on, off, ohm, delay):
+    with pytest.raises(ValueError):
+        BrakingChopper(on, off, ohm, delay)

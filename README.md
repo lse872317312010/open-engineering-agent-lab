@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**独立过压检测与泄放。** 公开 SPMSM_001 的 18 组延迟与电阻对照可检查电容峰值、电阻功率和吸收能量。[复算方法](docs/p7-braking-chopper.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/chopper)
+
 **SPMSM_001 电驱实验台**支持配置三相励磁与机械角、求解独立电磁场点，再用同机原生场模型运行 C 电流控制器、三相 PWM、转子和定子热反馈。网页可生成输入，并导入本机结果与原始基准叠图。[电磁场实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-field.html) · [闭环实验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/drive-experiment.html) · [长窗转矩与原生复核](https://oeal-engineering-workbench.lse87231731.chatgpt.site/local-field.html) · [整电周期转矩边界](https://oeal-engineering-workbench.lse87231731.chatgpt.site/cycle-envelope.html) · [实验包使用说明](tools/drive-kit/开始.md)
 
 **从启动开始的动态母线。** 同一控制工况下比较电源阻抗、母线采样、调制和保护动作，保留首次超过电容额定电压驻留的原生 xFEMM 复核。[试验与复算](docs/p7-startup-bus.md) · [启动母线工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/startup-bus)

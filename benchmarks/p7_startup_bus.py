@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+from p7_braking_chopper import BrakingChopper
 from p7_bridge import pole_voltages
 from p7_dc_link import returned_current
 from p7_gate_trip import diode_step
@@ -17,7 +18,9 @@ from oeal.transforms import clarke, inverse_clarke
 
 
 class StartupBus:
-    def __init__(self, nominal, threshold, source_r, sink, sense, limit_ticks, tail_us):
+    def __init__(
+        self, nominal, threshold, source_r, sink, sense, limit_ticks, tail_us, chopper=None
+    ):
         if (
             min(nominal, threshold, tail_us) <= 0
             or not np.isfinite([nominal, threshold, tail_us]).all()
@@ -33,11 +36,16 @@ class StartupBus:
         self.nominal = self.v = nominal
         self.threshold, self.source_r, self.sink, self.sense = threshold, source_r, sink, sense
         self.limit_ticks, self.tail_us = limit_ticks, tail_us
+        if chopper is not None and (sink or source_r is None):
+            raise ValueError("use a finite source and disable the 12 V absorber for chopper runs")
+        self.chopper = chopper
         self.cap = 100e-6
         self.hit = None
         self.j_source = self.j_source_r = self.j_inv = self.j_sink = self.j_sink_r = 0.0
 
     def detect(self, tick, sensed_ab):
+        if self.chopper is not None:
+            self.chopper.sample(tick, self.v)
         if self.hit is None and max(abs(v) for v in inverse_clarke(*sensed_ab)) >= self.threshold:
             self.hit = tick
         return self.hit is not None and tick == self.hit + 1
@@ -50,6 +58,14 @@ class StartupBus:
             return self.nominal
         k = dt / (2 * self.cap)
         free = self.v - k * bridge_a
+        if self.chopper is not None and self.chopper.active:
+            conductance = 1 / self.chopper.ohm
+            unloaded = free / (1 + k * conductance)
+            if unloaded >= self.nominal:
+                return unloaded
+            return (free + k * self.nominal / self.source_r) / (
+                1 + k * (conductance + 1 / self.source_r)
+            )
         if free < self.nominal:
             return self.nominal + (free - self.nominal) / (1 + k / self.source_r)
         if self.sink and free > 12:
@@ -69,7 +85,17 @@ class StartupBus:
         self.j_sink += dt * 12 * sink
         self.j_sink_r += dt * 2 * sink**2
         stored = self.cap * (self.v**2 - self.nominal**2) / 2 if self.source_r is not None else 0
+        discharge = {}
+        discharge_j = 0
+        if self.chopper is not None:
+            amps = mid / self.chopper.ohm if self.chopper.active else 0
+            self.chopper.energy_j += dt * mid * amps
+            discharge_j = self.chopper.energy_j
+            discharge = dict(
+                chopper_on=int(self.chopper.active), discharge_a=amps, discharge_j=discharge_j
+            )
         return dict(
+            **discharge,
             bus_v=self.v,
             mid_bus_v=mid,
             bridge_a=bridge_a,
@@ -86,7 +112,8 @@ class StartupBus:
             - self.j_inv
             - self.j_sink
             - self.j_sink_r
-            - stored,
+            - stored
+            - discharge_j,
         )
 
     def switched(self, before, dt, gates, blank, bridge, advance_with_voltage, resistance, load):
@@ -128,6 +155,10 @@ class StartupBus:
                     for t, _ in case["load_schedule"]
                 ):
                     raise ValueError("align post-cutoff steps with load changes")
+                if self.chopper is not None:
+                    sample = round(now / case["sample_period_s"])
+                    if abs(now - sample * case["sample_period_s"]) < 1e-12:
+                        self.chopper.sample(sample, self.v)
                 old_i = returned_current(state.field.current_abc_a)
                 mid = self.v
                 for _ in range(40):
@@ -158,6 +189,7 @@ class StartupBus:
                     ),
                 )
         return dict(
+            **({"chopper": self.chopper.config()} if self.chopper else {}),
             schema="oeal.startup-bus.v1",
             source_v=self.nominal,
             capacitance_uf=100 if self.source_r else None,
@@ -180,6 +212,10 @@ def main():
     p.add_argument("--fixed-reading", action="store_true")
     p.add_argument("--threshold", type=float, default=0.95)
     p.add_argument("--substeps", type=int, choices=(1, 2, 4), default=1)
+    p.add_argument("--chopper-ohm", type=float)
+    p.add_argument("--on-v", type=float, default=14)
+    p.add_argument("--off-v", type=float, default=13)
+    p.add_argument("--delay-ticks", type=int, default=0)
     a = p.parse_args()
     case = json.loads(a.protocol.read_text())
     if not case.get("bridge") or case.get("cycle_allocator") != "period-mean":
@@ -202,6 +238,9 @@ def main():
         not a.fixed_reading,
         80,
         5 / a.substeps,
+        BrakingChopper(a.on_v, a.off_v, a.chopper_ohm, a.delay_ticks)
+        if a.chopper_ohm is not None
+        else None,
     )
     a.output.mkdir(parents=True, exist_ok=False)
     report = simulate(args, case, a.output, startup_bus=study)

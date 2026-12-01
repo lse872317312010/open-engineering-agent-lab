@@ -14,6 +14,35 @@ def csv_rows(file):
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)]
 
 
+def audit_chopper(rows, ts, source_v, config):
+    """Reconstruct switching decisions independently from recorded bus boundaries."""
+    pending = None
+    active = False
+    next_sample = 0
+    events = []
+    start = 0.0
+    voltage = source_v
+    for row in rows:
+        if abs(start - next_sample * ts) < 1e-12:
+            if active and voltage <= config["off_v"]:
+                active = False
+                events.append((next_sample, "off", voltage))
+            elif not active:
+                if pending is None and voltage >= config["on_v"]:
+                    events.append((next_sample, "detect", voltage))
+                    pending = next_sample + config["delay_ticks"]
+                if pending == next_sample:
+                    pending = None
+                    active = True
+                    events.append((next_sample, "on", voltage))
+            next_sample += 1
+        if row["chopper_on"] != int(active) or row["end_s"] > next_sample * ts + 1e-12:
+            raise ValueError("discharge logic or sample clock differs from physical trace")
+        voltage, start = row["bus_v"], row["end_s"]
+    if events != [tuple(e) for e in config["events"]]:
+        raise ValueError("overvoltage event log differs from independent reconstruction")
+
+
 def review(folder, case, meta):
     ts = case["sample_period_s"]
     pre = csv_rows(folder / "switching.csv")
@@ -43,6 +72,9 @@ def review(folder, case, meta):
             "capacitor_j",
         ]
     }
+    discharge_a, discharge_j, chopper_on = [0.0], [0.0], [0]
+    if "chopper" in meta:
+        audit_chopper(pre + post, ts, case["dc_bus_v"], meta["chopper"])
     torque = first.torque_nm
     sv = case["dc_bus_v"]
     v = sv
@@ -95,7 +127,20 @@ def review(folder, case, meta):
             source = max(0, (sv - mid) / meta["source_ohm"])
             sink = max(0, (mid - 12) / 2) if meta["sink"] else 0
             cap = meta["capacitance_uf"] * 1e-6
-            if abs(cap * (row["bus_v"] - v) - dt * (source - ibus - sink)) > 1e-12:
+            diverted = row.get("discharge_a", 0)
+            if "chopper" in meta:
+                conf = meta["chopper"]
+                amps = mid / conf["ohm"] if row["chopper_on"] else 0
+                if (
+                    abs(amps - diverted) > 1e-10
+                    or abs(discharge_j[-1] + dt * amps**2 * conf["ohm"] - row["discharge_j"])
+                    > 1e-12
+                ):
+                    raise ValueError("resistor pulse audit failed")
+                discharge_a.append(diverted)
+                discharge_j.append(row["discharge_j"])
+                chopper_on.append(int(row["chopper_on"]))
+            if abs(cap * (row["bus_v"] - v) - dt * (source - ibus - sink - diverted)) > 1e-12:
                 raise ValueError("capacitor charge does not close")
         if j < len(pre):
             previous = np.array([trace[p][-1] for p in "abc"])
@@ -124,7 +169,7 @@ def review(folder, case, meta):
         torque = row["torque_nm"]
         last = end
         ledger = [row[k] for k in list(trace)[10:]]
-        balance = ledger[0] - sum(ledger[1:])
+        balance = ledger[0] - sum(ledger[1:]) - discharge_j[-1]
         max_balance = max(max_balance, abs(balance))
         if abs(balance - row["balance_j"]) > 1e-12 or max_balance > 1e-10:
             raise ValueError("energy balance")
@@ -163,6 +208,13 @@ def review(folder, case, meta):
         tail_torque=post_torque / 0.002 if post else None,
         max_balance_j=max_balance,
     )
+    if "chopper" in meta:
+        trace.update(discharge_a=discharge_a, discharge_j=discharge_j, chopper_on=chopper_on)
+        metrics.update(
+            discharge_j=discharge_j[-1],
+            peak_discharge_a=max(discharge_a),
+            peak_resistor_w=max(discharge_a) ** 2 * meta["chopper"]["ohm"],
+        )
     return dict(
         schema="oeal.startup-review.v1",
         config=meta,

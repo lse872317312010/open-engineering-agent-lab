@@ -118,6 +118,18 @@ def native_pi(native, parameters, state, inputs):
                            CurrentPIState(zd, zq)), error
 
 
+def record_thermal_step(directory, thermal, energy, time_s):
+    heat = thermal.step(energy)
+    temperatures = heat.pop("winding_temp_c")
+    record(directory / "thermal.csv", {
+        "time_s": time_s, "energy_a_j": energy[0], "energy_b_j": energy[1],
+        "energy_c_j": energy[2], "temp_a_c": temperatures[0],
+        "temp_b_c": temperatures[1], "temp_c_c": temperatures[2], **heat,
+    })
+    energy.fill(0)
+    return heat["balance_j"]
+
+
 def sensor_bias_degrees(case):
     key = "sensor_mechanical_bias_samples_deg"
     ticks = case["control_ticks"]
@@ -350,7 +362,8 @@ def simulate(args, case, directory, *, startup_bus=None):
             sensed = sensed_ab(sensed, offset)
         if startup_bus is not None:
             if startup_bus.detect(tick, sensed):
-                return startup_bus.finish(directory, case, table, state, tick, True, resistance)
+                return startup_bus.finish(directory, case, table, state, tick, True, resistance,
+                                          thermal=thermal, energy=energy)
             bus = startup_bus.sampled_voltage()
             pi = replace(pi, voltage_limit_v=bus / np.sqrt(3))
         measured_d, measured_q_start = park(*sensed, theta_e)
@@ -530,17 +543,9 @@ def simulate(args, case, directory, *, startup_bus=None):
             "resistance_ohm": resistance,
         })
         if (tick + 1) % thermal_ticks == 0:
-            heat = thermal.step(energy)
-            max_heat_error = max(max_heat_error, abs(heat["balance_j"]))
-            temperatures = heat.pop("winding_temp_c")
-            record(directory / "thermal.csv", {
-                "time_s": now, "energy_a_j": energy[0], "energy_b_j": energy[1],
-                "energy_c_j": energy[2], "temp_a_c": temperatures[0],
-                "temp_b_c": temperatures[1], "temp_c_c": temperatures[2],
-                **heat,
-            })
+            balance = record_thermal_step(directory, thermal, energy, now)
+            max_heat_error = max(max_heat_error, abs(balance))
             temp_snapshots.append(thermal.relative_temp_k + thermal.ambient_c)
-            energy.fill(0)
         print(f"{tick + 1}/{ticks} samples, t={1e3 * now:.3f} ms, "
               f"iq={measured_q[-1]:+.4f} A, {field.attempts} field solves", flush=True)
 

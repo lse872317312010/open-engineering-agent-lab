@@ -170,3 +170,90 @@ def test_legacy_freewheel_observation_window_stays_two_milliseconds():
     parts = list(bus.tail_parts(0.00135))
     assert len(parts) == 400
     assert sum(parts[-1]) == pytest.approx(0.00335)
+
+
+def test_commanded_coast_carries_heat_and_preserves_protection_priority(tmp_path, monkeypatch):
+    import csv
+    from types import SimpleNamespace
+
+    from p7_protection_frontend import ProtectionFrontend
+
+    ts = 50e-6
+    currents = np.array([0.1, -0.1, 0.0])
+    state = SimpleNamespace(
+        field=SimpleNamespace(current_abc_a=currents, torque_nm=0.0),
+        theta_rad=0.0,
+        speed_rad_s=10.0,
+    )
+    thermal = SimpleNamespace(interval_s=2 * ts)
+    heats = []
+
+    def heat_step(energy):
+        heats.append(energy.copy())
+        return dict(winding_temp_c=[25.0] * 3, balance_j=0.0)
+
+    thermal.step = heat_step
+    thermal.resistance_ohm = lambda: 0.3 + 0.001 * len(heats)
+    monkeypatch.setattr(
+        "p7_startup_bus.diode_step", lambda *args: (state, (1, -1, 0), [0.0, 12.0, 6.0])
+    )
+    case = dict(load_schedule=[[0, 0.0]], sample_period_s=ts)
+    for reason in ("commanded", "overcurrent"):
+        directory = tmp_path / reason
+        directory.mkdir()
+        bus = StartupBus(
+            10.8,
+            0.95,
+            1,
+            False,
+            True,
+            5,
+            5,
+            BrakingChopper(14, 13, 8, 2),
+            frontend=ProtectionFrontend(10.8, ts, 0, 0, 0),
+            end_s=5 * ts,
+            commanded_off_tick=1,
+        )
+        # At a coincident command/protection edge, the prior overcurrent sample takes priority.
+        assert not bus.detect(0, [2.0, 0.0] if reason == "overcurrent" else [0.0, 0.0])
+        assert bus.detect(1, [0.0, 0.0])
+        assert bus.hit == (0 if reason == "overcurrent" else None)
+        assert sum(bus.field_parts(0, ts, 1)) == ts
+        heats.clear()
+        pending = np.array([1.0, 2.0, 3.0]) * 1e-8
+        first = pending.copy()
+        info = bus.finish(
+            directory, case, None, state, 1, True, 0.3, thermal=thermal, energy=pending
+        )
+        assert info["gate_off_reason"] == reason
+        assert info["commanded_off_tick"] == info["off_tick"] == 1
+        assert np.allclose(heats[0], first + ts * 0.3 * currents**2, atol=1e-16, rtol=0)
+        assert np.allclose(heats[1], 2 * ts * 0.301 * currents**2, atol=1e-16, rtol=0)
+        assert np.allclose(
+            info["pending_phase_copper_j"], ts * 0.302 * currents**2, atol=1e-16, rtol=0
+        )
+        with (directory / "freewheel.csv").open() as f:
+            tail = list(csv.DictReader(f))
+        assert [tail[-1]["diode_" + p] for p in "abc"] == ["1", "-1", "0"]
+        assert float(tail[-1]["resistance_ohm"]) == pytest.approx(0.302)
+
+
+def test_commanded_cutoff_must_precede_end_on_control_grid():
+    for tick in (-1, 0, 5, 1.5):
+        with pytest.raises(ValueError, match="commanded gate-off"):
+            StartupBus(10.8, 0.95, 1, False, True, 5, 5, commanded_off_tick=tick)
+
+
+def test_report_distinguishes_pending_oc_from_a_new_hit_at_the_command_edge():
+    from p7_braking_performance import check_gate_edge
+
+    cfg = dict(threshold_a=0.95, commanded_off_tick=2, off_tick=2)
+    check_gate_edge(cfg | dict(gate_off_reason="overcurrent", detect_tick=1), 2, [0.3, 1.0], 1.1)
+    check_gate_edge(cfg | dict(gate_off_reason="commanded", detect_tick=2), 2, [0.3, 0.9], 1.1)
+    with pytest.raises(ValueError, match="reason"):
+        check_gate_edge(
+            cfg | dict(gate_off_reason="overcurrent", detect_tick=2), 2, [0.3, 0.9], 1.1
+        )
+    check_gate_edge(dict(threshold_a=0.95, detect_tick=1, off_tick=None), None, [0.3, 1.0])
+    with pytest.raises(ValueError, match="overcurrent"):
+        check_gate_edge(dict(threshold_a=0.95, detect_tick=0, off_tick=None), None, [1.1, 1.0])

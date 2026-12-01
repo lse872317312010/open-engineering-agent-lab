@@ -11,7 +11,7 @@ from p7_braking_chopper import BrakingChopper
 from p7_bridge import pole_voltages
 from p7_dc_link import returned_current
 from p7_gate_trip import diode_step
-from p7_live_field_loop import record, simulate
+from p7_live_field_loop import record, record_thermal_step, simulate
 from p7_local_field_table import sha
 from p7_protection_frontend import ProtectionFrontend
 
@@ -32,6 +32,7 @@ class StartupBus:
         capacitance_uf=100,
         frontend=None,
         end_s=None,
+        commanded_off_tick=None,
     ):
         if (
             min(nominal, threshold, tail_us) <= 0
@@ -56,6 +57,13 @@ class StartupBus:
             raise ValueError(
                 "fixed end time requires a finite positive duration and protection frontend"
             )
+        if commanded_off_tick is not None and (
+            type(commanded_off_tick) is not int
+            or not 0 < commanded_off_tick < limit_ticks
+            or end_s is None
+        ):
+            raise ValueError("a commanded gate-off needs a control tick before the fixed end")
+        self.commanded_off_tick = commanded_off_tick
         self.end_s = end_s
         self.frontend = frontend
         self.chopper = chopper
@@ -89,7 +97,7 @@ class StartupBus:
             self.chopper.sample(tick, self.v)
         if self.hit is None and max(abs(v) for v in inverse_clarke(*sensed_ab)) >= self.threshold:
             self.hit = tick
-        return self.hit is not None and tick == self.hit + 1
+        return tick == self.commanded_off_tick or (self.hit is not None and tick == self.hit + 1)
 
     def sampled_voltage(self):
         return self.v if self.sense else self.nominal
@@ -193,9 +201,14 @@ class StartupBus:
         link_row = self.commit(dt, bridge_current(ab))
         return step, np.array(clarke(*poles)[:2]), poles, link_row
 
-    def finish(self, directory, case, table, state, tick, tripped, resistance):
+    def finish(
+        self, directory, case, table, state, tick, tripped, resistance, *, thermal=None, energy=None
+    ):
         off = tick * case["sample_period_s"]
         mode = (0, 0, 0)
+        commanded_study = self.commanded_off_tick is not None
+        if commanded_study and (thermal is None or energy is None or not tripped):
+            raise ValueError("commanded gate-off requires the active winding thermal state")
         if tripped:
             for now, dt in self.tail_parts(off):
                 load = next(
@@ -225,6 +238,10 @@ class StartupBus:
                     mid = new_mid
                 else:
                     raise ValueError("post-trip link did not converge")
+                if commanded_study:
+                    old_abc = state.field.current_abc_a
+                    new_abc = nxt.field.current_abc_a
+                    energy += dt * resistance * (old_abc**2 + old_abc * new_abc + new_abc**2) / 3
                 state, mode = nxt, next_mode
                 record(
                     directory / "freewheel.csv",
@@ -241,12 +258,34 @@ class StartupBus:
                             if self.end_s is not None
                             else {}
                         ),
+                        **(
+                            {f"diode_{p}": int(m) for p, m in zip("abc", mode, strict=True)}
+                            if commanded_study
+                            else {}
+                        ),
                         torque_nm=state.field.torque_nm,
                         speed_rad_s=state.speed_rad_s,
                         **self.commit(dt, amps),
                     ),
                 )
+                if commanded_study:
+                    end = now + dt
+                    window = round(end / thermal.interval_s)
+                    if abs(end - window * thermal.interval_s) <= 1e-12:
+                        record_thermal_step(directory, thermal, energy, end)
+                        resistance = thermal.resistance_ohm()
         return dict(
+            **(
+                dict(
+                    commanded_off_tick=self.commanded_off_tick,
+                    gate_off_reason="overcurrent"
+                    if self.hit is not None and tick == self.hit + 1
+                    else "commanded",
+                    pending_phase_copper_j=energy.tolist(),
+                )
+                if commanded_study
+                else {}
+            ),
             **({"chopper": self.chopper.config()} if self.chopper else {}),
             **({"frontend": self.frontend.config()} if self.frontend is not None else {}),
             **({"end_s": self.end_s} if self.end_s is not None else {}),
@@ -305,6 +344,11 @@ def main():
     )
     p.add_argument(
         "--impulse-limit-a", type=float, help="absolute limit for the added q-axis current in A"
+    )
+    p.add_argument(
+        "--gate-off-ms",
+        type=float,
+        help="disable PWM on this absolute control-grid edge, then observe diode coast",
     )
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
@@ -393,6 +437,15 @@ def main():
             or abs(ticks * case["sample_period_s"] - duration) > 1e-12
         ):
             p.error("--end-ms must be a positive control grid time within the protocol")
+    gate_tick = case.get("commanded_off_tick")
+    if a.gate_off_ms is not None:
+        if a.end_ms is None or not math.isfinite(a.gate_off_ms):
+            p.error("--gate-off-ms requires a finite time and --end-ms")
+        stamp = a.gate_off_ms / 1000
+        gate_tick = round(stamp / case["sample_period_s"])
+        if not 0 < gate_tick < ticks or abs(stamp - gate_tick * case["sample_period_s"]) > 1e-12:
+            p.error("--gate-off-ms must be a positive control-grid edge before --end-ms")
+        case["commanded_off_tick"] = gate_tick
     study = StartupBus(
         case["dc_bus_v"],
         a.threshold,
@@ -405,6 +458,7 @@ def main():
         if a.chopper_ohm is not None
         else None,
         capacitance_uf=a.capacitance_uf,
+        commanded_off_tick=gate_tick,
         end_s=a.end_ms / 1000 if a.end_ms is not None else None,
         frontend=ProtectionFrontend(
             case["dc_bus_v"],
@@ -431,6 +485,7 @@ def main():
             a.impulse_limit_a,
             a.impulse_load_scale,
             a.impulse_enable_ms,
+            a.gate_off_ms,
         )
     ):
         active_protocol = a.output / "effective-protocol.json"

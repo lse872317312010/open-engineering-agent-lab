@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from p7_bridge import sensed_ab
 from p7_cogging_windows import windows
 from p7_cycle_plant import CyclePlant
 from p7_local_field_table import sha
@@ -12,7 +13,28 @@ from p7_mean_brake_replay import replay_mean
 from p7_slotted_reversal_report import logged_sample
 from p7_startup_review import csv_rows
 
-from oeal.transforms import inverse_clarke, inverse_park
+from oeal.transforms import clarke, inverse_clarke, inverse_park
+
+
+def check_gate_edge(cfg, commanded, observed, edge_current=None):
+    """Reconstruct the sampled detector and its single-tick actuator latency."""
+    if commanded != cfg.get("commanded_off_tick"):
+        raise ValueError("commanded gate-off disagrees with effective protocol")
+    samples = observed if edge_current is None else [*observed, edge_current]
+    hit = next((i for i, amps in enumerate(samples) if amps >= cfg["threshold_a"]), None)
+    expected = hit + 1 if hit is not None else None
+    if commanded is not None:
+        if expected is None or commanded < expected:
+            expected, reason = commanded, "commanded"
+        else:
+            reason = "overcurrent"
+        if cfg.get("gate_off_reason") != reason:
+            raise ValueError("gate-off reason disagrees with control history")
+    elif cfg["off_tick"] is None and expected == len(observed):
+        # Older runs can end immediately after detection, before the switch edge is serviced.
+        expected = None
+    if hit != cfg["detect_tick"] or cfg["off_tick"] != expected:
+        raise ValueError("phase overcurrent reconstruction disagrees with gate state")
 
 
 def performance(directory, protocol, table):
@@ -166,9 +188,19 @@ def performance(directory, protocol, table):
             raise ValueError("control and protection clocks differ")
         ab = inverse_park(step["id_start_a"], step["iq_start_a"], measured["read_electrical_rad"])
         observed.append(float(max(map(abs, inverse_clarke(*ab)))))
-    hit = next((i for i, amps in enumerate(observed) if amps >= cfg["threshold_a"]), None)
-    if hit != cfg["detect_tick"] or (cfg["off_tick"] is not None and cfg["off_tick"] != hit + 1):
-        raise ValueError("phase overcurrent reconstruction disagrees with gate state")
+    commanded = case.get("commanded_off_tick")
+    # A gate-disable edge samples current but emits no further PI/control row.
+    edge_current = None
+    if commanded is not None and cfg["off_tick"] == commanded:
+        offset = np.asarray(case["bridge"]["offset_abc_a"]) - case["bridge"].get("zero_abc_a", 0.0)
+        endpoint = [pre[-1][f"i_{p}_a"] for p in "abc"]
+        read_ab = sensed_ab(clarke(*endpoint)[:2], offset)
+        edge_current = float(max(map(abs, inverse_clarke(*read_ab))))
+    check_gate_edge(cfg, commanded, observed, edge_current)
+    if commanded is not None:
+        metrics.update(
+            gate_off_reason=cfg["gate_off_reason"], commanded_off_ms=commanded * ts * 1000
+        )
     command = dict(
         overcurrent_read_a=observed,
         ms=[v["start_s"] * 1000 for v in controls],

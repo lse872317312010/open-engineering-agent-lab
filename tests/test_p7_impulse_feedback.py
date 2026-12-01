@@ -40,3 +40,20 @@ def test_delayed_trim_and_current_cap():
     assert out == -0.88
     assert s["trim_applied_a"] == pytest.approx(-0.08)
     assert s["trim_requested_a"] < -0.2
+
+
+@pytest.mark.parametrize("cap", [0, 0.0125, 0.05, 0.15])
+def test_custom_cap_bounds_both_current_directions(cap):
+    for direction in (-1, 1):
+        f = make(impulse_trim_limit_a=cap)
+        f.sample(0, 0, 0, None, 0)
+        f.sample(1, 0, 0, -1, 0)
+        out, status = f.sample(2, direction, 0, -1, 0)
+        assert out == pytest.approx(-direction * cap)
+        assert status["trim_applied_a"] == out
+
+
+@pytest.mark.parametrize("cap", [-0.01, 0.89, float("nan"), float("inf")])
+def test_invalid_explicit_trim_cap(cap):
+    with pytest.raises(ValueError, match="trim limit"):
+        make(impulse_trim_limit_a=cap)

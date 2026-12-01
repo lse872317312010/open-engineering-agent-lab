@@ -8,7 +8,6 @@ class ImpulseFeedback:
     """Use a five-interval speed estimate and bound the extra q-axis current."""
 
     speed_ticks = 5
-    trim_limit_a = 0.20
 
     def __init__(self, case):
         self.ts = case["sample_period_s"]
@@ -22,6 +21,13 @@ class ImpulseFeedback:
         ):
             raise ValueError("impulse gain and load estimate scale must be finite and nonnegative")
         self.limit = case["reference_current_limit_a"]
+        self.trim_limit_a = case.get("impulse_trim_limit_a", 0.20)
+        if (
+            not math.isfinite(self.trim_limit_a)
+            or self.trim_limit_a < 0
+            or ("impulse_trim_limit_a" in case and self.trim_limit_a > self.limit)
+        ):
+            raise ValueError("impulse trim limit must be within the reference current limit")
         self.ramp = case.get("brake_ramp_ms", 0) / 1000
         self.angles = deque(maxlen=self.speed_ticks + 1)
         self.start = None

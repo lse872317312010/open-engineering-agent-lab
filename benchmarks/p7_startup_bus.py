@@ -303,6 +303,9 @@ def main():
         type=float,
         help="trim delay from the braking request in milliseconds",
     )
+    p.add_argument(
+        "--impulse-limit-a", type=float, help="absolute limit for the added q-axis current in A"
+    )
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
         p.error("--ovp-offset-v requires --chopper-ohm")
@@ -338,6 +341,13 @@ def main():
         if not math.isfinite(a.impulse_gain) or a.impulse_gain < 0:
             p.error("impulse gain must be finite and nonnegative")
         case["impulse_gain_a_per_nms"] = a.impulse_gain
+    if a.impulse_limit_a is not None:
+        if (
+            not math.isfinite(a.impulse_limit_a)
+            or not 0 <= a.impulse_limit_a <= case["reference_current_limit_a"]
+        ):
+            p.error("impulse trim limit must be finite and within the reference current limit")
+        case["impulse_trim_limit_a"] = a.impulse_limit_a
     if a.impulse_enable_ms is not None:
         if (
             not math.isfinite(a.impulse_enable_ms)
@@ -352,9 +362,7 @@ def main():
             or a.impulse_load_scale < 0
             or not case.get("impulse_gain_a_per_nms")
         ):
-            p.error(
-                "estimated load scale must be finite and nonnegative with impulse feedback"
-            )
+            p.error("estimated load scale must be finite and nonnegative with impulse feedback")
         case["impulse_load_scale"] = a.impulse_load_scale
     if a.observer_bias is not None:
         case["mean_bias"] = json.loads(a.observer_bias.read_bytes())
@@ -420,6 +428,7 @@ def main():
             a.mean_feedback_gain,
             a.observer_bias,
             a.impulse_gain,
+            a.impulse_limit_a,
             a.impulse_load_scale,
             a.impulse_enable_ms,
         )

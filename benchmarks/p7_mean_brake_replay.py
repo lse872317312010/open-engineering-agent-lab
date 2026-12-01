@@ -146,7 +146,8 @@ def replay_mean(root, path, case, control, *, envelope_sha256=None):
             )
             request = elapsed * target
             raw = case["impulse_gain_a_per_nms"] * (request - est)
-            trim = np.clip(raw, -0.2, 0.2)
+            cap = case.get("impulse_trim_limit_a", 0.20)
+            trim = np.clip(raw, -cap, cap)
             if case.get("brake_ramp_ms", 0):
                 trim *= np.minimum(1, elapsed * 1000 / case["brake_ramp_ms"])
             trim[elapsed < case.get("impulse_enable_ms", 0) / 1000] = 0

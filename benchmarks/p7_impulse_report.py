@@ -70,12 +70,13 @@ def analyze(root):
         requested = np.array([float(r["trim_requested_a"]) for r in rows])
         trim = np.array([float(r["trim_applied_a"]) for r in rows])
         enabled = (ticks - ticks[0]) * case["sample_period_s"] >= delay / 1000
-        if np.max(abs(trim)) > 0.200000001 or np.any(abs(trim[~enabled]) > 1e-10):
+        cap = case.get("impulse_trim_limit_a", 0.20)
+        if np.max(abs(trim)) > cap + 1e-9 or np.any(abs(trim[~enabled]) > 1e-10):
             raise ValueError("applied current exceeds scheduled trim authority")
         scores.update(
             estimator_rms_mnms=float(np.sqrt(np.mean((estimated - actual[ticks]) ** 2))),
             peak_trim_a=float(np.max(abs(trim))),
-            clamp_ticks=int(np.sum(enabled & (abs(requested) > 0.2))),
+            clamp_ticks=int(np.sum(enabled & (abs(requested) > cap))),
             enabled_ticks=int(np.sum(enabled)),
         )
         control = dict(
@@ -90,6 +91,9 @@ def analyze(root):
         gain=gain,
         enable_ms=delay,
         load_scale=case.get("impulse_load_scale", 1),
+        **(
+            {"trim_limit_a": case["impulse_trim_limit_a"]} if "impulse_trim_limit_a" in case else {}
+        ),
         config=result["config"],
         horizon_sha256=sha(history),
         scores=scores,

@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parent
 CATALOG = ROOT / "p9-paper-catalog.json"
 IM = "motulator-iemdc2023-fig13"
 PMSM = "obs-vhz-ecce2022-fig4"
+TARGET_KIT = (
+    "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-target-loop.zip"
+)
 
 
 def digest(path):
@@ -72,6 +75,63 @@ def experiment(case_id, upstream, result):
     raise ValueError(f"Unsupported experiment adapter: {case_id}")
 
 
+def target_experiment(upstream, table, result):
+    runner = ROOT / "p9_target_loop.py"
+    verify = ROOT / "p9_target_verify.py"
+    observer_audit = ROOT / "p9_observer_residual.py"
+    matched_load = ROOT / "p9_target_matched_load.py"
+    normal, refined = result / "result", result / "refined"
+    args = [runner, "--table", table, "--upstream", upstream]
+    commands = [
+        [*args, "--output", normal],
+        [*args, "--output", refined, "--substeps", "2"],
+        [
+            verify,
+            "--table",
+            table,
+            "--results",
+            normal,
+            "--refined",
+            refined,
+            "--output",
+            result / "verification.json",
+        ],
+    ]
+    commands.append(
+        [
+            observer_audit,
+            "--table",
+            table,
+            "--results",
+            normal,
+            "--output",
+            result / "observer-diagnostics.json",
+        ]
+    )
+    commands.append(
+        [
+            matched_load,
+            "--table",
+            table,
+            "--upstream",
+            upstream,
+            "--primary",
+            normal,
+            "--output",
+            result / "matched",
+        ]
+    )
+    sources = [
+        runner,
+        verify,
+        observer_audit,
+        matched_load,
+        ROOT / "p9_target_controller.py",
+        ROOT / "p9_pmsm_preflight.py",
+    ]
+    return commands, sources
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paper", help="DOI, official source URL or path to the registered PDF")
@@ -79,13 +139,20 @@ def main(argv=None):
     parser.add_argument(
         "--upstream",
         type=Path,
-        default=ROOT / "upstream",
         help="motulator source tree for the selected case (bundled with each download)",
     )
     parser.add_argument(
         "--load-sweep",
         action="store_true",
         help="also run 0.5x, 1x and 1.5x rated-load sensitivity cases",
+    )
+    parser.add_argument(
+        "--target-spmsm",
+        action="store_true",
+        help="run the Fig. 4 controller transfer on the SPMSM_001 field plant",
+    )
+    parser.add_argument(
+        "--table", type=Path, help="target field-table override; default is inputs/cycle-plant.json"
     )
     args = parser.parse_args(argv)
     cases = json.loads(CATALOG.read_bytes())["cases"]
@@ -98,23 +165,39 @@ def main(argv=None):
         parser.error(
             "--load-sweep applies to Fig. 13; Fig. 4 runs its controller cases by default."
         )
+    if args.target_spmsm and case_id != PMSM:
+        parser.error("The target SPMSM controller trial is registered for the ECCE 2022 DOI.")
+    if args.table and not args.target_spmsm:
+        parser.error("--table applies to --target-spmsm")
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"Choose a new output directory: {output}")
-    upstream = args.upstream.resolve()
+    kit_url = TARGET_KIT if args.target_spmsm else case["download"]
+    kit_root = ROOT.parent if args.target_spmsm else ROOT
+    upstream = (args.upstream or kit_root / "upstream").resolve()
+    table = (args.table or kit_root / "inputs/cycle-plant.json").resolve()
+    if args.target_spmsm and not table.is_file():
+        parser.error(f"Missing target field table. Supply --table PATH or prepare {kit_url}")
     if not (upstream / "motulator").is_dir():
         parser.error(
             f"Supply --upstream PATH for motulator {case['upstream_version']} or unpack "
-            f"the registered case kit: {case['download']}"
+            f"the registered case kit: {kit_url}"
         )
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
         result = Path(tmp) / "results"
-        commands, inputs = experiment(case_id, upstream, result)
+        if args.target_spmsm:
+            commands, inputs = target_experiment(upstream, table, result)
+        else:
+            commands, inputs = experiment(case_id, upstream, result)
         for path in inputs:
             if not path.is_file():
-                parser.error(f"Missing {path.name} for this case. Unpack {case['download']}")
+                parser.error(f"Missing {path.name} for this case. Unpack {kit_url}")
         env = {**os.environ, "MPLBACKEND": "Agg"}
+        if args.target_spmsm:
+            env["PYTHONPATH"] = os.pathsep.join(
+                str(p) for p in (kit_root / "src", env.get("PYTHONPATH")) if p
+            )
         for command in commands:
             completed = subprocess.run([sys.executable, *command], env=env, check=False)
             if completed.returncode:
@@ -147,11 +230,17 @@ def main(argv=None):
             "inputs_sha256": {p.relative_to(ROOT).as_posix(): digest(p) for p in inputs},
             "artifacts_sha256": files,
         }
+        if args.target_spmsm:
+            provenance.update(experiment="spmsm_target_loop", field_table_sha256=digest(table))
+            manifest = kit_root / "SHA256SUMS"
+            if manifest.is_file():
+                provenance["kit_manifest_sha256"] = digest(manifest)
         (result / "run.json").write_text(
             json.dumps(provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         result.rename(output)
-    print(f"Figure {case['figure']} evidence: {output}")
+    label = "SPMSM_001 target loop" if args.target_spmsm else f"Figure {case['figure']}"
+    print(f"{label} evidence: {output}")
     return 0
 
 

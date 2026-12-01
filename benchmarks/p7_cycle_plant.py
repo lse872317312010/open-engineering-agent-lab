@@ -12,7 +12,6 @@ import numpy as np
 from p7_live_slotted import MODELS, POLE_PAIRS, SlottedXFEMM
 from p7_live_xfemm import FieldSample
 from p7_local_field_table import GRID, sha
-from p7_slotted_reversal_report import check_field_angle, logged_sample, sample_record
 from scipy.interpolate import CubicSpline
 
 from oeal.transforms import clarke, inverse_clarke, inverse_park, park
@@ -22,6 +21,8 @@ Q = (-1.5, 0.0, 1.5)
 
 
 def build(source, bundle, xfemm, output, jobs):
+    from p7_slotted_reversal_report import check_field_angle, logged_sample, sample_record
+
     started = time.monotonic()
     raw = json.loads((source / "captures.json").read_text())
     if raw["model_sha256"] != MODELS or sha(xfemm) != raw["xfemm_sha256"]:

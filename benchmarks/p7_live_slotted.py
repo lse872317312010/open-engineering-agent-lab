@@ -6,7 +6,6 @@ import math
 from pathlib import Path
 
 import numpy as np
-from p7_live_thermal import StatorMesh
 from p7_live_xfemm import FieldSample, LiveXFEMM
 
 MODEL_FILE = "Femm/SPMSM_001_model.fem"
@@ -102,6 +101,8 @@ mo_close()
                            AGE_FIELD_SCALE * values[7:9], int(values[9]), int(values[10]))
 
     def stator_mesh(self):
+        from p7_live_thermal import StatorMesh
+
         # The solution's element region index addresses the native zero-based block label.
         lines = (self.folder / "trial.ans").read_text(encoding="ascii").splitlines()
         labels = next(i for i, line in enumerate(lines) if line.startswith("[NumBlockLabels]"))

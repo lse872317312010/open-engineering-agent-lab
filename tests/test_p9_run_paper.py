@@ -45,3 +45,19 @@ def test_preserves_existing_evidence(tmp_path):
         runner.main([REF["doi"], "--output", str(existing)])
     assert exc.value.code == 2
     assert sentinel.read_text() == "old"
+
+
+def test_control_transfer_requires_the_matching_controller_paper(tmp_path, capsys):
+    target = tmp_path / "target"
+    with pytest.raises(SystemExit):
+        runner.main([REF["doi"], "--target-spmsm", "--output", str(target)])
+    assert "ECCE 2022 DOI" in capsys.readouterr().err
+    assert not target.exists()
+
+
+def test_target_table_override_is_specific_to_transfer_mode(tmp_path, capsys):
+    target = tmp_path / "target"
+    with pytest.raises(SystemExit):
+        runner.main([SECOND["doi"], "--table", "field.json", "--output", str(target)])
+    assert "--table applies to --target-spmsm" in capsys.readouterr().err
+    assert not target.exists()

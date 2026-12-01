@@ -4,6 +4,8 @@
 
 11 月 30 日 GitHub 主线合入 P8 PR #99（`08dec4f`）。该提交与本地已继承的 `f41f93e` 具有相同的 Git 树 `86439aa56d48ac2d0151b50fe35c54b8f5b7187d`。此次同步接上主线历史，并保留后续 SPMSM_001 电驱研究和 Baldor 项目的独立验证结果。[主线变更](https://github.com/lse872317312010/open-engineering-agent-lab/pull/99)
 
+工程分支还合入了仍在审查中的 PR #100（`96192e2`）。原工作流负责生成结果与逐文件清单，独立的组装工作流按提交、运行批次和 SHA-256 验包，随后可生成构建来源证明。当前试点为 `p8-external-fit`。本地复核了 GitHub 运行 `46365377853` 第 1 次尝试的实际 ZIP、5 个输入和 21 个清单输出。清单提交 `de1abd8` 匹配该 PR 的测试合并引用，分支头为 `96192e2`。这个产物属于拟合冒烟试验。默认分支组装、来源证明和经审批的 Release 另行验收。[流水线说明](ci-evidence-pipeline.md) · [PR #100](https://github.com/lse872317312010/open-engineering-agent-lab/pull/100) · [GitHub 运行记录](https://github.com/lse872317312010/open-engineering-agent-lab/actions/runs/46365377853)
+
 | 工程问题 | 已有证据 | 适用范围 |
 | --- | --- | --- |
 | 外部磁图何时能进入控制仿真？ | 拟合来源、最终留出数据与预算须匹配。每次求解器内部状态导数调用检查磁链域。Baldor 宽域 0.1 s 共 5,600 次调用，窄域反例在 10.1625 ms 拒绝。 | 反例采用合成边界，目标电机的物理有效域需要独立数据。[受保护电驱](p8-external-guarded-drive.md) |

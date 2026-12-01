@@ -140,6 +140,16 @@ def review(root, table):
                     actual_mnm=actual,
                     estimate_error_mnm=estimate * 1000 - actual,
                     next_iq_a=q,
+                    **(
+                        {
+                            "raw_estimated_mnm": (
+                                estimate + case["mean_bias"]["bias_nm"][int(deg / 15) % 6]
+                            )
+                            * 1000
+                        }
+                        if "mean_bias" in case
+                        else {}
+                    ),
                 )
             )
     grid = np.array(s["ms"])
@@ -147,6 +157,7 @@ def review(root, table):
     return dict(
         schema="oeal.brake-horizon.v1",
         config=dict(**config, gain=case["mean_feedback_gain"]),
+        **({"calibration": case["mean_bias"]} if "mean_bias" in case else {}),
         metrics=m,
         checkpoints=windows,
         periods=perf["periods"],

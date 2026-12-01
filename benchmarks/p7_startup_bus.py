@@ -285,6 +285,7 @@ def main():
     p.add_argument(
         "--ripple-amplitude-a", type=float, help="override periodic q-axis compensation amplitude"
     )
+    p.add_argument("--observer-bias", type=Path, help="frozen sector bias calibration JSON")
     p.add_argument("--brake-ramp-ms", type=float, help="duration from zero to full braking current")
     p.add_argument(
         "--mean-feedback-gain",
@@ -324,6 +325,14 @@ def main():
         if not math.isfinite(a.load_nm) or a.load_nm < 0 or len(case["load_schedule"]) != 2:
             p.error("load override requires a nonnegative load and a two-stage schedule")
         case["load_schedule"][1][1] = a.load_nm
+    if a.observer_bias is not None:
+        case["mean_bias"] = json.loads(a.observer_bias.read_bytes())
+    if "mean_bias" in case:
+        from p7_observer_bias import validate_calibration
+
+        validate_calibration(
+            case["mean_bias"], a.model / "cycle-plant.json", a.model / "cycle-envelope.json"
+        )
     args = SimpleNamespace(
         slotted_bundle=a.model,
         xfemm=a.solver,
@@ -378,6 +387,7 @@ def main():
             a.initial_angle_deg,
             a.load_nm,
             a.mean_feedback_gain,
+            a.observer_bias,
         )
     ):
         active_protocol = a.output / "effective-protocol.json"

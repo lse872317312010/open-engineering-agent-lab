@@ -14,7 +14,14 @@ def mean_nodes(envelope):
 
 
 class PeriodMeanBrake:
-    def __init__(self, envelope, target, limit, gain, ripple_amplitude=0.0, ramp_s=0.0):
+    def __init__(
+        self, envelope, target, limit, gain, ripple_amplitude=0.0, ramp_s=0.0, sector_bias_nm=None
+    ):
+        if sector_bias_nm is not None and (
+            len(sector_bias_nm) != 6 or not all(math.isfinite(v) for v in sector_bias_nm)
+        ):
+            raise ValueError("expected six finite sector corrections")
+        self.sector_bias_nm = sector_bias_nm
         self.envelope = envelope
         self.target = target
         self.limit = limit
@@ -62,6 +69,8 @@ class PeriodMeanBrake:
                 if self.start is not None:
                     self.integral += (left_y + cross_y) * (cross_t - left_t) / 2
                     mean = self.integral / (cross_t - self.start)
+                    if self.sector_bias_nm is not None:
+                        mean -= self.sector_bias_nm[sector % 6]
                     k = int(self.q >= 0)
                     slope = self.nodes[k + 1] - self.nodes[k]
                     self.q = float(

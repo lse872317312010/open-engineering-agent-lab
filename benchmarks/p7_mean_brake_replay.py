@@ -75,6 +75,8 @@ def replay_mean(root, path, case, control, *, envelope_sha256=None):
                 t1, y1 = crossing(a, t, v, right, hi)
                 inner = (t > t0) & (t < t1)
                 mean = np.trapezoid(np.r_[y0, v[inner], y1], np.r_[t0, t[inner], t1]) / (t1 - t0)
+                if "mean_bias" in case:
+                    mean -= case["mean_bias"]["bias_nm"][(hi % 90) // 15]
                 k = int(q >= 0)
                 q = float(
                     np.clip(

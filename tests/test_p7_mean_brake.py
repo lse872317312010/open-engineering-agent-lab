@@ -125,3 +125,18 @@ def test_ramp_uses_engagement_clock_and_restarts_on_reset():
 def test_invalid_brake_ramp_rejected(duration):
     with pytest.raises(ValueError, match="ramp"):
         PeriodMeanBrake(LinearField(), -0.3, 0.88, 0.0, ramp_s=duration)
+
+
+def test_phase_correction_uses_end_boundary_and_wraps_with_electrical_period():
+    bias = [0.006, 0.001, 0.002, 0.003, 0.004, 0.005]
+    observer = PeriodMeanBrake(LinearField(), -0.2, 0.88, 1.0, sector_bias_nm=bias)
+    observer.command(0, 75, 0)
+    _, _, events = observer.command(2, 105, 0)
+    np.testing.assert_allclose([ev[2] for ev in events], [-0.006, -0.001])
+    np.testing.assert_allclose([ev[3] for ev in events], [-0.394, -0.593])
+
+
+def test_phase_calibration_rejects_incomplete_or_nonfinite_values():
+    for invalid in [[0.0] * 5, [float("nan")] * 6]:
+        with pytest.raises(ValueError, match="six"):
+            PeriodMeanBrake(LinearField(), -0.3, 0.88, 0.0, sector_bias_nm=invalid)

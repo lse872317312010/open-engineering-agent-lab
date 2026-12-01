@@ -306,6 +306,7 @@ def simulate(args, case, directory, *, startup_bus=None):
             envelope, target_nm, case["reference_current_limit_a"], case["mean_feedback_gain"],
             case.get("ripple_amplitude_a", 0.0),
             case.get("brake_ramp_ms", 0.0) / 1000,
+            case.get("mean_bias", {}).get("bias_nm"),
         )
     now = 0.
     energy = np.zeros(3)

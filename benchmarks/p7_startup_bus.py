@@ -286,6 +286,11 @@ def main():
         "--ripple-amplitude-a", type=float, help="override periodic q-axis compensation amplitude"
     )
     p.add_argument("--brake-ramp-ms", type=float, help="duration from zero to full braking current")
+    p.add_argument(
+        "--mean-feedback-gain",
+        type=float,
+        help="fraction of period-mean error corrected per update, from 0 to 1",
+    )
     p.add_argument("--initial-angle-deg", type=float, help="initial mechanical angle in degrees")
     p.add_argument("--load-nm", type=float, help="opposing load after the scheduled load step")
     a = p.parse_args()
@@ -307,6 +312,10 @@ def main():
         if not math.isfinite(a.brake_ramp_ms) or a.brake_ramp_ms < 0:
             p.error("brake ramp must be finite and nonnegative")
         case["brake_ramp_ms"] = a.brake_ramp_ms
+    if a.mean_feedback_gain is not None:
+        if not math.isfinite(a.mean_feedback_gain) or not 0 <= a.mean_feedback_gain <= 1:
+            p.error("mean feedback gain must be finite and in [0, 1]")
+        case["mean_feedback_gain"] = a.mean_feedback_gain
     if a.initial_angle_deg is not None:
         if not math.isfinite(a.initial_angle_deg):
             p.error("initial angle must be finite")
@@ -363,7 +372,13 @@ def main():
     active_protocol = a.protocol
     if any(
         v is not None
-        for v in (a.ripple_amplitude_a, a.brake_ramp_ms, a.initial_angle_deg, a.load_nm)
+        for v in (
+            a.ripple_amplitude_a,
+            a.brake_ramp_ms,
+            a.initial_angle_deg,
+            a.load_nm,
+            a.mean_feedback_gain,
+        )
     ):
         active_protocol = a.output / "effective-protocol.json"
         active_protocol.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n")

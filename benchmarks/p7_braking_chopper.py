@@ -20,13 +20,13 @@ class BrakingChopper:
         self.events = []
         self.energy_j = 0.0
 
-    def sample(self, tick, voltage):
+    def sample(self, tick, voltage, *, filtered_v=None):
         if self.last_tick == tick:
             return
         if tick != self.last_tick + 1:
             raise ValueError("discontinuous overvoltage protection clock")
         self.last_tick = tick
-        measured = voltage + self.offset_v
+        measured = (voltage if filtered_v is None else filtered_v) + self.offset_v
         if self.active:
             if measured <= self.off_v:
                 self.active = False

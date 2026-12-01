@@ -13,6 +13,7 @@ from p7_dc_link import returned_current
 from p7_gate_trip import diode_step
 from p7_live_field_loop import record, simulate
 from p7_local_field_table import sha
+from p7_protection_frontend import ProtectionFrontend
 
 from oeal.transforms import clarke, inverse_clarke
 
@@ -29,6 +30,7 @@ class StartupBus:
         tail_us,
         chopper=None,
         capacitance_uf=100,
+        frontend=None,
     ):
         if (
             min(nominal, threshold, tail_us) <= 0
@@ -47,6 +49,9 @@ class StartupBus:
         self.limit_ticks, self.tail_us = limit_ticks, tail_us
         if chopper is not None and (sink or source_r is None):
             raise ValueError("use a finite source and disable the 12 V absorber for chopper runs")
+        if frontend is not None and chopper is None:
+            raise ValueError("a protection frontend requires an active chopper configuration")
+        self.frontend = frontend
         self.chopper = chopper
         if not math.isfinite(capacitance_uf) or capacitance_uf <= 0:
             raise ValueError("capacitance must be positive and finite")
@@ -55,8 +60,23 @@ class StartupBus:
         self.hit = None
         self.j_source = self.j_source_r = self.j_inv = self.j_sink = self.j_sink_r = 0.0
 
+    def field_parts(self, start, duration, count):
+        for i in range(count):
+            if self.frontend is None:
+                yield duration
+            else:
+                yield from self.frontend.pieces(start + i * duration, duration, self.chopper)
+
+    def tail_parts(self, off):
+        dt = self.tail_us * 1e-6
+        for k in range(self.substeps):
+            now = off + k * dt
+            for piece in self.field_parts(now, dt, 1):
+                yield now, piece
+                now += piece
+
     def detect(self, tick, sensed_ab):
-        if self.chopper is not None:
+        if self.chopper is not None and self.frontend is None:
             self.chopper.sample(tick, self.v)
         if self.hit is None and max(abs(v) for v in inverse_clarke(*sensed_ab)) >= self.threshold:
             self.hit = tick
@@ -69,7 +89,11 @@ class StartupBus:
         if self.source_r is None:
             return self.nominal
         k = dt / (2 * self.cap)
-        free = self.v - k * bridge_a
+        stored_v = self.v
+        if self.frontend is not None:
+            k += self.frontend.esr
+            stored_v = self.frontend.cap_v
+        free = stored_v - k * bridge_a
         if self.chopper is not None and self.chopper.active:
             conductance = 1 / self.chopper.ohm
             unloaded = free / (1 + k * conductance)
@@ -88,7 +112,15 @@ class StartupBus:
         mid = self.midpoint(dt, bridge_a)
         source = bridge_a if self.source_r is None else max(0, (self.nominal - mid) / self.source_r)
         sink = max(0, (mid - 12) / 2) if self.sink and self.source_r is not None else 0
-        self.v = 2 * mid - self.v
+        resistor = mid / self.chopper.ohm if self.chopper and self.chopper.active else 0
+        parasitic = {}
+        if self.frontend is None:
+            self.v = 2 * mid - self.v
+            stored_v = self.v
+        else:
+            parasitic = self.frontend.advance(dt, source - bridge_a - sink - resistor, self.cap)
+            self.v = self.frontend.terminal
+            stored_v = self.frontend.cap_v
         if not self.v > 0:
             raise ValueError("invalid DC bus voltage; refine the dwell or check source capacity")
         self.j_source += dt * self.nominal * source
@@ -96,11 +128,11 @@ class StartupBus:
         self.j_inv += dt * mid * bridge_a
         self.j_sink += dt * 12 * sink
         self.j_sink_r += dt * 2 * sink**2
-        stored = self.cap * (self.v**2 - self.nominal**2) / 2 if self.source_r is not None else 0
+        stored = self.cap * (stored_v**2 - self.nominal**2) / 2 if self.source_r is not None else 0
         discharge = {}
         discharge_j = 0
         if self.chopper is not None:
-            amps = mid / self.chopper.ohm if self.chopper.active else 0
+            amps = resistor
             self.chopper.energy_j += dt * mid * amps
             discharge_j = self.chopper.energy_j
             discharge = dict(
@@ -108,6 +140,7 @@ class StartupBus:
             )
         return dict(
             **discharge,
+            **parasitic,
             bus_v=self.v,
             mid_bus_v=mid,
             bridge_a=bridge_a,
@@ -125,7 +158,8 @@ class StartupBus:
             - self.j_sink
             - self.j_sink_r
             - stored
-            - discharge_j,
+            - discharge_j
+            - parasitic.get("esr_j", 0),
         )
 
     def switched(self, before, dt, gates, blank, bridge, advance_with_voltage, resistance, load):
@@ -154,9 +188,7 @@ class StartupBus:
         off = tick * case["sample_period_s"]
         mode = (0, 0, 0)
         if tripped:
-            for step in range(self.substeps):
-                dt = self.tail_us * 1e-6
-                now = off + step * dt
+            for now, dt in self.tail_parts(off):
                 load = next(
                     v
                     for t, v in reversed(case["load_schedule"])
@@ -167,7 +199,7 @@ class StartupBus:
                     for t, _ in case["load_schedule"]
                 ):
                     raise ValueError("align post-cutoff steps with load changes")
-                if self.chopper is not None:
+                if self.chopper is not None and self.frontend is None:
                     sample = round(now / case["sample_period_s"])
                     if abs(now - sample * case["sample_period_s"]) < 1e-12:
                         self.chopper.sample(sample, self.v)
@@ -202,6 +234,7 @@ class StartupBus:
                 )
         return dict(
             **({"chopper": self.chopper.config()} if self.chopper else {}),
+            **({"frontend": self.frontend.config()} if self.frontend is not None else {}),
             schema="oeal.startup-bus.v1",
             source_v=self.nominal,
             capacitance_uf=self.capacitance_uf if self.source_r else None,
@@ -230,6 +263,9 @@ def main():
     p.add_argument("--delay-ticks", type=int, default=0)
     p.add_argument("--capacitance-uf", type=float, default=100)
     p.add_argument("--ovp-offset-v", type=float, default=0)
+    p.add_argument("--ovp-phase-us", type=float)
+    p.add_argument("--ovp-filter-us", type=float)
+    p.add_argument("--cap-esr-ohm", type=float)
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
         p.error("--ovp-offset-v requires --chopper-ohm")
@@ -260,6 +296,15 @@ def main():
         if a.chopper_ohm is not None
         else None,
         capacitance_uf=a.capacitance_uf,
+        frontend=ProtectionFrontend(
+            case["dc_bus_v"],
+            case["sample_period_s"],
+            a.ovp_phase_us or 0,
+            a.ovp_filter_us or 0,
+            a.cap_esr_ohm or 0,
+        )
+        if any(v is not None for v in (a.ovp_phase_us, a.ovp_filter_us, a.cap_esr_ohm))
+        else None,
     )
     a.output.mkdir(parents=True, exist_ok=False)
     report = simulate(args, case, a.output, startup_bus=study)
@@ -271,7 +316,10 @@ def main():
         field_substeps=a.substeps,
     )
     (a.output / "startup.json").write_text(json.dumps(report, allow_nan=False, indent=2) + "\n")
-    from p7_startup_review import review
+    if study.frontend is None:
+        from p7_startup_review import review
+    else:
+        from p7_frontend_review import review
 
     audited = review(a.output, case, report)
     (a.output / "review.json").write_text(json.dumps(audited, allow_nan=False) + "\n")

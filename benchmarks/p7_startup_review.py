@@ -248,7 +248,11 @@ if __name__ == "__main__":
     meta = json.loads((args.folder / "startup.json").read_bytes())
     if sha(args.protocol) != meta["protocol_sha256"]:
         raise ValueError("protocol hash mismatch")
-    data = review(args.folder, json.loads(args.protocol.read_bytes()), meta)
+    if "frontend" in meta:
+        from p7_frontend_review import review as audit
+    else:
+        audit = review
+    data = audit(args.folder, json.loads(args.protocol.read_bytes()), meta)
     (args.folder / "review.json").write_text(
         json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n"
     )

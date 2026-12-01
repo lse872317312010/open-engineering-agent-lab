@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**保护采样链路。** 54 组 SPMSM_001 制动工况展示引脚电压、RC 输出、ADC 读数和 ESR 耗散。[求解与复算](docs/p7-ovp-clock.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/ovp-clock)
+
 **母线过压裕量。** 27 组容量、检测偏差与延迟工况已复算。200 µs 的九个组合均低于 16 V，最小裕量 0.107 V。[配置与复算](docs/p7-ovp-margin.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/ovp-margin)
 
 **独立过压检测与泄放。** 公开 SPMSM_001 的 18 组延迟与电阻对照可检查电容峰值、电阻功率和吸收能量。[复算方法](docs/p7-braking-chopper.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/chopper)

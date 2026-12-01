@@ -442,8 +442,10 @@ def simulate(args, case, directory, *, startup_bus=None):
             dwell_count += 1
             energized = np.any(ideal_voltage)
             active_dwells += int(energized)
-            dt = h / args.field_substeps
-            for piece in range(args.field_substeps):
+            duration = h / args.field_substeps
+            parts = (startup_bus.field_parts(now, duration, args.field_substeps)
+                     if startup_bus is not None else (duration for _ in range(args.field_substeps)))
+            for piece, dt in enumerate(parts):
                 before = state
                 voltage = ideal_voltage
                 bridge_row = {}

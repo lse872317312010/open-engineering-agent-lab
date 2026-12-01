@@ -20,11 +20,14 @@ def replay(run, protocol, model, solver, output):
     case = json.loads(protocol.read_bytes())
     if meta["protocol_sha256"] != sha(protocol) or meta["solver_sha256"] != sha(solver):
         raise ValueError("protocol or solver identity mismatch")
+    esr = meta.get("frontend", {}).get("esr_ohm", 0)
     if meta["sink"] or meta["capacitance_uf"] is None:
         raise ValueError("choose a capacitor-only run")
     with (run / "switching.csv").open() as stream:
         rows = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)]
-    index = next((i for i, r in enumerate(rows) if r["bus_v"] > 16), None)
+    index = next(
+        (i for i, r in enumerate(rows) if max(r.get("bus_start_v", 0), r["bus_v"]) > 16), None
+    )
     if not index:
         raise ValueError("requires a 16 V crossing with a recorded preceding dwell")
     prev, row = rows[index - 1 : index + 1]
@@ -39,8 +42,13 @@ def replay(run, protocol, model, solver, output):
     cap = meta["capacitance_uf"] * 1e-6
     dt = row["dwell_s"]
 
+    initial_cap_v = prev.get("cap_v", prev["bus_v"])
+
+    def cap_current(ab):
+        return -(rails @ (abc + inverse_clarke(*ab))) / 2
+
     def mid(ab):
-        return prev["bus_v"] - dt * (rails @ (abc + inverse_clarke(*ab))) / (4 * cap)
+        return initial_cap_v + (dt / (2 * cap) + esr) * cap_current(ab)
 
     def voltage(ab):
         return np.asarray(clarke(*(rails * mid(ab) + drop))[:2])
@@ -80,9 +88,16 @@ def replay(run, protocol, model, solver, output):
         raise ValueError("native field log mismatch")
     for name in ("last-solver.log", "query.lua"):
         shutil.copyfile(field.folder / name, output / name)
-    endpoint = 2 * mid(new.current_ab_a) - prev["bus_v"]
+    amps = cap_current(new.current_ab_a)
+    endpoint = initial_cap_v + (dt / cap + esr) * amps
     report = dict(
         start_s=row["start_s"],
+        start_cap_v=initial_cap_v,
+        esr_ohm=esr,
+        native_start_terminal_v=initial_cap_v + esr * amps,
+        table_start_terminal_v=row.get("bus_start_v", prev["bus_v"]),
+        native_end_cap_v=initial_cap_v + dt * amps / cap,
+        table_end_cap_v=row.get("cap_v", row["bus_v"]),
         end_s=row["end_s"],
         start_v=prev["bus_v"],
         native_v=endpoint,

@@ -91,3 +91,46 @@ def test_invalid_capacitance(cap):
 def test_invalid_overvoltage_measurement_offset():
     with pytest.raises(ValueError, match="offset"):
         BrakingChopper(14, 13, 8, 0, float("nan"))
+
+
+def test_filter_integrates_a_linear_ramp_and_adc_splits_exactly():
+    from p7_protection_frontend import ProtectionFrontend
+
+    front = ProtectionFrontend(10, 50e-6, 12.5, 25, 0.1)
+    brake = BrakingChopper(14, 13, 8, 4)
+    parts = []
+    for dt in front.pieces(0, 100e-6, brake):
+        parts.append(dt)
+        front.advance(dt, 1, 80e-6)
+    assert parts == pytest.approx([12.5e-6, 50e-6, 37.5e-6])
+    assert [s[0] for s in front.adc] == pytest.approx([12.5e-6, 62.5e-6])
+    gain = 1 - np.exp(-4)
+    expected = 10 + 0.1 * gain + (100e-6 - 25e-6 * gain) / 80e-6
+    assert front.filtered == pytest.approx(expected, abs=1e-12)
+    assert front.terminal == pytest.approx(11.35)
+    assert front.heat == pytest.approx(1e-5)
+
+
+def test_series_resistance_closes_terminal_charge_and_source_energy():
+    from p7_protection_frontend import ProtectionFrontend
+
+    front = ProtectionFrontend(10.8, 50e-6, 0, 0, 0.1)
+    bus = StartupBus(
+        10.8,
+        0.95,
+        1,
+        False,
+        True,
+        80,
+        5,
+        BrakingChopper(14, 13, 8, 4),
+        capacitance_uf=80,
+        frontend=front,
+    )
+    for demand in [1.0, -1.0, 1.0, -2.0]:
+        old = front.cap_v
+        row = bus.commit(1e-6, demand)
+        assert row["bus_start_v"] == pytest.approx(old + 0.1 * row["cap_a"])
+        assert row["filtered_v"] == row["bus_v"]
+        assert row["balance_j"] == pytest.approx(0, abs=1e-14)
+        assert row["mid_bus_v"] == pytest.approx((row["bus_start_v"] + row["bus_v"]) / 2)

@@ -113,7 +113,7 @@ class DomainStop(Exception):
         self.detail = detail
 
 
-def field_step(table, state, t, dt, voltage, load, tangent):
+def field_step(table, state, t, dt, voltage, load, tangent, *, resistance=R):
     def bounded(ab, theta):
         d, q = park(*ab, rotor_axes(table, theta))
         if abs(d) > 0.6 + 1e-12 or abs(q) > 1.5 + 1e-12:
@@ -125,7 +125,7 @@ def field_step(table, state, t, dt, voltage, load, tangent):
             state,
             dt,
             voltage,
-            R,
+            resistance,
             load,
             J,
             B,
@@ -154,8 +154,12 @@ def field_step(table, state, t, dt, voltage, load, tangent):
                     last_speed_rad_s=state.speed_rad_s,
                 )
             ) from err
-    first, f1, w1 = field_step(table, state, t, dt / 2, voltage, load, tangent)
-    second, f2, w2 = field_step(table, first, t + dt / 2, dt / 2, voltage, load, tangent)
+    first, f1, w1 = field_step(
+        table, state, t, dt / 2, voltage, load, tangent, resistance=resistance
+    )
+    second, f2, w2 = field_step(
+        table, first, t + dt / 2, dt / 2, voltage, load, tangent, resistance=resistance
+    )
     return second, max(f1, f2), max(w1, w2)
 
 
@@ -223,6 +227,8 @@ def trial(
     controller_instance=None,
     diagnostic_fields=(),
     advance_interval=None,
+    sampled_bus=None,
+    interval_observations=None,
 ):
     ab = np.zeros(2)
     theta = math.radians(angle)
@@ -248,6 +254,12 @@ def trial(
     pending = neutral
     rows = [sample(state, table, 0, sign, 0.0, neutral, neutral, (0.0, 0.0), {}, 0.0, 0.0)]
     rows[0].update(dict.fromkeys(diagnostic_fields, ""))
+    if interval_observations is not None:
+        rows[0].update(interval_observations())
+    if sampled_bus is not None and (controller == "native_foc" or advance_interval is None):
+        raise ValueError(
+            "dynamic bus sampler requires a sensorless controller and a bridge interval"
+        )
     event, status = None, "completed"
     for tick in range(round(END / TS)):
         t = tick * TS
@@ -256,8 +268,11 @@ def trial(
         if controller == "native_foc":
             duty = ctrl.step(state, rotor_axes(table, state.theta_rad), reference)
         else:
+            measured_bus = BUS if sampled_bus is None else sampled_bus()
             duty = ctrl.step(
-                i_abc_a=tuple(state.field.current_abc_a), dc_bus_v=BUS, speed_ref_rad_s=reference
+                i_abc_a=tuple(state.field.current_abc_a),
+                dc_bus_v=measured_bus,
+                speed_ref_rad_s=reference,
             )
         if len(duty) != 3 or not all(math.isfinite(v) and 0 <= v <= 1 for v in duty):
             raise ValueError("invalid inverter request")
@@ -299,6 +314,8 @@ def trial(
             )
         )
         rows[-1].update({k: ctrl.diagnostics[k] for k in diagnostic_fields})
+        if interval_observations is not None:
+            rows[-1].update(interval_observations())
         currents = state.field.current_abc_a
         if max(abs(currents)) >= TRIP:
             status = "sampled_overcurrent"

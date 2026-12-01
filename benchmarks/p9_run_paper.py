@@ -21,6 +21,10 @@ STARTUP_KIT = (
     "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-startup-control.zip"
 )
 
+COUPLING_KIT = (
+    "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-drive-coupling.zip"
+)
+
 
 def digest(path):
     with path.open("rb") as stream:
@@ -164,12 +168,20 @@ def startup_experiment(upstream, table, result):
     ]
     # Retain the solver, signal conventions, independent metrics and actual kernel sources.
     sources = [runner, verifier, switching, authority, anchors, CATALOG]
+    sources += [
+        ROOT / "p9-startup-v52-traces.json",
+        ROOT / "p9_v52_startup_baselines.py",
+        *target_kernel_sources(),
+    ]
+    return commands, sources
+
+
+def target_kernel_sources():
+    sources = []
     sources.extend(
         ROOT / name
         for name in (
             "p9_run_paper.py",
-            "p9-startup-v52-traces.json",
-            "p9_v52_startup_baselines.py",
             "p9_target_verify.py",
             "p9_startup_guard.py",
             "p9_target_controller.py",
@@ -198,6 +210,55 @@ def startup_experiment(upstream, table, result):
             "src/oeal/models/pmsm.py",
         )
     )
+    return sources
+
+
+def multiphysics_experiment(upstream, table, result):
+    runner = ROOT / "p9_startup_multiphysics.py"
+    verify = ROOT / "p9_multiphysics_verify.py"
+    primary, refined = result / "primary", result / "refined"
+    args = ["--upstream", upstream, "--table", table]
+    commands = [
+        [runner, *args, "--output", primary],
+        [runner, *args, "--substeps", "2", "--output", refined],
+        [
+            verify,
+            "--table",
+            table,
+            "--primary",
+            primary,
+            "--refined",
+            refined,
+            "--output",
+            result / "verification.json",
+        ],
+    ]
+    comparison_args = [*args, "--primary", primary, "--refined", refined]
+    sink = ROOT / "p9_regen_sink_trial.py"
+    commands.extend(
+        (
+            [
+                runner,
+                "--ablation-refinement",
+                *comparison_args,
+                "--output",
+                result / "sensor-refinement",
+            ],
+            [sink, *comparison_args, "--output", result / "regen-sink"],
+        )
+    )
+    sources = [
+        runner,
+        verify,
+        CATALOG,
+        ROOT / "p9_target_startup.py",
+        ROOT / "p9_startup_switching.py",
+        sink,
+        ROOT / "p9_coupled_bridge.py",
+        ROOT.parent / "src/oeal/multiphysics.py",
+        ROOT / "assets/p9-v53-switched-reference.json",
+        *target_kernel_sources(),
+    ]
     return commands, sources
 
 
@@ -226,6 +287,11 @@ def main(argv=None):
         action="store_true",
         help="compare startup current limiting and alignment on the SPMSM_001 field plant",
     )
+    transfer.add_argument(
+        "--target-multiphysics",
+        action="store_true",
+        help="run the target field plant with a dynamic DC link, PWM bridge and winding heat flow",
+    )
     parser.add_argument(
         "--table", type=Path, help="target field-table override; default is inputs/cycle-plant.json"
     )
@@ -240,16 +306,19 @@ def main(argv=None):
         parser.error(
             "--load-sweep applies to Fig. 13; Fig. 4 runs its controller cases by default."
         )
-    target = args.target_spmsm or args.target_startup
+    audited = args.target_startup or args.target_multiphysics
+    target = args.target_spmsm or audited
     if target and case_id != PMSM:
         parser.error("The target SPMSM controller trial is registered for the ECCE 2022 DOI.")
     if args.table and not target:
-        parser.error("--table applies to --target-spmsm or --target-startup")
+        parser.error("--table applies to --target-spmsm, --target-startup or --target-multiphysics")
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"Choose a new output directory: {output}")
     kit_url = case["download"]
-    if target:
+    if args.target_multiphysics:
+        kit_url = COUPLING_KIT
+    elif target:
         kit_url = STARTUP_KIT if args.target_startup else TARGET_KIT
     kit_root = ROOT.parent if target else ROOT
     upstream = (args.upstream or kit_root / "upstream").resolve()
@@ -264,7 +333,9 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
         result = Path(tmp) / "results"
-        if args.target_startup:
+        if args.target_multiphysics:
+            commands, inputs = multiphysics_experiment(upstream, table, result)
+        elif args.target_startup:
             commands, inputs = startup_experiment(upstream, table, result)
         elif args.target_spmsm:
             commands, inputs = target_experiment(upstream, table, result)
@@ -273,7 +344,7 @@ def main(argv=None):
         for path in inputs:
             if not path.is_file():
                 parser.error(f"Missing {path.name} for this case. Unpack {kit_url}")
-        startup_snapshot = {p: digest(p) for p in [*inputs, table]} if args.target_startup else {}
+        input_snapshot = {p: digest(p) for p in [*inputs, table]} if audited else {}
         env = {**os.environ, "MPLBACKEND": "Agg"}
         if target:
             env["PYTHONPATH"] = os.pathsep.join(
@@ -300,20 +371,18 @@ def main(argv=None):
         }
         if not files:
             raise RuntimeError("Experiment adapter produced no result files")
-        if args.target_startup:
-            required = {
-                "primary/report.json",
-                "refined/report.json",
-                "verification.json",
-                "switching/switching.json",
-                "authority.json",
-            }
+        if audited:
+            required = {"primary/report.json", "refined/report.json", "verification.json"}
+            if args.target_startup:
+                required.update(("switching/switching.json", "authority.json"))
+            else:
+                required.update(("sensor-refinement/report.json", "regen-sink/report.json"))
             missing = sorted(required.difference(files))
             if missing:
                 raise RuntimeError("Missing startup-stage evidence: " + ", ".join(missing))
-            if any(digest(path) != original for path, original in startup_snapshot.items()):
+            if any(digest(path) != original for path, original in input_snapshot.items()):
                 raise RuntimeError("Startup source or input changed during this experiment")
-        source_root = kit_root if args.target_startup else ROOT
+        source_root = kit_root if audited else ROOT
         provenance = {
             "schema": "oeal.p9.paper-run.v1",
             "case_id": case_id,
@@ -327,16 +396,22 @@ def main(argv=None):
         }
         if target:
             field_hash = digest(table)
-            provenance.update(
-                experiment="spmsm_target_startup" if args.target_startup else "spmsm_target_loop",
-                field_table_sha256=field_hash,
-            )
-            if args.target_startup:
+            experiment_id = "spmsm_target_loop"
+            if audited:
                 provenance["inputs_sha256"]["inputs/cycle-plant.json"] = field_hash
                 primary = json.loads((result / "primary/report.json").read_text())
-                cfg = primary["cases"][0]["controllers"]["target_gain"]["controller_config"]
-                provenance["upstream_python_tree_sha256"] = cfg["source_tree_sha256"]
-                provenance["upstream_commit"] = cfg["upstream_commit"]
+                if args.target_multiphysics:
+                    experiment_id = "spmsm_target_multiphysics"
+                    provenance["upstream_commit"] = primary["upstream_commit"]
+                    provenance["upstream_python_tree_sha256"] = primary[
+                        "upstream_python_tree_sha256"
+                    ]
+                else:
+                    experiment_id = "spmsm_target_startup"
+                    cfg = primary["cases"][0]["controllers"]["target_gain"]["controller_config"]
+                    provenance["upstream_python_tree_sha256"] = cfg["source_tree_sha256"]
+                    provenance["upstream_commit"] = cfg["upstream_commit"]
+            provenance.update(experiment=experiment_id, field_table_sha256=field_hash)
             manifest = kit_root / "SHA256SUMS"
             if manifest.is_file():
                 provenance["kit_manifest_sha256"] = digest(manifest)
@@ -347,6 +422,8 @@ def main(argv=None):
     label = f"Figure {case['figure']}"
     if target:
         label = "SPMSM_001 target startup" if args.target_startup else "SPMSM_001 target loop"
+    if args.target_multiphysics:
+        label = "SPMSM_001 coupled drive"
     print(f"{label} evidence: {output}")
     return 0
 

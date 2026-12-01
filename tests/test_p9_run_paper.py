@@ -66,6 +66,13 @@ def test_target_table_override_is_specific_to_transfer_mode(tmp_path, capsys):
 def test_startup_mode_belongs_to_pmsm_and_excludes_other_transfer(tmp_path, capsys):
     for flags, paper, message in (
         (["--target-startup"], REF, "ECCE 2022 DOI"),
+        (["--target-multiphysics"], REF, "ECCE 2022 DOI"),
+        (["--target-multiphysics", "--target-startup"], SECOND, "not allowed"),
+        (
+            ["--target-multiphysics", "--table", str(tmp_path / "absent")],
+            SECOND,
+            "paper-drive-coupling.zip",
+        ),
         (["--target-startup", "--target-spmsm"], SECOND, "not allowed"),
         (
             ["--target-startup", "--table", str(tmp_path / "missing")],
@@ -165,3 +172,63 @@ def test_startup_launcher_dispatches_auditable_outputs_atomically(tmp_path, monk
         "authority.json",
     }
     assert record["artifacts_sha256"] == {k: runner.digest(dest / k) for k in artifacts}
+
+
+def test_coupled_drive_evidence_uses_both_time_steps_and_pinned_reference(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    root = tmp_path / "kit"
+    real_catalog = runner.CATALOG.read_bytes()
+    monkeypatch.setattr(runner, "ROOT", root / "benchmarks")
+    monkeypatch.setattr(runner, "CATALOG", runner.ROOT / "p9-paper-catalog.json")
+    upstream = root / "upstream"
+    (upstream / "motulator").mkdir(parents=True)
+    table = root / "inputs/cycle-plant.json"
+    table.parent.mkdir()
+    table.write_text("field")
+    out = tmp_path / "evidence"
+    commands, sources = runner.multiphysics_experiment(upstream, table, out)
+    for src in sources:
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_text(src.name)
+    runner.CATALOG.write_bytes(real_catalog)
+    stages = []
+
+    def execute(argv, **kwargs):
+        path = Path(argv[argv.index("--output") + 1])
+        stages.append((Path(argv[1]).name, "--substeps" in argv))
+        if path.name in ("primary", "refined"):
+            path = path / "report.json"
+            payload = {"upstream_python_tree_sha256": "fixed", "upstream_commit": "paper"}
+        elif path.name in ("regen-sink", "sensor-refinement"):
+            path = path / "report.json"
+            payload = {"stage": path.parent.name}
+        else:
+            assert "--primary" in argv and "--refined" in argv
+            payload = {"checks": 8}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", execute)
+    assert runner.main([SECOND["doi"], "--target-multiphysics", "--output", str(out)]) == 0
+    assert stages == [
+        ("p9_startup_multiphysics.py", False),
+        ("p9_startup_multiphysics.py", True),
+        ("p9_multiphysics_verify.py", False),
+        ("p9_startup_multiphysics.py", False),
+        ("p9_regen_sink_trial.py", False),
+    ]
+    manifest = json.loads((out / "run.json").read_bytes())
+    assert manifest["experiment"] == "spmsm_target_multiphysics"
+    assert manifest["upstream_python_tree_sha256"] == "fixed"
+    assert manifest["field_table_sha256"] == runner.digest(table)
+    assert "benchmarks/assets/p9-v53-switched-reference.json" in manifest["inputs_sha256"]
+    assert "src/oeal/multiphysics.py" in manifest["inputs_sha256"]
+    assert set(manifest["artifacts_sha256"]) == {
+        "primary/report.json",
+        "refined/report.json",
+        "verification.json",
+        "sensor-refinement/report.json",
+        "regen-sink/report.json",
+    }

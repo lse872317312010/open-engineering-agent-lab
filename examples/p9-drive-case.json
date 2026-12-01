@@ -1,0 +1,9 @@
+{
+  "schema": "oeal.p9.user-drive-case.v1",
+  "initial_angle_deg": -4.65,
+  "speed_direction": -1,
+  "signed_load_nm": -0.053,
+  "winding_initial_c": 45,
+  "controller": "alignment_guard",
+  "dwell_substeps": 2
+}

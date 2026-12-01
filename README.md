@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**在自己的工况下运行论文电驱。** 填写起始机械角、转向、有符号负载和绕组温度，导出配置后用 Python 复算，再把结果导回网页。运行时同一组门极通断同时改变相电流、母线电压和热流，下一控制拍读取求解所得电流与电压。[电驱多物理场工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-drive-coupling) · [同场对照](docs/p9-startup-multiphysics.md) · [自定义工况格式](examples/p9-drive-case.json)
+
 **启动限流与开关电流。** 在公开电机 SPMSM_001 上比较五套控制配置。可按启动角与负载切换，查看电流、速度、真实转子位置、保护触发及每次开关的电流。五个工况加限流后都能运行到 30 ms，速度跟踪仍未达标。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-startup-control) · [实验配置](docs/p9-target-startup.md) · [开关桥复验](docs/p9-startup-switching.md)
 
 **论文算法接管目标电机。** 比较两组 V/Hz 观测器增益和编码器 FOC 在同一 SPMSM_001 场模型上的启动、逆变器电压与相过流事件，可按工况查看全部 50 µs 采样并复算。[目标机闭环工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-target-loop) · [模型与边界](docs/p9-target-loop.md)

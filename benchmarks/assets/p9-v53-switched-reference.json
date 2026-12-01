@@ -1,0 +1,54 @@
+{
+  "schema": "oeal.p9.v53-switched-anchor.v1",
+  "git_commit": "8b8509a",
+  "published_kit": "oeal-paper-startup-control-complete.zip",
+  "published_kit_sha256": "eda32842d8f6ba7fba5f1a7e4d0a490c5527ef284dca531cedd397d9a99101e6",
+  "path": "expected/switching/switching.json",
+  "switching_report_sha256": "e60ab9840a577e32b9bcdb444a9017a0f7e3a049b3d8ab948307598e416c3ac0",
+  "runs": [
+    {
+      "case": "nominal",
+      "arm": "target_gain",
+      "status": "sampled_overcurrent",
+      "stop_ms": 27.35,
+      "sampled_peak_a": 0.952243296923103,
+      "edge_peak_a": 0.9539468168778664,
+      "copper_energy_j": 0.0025391537922968654,
+      "edges_sha256": "8471831d2707be2febd5d53a0b6a4fe500e51fc3303de6441412cb4596204bb2",
+      "waveform_sha256": "886a9048f39291a5042d02ba8a86cdfaa5729f0057c9ded12fe638193a304a03"
+    },
+    {
+      "case": "nominal",
+      "arm": "alignment_guard",
+      "status": "completed",
+      "stop_ms": 30.000000000000004,
+      "sampled_peak_a": 0.5114141149038054,
+      "edge_peak_a": 0.520049371154247,
+      "copper_energy_j": 0.0027367570067411513,
+      "edges_sha256": "dc99d82479eddb888b5c61b65946e443b5470f77ebf078046bd249fc0240a211",
+      "waveform_sha256": "4db6f6324c92a948f247f38b9a4d97aba48d4d73f4d75de683d04f7b921163fd"
+    },
+    {
+      "case": "blind_positive",
+      "arm": "target_gain",
+      "status": "sampled_overcurrent",
+      "stop_ms": 5.55,
+      "sampled_peak_a": 0.9506237584231224,
+      "edge_peak_a": 0.9506237584231224,
+      "copper_energy_j": 0.0006513256785821143,
+      "edges_sha256": "85472628918f7164a2dbeef46454ba5be7aeed4849484db75f75f015f3ab6b84",
+      "waveform_sha256": "60a2c820489e04a8797fc7293ee4703e2b16484bd236e2544572a434ef5e16c1"
+    },
+    {
+      "case": "blind_positive",
+      "arm": "alignment_guard",
+      "status": "completed",
+      "stop_ms": 30.000000000000004,
+      "sampled_peak_a": 0.5407232155121953,
+      "edge_peak_a": 0.5477676286728649,
+      "copper_energy_j": 0.003741485392524275,
+      "edges_sha256": "70015189c9262bfc8fe105b68ecbc48c4c5b67845173ae7fb04f8d6b00a7193d",
+      "waveform_sha256": "c986623c8944d3c057f194b1ca4a4fdce49855b9f421de5487d0390ab8caafae"
+    }
+  ]
+}

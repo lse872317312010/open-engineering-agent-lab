@@ -305,6 +305,7 @@ def simulate(args, case, directory, *, startup_bus=None):
         mean_brake = PeriodMeanBrake(
             envelope, target_nm, case["reference_current_limit_a"], case["mean_feedback_gain"],
             case.get("ripple_amplitude_a", 0.0),
+            case.get("brake_ramp_ms", 0.0) / 1000,
         )
     now = 0.
     energy = np.zeros(3)
@@ -358,7 +359,7 @@ def simulate(args, case, directory, *, startup_bus=None):
                     "tick": tick, "angle_deg": angle_deg, "estimated_nm": observed,
                     "iq_reference_a": current_reference,
                     "clipped_sample": int(abs(measured_q_start) > 1),
-                    **({"iq_base_a": mean_brake.q, "injection_a": current_reference - mean_brake.q}
+                    **({"iq_base_a": mean_brake.q, "injection_a": mean_brake.injection}
                        if mean_brake.ripple_amplitude else {}),
                 })
                 for boundary, crossing, average, next_q in events:

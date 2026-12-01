@@ -8,6 +8,7 @@ import numpy as np
 from p7_cogging_windows import windows
 from p7_cycle_plant import CyclePlant
 from p7_local_field_table import sha
+from p7_mean_brake_replay import replay_mean
 from p7_slotted_reversal_report import logged_sample
 from p7_startup_review import csv_rows
 
@@ -145,6 +146,19 @@ def performance(directory, protocol, table):
     )
     signals.update({key + "_mj": sampled(value * 1000) for key, value in energies.items()})
     controls = csv_rows(directory / "control.csv")
+    if "brake_ramp_ms" in case:
+        samples = np.genfromtxt(directory / "control.csv", delimiter=",", names=True, ndmin=1)
+        expected = replay_mean(
+            directory,
+            table.with_name("cycle-envelope.json"),
+            case,
+            samples,
+            envelope_sha256=cfg["envelope_sha256"],
+        )
+        iq_error = float(np.max(np.abs(expected - samples["iq_reference_a"])))
+        if iq_error > 1e-10:
+            raise ValueError("applied q-axis command disagrees with independent controller replay")
+        metrics["iq_replay_max_error_a"] = iq_error
     sensor = csv_rows(directory / "sensor-angle.csv")
     observed = []
     for step, measured in zip(controls, sensor, strict=True):
@@ -163,6 +177,9 @@ def performance(directory, protocol, table):
     )
     cfg_short = dict(
         ripple_amplitude_a=case["ripple_amplitude_a"],
+        brake_ramp_ms=case.get("brake_ramp_ms", 0.0),
+        initial_angle_deg=float(np.rad2deg(case["initial_theta_mechanical_rad"])),
+        load_nm=case["load_schedule"][-1][1],
         phase_us=cfg["frontend"]["phase_us"],
         filter_us=cfg["frontend"]["filter_us"],
         esr_ohm=cfg["frontend"]["esr_ohm"],

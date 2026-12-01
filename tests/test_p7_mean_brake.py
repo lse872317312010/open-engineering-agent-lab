@@ -110,3 +110,18 @@ def test_ripple_check_requires_three_matching_sectors_and_all_three_gates():
     d["request"]["dc_bus_v"] = 13.0
     with pytest.raises(ValueError, match="match"):
         compare(d, base)
+
+
+def test_ramp_uses_engagement_clock_and_restarts_on_reset():
+    controller = PeriodMeanBrake(LinearField(), -0.3, 0.88, 0.0, ramp_s=0.01)
+    for tick, expected in enumerate([0, -0.15, -0.30, -0.30]):
+        value, _, _ = controller.command(4 + tick * 0.005, 5 + tick, 0)
+        assert value == pytest.approx(expected)
+    controller.reset()
+    assert controller.command(6, 9, 0)[0] == 0
+
+
+@pytest.mark.parametrize("duration", [-1, float("nan"), float("inf")])
+def test_invalid_brake_ramp_rejected(duration):
+    with pytest.raises(ValueError, match="ramp"):
+        PeriodMeanBrake(LinearField(), -0.3, 0.88, 0.0, ramp_s=duration)

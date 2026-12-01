@@ -285,6 +285,9 @@ def main():
     p.add_argument(
         "--ripple-amplitude-a", type=float, help="override periodic q-axis compensation amplitude"
     )
+    p.add_argument("--brake-ramp-ms", type=float, help="duration from zero to full braking current")
+    p.add_argument("--initial-angle-deg", type=float, help="initial mechanical angle in degrees")
+    p.add_argument("--load-nm", type=float, help="opposing load after the scheduled load step")
     a = p.parse_args()
     if a.ovp_offset_v and a.chopper_ohm is None:
         p.error("--ovp-offset-v requires --chopper-ohm")
@@ -300,6 +303,18 @@ def main():
         ):
             p.error("ripple amplitude must be finite and within the protocol current limit")
         case["ripple_amplitude_a"] = a.ripple_amplitude_a
+    if a.brake_ramp_ms is not None:
+        if not math.isfinite(a.brake_ramp_ms) or a.brake_ramp_ms < 0:
+            p.error("brake ramp must be finite and nonnegative")
+        case["brake_ramp_ms"] = a.brake_ramp_ms
+    if a.initial_angle_deg is not None:
+        if not math.isfinite(a.initial_angle_deg):
+            p.error("initial angle must be finite")
+        case["initial_theta_mechanical_rad"] = math.radians(a.initial_angle_deg)
+    if a.load_nm is not None:
+        if not math.isfinite(a.load_nm) or a.load_nm < 0 or len(case["load_schedule"]) != 2:
+            p.error("load override requires a nonnegative load and a two-stage schedule")
+        case["load_schedule"][1][1] = a.load_nm
     args = SimpleNamespace(
         slotted_bundle=a.model,
         xfemm=a.solver,
@@ -346,7 +361,10 @@ def main():
     )
     a.output.mkdir(parents=True, exist_ok=False)
     active_protocol = a.protocol
-    if a.ripple_amplitude_a is not None:
+    if any(
+        v is not None
+        for v in (a.ripple_amplitude_a, a.brake_ramp_ms, a.initial_angle_deg, a.load_nm)
+    ):
         active_protocol = a.output / "effective-protocol.json"
         active_protocol.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n")
     report = simulate(args, case, a.output, startup_bus=study)

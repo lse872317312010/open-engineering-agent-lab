@@ -23,8 +23,10 @@ def crossing(a, t, v, index, edge):
     )
 
 
-def replay_mean(root, path, case, control):
-    if json.loads((root / "summary.json").read_text())["cycle_envelope_sha256"] != sha(path):
+def replay_mean(root, path, case, control, *, envelope_sha256=None):
+    if envelope_sha256 is None:
+        envelope_sha256 = json.loads((root / "summary.json").read_text())["cycle_envelope_sha256"]
+    if envelope_sha256 != sha(path):
         raise ValueError("period-mean model hash mismatch")
     env = CycleEnvelope(json.loads(path.read_text()))
     sensor = records(root / "sensor-angle.csv")
@@ -108,6 +110,11 @@ def replay_mean(root, path, case, control):
         if not np.allclose(injection, [float(r["injection_a"]) for r in obs], atol=1e-10, rtol=0):
             raise ValueError("encoder-phase injection disagrees with Fourier replay")
         ref[ix] += injection
+    if case.get("brake_ramp_ms", 0):
+        for interval in np.split(ix, np.flatnonzero(np.diff(ix) != 1) + 1):
+            if len(interval):
+                elapsed_ms = (interval - interval[0]) * case["sample_period_s"] * 1000
+                ref[interval] *= np.clip(elapsed_ms / case["brake_ramp_ms"], 0, 1)
     if not np.allclose(ref[ix], [float(r["iq_reference_a"]) for r in obs], atol=1e-10, rtol=0):
         raise ValueError("period-mean reference differs from independently integrated windows")
     return ref

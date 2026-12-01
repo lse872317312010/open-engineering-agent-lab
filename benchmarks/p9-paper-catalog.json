@@ -1,0 +1,26 @@
+{
+  "schema": "oeal.paper-catalog.v1",
+  "cases": [
+    {
+      "id": "motulator-iemdc2023-fig13",
+      "doi": "10.1109/IEMDC55163.2023.10238938",
+      "figure": 13,
+      "upstream_version": "v0.1.4",
+      "pdf_sha256": "5a2cc027f0f744ca7a38c81088459315041a652e611259ee37dc5b9022322ef3",
+      "urls": [
+        "https://aaltodoc.aalto.fi/bitstreams/bac0376e-9d24-4690-8896-bb1d98ee9c3b/download",
+        "https://research.aalto.fi/files/120767052/IEMDC_motulator_fullpaper_final.pdf"
+      ],
+      "download": "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-pilot.zip"
+    },
+    {
+      "id": "obs-vhz-ecce2022-fig4",
+      "doi": "10.1109/ECCE50734.2022.9947858",
+      "figure": 4,
+      "upstream_version": "v0.5.0",
+      "pdf_sha256": "217d6a2885b77a3ce917b0e672a70da38d933363139456140a03508c230aa6e2",
+      "urls": ["https://acris.aalto.fi/ws/portalfiles/portal/93752434/sm_obs_vhz.pdf"],
+      "download": "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-pmsm.zip"
+    }
+  ]
+}

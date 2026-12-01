@@ -1,0 +1,77 @@
+{
+  "schema": "oeal.paper-case.v1",
+  "case_id": "motulator-iemdc2023-fig13",
+  "paper": {
+    "title": "motulator: Motor Drive Simulator in Python",
+    "authors": [
+      "Lauri Tiitinen",
+      "Hannu Hartikainen",
+      "Luca Peretti",
+      "Marko Hinkkanen"
+    ],
+    "doi": "10.1109/IEMDC55163.2023.10238938",
+    "figure": 13,
+    "figure_pdf_page": 8,
+    "algorithm": 3,
+    "algorithm_pdf_page": 7,
+    "pdf_url": "https://aaltodoc.aalto.fi/bitstreams/bac0376e-9d24-4690-8896-bb1d98ee9c3b/download",
+    "pdf_sha256": "5a2cc027f0f744ca7a38c81088459315041a652e611259ee37dc5b9022322ef3"
+  },
+  "upstream": {
+    "repository": "https://github.com/Aalto-Electric-Drives/motulator",
+    "tag": "v0.1.4",
+    "commit": "b864ca3a46a39c56648a53a9a2fa382094b4cb4e",
+    "example": "examples/vector/plot_vector_ctrl_im_2kw.py",
+    "source_sha256": "7c92131c42e8817024e251198b470c610d0c79ad93deb660df127230d340dcd1"
+  },
+  "reference": {
+    "path": "assets/p9-fig13-reference.json",
+    "sha256": "f3a5831843a420f7e9dcbb3e1d1bdb630ebb66d7838efed4ebfbc3355555c222"
+  },
+  "nominal": {
+    "U_nom": 400.0,
+    "I_nom": 5.0,
+    "f_nom": 50.0,
+    "P_nom": 2200.0,
+    "tau_nom": 14.6,
+    "n_p": 2
+  },
+  "motor": {
+    "n_p": 2,
+    "R_s": 3.7,
+    "R_r": 2.5,
+    "L_ell": 0.023,
+    "L_s": 0.245
+  },
+  "J_kgm2": 0.015,
+  "dc_v": 540.0,
+  "controller": {
+    "sensorless": true,
+    "T_s": 0.00025,
+    "alpha_c_hz": 200.0,
+    "alpha_o_hz": 40.0,
+    "alpha_s_hz": 4.0,
+    "psi_R_nom": 0.9,
+    "u_dc_nom": 540.0,
+    "tau_M_max_nm": 21.9,
+    "i_s_max_pu": 1.5,
+    "J": 0.015,
+    "n_p": 2,
+    "R_s": 3.7,
+    "R_R": 2.1,
+    "L_sgm": 0.021,
+    "L_M": 0.224
+  },
+  "schedule": {
+    "speed_step_s": 0.2,
+    "speed_step_pu": 0.5,
+    "load_step_s": 0.75,
+    "load_step_nm": 14.6
+  },
+  "solver": {
+    "stop_s": 1.5,
+    "model_pwm": false,
+    "delay_samples": 1,
+    "score_grid_s": 0.001
+  }
+}

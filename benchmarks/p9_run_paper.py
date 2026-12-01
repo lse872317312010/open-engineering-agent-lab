@@ -1,0 +1,159 @@
+"""Replay a registered motor-drive paper experiment from its DOI, source URL, or local PDF."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+CATALOG = ROOT / "p9-paper-catalog.json"
+IM = "motulator-iemdc2023-fig13"
+PMSM = "obs-vhz-ecce2022-fig4"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        hasher = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def identify(value, cases):
+    value = value.strip()
+    url = urlsplit(value)
+    web = url.scheme in ("http", "https")
+    fingerprint = digest(Path(value)) if not web and Path(value).is_file() else None
+    for case in cases:
+        doi = case["doi"]
+        if value.casefold() == doi.casefold():
+            return case, {"kind": "doi", "value": doi}
+        if web and url.netloc.lower() in {"doi.org", "dx.doi.org"}:
+            if url.path.lstrip("/").casefold() == doi.casefold():
+                return case, {"kind": "doi_url", "value": f"https://doi.org/{doi}"}
+        if value in case["urls"]:
+            return case, {"kind": "source_url", "value": value}
+        if fingerprint == case["pdf_sha256"]:
+            return case, {"kind": "local_pdf", "sha256": fingerprint}
+    supported = ", ".join(c["doi"] for c in cases)
+    raise ValueError(f"Unregistered paper or PDF edition. Registered DOIs: {supported}.")
+
+
+def experiment(case_id, upstream, result):
+    base = ["--upstream", str(upstream), "--output", str(result)]
+    if case_id == IM:
+        recipe = ROOT / "p9-motulator-fig13.json"
+        reference = ROOT / "assets" / "p9-fig13-reference.json"
+        adapter = ROOT / "p9_motulator_fig13.py"
+        commands = [[adapter, *base, "--recipe", recipe, "--reference", reference]]
+        return commands, [recipe, reference, adapter]
+    if case_id == PMSM:
+        adapter = ROOT / "p9_pmsm_preflight.py"
+        scorer = ROOT / "p9_score_fig4.py"
+        reference = ROOT / "assets" / "p9-fig4-reference.json"
+        commands = [
+            [adapter, *base],
+            [
+                scorer,
+                "--reference",
+                reference,
+                "--results",
+                result,
+                "--output",
+                result / "figure4.json",
+            ],
+        ]
+        return commands, [adapter, scorer, reference]
+    raise ValueError(f"Unsupported experiment adapter: {case_id}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paper", help="DOI, official source URL or path to the registered PDF")
+    parser.add_argument("--output", required=True, type=Path, help="new result directory")
+    parser.add_argument(
+        "--upstream",
+        type=Path,
+        default=ROOT / "upstream",
+        help="motulator source tree for the selected case (bundled with each download)",
+    )
+    parser.add_argument(
+        "--load-sweep",
+        action="store_true",
+        help="also run 0.5x, 1x and 1.5x rated-load sensitivity cases",
+    )
+    args = parser.parse_args(argv)
+    cases = json.loads(CATALOG.read_bytes())["cases"]
+    try:
+        case, origin = identify(args.paper, cases)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    case_id = case["id"]
+    if args.load_sweep and case_id != IM:
+        parser.error(
+            "--load-sweep applies to Fig. 13; Fig. 4 runs its controller cases by default."
+        )
+    output = args.output.absolute()
+    if output.exists() or output.is_symlink():
+        parser.error(f"Choose a new output directory: {output}")
+    upstream = args.upstream.resolve()
+    if not (upstream / "motulator").is_dir():
+        parser.error(
+            f"Supply --upstream PATH for motulator {case['upstream_version']} or unpack "
+            f"the registered case kit: {case['download']}"
+        )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
+        result = Path(tmp) / "results"
+        commands, inputs = experiment(case_id, upstream, result)
+        for path in inputs:
+            if not path.is_file():
+                parser.error(f"Missing {path.name} for this case. Unpack {case['download']}")
+        env = {**os.environ, "MPLBACKEND": "Agg"}
+        for command in commands:
+            completed = subprocess.run([sys.executable, *command], env=env, check=False)
+            if completed.returncode:
+                return completed.returncode
+        if args.load_sweep:
+            from p9_fig13_load_sweep import run
+
+            inputs.append(ROOT / "p9_fig13_load_sweep.py")
+            run(
+                ROOT / "p9-motulator-fig13.json",
+                upstream,
+                result / "pilot.json",
+                result / "load-sweep",
+            )
+        files = {
+            p.relative_to(result).as_posix(): digest(p)
+            for p in sorted(result.rglob("*"))
+            if p.is_file()
+        }
+        if not files:
+            raise RuntimeError("Experiment adapter produced no result files")
+        provenance = {
+            "schema": "oeal.p9.paper-run.v1",
+            "case_id": case_id,
+            "paper": origin,
+            "doi": case["doi"],
+            "figure": case["figure"],
+            "load_sweep": args.load_sweep,
+            "catalog_sha256": digest(CATALOG),
+            "inputs_sha256": {p.relative_to(ROOT).as_posix(): digest(p) for p in inputs},
+            "artifacts_sha256": files,
+        }
+        (result / "run.json").write_text(
+            json.dumps(provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        result.rename(output)
+    print(f"Figure {case['figure']} evidence: {output}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

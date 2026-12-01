@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**从论文运行控制仿真。** 同一入口识别已登记论文的 DOI、作者公开链接或指定版本的 PDF。感应电机案例复算图 13 六条曲线并扫描负载；永磁电机案例比较三种 V/Hz 配置，分别对照图 4 的仿真和台架速度。[感应电机工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pilot) · [永磁电机工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pmsm) · [P9 路线图](docs/roadmap.md#17-p9-论文驱动的控制算法仿真实验)
+
 **同窗制动性能。** 在 32 ms 观察窗中比较相过流封锁、三档 q 轴纹波补偿、整齿槽周期转矩及能量收支。[试验与复算](docs/p7-braking-performance.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/braking-performance)
 
 **保护采样链路。** 54 组 SPMSM_001 制动工况展示引脚电压、RC 输出、ADC 读数和 ESR 耗散。[求解与复算](docs/p7-ovp-clock.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/ovp-clock)

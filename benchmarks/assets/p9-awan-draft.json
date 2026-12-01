@@ -1,0 +1,259 @@
+{
+  "schema": "oeal.p9.paper-draft.v1",
+  "status": "draft",
+  "source": {
+    "filename": "awan.pdf",
+    "sha256": "8a3e7b42a1adc601bed8c5e8d8dea5f8ee8d5a28eb22ea32168ab11c39d21344",
+    "pages": 9,
+    "text_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "references_start_page": 9,
+    "doi_candidates": [
+      {
+        "doi": "10.1109/TIA.2019.2919258",
+        "pages": [
+          1
+        ]
+      }
+    ]
+  },
+  "registered_case": null,
+  "anchors": {
+    "figure": [
+      {
+        "id": "1",
+        "caption_pages": [
+          3
+        ],
+        "mention_pages": [
+          2,
+          3,
+          4,
+          8
+        ]
+      },
+      {
+        "id": "2",
+        "caption_pages": [
+          3
+        ],
+        "mention_pages": [
+          3
+        ]
+      },
+      {
+        "id": "3",
+        "caption_pages": [
+          3
+        ],
+        "mention_pages": [
+          3
+        ]
+      },
+      {
+        "id": "4",
+        "caption_pages": [
+          4
+        ],
+        "mention_pages": [
+          4,
+          5,
+          7
+        ]
+      },
+      {
+        "id": "5",
+        "caption_pages": [
+          5
+        ],
+        "mention_pages": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "id": "6",
+        "caption_pages": [
+          5
+        ],
+        "mention_pages": [
+          5
+        ]
+      },
+      {
+        "id": "7",
+        "caption_pages": [
+          5
+        ],
+        "mention_pages": [
+          5
+        ]
+      },
+      {
+        "id": "8",
+        "caption_pages": [
+          6
+        ],
+        "mention_pages": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "id": "9",
+        "caption_pages": [
+          6
+        ],
+        "mention_pages": [
+          6
+        ]
+      },
+      {
+        "id": "10",
+        "caption_pages": [
+          7
+        ],
+        "mention_pages": [
+          7
+        ]
+      },
+      {
+        "id": "11",
+        "caption_pages": [
+          7
+        ],
+        "mention_pages": [
+          7,
+          8
+        ]
+      },
+      {
+        "id": "12",
+        "caption_pages": [
+          7
+        ],
+        "mention_pages": [
+          7,
+          8
+        ]
+      },
+      {
+        "id": "13",
+        "caption_pages": [
+          8
+        ],
+        "mention_pages": [
+          8
+        ]
+      },
+      {
+        "id": "14",
+        "caption_pages": [
+          8
+        ],
+        "mention_pages": [
+          8
+        ]
+      }
+    ],
+    "table": [
+      {
+        "id": "I",
+        "caption_pages": [
+          6
+        ],
+        "mention_pages": [
+          6
+        ]
+      }
+    ],
+    "algorithm": []
+  },
+  "target": {
+    "figure": "4",
+    "panel": "b",
+    "caption_pages": [
+      4
+    ],
+    "catalog_target": false
+  },
+  "specification": {
+    "objective": null,
+    "algorithm": {
+      "name": null,
+      "equations_or_pseudocode": null,
+      "source_page": null
+    },
+    "coordinates": {
+      "frame": null,
+      "dq_transform_and_scaling": null,
+      "electrical_angle_and_signs": null,
+      "per_unit_bases": null
+    },
+    "controller": {
+      "structure": null,
+      "update_order": null,
+      "limits_and_antiwindup": null
+    },
+    "plant": {
+      "machine_type": null,
+      "electromagnetic_model": null,
+      "mechanical_model": null,
+      "inverter_and_dc_link": null,
+      "initial_conditions": null
+    },
+    "parameters": [
+      {
+        "component": null,
+        "symbol": null,
+        "value": null,
+        "unit": null,
+        "source_page": null,
+        "source_table_or_equation": null
+      }
+    ],
+    "timing": {
+      "controller_period_s": null,
+      "pwm_period_s": null,
+      "sample_phase": null,
+      "compute_delay_s": null,
+      "solver_and_step": null,
+      "clock_alignment": null
+    },
+    "stimulus": {
+      "time_profile_and_units": null,
+      "load_and_disturbance": null,
+      "source_page": null
+    },
+    "reference": {
+      "panel_and_signal": null,
+      "experiment_or_simulation": null,
+      "artifact_or_identifier": null,
+      "sampling_and_uncertainty": null
+    },
+    "baseline": {
+      "implementation_and_version": null,
+      "parameter_differences": null
+    },
+    "metrics": [
+      {
+        "name": null,
+        "channel_and_units": null,
+        "time_grid_and_window": null,
+        "residual_sign": null,
+        "acceptance_criterion": null
+      }
+    ]
+  }
+}

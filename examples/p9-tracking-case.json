@@ -1,0 +1,9 @@
+{
+  "schema": "oeal.p9.tracking-case.v1",
+  "initial_angle_deg": 22.31,
+  "speed_direction": 1,
+  "load_magnitude_nm": 0.017,
+  "controller": "encoder_map",
+  "encoder": "digital14",
+  "dwell_substeps": 1
+}

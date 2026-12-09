@@ -25,6 +25,10 @@ COUPLING_KIT = (
     "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-drive-coupling.zip"
 )
 
+TRACKING_KIT = (
+    "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-speed-tracking.zip"
+)
+
 
 def digest(path):
     with path.open("rb") as stream:
@@ -262,6 +266,51 @@ def multiphysics_experiment(upstream, table, result):
     return commands, sources
 
 
+def tracking_experiment(upstream, table, result):
+    plan = ROOT / "p9_tracking_plan.py"
+    run = ROOT / "p9_tracking_experiment.py"
+    verify = ROOT / "p9_tracking_verify.py"
+    continuation = ROOT / "p9_tracking_continuation.py"
+    native_witness = ROOT / "p9_tracking_field_witness.py"
+    plan_dir, primary, refined = result / "plan", result / "primary", result / "refined"
+    args = ["--table", table, "--upstream", upstream, "--plan", plan_dir]
+    paired = [*args, "--primary", primary, "--refined", refined]
+    commands = [
+        [plan, "--table", table, "--output", plan_dir],
+        [run, *args, "--output", primary],
+        [run, *args, "--substeps", "2", "--output", refined],
+        [verify, *paired, "--output", result / "verification.json"],
+        [continuation, *paired, "--output", result / "continuation"],
+        [
+            native_witness,
+            "--table",
+            table,
+            "--plan",
+            plan_dir,
+            "--output",
+            result / "field-witness",
+        ],
+    ]
+    sources = [
+        CATALOG,
+        ROOT / "p9_startup_multiphysics.py",
+        plan,
+        run,
+        verify,
+        continuation,
+        native_witness,
+        ROOT / "assets/p9-tracking-field-witness.zip",
+        ROOT / "p9_tracking_controller.py",
+        ROOT / "assets/p9-tracking-protocol.json",
+        ROOT / "p9_coupled_bridge.py",
+        ROOT / "p9_target_startup.py",
+        ROOT / "p9_startup_switching.py",
+        ROOT.parent / "src/oeal/multiphysics.py",
+        *target_kernel_sources(),
+    ]
+    return commands, sources
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paper", help="DOI, official source URL or path to the registered PDF")
@@ -292,6 +341,11 @@ def main(argv=None):
         action="store_true",
         help="run the target field plant with a dynamic DC link, PWM bridge and winding heat flow",
     )
+    transfer.add_argument(
+        "--target-tracking",
+        action="store_true",
+        help="screen field torque headroom and score startup tracking on held-out positions",
+    )
     parser.add_argument(
         "--table", type=Path, help="target field-table override; default is inputs/cycle-plant.json"
     )
@@ -306,17 +360,22 @@ def main(argv=None):
         parser.error(
             "--load-sweep applies to Fig. 13; Fig. 4 runs its controller cases by default."
         )
-    audited = args.target_startup or args.target_multiphysics
+    audited = args.target_startup or args.target_multiphysics or args.target_tracking
     target = args.target_spmsm or audited
     if target and case_id != PMSM:
         parser.error("The target SPMSM controller trial is registered for the ECCE 2022 DOI.")
     if args.table and not target:
-        parser.error("--table applies to --target-spmsm, --target-startup or --target-multiphysics")
+        parser.error(
+            "--table applies to --target-spmsm, --target-startup, "
+            "--target-multiphysics or --target-tracking"
+        )
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"Choose a new output directory: {output}")
     kit_url = case["download"]
-    if args.target_multiphysics:
+    if args.target_tracking:
+        kit_url = TRACKING_KIT
+    elif args.target_multiphysics:
         kit_url = COUPLING_KIT
     elif target:
         kit_url = STARTUP_KIT if args.target_startup else TARGET_KIT
@@ -333,7 +392,9 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
         result = Path(tmp) / "results"
-        if args.target_multiphysics:
+        if args.target_tracking:
+            commands, inputs = tracking_experiment(upstream, table, result)
+        elif args.target_multiphysics:
             commands, inputs = multiphysics_experiment(upstream, table, result)
         elif args.target_startup:
             commands, inputs = startup_experiment(upstream, table, result)
@@ -375,8 +436,12 @@ def main(argv=None):
             required = {"primary/report.json", "refined/report.json", "verification.json"}
             if args.target_startup:
                 required.update(("switching/switching.json", "authority.json"))
-            else:
+            elif args.target_multiphysics:
                 required.update(("sensor-refinement/report.json", "regen-sink/report.json"))
+            else:
+                required.update(
+                    ("plan/plan.json", "continuation/report.json", "field-witness/report.json")
+                )
             missing = sorted(required.difference(files))
             if missing:
                 raise RuntimeError("Missing startup-stage evidence: " + ", ".join(missing))
@@ -400,8 +465,12 @@ def main(argv=None):
             if audited:
                 provenance["inputs_sha256"]["inputs/cycle-plant.json"] = field_hash
                 primary = json.loads((result / "primary/report.json").read_text())
-                if args.target_multiphysics:
-                    experiment_id = "spmsm_target_multiphysics"
+                if args.target_multiphysics or args.target_tracking:
+                    experiment_id = (
+                        "spmsm_target_tracking"
+                        if args.target_tracking
+                        else "spmsm_target_multiphysics"
+                    )
                     provenance["upstream_commit"] = primary["upstream_commit"]
                     provenance["upstream_python_tree_sha256"] = primary[
                         "upstream_python_tree_sha256"
@@ -424,6 +493,8 @@ def main(argv=None):
         label = "SPMSM_001 target startup" if args.target_startup else "SPMSM_001 target loop"
     if args.target_multiphysics:
         label = "SPMSM_001 coupled drive"
+    if args.target_tracking:
+        label = "SPMSM_001 speed tracking"
     print(f"{label} evidence: {output}")
     return 0
 

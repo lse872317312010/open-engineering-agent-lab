@@ -1,5 +1,9 @@
 # 阶段状态与证据索引
 
+## 2026-12-09 · 场表补偿与低速跟踪
+
+先按已表征电流范围冻结六个 ±0.4 rad/s 任务，再在相同 PWM、电流环和热电反馈上比较三种控制方法。理想编码器加转矩表通过六组末段跟踪、电流和母线联合验收，四组位置留出。原有两个 +2 rad/s 工况仍未通过。八个偏离插值网格的原生场点分别复核了转矩和磁链。[初始位置与负载](p9-tracking-plan.md) · [原生场解](p9-tracking-field-witness.md) · [查看曲线与保持试验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-speed-tracking)
+
 ## 2026-12-02 · 论文控制器、开关桥、动态母线与绕组热反馈
 
 把同一台 SPMSM_001 从固定母线和电阻切换到单向电源、母线电容和双节点热网，保留原始电磁场表、控制器与采样相过流逻辑。8 组主试验的终止拍和状态在积分步长减半后全部一致。+4.65° 加限流的冷、热试验均运行满 30 ms，但母线超过 16 V；热态峰值 20.496 V，终速 −2.643 rad/s，给定 +2 rad/s。另存固定传感器读数的细化诊断和按用户配置运行的入口。[参数与结果](p9-startup-multiphysics.md) · [交互波形和试验配置](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-drive-coupling)

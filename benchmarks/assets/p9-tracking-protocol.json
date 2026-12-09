@@ -1,0 +1,20 @@
+{
+  "schema": "oeal.p9.tracking-protocol.v1",
+  "selection": "Field-only selection at stable zero-current torque crossings, training around 7.5 mechanical deg and untreated controller-evaluation sectors 22.5 and 52.5 deg.",
+  "period_s": 0.00005, "duration_s": 0.03, "speed_magnitude_rad_s": 0.4,
+  "speed_ramp_s": 0.024, "load_onset_s": 0.0075, "load_rise_s": 0.0025,
+  "d_current_a": 0.0, "q_halfwidth_a": 0.5, "angle_corridor_deg": 0.025,
+  "dc_floor_assumption_v": 10.0, "assumed_phase_resistance_ohm": 0.34716,
+  "cases": [
+    {"key":"train_positive","partition":"training","initial_deg":7.34,"direction":1,"load_magnitude_nm":0.015},
+    {"key":"train_negative","partition":"training","initial_deg":7.66,"direction":-1,"load_magnitude_nm":0.015},
+    {"key":"holdout_a_positive","partition":"held_out","initial_deg":22.33,"direction":1,"load_magnitude_nm":0.018},
+    {"key":"holdout_a_negative","partition":"held_out","initial_deg":22.67,"direction":-1,"load_magnitude_nm":0.018},
+    {"key":"holdout_b_positive","partition":"held_out","initial_deg":52.30,"direction":1,"load_magnitude_nm":0.020},
+    {"key":"holdout_b_negative","partition":"held_out","initial_deg":52.70,"direction":-1,"load_magnitude_nm":0.020}
+  ],
+  "prior_challenges": [
+    {"key":"prior_nominal","partition":"historical","initial_deg":0.0,"direction":1,"load_magnitude_nm":0.042},
+    {"key":"prior_blind_positive","partition":"historical","initial_deg":4.65,"direction":1,"load_magnitude_nm":0.053}
+  ]
+}

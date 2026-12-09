@@ -232,3 +232,31 @@ def test_coupled_drive_evidence_uses_both_time_steps_and_pinned_reference(tmp_pa
         "sensor-refinement/report.json",
         "regen-sink/report.json",
     }
+
+
+def test_tracking_launcher_selects_common_plan_and_both_physical_steps(tmp_path):
+    table, up, out = tmp_path / "field", tmp_path / "up", tmp_path / "output"
+    commands, sources = runner.tracking_experiment(up, table, out)
+    assert commands[0] == [
+        runner.ROOT / "p9_tracking_plan.py",
+        "--table",
+        table,
+        "--output",
+        out / "plan",
+    ]
+    for command in commands[1:]:
+        assert command[command.index("--plan") + 1] == out / "plan"
+    for command in commands[1:5]:
+        assert command[command.index("--upstream") + 1] == up
+    assert commands[-1][-1] == out / "field-witness"
+    assert [c[c.index("--substeps") + 1] for c in commands if "--substeps" in c] == ["2"]
+    assert commands[1][-1] == out / "primary" and commands[2][-1] == out / "refined"
+    for c in commands[3:5]:
+        assert c[c.index("--refined") + 1] == out / "refined"
+        assert c[c.index("--primary") + 1] == out / "primary"
+    assert runner.ROOT / "assets/p9-tracking-protocol.json" in sources
+    assert runner.ROOT / "p9_startup_multiphysics.py" in sources
+    assert len(sources) == len(set(sources))
+    with pytest.raises(SystemExit):
+        runner.main([REF["doi"], "--target-tracking", "--output", str(out)])
+    assert not out.exists()

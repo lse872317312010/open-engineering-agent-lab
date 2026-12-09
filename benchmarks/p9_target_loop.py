@@ -229,6 +229,10 @@ def trial(
     advance_interval=None,
     sampled_bus=None,
     interval_observations=None,
+    reference_profile=None,
+    encoder_feedback=False,
+    encoder_adapter=None,
+    horizon_s=END,
 ):
     ab = np.zeros(2)
     theta = math.radians(angle)
@@ -254,17 +258,34 @@ def trial(
     pending = neutral
     rows = [sample(state, table, 0, sign, 0.0, neutral, neutral, (0.0, 0.0), {}, 0.0, 0.0)]
     rows[0].update(dict.fromkeys(diagnostic_fields, ""))
+    if reference_profile is not None:
+        rows[0]["speed_ref_rad_s"] = reference_profile(0.0)[0]
     if interval_observations is not None:
         rows[0].update(interval_observations())
     if sampled_bus is not None and (controller == "native_foc" or advance_interval is None):
         raise ValueError(
             "dynamic bus sampler requires a sensorless controller and a bridge interval"
         )
+    ticks = round(horizon_s / TS)
+    if ticks <= 0 or not math.isclose(horizon_s, ticks * TS, rel_tol=0, abs_tol=1e-12):
+        raise ValueError(
+            "target horizon must contain a positive integer number of controller ticks"
+        )
     event, status = None, "completed"
-    for tick in range(round(END / TS)):
+    for tick in range(ticks):
         t = tick * TS
         load = load_torque if tick >= round(LOAD_TIME / TS) else 0.0
         reference = speed_command(t, sign)
+        if reference_profile is not None:
+            reference, load = reference_profile(t)
+        encoder = {}
+        if encoder_feedback:
+            position, speed = (
+                encoder_adapter(state.theta_rad)
+                if encoder_adapter is not None
+                else (state.theta_rad, state.speed_rad_s)
+            )
+            encoder = dict(encoder_position_rad=position, encoder_speed_rad_s=speed)
         if controller == "native_foc":
             duty = ctrl.step(state, rotor_axes(table, state.theta_rad), reference)
         else:
@@ -273,6 +294,7 @@ def trial(
                 i_abc_a=tuple(state.field.current_abc_a),
                 dc_bus_v=measured_bus,
                 speed_ref_rad_s=reference,
+                **encoder,
             )
         if len(duty) != 3 or not all(math.isfinite(v) and 0 <= v <= 1 for v in duty):
             raise ValueError("invalid inverter request")
@@ -314,6 +336,8 @@ def trial(
             )
         )
         rows[-1].update({k: ctrl.diagnostics[k] for k in diagnostic_fields})
+        if reference_profile is not None:
+            rows[-1]["speed_ref_rad_s"] = reference_profile((tick + 1) * TS)[0]
         if interval_observations is not None:
             rows[-1].update(interval_observations())
         currents = state.field.current_abc_a

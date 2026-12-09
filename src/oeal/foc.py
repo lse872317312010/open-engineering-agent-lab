@@ -83,8 +83,8 @@ class FOCConfig:
 
 @dataclass(frozen=True)
 class FOCTrace:
-    # Columns: t, id, iq, wm, theta_m, vd_applied, vq_applied, duty_a/b/c,
-    # id_ref, iq_ref, voltage_limited. Final row has no new command, repeats hold.
+    # Columns: t, id, iq, wm, theta_m, vd_at_tick, vq_at_tick, duty_a/b/c,
+    # id_ref, iq_ref, command_voltage_limited. Final row has no new command.
     samples: np.ndarray
 
 
@@ -105,12 +105,29 @@ def _advance_stationary(motor, state, alpha, beta, load, dt):
     return PMSMState.from_array(result)
 
 
+def _advance_hold(motor, state, voltage, load, duration, step):
+    if duration == 0:
+        return state
+    substeps = math.ceil(duration / step)
+    dt = duration / substeps
+    for _ in range(substeps):
+        state = _advance_stationary(motor, state, voltage[0], voltage[1], load, dt)
+    return state
+
+
 def simulate_foc(
     motor: MotorParameters, config: FOCConfig,
     initial_state: PMSMState | None = None, load_torque_nm: float = 0.0,
     controller_motor: MotorParameters | None = None,
+    *, actuation_delay_s: float | None = None,
 ) -> FOCTrace:
-    """20 kHz by default; update once per tick, then hold alpha/beta through RK4."""
+    """Sample once per tick and apply the new alpha/beta hold after the stated delay.
+
+    An explicit delay in [0, Ts] replaces the legacy zero-sample setting. For a
+    fractional delay, voltage/duty columns describe the hold at the sample tick,
+    not its interval average. PI limiting and back-calculation remain on the
+    computation clock. This models an actuation offset, not switching events.
+    """
     if not math.isfinite(load_torque_nm):
         raise ValueError("load_torque_nm must be finite")
     state = initial_state or PMSMState()
@@ -118,6 +135,16 @@ def simulate_foc(
         raise ValueError("initial_state must be finite")
     nominal = controller_motor or motor
     c = config
+    if actuation_delay_s is None:
+        delay = c.delay_samples * c.control_period_s
+    else:
+        if (isinstance(actuation_delay_s, bool)
+                or not math.isfinite(actuation_delay_s)
+                or not 0 <= actuation_delay_s <= c.control_period_s):
+            raise ValueError("actuation_delay_s must lie in [0, control_period_s]")
+        if c.delay_samples:
+            raise ValueError("actuation_delay_s cannot be combined with delay_samples=1")
+        delay = actuation_delay_s
     p = CurrentPIParameters(
         nominal.d_inductance_h * c.bandwidth_per_s,
         nominal.stator_resistance_ohm * c.bandwidth_per_s,
@@ -144,20 +171,22 @@ def simulate_foc(
             command.vd_v, command.vq_v, motor.pole_pairs * state.mechanical_angle_rad
         )
         pending = average_svpwm(alpha, beta, c.vdc_v)
-        applied = held if c.delay_samples else pending
-        held = pending
+        applied = held if delay else pending
         vd, vq = park(applied[0], applied[1], motor.pole_pairs * state.mechanical_angle_rad)
         rows.append([
             tick * c.control_period_s, *state.as_array(), vd, vq, *applied[2],
             command.reference_d_a, command.reference_q_a, float(command.voltage_limited),
         ])
-        substeps = math.ceil(c.control_period_s / c.integration_step_s)
-        dt = c.control_period_s / substeps
-        for _ in range(substeps):
-            state = _advance_stationary(
-                motor, state, applied[0], applied[1], load_torque_nm, dt
-            )
+        state = _advance_hold(motor, state, held, load_torque_nm, delay, c.integration_step_s)
+        state = _advance_hold(
+            motor, state, pending, load_torque_nm,
+            c.control_period_s - delay, c.integration_step_s,
+        )
+        held = pending
     final = list(rows[-1])
     final[:5] = [c.duration_s, *state.as_array()]
+    if 0 < delay < c.control_period_s:
+        vd, vq = park(held[0], held[1], motor.pole_pairs * state.mechanical_angle_rad)
+        final[5:10] = [vd, vq, *held[2]]
     rows.append(final)
     return FOCTrace(np.asarray(rows, dtype=float))

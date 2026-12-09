@@ -1,5 +1,9 @@
 # 阶段状态与证据索引
 
+## 2026-12-09 · 250 ms 持续跟踪和冻结参数迁移
+
+A、B 角区有限元转矩余量筛选得到 ±0.030 rad/s。20 位角码在这四条局部轨迹和另外四个 C、D 角区工况均通过 (30, 250] ms 的 4400 拍验收。14 位方案在 A、B 全部失分。保留原速度对照、两档积分步长、八次直接求场和站内用户工况导入导出。[方法与限制](p9-hold-envelope.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-hold-envelope)
+
 ## 2026-12-09 · 场表补偿与低速跟踪
 
 先按已表征电流范围冻结六个 ±0.4 rad/s 任务，再在相同 PWM、电流环和热电反馈上比较三种控制方法。理想编码器加转矩表通过六组末段跟踪、电流和母线联合验收，四组位置留出。原有两个 +2 rad/s 工况仍未通过。八个偏离插值网格的原生场点分别复核了转矩和磁链。[初始位置与负载](p9-tracking-plan.md) · [原生场解](p9-tracking-field-witness.md) · [查看曲线与保持试验](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-speed-tracking)

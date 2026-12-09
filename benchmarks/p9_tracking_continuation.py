@@ -44,8 +44,11 @@ COLUMNS = (
 class DigitalEncoder:
     """Absolute shaft code; least-squares velocity over past unwrapped readings only."""
 
-    def __init__(self):
-        self.scale = math.tau / 2**BITS
+    def __init__(self, bits=BITS):
+        if type(bits) is not int or not 2 <= bits <= 30:
+            raise ValueError("encoder resolution must be an integer from 2 to 30 bits")
+        self.codes = 2**bits
+        self.scale = math.tau / self.codes
         self.samples = deque(maxlen=WINDOW_SAMPLES)
         self.previous_code = None
         self.position_counts = 0
@@ -53,12 +56,12 @@ class DigitalEncoder:
         self.calls = 0
 
     def __call__(self, mechanical_angle):
-        code = round(mechanical_angle / self.scale) % (2**BITS)
+        code = round(mechanical_angle / self.scale) % self.codes
         if self.previous_code is None:
             self.position_counts = code
         else:
-            half = 2 ** (BITS - 1)
-            delta = (code - self.previous_code + half) % (2**BITS) - half
+            half = self.codes // 2
+            delta = (code - self.previous_code + half) % self.codes - half
             self.position_counts += delta
             self.transitions += int(delta != 0)
         self.previous_code = code

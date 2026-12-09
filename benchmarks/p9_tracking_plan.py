@@ -43,7 +43,10 @@ def reference(case, t_s):
         travel = v * ramp * u * u / 2 + v * np.maximum(t - ramp, 0.0)
         load = np.where(t >= 0.0075, case["load_magnitude_nm"], 0.0)
     else:
-        v, ramp = DESIGN["speed_magnitude_rad_s"], DESIGN["speed_ramp_s"]
+        v = case.get("speed_magnitude_rad_s", DESIGN["speed_magnitude_rad_s"])
+        ramp = DESIGN["speed_ramp_s"]
+        if not math.isfinite(v) or v <= 0:
+            raise ValueError("speed magnitude must be positive and finite")
         u = np.minimum(t / ramp, 1.0)
         w = 0.5 * v * (1 - np.cos(np.pi * u))
         a = np.where(t < ramp, 0.5 * v * np.pi / ramp * np.sin(np.pi * u), 0.0)

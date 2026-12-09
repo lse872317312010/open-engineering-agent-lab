@@ -1,0 +1,11 @@
+{
+  "schema": "oeal.p9.hold-transfer.v1",
+  "frozen_speed_rad_s": 0.03,
+  "bits": 20,
+  "cases": [
+    {"key":"transfer_c_positive","partition":"transfer","initial_deg":67.32,"direction":1,"load_magnitude_nm":0.019},
+    {"key":"transfer_c_negative","partition":"transfer","initial_deg":67.68,"direction":-1,"load_magnitude_nm":0.019},
+    {"key":"transfer_d_positive","partition":"transfer","initial_deg":82.32,"direction":1,"load_magnitude_nm":0.021},
+    {"key":"transfer_d_negative","partition":"transfer","initial_deg":82.68,"direction":-1,"load_magnitude_nm":0.021}
+  ]
+}

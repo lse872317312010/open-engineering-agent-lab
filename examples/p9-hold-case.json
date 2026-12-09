@@ -1,0 +1,9 @@
+{
+  "schema": "oeal.p9.hold-case.v1",
+  "angle_deg": 52.31,
+  "direction": 1,
+  "load_nm": 0.019,
+  "speed_rad_s": 0.028,
+  "bits": 20,
+  "substeps": 1
+}

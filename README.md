@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**250 ms 持续跟踪。** 可按机械角、负载和速度筛选转矩余量，查看理想、14 位和 20 位编码器的速度、电流及母线曲线，导出并复算自选工况。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-hold-envelope) · [模型与复核](docs/p9-hold-envelope.md)
+
 **低速跟踪实验。** 在同一台 SPMSM_001 上切换无感 V/Hz、编码器速度 PI、编码器加转矩表，查看正反转跟踪误差和开关电流。可导出自己的起始角和负载，运行 Python 后将曲线导回网页。[速度跟踪工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-speed-tracking) · [控制器与适用范围](docs/p9-tracking-controller.md)
 
 **在自己的工况下运行论文电驱。** 填写起始机械角、转向、有符号负载和绕组温度，导出配置后用 Python 复算，再把结果导回网页。运行时同一组门极通断同时改变相电流、母线电压和热流，下一控制拍读取求解所得电流与电压。[电驱多物理场工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-drive-coupling) · [同场对照](docs/p9-startup-multiphysics.md) · [自定义工况格式](examples/p9-drive-case.json)

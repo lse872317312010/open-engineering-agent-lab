@@ -1,0 +1,18 @@
+{
+  "schema": "oeal.p9.hold-protocol.v1",
+  "horizon_s": 0.25,
+  "speeds_rad_s": [0.01, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.1, 0.2, 0.4],
+  "start_grid_deg": 0.1,
+  "map_loads_nm": [0.018, 0.020],
+  "position_corridor_deg": 0.025,
+  "selection_reserve_nm": 0.01,
+  "cases": ["holdout_a_positive", "holdout_a_negative", "holdout_b_positive", "holdout_b_negative"],
+  "sensor_bits": [null, 14, 20],
+  "velocity_window_samples": 41,
+  "evaluation_after_s": 0.03,
+  "settled_after_s": 0.05,
+  "relative_speed_band": 0.10,
+  "peak_phase_limit_a": 0.95,
+  "bus_limit_v": 16.0,
+  "refinement_limits": {"speed_rad_s":0.002,"id_a":0.01,"iq_a":0.01,"torque_nm":0.01,"bus_v":0.005,"winding_c":0.002}
+}

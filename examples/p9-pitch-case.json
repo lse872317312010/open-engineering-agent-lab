@@ -1,0 +1,9 @@
+{
+  "schema": "oeal.p9.pitch-case.v1",
+  "group": "pitch",
+  "method": "swing14",
+  "angle_deg": 52.70,
+  "direction": -1,
+  "load_nm": 0.020,
+  "substeps": 1
+}

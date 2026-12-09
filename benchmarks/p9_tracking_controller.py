@@ -123,13 +123,7 @@ class EncoderTracking:
             self.integrator += increment
         limited = min(high, max(low, torque))
         iq = IQ_MAX * (limited - zero) / ((high - zero) if limited >= zero else (zero - low))
-        params = f32([self.kpd, BW * R, self.kpq, BW * R, dc_bus_v / math.sqrt(3), IQ_MAX, BW])
-        inputs = f32([0.0, iq, d, q, TS, -P * omega * LQ * q, P * omega * (PM + LD * d)])
-        status, result = self.core.step(params, self.current_state, inputs)
-        if status:
-            raise RuntimeError(f"native float32 dq PI rejected tracking sample: {status}")
-        self.current_state = result[-2:]
-        vd, vq = result[:2]
+        vd, vq, duty = self.current_command(d, q, iq, omega, frame, dc_bus_v)
         self.diagnostics = dict(
             encoder_angle_rad=theta,
             encoder_speed_rad_s=omega,
@@ -148,4 +142,14 @@ class EncoderTracking:
             vd_command_v=vd,
             vq_command_v=vq,
         )
-        return average_svpwm(*inverse_park(vd, vq, frame), dc_bus_v)[2]
+        return duty
+
+    def current_command(self, d, q, iq, omega, frame, dc_bus_v):
+        params = f32([self.kpd, BW * R, self.kpq, BW * R, dc_bus_v / math.sqrt(3), IQ_MAX, BW])
+        inputs = f32([0.0, iq, d, q, TS, -P * omega * LQ * q, P * omega * (PM + LD * d)])
+        status, result = self.core.step(params, self.current_state, inputs)
+        if status:
+            raise RuntimeError(f"native float32 dq PI rejected tracking sample: {status}")
+        self.current_state = result[-2:]
+        vd, vq = result[:2]
+        return vd, vq, average_svpwm(*inverse_park(vd, vq, frame), dc_bus_v)[2]

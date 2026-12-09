@@ -38,7 +38,7 @@ def excitation(primary):
             yield case, tick, row, trial["native_trace_sha256"]
 
 
-def capture(primary, solver, archive):
+def capture(primary, solver, archive, sample_points=excitation):
     if archive.exists():
         raise FileExistsError(archive)
     if digest(EVIDENCE) != EVIDENCE_SHA:
@@ -52,7 +52,7 @@ def capture(primary, solver, archive):
             raise ValueError("unexpected model geometry")
         samples = {}
         material = {}
-        for case, tick, row, trace_hash in excitation(primary):
+        for case, tick, row, trace_hash in sample_points(primary):
             key = f"{case}-{tick}"
             driver = SlottedXFEMM(solver, tmp / key, tmp, GRID)
             driver.solve([float(row[f"i_{p}_a"]) for p in "abc"], float(row["theta_rad"]))
@@ -73,13 +73,13 @@ def capture(primary, solver, archive):
             result.writestr("manifest.json", json.dumps(meta, indent=2) + "\n")
 
 
-def verify(primary, archive):
+def verify(primary, archive, sample_points=excitation):
     points = []
     with ZipFile(archive) as source:
         meta = json.loads(source.read("manifest.json"))
         if meta["field_sha256"] != TABLE_SHA or meta["model_sha256"] != MODELS[GRID]:
             raise ValueError("archived field model mismatch")
-        for case, tick, row, trace_digest in excitation(primary):
+        for case, tick, row, trace_digest in sample_points(primary):
             key = f"{case}-{tick}"
             # Exact native reproducibility and calculation on compatible platforms may differ
             # at the last bit. parse_native verifies the actual currents and position below.

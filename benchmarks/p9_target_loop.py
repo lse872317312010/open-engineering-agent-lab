@@ -233,10 +233,13 @@ def trial(
     encoder_feedback=False,
     encoder_adapter=None,
     horizon_s=END,
+    initial_speed_rad_s=0.0,
 ):
+    if not math.isfinite(initial_speed_rad_s):
+        raise ValueError("finite initial mechanical speed required")
     ab = np.zeros(2)
     theta = math.radians(angle)
-    state = MotorState(ab, theta, 0.0, table.sample(ab, theta))
+    state = MotorState(ab, theta, initial_speed_rad_s, table.sample(ab, theta))
     tangent = current_tangent(table, state)
     if controller_instance is not None:
         ctrl = controller_instance

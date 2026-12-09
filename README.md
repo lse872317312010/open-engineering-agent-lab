@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**跨齿槽起动与 14 位轴反馈。** 选择起点、负载与策略，查看 450 ms 带载穿越或 250 ms 极低速控制波形，并按登记的论文 DOI 复算。 [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pitch-drive) · [验证结果与模型](docs/p9-pitch-drive.md)
+
 **250 ms 持续跟踪。** 可按机械角、负载和速度筛选转矩余量，查看理想、14 位和 20 位编码器的速度、电流及母线曲线，导出并复算自选工况。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-hold-envelope) · [模型与复核](docs/p9-hold-envelope.md)
 
 **低速跟踪实验。** 在同一台 SPMSM_001 上切换无感 V/Hz、编码器速度 PI、编码器加转矩表，查看正反转跟踪误差和开关电流。可导出自己的起始角和负载，运行 Python 后将曲线导回网页。[速度跟踪工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-speed-tracking) · [控制器与适用范围](docs/p9-tracking-controller.md)

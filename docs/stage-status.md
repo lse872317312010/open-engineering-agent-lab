@@ -1,5 +1,9 @@
 # 阶段状态与证据索引
 
+## 2026-12-09 · 整齿槽起动与 14 位低速反馈
+
+同一 SPMSM_001 和开关逆变器执行 450 ms 带载起动与 250 ms 低速跟踪。直接从静止加力的四个工况均未跨越 15°；允许反摆后四个均通过。磁链估速使 14 位本地低速跟踪从 0/8 提高至 7/8。保留电阻偏差和采样量化的失败记录与 B 区四个原生 xFEMM 对照点。 [运行与下载](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pitch-drive) · [物理边界与复核](p9-pitch-drive.md)
+
 ## 2026-12-09 · 250 ms 持续跟踪和冻结参数迁移
 
 A、B 角区有限元转矩余量筛选得到 ±0.030 rad/s。20 位角码在这四条局部轨迹和另外四个 C、D 角区工况均通过 (30, 250] ms 的 4400 拍验收。14 位方案在 A、B 全部失分。保留原速度对照、两档积分步长、八次直接求场和站内用户工况导入导出。[方法与限制](p9-hold-envelope.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-hold-envelope)

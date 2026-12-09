@@ -1,0 +1,76 @@
+{
+  "schema": "oeal.p9.pitch-protocol.v1",
+  "precision_speed_rad_s": 0.03,
+  "shaft_bits": 14,
+  "precision_horizon_s": 0.25,
+  "acceptance_after_s": 0.03,
+  "steady_after_s": 0.05,
+  "tolerance_rad_s": 0.003,
+  "phase_cap_a": 0.95,
+  "bus_cap_v": 16.0,
+  "pitch_horizon_s": 0.45,
+  "swing_reverse_cut_deg": 4.0,
+  "swing_switch_speed_rad_s": 0.15,
+  "pitch_cases": [
+    {
+      "key": "Apos",
+      "initial_deg": 22.33,
+      "direction": 1,
+      "load_magnitude_nm": 0.018
+    },
+    {
+      "key": "Aneg",
+      "initial_deg": 22.67,
+      "direction": -1,
+      "load_magnitude_nm": 0.018
+    },
+    {
+      "key": "Bpos",
+      "initial_deg": 52.3,
+      "direction": 1,
+      "load_magnitude_nm": 0.02
+    },
+    {
+      "key": "Bneg",
+      "initial_deg": 52.7,
+      "direction": -1,
+      "load_magnitude_nm": 0.02
+    }
+  ],
+  "commissioning_resistance_ohm": 0.3,
+  "observer_bandwidth_rad_s": 1600,
+  "cruise_rad_s": 16,
+  "rolling_initial_rad_s": 12,
+  "precision_sectors": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "crossing_policies": [
+    "direct",
+    "rolling",
+    "swing"
+  ],
+  "sensor_variants": [
+    "ols14",
+    "flux14"
+  ],
+  "stress_sector": "B",
+  "stress_variants": [
+    "adc12",
+    "rplus5",
+    "combined"
+  ],
+  "adc_bits": 12,
+  "adc_current_range_a": [
+    -2,
+    2
+  ],
+  "adc_bus_range_v": [
+    0,
+    20
+  ],
+  "resistance_stress_factor": 1.05,
+  "flux_stress_factor": 1.02
+}

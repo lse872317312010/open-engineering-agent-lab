@@ -91,6 +91,8 @@ def run_case(
     commissioned=None,
     horizon_s=0.030,
     encoder_adapter=None,
+    controller_adapter=None,
+    extra_diagnostics=(),
 ):
     if arm not in ARMS or substeps not in (1, 2):
         raise ValueError("unknown tracking arm or unsupported subdivision")
@@ -106,6 +108,8 @@ def run_case(
             policy.config["sensor"] = "caller supplied encoder angle/velocity transducer"
     else:
         policy = build("alignment_guard", upstream)
+    if controller_adapter is not None:
+        policy = controller_adapter(policy)
     from motulator.common.model import CarrierComparison
 
     ticks = round(horizon_s / TS)
@@ -133,7 +137,7 @@ def run_case(
         substeps,
         output,
         controller_instance=policy,
-        diagnostic_fields=ENCODER_FIELDS if is_encoder else POLICY_FIELDS,
+        diagnostic_fields=(*(ENCODER_FIELDS if is_encoder else POLICY_FIELDS), *extra_diagnostics),
         advance_interval=bridge,
         sampled_bus=bridge.sampled_voltage,
         interval_observations=TickObservations(bridge),

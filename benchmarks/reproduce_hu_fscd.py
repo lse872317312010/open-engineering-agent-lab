@@ -180,8 +180,8 @@ def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
                 z = g * complex(*currents) + (h * complex(vd, vq) - emf * feed) / actual.inductance
                 currents = np.array([z.real, z.imag])
             else:
-                def rhs(at, state):
-                    vd, vq = park(applied_a, applied_b, actual.w * at)
+                def rhs(at, state, alpha=applied_a, beta=applied_b):
+                    vd, vq = park(alpha, beta, actual.w * at)
                     x = PMSMState(*state, actual.w / motor.pole_pairs,
                                   actual.w * at / motor.pole_pairs)
                     dx = state_derivative(x, PMSMInput(vd, vq), motor)

@@ -5,9 +5,12 @@ import csv
 import importlib.util
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("pulse", ROOT / "experiments/simulink-fmu/pulse.py")
@@ -29,7 +32,8 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
             "fmu_sha256": pulse.sha256(archive), "code_commit": "synthetic-test",
         })
         pulse.write_json(self.bundle / "fixture.json", pulse.FIXTURE)
-        pulse.write_json(self.out / "simulink.json", {"arch": "glnxa64", "release": "2026a"})
+        self.runtime = {"arch": "glnxa64", "release": "2026a", "simulation_warning_counts": [0, 0]}
+        pulse.write_json(self.out / "simulink.json", self.runtime)
         # These rows exercise the validator only; the simple ramp is not a plant model.
         for suffix, delay in (("", 0), ("-delayed", 10)):
             rows = [[i * 5e-6, float(10 + delay <= i < 50 + delay), 0.,
@@ -58,6 +62,7 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
     def test_valid_validator_fixture(self):
         self.compare()
         report = json.loads((self.out / "parity.json").read_text(encoding="utf-8"))
+        self.assertTrue(report["passed"])
         self.assertEqual(report["git_sha"], "synthetic-test")
         self.assertEqual(report["host_state_tolerance"], 1e-8)
         self.assertTrue(all(v == 0 for errors in report["max_errors"].values()
@@ -110,6 +115,8 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
         self.write_csv(path, rows)
         with self.assertRaisesRegex(ValueError, "parity failed"):
             self.compare()
+        report = json.loads((self.out / "parity.json").read_text(encoding="utf-8"))
+        self.assertIs(report["passed"], False)
 
     def test_delayed_trace_cannot_replace_aligned_trace(self):
         (self.out / "simulink.csv").write_bytes((self.out / "simulink-delayed.csv").read_bytes())
@@ -124,6 +131,68 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
             self.write_csv(path, rows)
         with self.assertRaisesRegex(ValueError, "pulse phase witness failed"):
             self.compare()
+
+    def test_fixture_producer_never_runs_a_host(self):
+        source = Path(self.tmp.name) / "build-source"
+        target = Path(self.tmp.name) / "new-fixture"
+        source.mkdir()
+        archive = source / pulse.FMU_NAME
+        archive.write_bytes(b"fixture-only synthetic FMU")
+        metadata = {"fmu_sha256": pulse.sha256(archive), "code_commit": "synthetic-test"}
+        producer = SimpleNamespace(OUT=source, build=lambda: (source, metadata))
+        with patch.dict(sys.modules, validate_joint_fmi=producer), patch.object(
+            pulse, "open_trace", side_effect=AssertionError("unexpected open host call")
+        ):
+            pulse.build_fixture(target)
+        self.assertEqual(
+            {p.name for p in target.iterdir()}, {pulse.FMU_NAME, "fixture.json", "fmu-build.json"},
+        )
+        self.assertEqual(pulse.verify(target, "synthetic-test"), metadata)
+        with self.assertRaisesRegex(ValueError, "another source checkout"):
+            pulse.verify(target, "another-sha")
+
+    def test_matlab_witness_does_not_require_fmpy_output(self):
+        for filename in ("fmpy.csv", "fmpy-delayed.csv"):
+            (self.bundle / filename).unlink()
+        receipt = pulse.record_host(self.bundle, self.out, "simulink")
+        self.assertIs(receipt["passed"], True)
+        path = self.out / "parity.json"
+        pulse.write_json(path, {"passed": True})  # A previous result is not evidence for this run.
+        with self.assertRaises(FileNotFoundError):
+            self.compare()
+        self.assertIs(json.loads(path.read_text(encoding="utf-8"))["passed"], False)
+        self.assertIs(receipt["passed"], True)
+
+    def test_archive_requires_explicit_integer_zero_warning_counts(self):
+        path = self.out / "simulink.json"
+        for warnings in (None, [], [0], [0, 1], [False, False], [0.0, 0.0]):
+            runtime = dict(self.runtime)
+            if warnings is None:
+                del runtime["simulation_warning_counts"]
+            else:
+                runtime["simulation_warning_counts"] = warnings
+            with self.subTest(warnings=warnings):
+                pulse.write_json(path, runtime)
+                with self.assertRaisesRegex(ValueError, "zero warnings"):
+                    pulse.record_host(self.bundle, self.out, "simulink")
+                receipt = self.out / "simulink-witness.json"
+                self.assertIs(json.loads(receipt.read_text(encoding="utf-8"))["passed"], False)
+
+    def test_split_parity_rechecks_host_receipts(self):
+        fmpy = Path(self.tmp.name) / "open"
+        fmpy.mkdir()
+        for path in self.bundle.glob("fmpy*.csv"):
+            path.rename(fmpy / path.name)
+        pulse.record_host(self.bundle, fmpy, "fmpy")
+        pulse.record_host(self.bundle, self.out, "simulink")
+        with contextlib.redirect_stdout(io.StringIO()):
+            pulse.compare(self.bundle, self.out, fmpy_dir=fmpy)
+        path = fmpy / "fmpy.csv"
+        rows = self.rows(path)
+        rows[250][4] += 1e-10  # Within numeric tolerance, but not the raw host receipt.
+        self.write_csv(path, rows)
+        with self.assertRaisesRegex(ValueError, "host receipt"):
+            pulse.compare(self.bundle, self.out, fmpy_dir=fmpy)
 
 
 if __name__ == "__main__":

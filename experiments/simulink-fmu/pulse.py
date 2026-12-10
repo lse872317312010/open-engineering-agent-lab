@@ -7,6 +7,7 @@ import json
 import math
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,11 +50,11 @@ def open_trace(model, delay):
         model.freeInstance()
 
 
-def prepare(out):
+def build_fixture(out):
     sys.path.insert(0, str(ROOT / "benchmarks"))
-    from validate_joint_fmi import OUT, build, slave
+    from validate_joint_fmi import OUT, build
 
-    extracted, provenance = build()
+    _, provenance = build()
     out.mkdir(parents=True, exist_ok=True)
     archive = out / FMU_NAME
     shutil.copyfile(OUT / FMU_NAME, archive)
@@ -61,22 +62,40 @@ def prepare(out):
         raise ValueError("archive copy does not match the built FMU")
     write_json(out / "fixture.json", FIXTURE)
     write_json(out / "fmu-build.json", provenance)
-    for name, delay in (("fmpy", 0), ("fmpy-delayed", FIXTURE["delay_ticks"])):
-        with (out / f"{name}.csv").open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.writer(stream)
-            writer.writerow(FIELDS)
-            writer.writerows(open_trace(slave(extracted, name=name), delay))
-    aligned = validate_trace(out / "fmpy.csv", 0)
-    delayed = validate_trace(out / "fmpy-delayed.csv", FIXTURE["delay_ticks"])
-    write_json(out / "fmpy-timing.json", timing_witness(aligned, delayed))
 
 
-def verify(bundle):
+def run_open(bundle, out):
+    verify(bundle)
+    sys.path.insert(0, str(ROOT / "benchmarks"))
+    from fmpy import extract
+    from validate_joint_fmi import slave
+
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as work:
+        extracted = extract(str(bundle / FMU_NAME), unzipdir=work)
+        for name, delay in (("fmpy", 0), ("fmpy-delayed", FIXTURE["delay_ticks"])):
+            with (out / f"{name}.csv").open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(FIELDS)
+                writer.writerows(open_trace(slave(extracted, name=name), delay))
+    receipt = record_host(bundle, out, "fmpy")
+    write_json(out / "fmpy-timing.json", receipt["timing"])
+
+
+def prepare(out):
+    """Preserve the previous combined local invocation."""
+    build_fixture(out)
+    run_open(out, out)
+
+
+def verify(bundle, expected_commit=None):
     provenance = json.loads((bundle / "fmu-build.json").read_text(encoding="utf-8"))
     if sha256(bundle / FMU_NAME) != provenance["fmu_sha256"]:
         raise ValueError("FMU SHA-256 changed across hosts")
     if json.loads((bundle / "fixture.json").read_text(encoding="utf-8")) != FIXTURE:
         raise ValueError("fixture differs from the frozen pulse and clock")
+    if expected_commit is not None and provenance["code_commit"] != expected_commit:
+        raise ValueError("FMU build belongs to another source checkout")
     return provenance
 
 
@@ -116,41 +135,101 @@ def timing_witness(aligned, delayed):
             "delay_s": FIXTURE["dt_s"] * FIXTURE["delay_ticks"], "max_errors": errors}
 
 
-def compare(bundle, out):
+def host_evidence(bundle, out, host):
     provenance = verify(bundle)
-    runtime = json.loads((out / "simulink.json").read_text(encoding="utf-8"))
-    if runtime.get("arch") != "glnxa64" or runtime.get("release") != "2026a":
-        raise ValueError(f"unexpected MATLAB runtime: {runtime}")
-    aligned, delayed = [], []
-    errors = {}
-    for suffix, delay, pair in (("", 0, aligned), ("-delayed", FIXTURE["delay_ticks"], delayed)):
-        pair.extend((validate_trace(bundle / f"fmpy{suffix}.csv", delay),
-                     validate_trace(out / f"simulink{suffix}.csv", delay)))
-        errors[suffix or "aligned"] = max_state_errors(*pair)
-    report = {"fmu_sha256": provenance["fmu_sha256"], "git_sha": provenance["code_commit"],
-              "fixture": FIXTURE, "runtime": runtime, "max_errors": errors,
-              "negative_control": timing_witness(aligned[1], delayed[1]),
+    paths = (out / f"{host}.csv", out / f"{host}-delayed.csv")
+    raw = {path.name: sha256(path) for path in paths}
+    runtime = None
+    if host == "simulink":
+        metadata = out / "simulink.json"
+        runtime = json.loads(metadata.read_text(encoding="utf-8"))
+        if runtime.get("arch") != "glnxa64" or runtime.get("release") != "2026a":
+            raise ValueError(f"unexpected MATLAB runtime: {runtime}")
+        warnings = runtime.get("simulation_warning_counts")
+        if not isinstance(warnings, list) or len(warnings) != 2 or any(
+            type(count) is not int or count != 0 for count in warnings
+        ):
+            raise ValueError("Simulink archive must record zero warnings in both simulations")
+        raw[metadata.name] = sha256(metadata)
+    aligned = validate_trace(paths[0], 0)
+    delayed = validate_trace(paths[1], FIXTURE["delay_ticks"])
+    receipt = {
+        "passed": True,
+        "host": host,
+        "fmu_sha256": provenance["fmu_sha256"],
+        "code_commit": provenance["code_commit"],
+        "fixture_sha256": sha256(bundle / "fixture.json"),
+        "payload_sha256": raw,
+        "timing": timing_witness(aligned, delayed),
+        "runtime": runtime,
+    }
+    return receipt, (aligned, delayed)
+
+
+def record_host(bundle, out, host):
+    path = out / f"{host}-witness.json"
+    write_json(path, {"host": host, "passed": False})
+    receipt, _ = host_evidence(bundle, out, host)
+    write_json(path, receipt)
+    return receipt
+
+
+def compare(bundle, out, fmpy_dir=None, report_path=None):
+    # Legacy archives place the open traces in the fixture directory. New,
+    # separately produced artifacts must also pass the host-receipt check.
+    path = report_path if report_path is not None else out / "parity.json"
+    write_json(path, {"passed": False})
+    split = fmpy_dir is not None
+    if not split:
+        fmpy_dir = bundle
+    matlab, m = host_evidence(bundle, out, "simulink")
+    open_host, f = host_evidence(bundle, fmpy_dir, "fmpy")
+    if split:
+        for directory, host in ((out, matlab), (fmpy_dir, open_host)):
+            receipt = json.loads(
+                (directory / f"{host['host']}-witness.json").read_text(encoding="utf-8")
+            )
+            if receipt.get("passed") is not True or receipt != host:
+                raise ValueError(f"host receipt differs from raw evidence: {host['host']}")
+    errors = {"aligned": max_state_errors(f[0], m[0]),
+              "-delayed": max_state_errors(f[1], m[1])}
+    passed = all(value <= STATE_TOL for group in errors.values() for value in group.values())
+    report = {"passed": passed, "fmu_sha256": matlab["fmu_sha256"],
+              "git_sha": matlab["code_commit"], "fixture": FIXTURE, "runtime": matlab["runtime"],
+              "max_errors": errors, "negative_control": matlab["timing"],
               "host_state_tolerance": STATE_TOL}
-    write_json(out / "parity.json", report)
+    write_json(path, report)
     print(json.dumps(report, indent=2, allow_nan=False))
-    if any(value > STATE_TOL for group in errors.values() for value in group.values()):
+    if not passed:
         raise ValueError("Simulink/FMPy parity failed; no backend substitution")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "verify", "compare"))
+    parser.add_argument(
+        "mode",
+        choices=("prepare", "build-fixture", "verify", "run-open", "check-simulink", "compare"),
+    )
     parser.add_argument("--bundle", required=True, type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--fmpy-dir", type=Path)
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--expected-commit")
     args = parser.parse_args()
     if args.mode == "prepare":
         prepare(args.bundle)
+    elif args.mode == "build-fixture":
+        build_fixture(args.bundle)
     elif args.mode == "verify":
-        verify(args.bundle)
+        verify(args.bundle, args.expected_commit)
     elif args.output is None:
-        parser.error("compare requires --output")
+        parser.error(f"{args.mode} requires --output")
+    elif args.mode == "run-open":
+        run_open(args.bundle, args.output)
+    elif args.mode == "check-simulink":
+        record_host(args.bundle, args.output, "simulink")
     else:
-        compare(args.bundle, args.output)
+        compare(args.bundle, args.output, args.fmpy_dir, args.report)
 
 
 if __name__ == "__main__":

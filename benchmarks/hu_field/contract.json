@@ -1,0 +1,19 @@
+{
+  "schema": "oeal.t3.hu-public-field.v1",
+  "evidence_level": "model_simulated",
+  "drive": "Pyleecan SPMSM_001 / OEAL 819-point xFEMM map, locked rotor",
+  "p9_commit": "85c2322c3c9c6e2766e8f3e15cf7325fea71b1c7",
+  "paper_implementation": "3983d39bfdd1a55cc12dc948160798e97aacfc8e",
+  "recovery_commit": "7fa0e98a62cba2abdcef6527a60de9e85fe9ac5a",
+  "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+  "period_s": 0.00005, "bus_v": 10.8, "resistance_ohm": 0.34716,
+  "nominal_inductance_h": 0.00135, "flux_wb": 0.06548, "reference_limit_a": 0.88,
+  "pole_pairs": 4, "electrical_hz": 0.0, "angles_deg": [7.5, 52.3],
+  "pulse_q_a": [0.25, -0.25, 0.8, -0.8], "controllers": ["hu_dual", "hu_tracking", "hu_return_edge"],
+  "half_step_refinements": [1, 2], "pre_ticks": 5, "pulse_ticks": 40, "recovery_ticks": 240, "max_horizon_ticks": 40,
+  "domain_id_a": 0.6, "domain_iq_a": 1.5,
+  "recovery_band_a": 0.05, "recovery_deadline_s": 0.002, "pulse_tail_relative": 0.10,
+  "validation": "Verify the actual held voltage from all three PWM duties; recompute each substep Faraday balance with trapezoid winding resistance. Independently spline the original dq field knots at rotor position and interpolate recorded current. Preserve failures; compare resolution-1 and resolution-2 verdicts and trajectories.",
+  "field_faraday_tolerance_wb": 3e-10, "map_flux_tolerance_wb": 2e-10, "map_torque_tolerance_nm": 2e-9,
+  "native_witness": "52.3 degrees, +0.8 A, hu_return_edge, refined integration. Solve at the peak current magnitude substep endpoint, first in case of ties; report native xFEMM flux and torque deviations from the map without treating them as hardware truth."
+}

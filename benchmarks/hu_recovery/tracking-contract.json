@@ -1,0 +1,19 @@
+{
+  "schema": "oeal.t3.hu-tracking-recovery.v1",
+  "parent_contract_sha256": "d80e7d788d29f2db97f0815db0dd0aa048e34ba5189ae4fd1fcbe878366ca15a",
+  "candidate": "hu_tracking",
+  "design": "Apply original dual words; back-calculate next memory by least-squares projection of both circular voltage residuals.",
+  "gain": "1 - exp(-matched_nominal_PI_tune_rad_s * sample_period_s)",
+  "matched": "Use all 24 hu_dual cases of the parent matrix.",
+  "holdout": {
+    "electrical_hz": [700.0],
+    "inductance_scale": [0.85, 1.15],
+    "pulse_q_a": [5.0, -5.0, 8.0, -8.0],
+    "pulse_ticks": 37,
+    "controllers": ["hu_dual", "hu_tracking"]
+  },
+  "tail_fraction_of_pulse": 0.25,
+  "signed_tail_relative_tolerance": 0.10,
+  "joint_screen": "Signed mean q current over final ceil(pulse_ticks / 4) sample endpoints within 10 percent of requested pulse and frozen 2 ms release gate passes.",
+  "unlimited_wave_match_a": 2e-6
+}

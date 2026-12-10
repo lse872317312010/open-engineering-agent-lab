@@ -1,0 +1,15 @@
+{
+  "schema": "oeal.t3.hu-release-edge.v1",
+  "return_contract_sha256": "e3b29810ec88ddffeb6afca93683fa35a4c198efe89cbd63cc3e3ed0aa0c41b4",
+  "candidate": "hu_return_edge",
+  "change": "After a nonzero pulse is withdrawn, also enter bounded return when a tentative tracking word at the current sample would clip. Latch for the remaining zero reference. Earlier allocation, limits, gains and release deadline are frozen.",
+  "trigger_codes": {"0": "inactive", "1": "clipping during commanded pulse", "2": "first predicted clipping during zero reference"},
+  "validation": "Repeat each of the 40 preceding bounded-return cases; compare pulse history. On the new 1050 Hz holdout pair compare both release triggers.",
+  "new_holdout": {
+    "electrical_hz": [1050.0],
+    "inductance_scale": [0.75, 1.25],
+    "pulse_q_a": [2.5, -2.5, 5.5, -5.5],
+    "pulse_ticks": 43,
+    "controllers": ["hu_return", "hu_return_edge"]
+  }
+}

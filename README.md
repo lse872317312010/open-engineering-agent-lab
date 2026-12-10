@@ -2,6 +2,10 @@
 
 **项目治理：** [项目宪法 v1.1](CONSTITUTION.md) · [T0–T6 转型计划](docs/toolkit-transition-plan.md)。OEAL 是面向任意 Agent 的工程工具集成、能力打包、领域知识与可信验证基础设施；有合法可用的 MATLAB/Simulink 时优先复用，无可用商业后端时采用满足契约的开源方案。通用 Harness 外部复用，Skills/Plugins/MCP/CLI/API 为目标接入方式。以下历史开发记录保留原意，战略冲突以宪法为准。
 
+[T3 电流环饱和与恢复](docs/t3-fscd-recovery.md)提供 192 条可复算轨迹、局部稳定性和脉冲交付判据。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-current-recovery)
+
+[公开 SPMSM_001 锁轴电流环](docs/t3-public-field.md)提供 48 条场耦合轨迹与一处由实际电流驱动的原生 xFEMM 场复核。
+
 **2026-11-17 开发约束：** 优先集成成熟开源电机仿真、控制与优化工具，不自研已有能力的求解器、控制器或优化器；必要的适配、编排和验证保留。逆变器非线性暂不考虑。首个外部磁链模型接口见 [开源联合实验](docs/open-motor-model.md)。
 
 **2026-11-17 电机模型联合实验基线已合并。** [SyR-e 磁链入口](docs/open-motor-model.md)以 motulator 接入公开 THOR/SyR-e MAT 数据。该示例的反向磁图有效覆盖约 43.66%，加密网格后转矩误差未改善。[P8 专项路线图](docs/p8-magnetic-model-plan.md)列出各项精度验收要求。

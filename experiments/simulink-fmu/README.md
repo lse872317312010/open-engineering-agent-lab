@@ -48,3 +48,36 @@ Simulink 的验证；任何输入、宿主或数值对照失败不得自动切�
 新流程使用 `build-fixture`、`run-open` 和 `check-simulink` 三段；
 提供 `compare --fmpy-dir ...` 时会额外比对两份宿主校验记录。归档重算请用 `--report`
 写入单独的路径，不覆盖原工件。早期缺少仿真告警字段的归档不能充当新版验收证据。
+
+## 固定脉冲试验的窄能力门
+
+这不是全仓后端路由。新入口 `run_pulse.py` 只接收本仓构建的冻结关节包；
+不是任意 FMU 执行器，也不把用户提供的散列视作来源凭证。启动前核对构建提交、
+散列、采样契约、Linux x86-64 二进制头、FMI 2.0 Co-Simulation 和固定端口顺序、
+类型及单位。启动 MATLAB 后，在同一进程实际执行
+[`license('checkout', 'Simulink')`](https://www.mathworks.com/help/matlab/ref/license.html)，
+加载所需库并检查
+[FMU Import 块可取得](https://www.mathworks.com/help/simulink/slref/getsimulinkblockhandle.html)。
+`license('test', ...)` 不能证明可用席位。仅记录能力结果，不导出许可证服务日志。
+
+| 行为 | 条件 |
+|---|---|
+| `--backend auto` 优先 Simulink | MATLAB R2026a 实际启动、Simulink 签出、所需库和块通过；用同一进程跑冻结脉冲，再独立查验波形和零仿真告警。 |
+| `--backend auto` 明示回退到 FMPy | 兼容性门已通过，且可执行文件确定不存在，或同一次 MATLAB 调用明确报告 Simulink 未安装/签出未获准，且没有开始仿真的证据。 |
+| `--backend simulink` / `--backend fmpy` | 只运行指定宿主；显式 FMPy 不探测 MATLAB。 |
+| 拒绝替换 | 格式/时钟/运行版本不合，权限或启动未知、超时、接入报错、回执缺失/矛盾、仿真告警、数值或一致性失败。 |
+
+本地已有正常许可证的 MATLAB 使用 `matlab -batch`；公开仓 CI 继续用 MathWorks
+官方 **Run MATLAB Command** 授权路径来执行相同的 MATLAB 入口。CI 另用明确不存在的
+可执行文件验证真实 FMPy 回退，并与独立 FMPy 基线比较。现有双宿主一致性检查仍须两个
+宿主独立通过；回退结果不能冒充 MATLAB 结果。
+
+```sh
+python experiments/simulink-fmu/run_pulse.py \
+  --bundle outputs/simulink-input --output outputs/auto-pulse \
+  --expected-commit "$(git rev-parse HEAD)" --backend auto
+```
+
+输出目录必须是新目录。`host-selection.json` 包含请求、选择、失败/回退原因、阶段和
+同一冻结包的身份；`matlab-attempt.json` 绑定本次尝试。成功仍由原有波形、负对照
+与警告验收决定，不由启动或回执单独决定。

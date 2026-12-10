@@ -6,7 +6,7 @@ on:
     paths:
       - 'experiments/simulink-fmu/**'
       - '.github/workflows/simulink-fmu-smoke.yml'
-      - 'tests/test_simulink_fmu_witness.py'
+      - 'tests/test_simulink_fmu*.py'
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
         run: |
           python -m pip install numpy==2.2.6 scipy==1.15.3 FMPy==0.3.26
           python experiments/simulink-fmu/pulse.py build-fixture --bundle outputs/simulink-input
-          python -m unittest discover -s tests -p test_simulink_fmu_witness.py -v
+          python -m unittest discover -s tests -p 'test_simulink_fmu*.py' -v
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: joint-fmu-fixture
@@ -59,6 +59,16 @@ jobs:
           python experiments/simulink-fmu/pulse.py run-open --bundle outputs/simulink-input \
             --output outputs/fmpy
           cat outputs/fmpy/fmpy-witness.json
+      - name: Exercise auto fallback when the specified executable is absent
+        run: |
+          missing="$RUNNER_TEMP/oeal-absent-matlab"
+          test ! -e "$missing"
+          python experiments/simulink-fmu/run_pulse.py --bundle outputs/simulink-input \
+            --backend auto --expected-commit "$(git rev-parse HEAD)" --matlab-bin "$missing" \
+            --output outputs/fmpy/fallback
+          python -c 'import json; r=json.load(open("outputs/fmpy/fallback/host-selection.json")); assert r["passed"] is True and r["fallback"] is True and r["selected"] == "fmpy" and r["reason"] == "matlab_missing"'
+          cmp outputs/fmpy/fmpy.csv outputs/fmpy/fallback/fmpy.csv
+          cmp outputs/fmpy/fmpy-delayed.csv outputs/fmpy/fallback/fmpy-delayed.csv
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -90,15 +100,22 @@ jobs:
         with:
           release: R2026a
           products: Simulink
-      - name: Run a real Simulink import and pulse simulation
+      - name: Verify the experiment ABI and bind a fresh invocation
+        run: |
+          PYTHONPATH=experiments/simulink-fmu python3 -c 'import sys; from pathlib import Path; from run_pulse import verify_compatible; verify_compatible(Path("outputs/simulink-input"),sys.argv[1])' "$(git rev-parse HEAD)"
+          mkdir outputs/simulink
+          echo "OEAL_FMU_TOKEN=$(python3 -c 'import uuid; print(uuid.uuid4().hex)')" >> "$GITHUB_ENV"
+          echo "OEAL_FMU_BUNDLE=$PWD/outputs/simulink-input" >> "$GITHUB_ENV"
+          echo "OEAL_FMU_OUTPUT=$PWD/outputs/simulink" >> "$GITHUB_ENV"
+      - name: Check out Simulink and run the pulse in that process
         uses: matlab-actions/run-command@3a38b0a384acc7d5809d8ba153596caa17e91ae8 # v3.4.0
         with:
           command: >-
             addpath('experiments/simulink-fmu');
-            oeal_simulink_fmu_smoke(fullfile(pwd,'outputs','simulink-input'),
-            fullfile(pwd,'outputs','simulink'))
+            oeal_simulink_fmu_launch()
       - name: Validate the Simulink host without the open-host result
         run: |
+          PYTHONPATH=experiments/simulink-fmu python3 -c 'import os; from pathlib import Path; from run_pulse import interpret_matlab_receipt; assert interpret_matlab_receipt(Path("outputs/simulink"),os.environ["OEAL_FMU_TOKEN"]) == ("simulink","simulink_checked_out")'
           python3 experiments/simulink-fmu/pulse.py check-simulink \
             --bundle outputs/simulink-input --output outputs/simulink
           cat outputs/simulink/simulink-witness.json

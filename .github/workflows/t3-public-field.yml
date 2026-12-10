@@ -25,6 +25,10 @@ jobs:
       - name: Independently inspect archived field trajectories and native solver outputs
         working-directory: kit
         run: python replay.py check-published
+      - name: Audit the selected-point tool on the published native solution
+        run: |
+          python -c "import json; print(json.dumps(json.load(open('kit/expected/native.json'))['request']))" > point.json
+          python benchmarks/hu_field/point.py point.json --kit kit --check --output kit/native
       - name: Rebuild the 48 public-motor trajectories
         working-directory: kit
         run: python replay.py run --output repeat

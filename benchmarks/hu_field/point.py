@@ -42,11 +42,16 @@ def main():
         "invalid public motor request",
     )
     folder = args.output
-    if args.solver:
-        with tempfile.TemporaryDirectory() as tmp:
-            table = Path(tmp) / "plant.json"
-            expose_table(kit / "plant.json.gz", table, read(CONTEXT))
+    from p7_cycle_plant import CyclePlant
+
+    theta = math.radians(req["angle_deg"])
+    ab = inverse_park(req["id_a"], req["iq_a"], MODEL_ZERO + P * theta)
+    with tempfile.TemporaryDirectory() as tmp:
+        table = Path(tmp) / "plant.json"
+        expose_table(kit / "plant.json.gz", table, read(CONTEXT))
+        if args.solver:
             run(args.request, args.solver.resolve(), table, folder)
+        mapped = CyclePlant(table, MODEL_ZERO).sample(ab, theta)
     values = read(folder / "field-point.json")
     check(
         values["schema"] == "oeal.p9.user-field.v1"
@@ -56,8 +61,13 @@ def main():
         and values["model_sha256"] == MODELS[GRID],
         "native result does not match request or source",
     )
-    theta = math.radians(req["angle_deg"])
-    phases = inverse_clarke(*inverse_park(req["id_a"], req["iq_a"], MODEL_ZERO + P * theta))
+    phases = inverse_clarke(*ab)
+    check(
+        np.allclose(mapped.flux_abc_wb, values["table_flux_abc_wb"], rtol=0, atol=1e-12)
+        and np.allclose(phases, values["phase_currents_a"], rtol=0, atol=1e-12)
+        and abs(mapped.torque_nm - values["table_torque_nm"]) < 1e-12,
+        "field map result differs",
+    )
     flux, torque, nodes, elements = parse_native(
         (folder / "query.lua").read_text(), (folder / "last-solver.log").read_text(), theta, phases
     )

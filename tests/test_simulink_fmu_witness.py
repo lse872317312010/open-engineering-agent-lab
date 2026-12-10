@@ -163,6 +163,14 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
         self.assertIs(json.loads(path.read_text(encoding="utf-8"))["passed"], False)
         self.assertIs(receipt["passed"], True)
 
+    def test_open_failure_clears_previous_receipt_before_import(self):
+        receipt = self.out / "fmpy-witness.json"
+        pulse.write_json(receipt, {"passed": True})
+        (self.bundle / pulse.FMU_NAME).write_bytes(b"corrupted after a previous pass")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            pulse.run_open(self.bundle, self.out)
+        self.assertIs(json.loads(receipt.read_text(encoding="utf-8"))["passed"], False)
+
     def test_archive_requires_explicit_integer_zero_warning_counts(self):
         path = self.out / "simulink.json"
         for warnings in (None, [], [0], [0, 1], [False, False], [0.0, 0.0]):

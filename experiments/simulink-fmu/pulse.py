@@ -65,12 +65,13 @@ def build_fixture(out):
 
 
 def run_open(bundle, out):
+    out.mkdir(parents=True, exist_ok=True)
+    write_json(out / "fmpy-witness.json", {"host": "fmpy", "passed": False})
     verify(bundle)
     sys.path.insert(0, str(ROOT / "benchmarks"))
     from fmpy import extract
     from validate_joint_fmi import slave
 
-    out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         extracted = extract(str(bundle / FMU_NAME), unzipdir=work)
         for name, delay in (("fmpy", 0), ("fmpy-delayed", FIXTURE["delay_ticks"])):

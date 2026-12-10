@@ -32,7 +32,8 @@ jobs:
           test "$(git -C upstream-gradnet rev-parse HEAD)" = 940d3b2daf3abd3ecca157f93cf4cc5363f5bb80
           test "$(git hash-object upstream-gradnet/examples/datasets/baldor_meas.npz)" = 13205be7fd92362f6a3ed0178f7c1652f942fd64
           python -m pip install "torch==2.8.0" --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "motulator==0.25.0" ./upstream-gradnet
+          python -m pip install "motulator==0.25.0" \
+            "motulator-gradnet @ git+https://github.com/Aalto-Electric-Drives/motulator-gradnet.git@940d3b2daf3abd3ecca157f93cf4cc5363f5bb80"
       - name: Prepare fixed example and run entry
         env:
           MPLBACKEND: Agg

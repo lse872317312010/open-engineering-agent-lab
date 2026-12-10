@@ -23,3 +23,9 @@
 新生成器同时写入原有的 `source_commit` 和 `artifacts` 字段，分别对应 `git_sha` 和从路径映射到摘要的字典。已有 producer 可以继续使用 `benchmarks/evidence_manifest.py`，接入组装层时生成带 schema 的清单。
 
 P8 固定的 GradNet 提交在训练函数内部设定种子 42，摘要记录 `seed_source: "upstream_default"`、`upstream_seed: 42` 和提交 SHA。支持 `seed` 关键字的版本会收到显式的 42。无法确认上游提交及默认种子的本地安装会在摘要中保留空值。P8 的 `versions.txt` 记录安装结果，`lockfile_sha256` 为 `null`。
+
+安装版本只采用 pip `direct_url.json` 中安装时记录的 Git `vcs_info.commit_id`。
+普通 `file://` 目录安装没有该字段时，`upstream_commit` 保持 `null`；源 checkout 的当前
+HEAD 可能已在安装后变化，不能冒充已安装包的版本。P8 producer 通过固定 Git 提交安装
+GradNet，并继续与独立 checkout 的数据来源提交比较。此记录是安装来源，不代替安装后
+文件完整性或可编辑安装工作树的独立校验。

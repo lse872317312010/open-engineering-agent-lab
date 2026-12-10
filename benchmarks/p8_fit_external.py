@@ -4,12 +4,9 @@ import hashlib
 import json
 import math
 import re
-import subprocess
 from importlib.metadata import distribution, version
 from inspect import Parameter, signature
 from pathlib import Path
-from urllib.parse import urlparse
-from urllib.request import url2pathname
 
 import numpy as np
 
@@ -17,20 +14,14 @@ PINNED_GRADNET = "940d3b2daf3abd3ecca157f93cf4cc5363f5bb80"
 
 
 def installed_gradnet_commit():
+    """Use the revision recorded at installation, never a movable source checkout."""
     direct_url = distribution("motulator-gradnet").read_text("direct_url.json")
     origin = json.loads(direct_url or "{}")
-    commit = origin.get("vcs_info", {}).get("commit_id")
-    url = urlparse(origin.get("url", ""))
-    if commit is None and url.scheme == "file" and "dir_info" in origin:
-        checkout = Path(url2pathname(url.path))
-        if (checkout / ".git").exists():
-            try:
-                commit = subprocess.check_output(
-                    ["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True
-                ).strip()
-            except (OSError, subprocess.CalledProcessError):
-                return None
-    return commit if commit and re.fullmatch(r"[0-9a-f]{40}", commit) else None
+    vcs = origin.get("vcs_info", {})
+    commit = vcs.get("commit_id")
+    if vcs.get("vcs") != "git" or not isinstance(commit, str):
+        return None
+    return commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None
 
 
 def training_seed(train, commit):

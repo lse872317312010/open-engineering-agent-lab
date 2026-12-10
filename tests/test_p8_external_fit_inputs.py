@@ -1,9 +1,11 @@
 """Check input pairing and symmetry-aware split checks for external fitting."""
 import importlib.util
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -15,6 +17,49 @@ spec.loader.exec_module(module)
 
 
 class ExternalFitInputTest(unittest.TestCase):
+    def test_vcs_install_uses_the_recorded_commit(self):
+        origin = {"url": "https://github.com/Aalto-Electric-Drives/motulator-gradnet.git",
+                  "vcs_info": {"vcs": "git", "commit_id": module.PINNED_GRADNET}}
+        with patch.object(module, "distribution") as installed:
+            installed.return_value.read_text.return_value = json.dumps(origin)
+            self.assertEqual(module.installed_gradnet_commit(), module.PINNED_GRADNET)
+            installed.assert_called_once_with("motulator-gradnet")
+            installed.return_value.read_text.assert_called_once_with("direct_url.json")
+            origin["vcs_info"]["commit_id"] = "not-a-commit"
+            installed.return_value.read_text.return_value = json.dumps(origin)
+            self.assertIsNone(module.installed_gradnet_commit())
+            installed.return_value.read_text.return_value = None
+            self.assertIsNone(module.installed_gradnet_commit())
+
+    def test_local_checkout_movement_does_not_claim_installed_revision(self):
+        with tempfile.TemporaryDirectory() as folder:
+            checkout = Path(folder)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Test", "-c",
+                     "user.email=test@example.invalid", *args],
+                    text=True, stderr=subprocess.DEVNULL,
+                ).strip()
+
+            git("init")
+            source = checkout / "train.py"
+            source.write_text("seed = 42\n", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-m", "source at installation")
+            first_revision = git("rev-parse", "HEAD")
+            # A directory install records this URL, not the installation-time commit.
+            metadata = json.dumps({"url": checkout.as_uri(), "dir_info": {}})
+            with patch.object(module, "distribution") as installed:
+                installed.return_value.read_text.return_value = metadata
+                self.assertIsNone(module.installed_gradnet_commit())
+                source.write_text("seed = 99\n", encoding="utf-8")
+                git("add", ".")
+                git("commit", "-m", "source moved after installation")
+                self.assertNotEqual(git("rev-parse", "HEAD"), first_revision)
+                # The unchanged installed metadata must not report this new HEAD.
+                self.assertIsNone(module.installed_gradnet_commit())
+
     def test_seed_provenance_tracks_upstream_signature_and_commit(self):
         def pinned_train():
             pass

@@ -20,6 +20,14 @@ Open Lab 负责编排、实验规格和证据。某项实验所需的 MATLAB/Sim
 - 分别再跑一次故意延迟 50 µs 的输入。正确脉冲在 100 µs 的 `iq` 约 61.875 mA，
   延迟脉冲应为零；要求两主机各自同工况一致，并拒绝把相移后的结果当作正确时序。
 - 输出保留 raw CSV、FMU 和源码哈希、实际 MATLAB 版本与结果；开源证据独立生成。
+- 电压、负载转矩和板端热功率分别使用独立零源与显式 `V`、`N*m`、`W` 单位。
+  固定试验要求 `SimulationMetadata.ExecutionInfo.WarningDiagnostics` 为空，并记录两次
+  仿真的告警数量；数值相等不能掩盖单位告警。
+
+单位设置和告警验收复用 Simulink 官方接口：
+[Signal Specification](https://www.mathworks.com/help/simulink/slref/signalspecification.html)、
+[SimulationMetadata](https://www.mathworks.com/help/simulink/slref/simulink.simulationmetadata.html)。
+`UnitsInconsistencyMsg` 仅支持 `warning` / `none`，因此保留告警并由试验检查实际诊断。
 
 这是**主机时序和单位互操作证据**，同用一个 C 植物，不是独立电机方程验证、闭环 PI
 对照、开关级仿真、已验证的 Simulink 专用工具箱支持或实机结论。

@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
-from fixture import CONTRACT, TRACKING, check, groups, key, read, sha, write
+from fixture import CONTRACT, PROTOCOLS, check, groups, key, read, sha, write
 
 ROOT = Path(__file__).resolve().parents[2]
 COLUMNS = (
@@ -54,6 +54,38 @@ class Word:
     sent: complex
 
 
+class NominalReturn:
+    """Earliest exact-zero sample for independent circular words and one frozen half-slot."""
+
+    def __init__(self, nominal, equilibrium, limit, max_ticks):
+        self.eq, self.limit = equilibrium, limit
+        self.g, h, _ = nominal.substep()
+        self.b = h / nominal.inductance
+        self.lengths = np.arange(1, 2 * max_ticks, 2)
+        powers = self.g ** np.arange(2 * max_ticks)
+        self.gains = self.b * powers
+        self.total = np.cumsum(abs(self.gains))[self.lengths - 1]
+        self.free = powers[self.lengths]
+        self.offset = -equilibrium * np.cumsum(self.gains)[self.lengths - 1]
+
+    def words(self, current, pending):
+        half = self.g * current + self.b * (pending - self.eq)
+        centers = self.free * half + self.offset
+        feasible = np.flatnonzero(abs(centers) <= self.limit * self.total)
+        idx = int(feasible[0]) if len(feasible) else len(self.lengths) - 1
+        n = int(self.lengths[idx])
+        amplitude = -centers[idx] / self.total[idx]
+        if abs(amplitude) > self.limit:
+            amplitude *= self.limit / abs(amplitude)
+        first = amplitude * self.gains[n - 1].conjugate() / abs(self.gains[n - 1])
+        second = (
+            self.eq
+            if n == 1
+            else amplitude * self.gains[n - 2].conjugate() / abs(self.gains[n - 2])
+        )
+        return Word(first, first), Word(second, second), idx + 1
+
+
 class Loop:
     def __init__(self, hu, cfg, nominal, scale, controller, tune):
         self.hu, self.mode, self.nominal = hu, controller, nominal
@@ -70,6 +102,14 @@ class Loop:
         self.pi = hu.CurrentPIParameters(
             kp, ki, kp, ki, self.bus / math.sqrt(3), cfg["reference_limit_a"], tune
         )
+
+        if controller == "hu_return":
+            self.returner = NominalReturn(
+                nominal, self.eq, self.pi.voltage_limit_v, cfg["max_horizon_ticks"]
+            )
+
+    def limited(self, voltage):
+        return complex(*self.hu.average_svpwm(voltage.real, voltage.imag, self.bus)[:2])
 
     def command(self, current, memory, previous_error, ref):
         error = ref - current
@@ -97,12 +137,12 @@ class Loop:
         mem = memory + self.hu_gain * (error - self.ng * previous_error)
         u1 = self.eq + (a * mem + b * memory) / self.nominal.ts
         u2 = self.eq + (c * mem + d * memory) / self.nominal.ts
-        if self.mode == "hu_tracking":
+        if self.mode in ("hu_tracking", "hu_return"):
             # Both circular limits are known at issue time on this stiff bus. Only the next
             # memory changes. The two original commands keep their assigned latch times.
             g1, g2 = a / self.nominal.ts, c / self.nominal.ts
-            applied1 = complex(*self.hu.average_svpwm(u1.real, u1.imag, self.bus)[:2])
-            applied2 = complex(*self.hu.average_svpwm(u2.real, u2.imag, self.bus)[:2])
+            applied1 = self.limited(u1)
+            applied2 = self.limited(u2)
             residual = g1.conjugate() * (applied1 - u1) + g2.conjugate() * (applied2 - u2)
             mem += self.tracking_beta * residual / (abs(g1) ** 2 + abs(g2) ** 2)
         return Word(u1, u1), Word(u2, u2), mem, error
@@ -117,6 +157,12 @@ class Loop:
 
     def local_step(self, x):
         """Physical tick about zero current. Input and output pending voltage are deviations."""
+        if self.mode == "hu_return":
+            i, pending = x[0], self.eq + x[-1]
+            u1, u2, _ = self.returner.words(i, self.limited(pending))
+            half, _, _ = self.hold(i, Word(pending, pending), 0.0)
+            end, _, _ = self.hold(half, u1, self.actual.h)
+            return np.array([end, u2.sent - self.eq], dtype=complex)
         i, memory, pending = x[0], x[1], self.eq + x[-1]
         old_error = x[2] if self.mode != "pi" else 0j
         u1, u2, memory, error = self.command(i, memory, old_error, 0j)
@@ -128,7 +174,7 @@ class Loop:
         return np.array([*state, u2.sent - self.eq], dtype=complex)
 
     def jacobian(self):
-        n = 4 if self.mode != "pi" else 3
+        n = {"pi": 3, "hu_dual": 4, "hu_tracking": 4, "hu_return": 2}[self.mode]
         result = np.empty((2 * n, 2 * n))
         for col in range(2 * n):
             delta = np.zeros(n, dtype=complex)
@@ -142,9 +188,18 @@ class Loop:
         carry = Word(self.eq, self.eq)
         release = cfg["pre_ticks"] + cfg["pulse_ticks"]
         rows = []
+        limited_pulse = False
         for tick in range(release + cfg["recovery_ticks"]):
             ref = 1j * target if cfg["pre_ticks"] <= tick < release else 0j
-            u1, u2, mem, error = self.command(current, memory, old_error, ref)
+            active = self.mode == "hu_return" and limited_pulse and ref == 0j
+            horizon = 0
+            if active:
+                u1, u2, horizon = self.returner.words(current, self.limited(carry.sent))
+                mem = error = 0j
+            else:
+                u1, u2, mem, error = self.command(current, memory, old_error, ref)
+                if ref and max(abs(u1.request), abs(u2.request)) > self.pi.voltage_limit_v + 1e-10:
+                    limited_pulse = True
             for half, (word, origin, slot) in enumerate(((carry, tick - 1, 2), (u1, tick, 1))):
                 t = (tick * 2 + half) * self.actual.h
                 end, applied, duty = self.hold(current, word, t)
@@ -170,11 +225,17 @@ class Loop:
                         memory.imag,
                     )
                 )
+                if self.mode == "hu_return":
+                    rows[-1] += (int(active), horizon)
                 current = end
             carry, memory, old_error = u2, mem, error
         table = np.asarray(rows)
         types = {"tick": "<i4", "word_tick": "<i4", "word_slot": "|u1"}
-        return {name: table[:, i].astype(types.get(name, "<f8")) for i, name in enumerate(COLUMNS)}
+        names = COLUMNS
+        if self.mode == "hu_return":
+            names += ("return_active", "horizon_ticks")
+            types.update(return_active="|u1", horizon_ticks="<i4")
+        return {name: table[:, i].astype(types.get(name, "<f8")) for i, name in enumerate(names)}
 
 
 def calibrate(hu, cfg, hz):
@@ -193,11 +254,11 @@ def calibrate(hu, cfg, hz):
     return nominal, tune, bandwidth
 
 
-def produce_matrix(out, hu, cfg0, *, extension):
+def produce_matrix(out, hu, cfg0, stage):
     (out / "traces").mkdir(parents=True)
     trace_hashes, references, matrices, tuning = {}, {}, {}, {}
-    protocol = TRACKING if extension else CONTRACT
-    for _, cfg in groups(cfg0, extension):
+    protocol = PROTOCOLS[stage]
+    for _, cfg in groups(cfg0, stage):
         for hz in cfg["electrical_hz"]:
             nominal, tune, bandwidth = calibrate(hu, cfg, hz)
             tuning[str(hz)] = {"pi_tune_rad_s": tune, "hu_q_bandwidth_hz": bandwidth}
@@ -208,7 +269,7 @@ def produce_matrix(out, hu, cfg0, *, extension):
                     matrices[name] = loop.jacobian().tolist()
                     if scale in cfg["pole_stress_scales"]:
                         continue
-                    if not extension:
+                    if stage == "baseline":
                         anchor, limited = hu.simulate(nominal, loop.actual, mode, tune, exact=True)
                         check(limited == 0, "upstream small-signal anchor unexpectedly clipped")
                         references[name] = anchor[:, :4]
@@ -243,8 +304,8 @@ def run(directory, hu_source):
         out.mkdir()
         cfg = read(CONTRACT)
         hu = upstream(hu_source.resolve(), cfg)
-        produce_matrix(out, hu, cfg, extension=False)
-        produce_matrix(out / "tracking", hu, cfg, extension=True)
+        for stage in PROTOCOLS:
+            produce_matrix(out if stage == "baseline" else out / stage, hu, cfg, stage)
         out.rename(directory)
 
 

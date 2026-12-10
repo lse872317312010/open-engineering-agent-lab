@@ -33,12 +33,29 @@ def check(ok, message):
 TRACKING = HERE / "tracking-contract.json"
 
 
-def groups(cfg, extension=False):
-    if not extension:
+RETURN = HERE / "return-contract.json"
+PROTOCOLS = {"baseline": CONTRACT, "tracking": TRACKING, "return": RETURN}
+
+
+def groups(cfg, stage):
+    if stage == "baseline":
         return [("registered", cfg)]
-    add = read(TRACKING)
-    check(add["parent_contract_sha256"] == sha(CONTRACT), "tracking parent contract changed")
+    tracking = read(TRACKING)
+    check(tracking["parent_contract_sha256"] == sha(CONTRACT), "tracking parent contract changed")
+    early = {**cfg, **tracking["holdout"], "pole_stress_scales": []}
+    if stage == "tracking":
+        return [("matched", {**cfg, "controllers": [tracking["candidate"]]}), ("holdout700", early)]
+    bounded = read(RETURN)
+    check(
+        stage == "return" and bounded["tracking_contract_sha256"] == sha(TRACKING),
+        "return parent contract changed",
+    )
+    patch = {
+        "controllers": [bounded["candidate"]],
+        "max_horizon_ticks": bounded["max_horizon_ticks"],
+    }
     return [
-        ("matched", {**cfg, "controllers": [add["candidate"]]}),
-        ("holdout", {**cfg, **add["holdout"], "pole_stress_scales": []}),
+        ("bounded", {**cfg, **patch}),
+        ("replay700", {**early, **patch}),
+        ("holdout900", {**cfg, **patch, **bounded["new_holdout"], "pole_stress_scales": []}),
     ]

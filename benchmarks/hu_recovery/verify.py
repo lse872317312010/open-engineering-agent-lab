@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from fixture import CONTRACT, TRACKING, check, groups, key, read, sha, write
+from fixture import CONTRACT, PROTOCOLS, RETURN, TRACKING, check, groups, key, read, sha, write
 from scipy.linalg import expm
 from scipy.optimize import brentq
 
@@ -39,6 +39,68 @@ def plant(cfg, hz, scale):
     return g, b, d
 
 
+class Reachability:
+    """Independent real rotating-disk model, including the fixed first half-slot."""
+
+    def __init__(self, cfg, hz, scale, bias):
+        g, b, _ = plant(cfg, hz, scale)
+        self.G, self.B = (real_blocks(np.array([[v]])) for v in (g, b))
+        self.bias = np.array([bias.real, bias.imag])
+        self.limit = cfg["bus_v"] / math.sqrt(3)
+        self.cap = cfg["max_horizon_ticks"]
+        gs = [np.eye(2)]
+        for _ in range(2 * self.cap):
+            gs.append(self.G @ gs[-1])
+        self.maps = np.array([power @ self.B for power in gs[:-1]])
+        self.norm = np.linalg.norm(self.maps, ord=2, axis=(1, 2))
+        self.radii = self.limit * np.cumsum(self.norm)[::2]
+        self.frees = np.array(gs[1::2])
+        self.bias_at = -np.cumsum(self.maps @ self.bias, axis=0)[::2]
+
+    def allocate(self, current, pending, band=0.0):
+        i = np.array([current.real, current.imag])
+        fixed = np.array([pending.real, pending.imag])
+        first = self.G @ i + self.B @ (fixed - self.bias)
+        centers = self.frees @ first + self.bias_at
+        distance = np.linalg.norm(centers, axis=1)
+        inside = np.flatnonzero(distance <= self.radii)
+        near = np.flatnonzero(distance <= self.radii + band)
+        k = int(inside[0]) if len(inside) else self.cap - 1
+        # A voltage vector of equal length at every free hold, rotated back to its start axes.
+        vector = -centers[k] * (self.limit / max(distance[k], self.radii[k]))
+        n = 2 * k + 1
+        first_word = self.maps[n - 1].T @ vector / self.norm[n - 1]
+        next_word = self.bias if n == 1 else self.maps[n - 2].T @ vector / self.norm[n - 2]
+        return (
+            complex(*first_word),
+            complex(*next_word),
+            k + 1,
+            int(near[0]) + 1 if len(near) else None,
+            bool(len(inside)),
+            first,
+            vector,
+        )
+
+    def witness(self, current, pending, band):
+        _, _, ticks, entry, exact, at, vector = self.allocate(current, pending, band)
+        peak = abs(pending)
+        for j in reversed(range(2 * ticks - 1)):
+            cmd = self.maps[j].T @ vector / self.norm[j]
+            peak = max(peak, float(np.linalg.norm(cmd)))
+            at = self.G @ at + self.B @ (cmd - self.bias)
+        residual = float(np.linalg.norm(at))
+        check(peak <= self.limit + 2e-8, "reference steering exceeds bus")
+        if exact:
+            check(residual <= 2e-8, "reachable exact-zero witness failed")
+            check(np.linalg.norm(self.G @ at) <= 2e-8, "equilibrium hold after witness failed")
+        return {
+            "physical_first_band_entry_ticks": 0 if abs(current) <= band else entry,
+            "physical_zero_witness_ticks": ticks if exact else None,
+            "physical_witness_end_a": residual,
+            "physical_witness_peak_v": peak,
+        }
+
+
 class Reference:
     """Full internal state, including the delayed terminal word. No producer imports."""
 
@@ -68,7 +130,7 @@ class Reference:
             self.v1 = (a * self.next_mem + b * mem) / self.ts
             self.v2 = c * self.next_mem / self.ts
             self.r1, self.r2 = a * gain / self.ts, c * gain / self.ts
-            if mode == "hu_tracking":
+            if mode in ("hu_tracking", "hu_return"):
                 self.word_map = real_blocks(np.array([[a / self.ts], [c / self.ts]]))
         current_row = self.g**2 * i + self.g * self.b * pending + self.b * self.v1
         rows = [current_row, self.next_mem]
@@ -78,6 +140,18 @@ class Reference:
             ref.append(1)
         self.A = real_blocks(np.array([*rows, self.v2]))
         self.B = real_blocks(np.array([*ref, self.r2])[:, None])
+
+        self.local_A = self.A
+        if mode == "hu_return":
+            # In the latched return mode near equilibrium the one-tick steering solution applies.
+            gn, bn, _ = plant(cfg, hz, 1)
+            self.local_A = real_blocks(
+                np.array(
+                    [[self.g**2 - self.b * gn**2 / bn, self.g * self.b - self.b * gn], [0, 0]],
+                    dtype=complex,
+                )
+            )
+            self.nominal_return = Reachability(cfg, hz, 1, self.eq)
 
     def bandwidth(self):
         eye = np.eye(len(self.A))
@@ -100,7 +174,7 @@ class Reference:
             word = clip(u1, self.limit)
             memory += self.back_calculation * (word - u1)
             return (u1, word), (u2, word), memory
-        if self.mode == "hu_tracking":
+        if self.mode in ("hu_tracking", "hu_return"):
             residues = np.array([clip(u1, self.limit) - u1, clip(u2, self.limit) - u2])
             # Independent four-real-equation solve of the two-component memory correction.
             correction = np.linalg.lstsq(self.word_map, residues.view(float), rcond=None)[0]
@@ -121,10 +195,10 @@ def clip(v, limit):
 
 def poles(ref, stored, tol):
     jac = np.asarray(stored)
-    check(jac.shape == ref.A.shape and np.isfinite(jac).all(), "state Jacobian shape/values")
-    delta = worst(jac - ref.A)
+    check(jac.shape == ref.local_A.shape and np.isfinite(jac).all(), "state Jacobian shape/values")
+    delta = worst(jac - ref.local_A)
     check(delta <= tol["jacobian_abs"], "tick ordering or internal-state Jacobian mismatch")
-    ev = np.linalg.eigvals(ref.A)
+    ev = np.linalg.eigvals(ref.local_A)
     radius = float(max(abs(ev)))
     sampled = float(max(abs(np.linalg.eigvals(jac))))
     check(abs(radius - sampled) <= tol["spectral_radius_abs"], "spectral radius mismatch")
@@ -166,6 +240,8 @@ def check_trace(z, cfg, ref, hz, target, tracking):
         "memory_d_v",
         "memory_q_v",
     }
+    if ref.mode == "hu_return":
+        cols.update(("return_active", "horizon_ticks"))
     check(set(z) == cols, "missing or extra raw channel")
     check(
         all(a.shape == half.shape and np.isfinite(a).all() for a in z.values()), "invalid samples"
@@ -196,10 +272,25 @@ def check_trace(z, cfg, ref, hz, target, tracking):
     x = np.zeros(len(ref.A) // 2, dtype=complex)
     pending = (ref.eq, ref.eq)
     max_command_error = 0.0
+    clipped_pulse = False
     for tick in range(ticks):
         j = tick * 2
         x[0] = before[j]
-        u1, u2, next_mem = ref.issued(x, 1j * iqref[j])
+        active = ref.mode == "hu_return" and clipped_pulse and iqref[j] == 0
+        horizon = 0
+        if active:
+            a, b, horizon, *_ = ref.nominal_return.allocate(x[0], clip(pending[1], ref.limit))
+            u1, u2, next_mem = (a, a), (b, b), 0j
+        else:
+            u1, u2, next_mem = ref.issued(x, 1j * iqref[j])
+            if iqref[j] and max(abs(u1[0]), abs(u2[0])) > ref.limit + 1e-10:
+                clipped_pulse = True
+        if ref.mode == "hu_return":
+            check(
+                np.all(z["return_active"][j : j + 2] == int(active))
+                and np.all(z["horizon_ticks"][j : j + 2] == horizon),
+                "return mode or horizon mismatch",
+            )
         for index, pair in ((j, pending), (j + 1, u1)):
             max_command_error = max(
                 max_command_error,
@@ -209,7 +300,7 @@ def check_trace(z, cfg, ref, hz, target, tracking):
             )
         x[1], x[-1] = next_mem, u2[1] - ref.eq
         if ref.mode != "pi":
-            x[2] = 1j * iqref[j] - before[j]
+            x[2] = 0j if active else 1j * iqref[j] - before[j]
         pending = u2
     check(
         max_command_error <= tol["command_v"],
@@ -241,7 +332,13 @@ def check_trace(z, cfg, ref, hz, target, tracking):
     tail_ticks = math.ceil(cfg["pulse_ticks"] * tracking["tail_fraction_of_pulse"])
     mean_q = float(at_ticks[release - tail_ticks + 1 : release + 1].imag.mean())
     pulse_pass = abs(mean_q / target - 1) <= tracking["signed_tail_relative_tolerance"]
+    witness = {}
+    if ref.mode == "hu_return":
+        oracle = Reachability(cfg, hz, cfg["actual_scale"], ref.eq)
+        witness = oracle.witness(before[2 * release], applied[2 * release], cfg["recovery_band_a"])
+        witness["return_active_ticks"] = int(np.count_nonzero(z["return_active"][::2]))
     return {
+        **witness,
         "recovery_s": settled,
         "recovery_pass": passed,
         "pulse_tail_q_a": mean_q,
@@ -288,8 +385,8 @@ def check_anchor(z, upstream, release, tol):
     return difference
 
 
-def audit_matrix(root, cfg0, tracking, *, extension):
-    protocol = TRACKING if extension else CONTRACT
+def audit_matrix(root, cfg0, tracking, stage):
+    protocol = PROTOCOLS[stage]
     manifest = read(root / "manifest.json")
     check(
         manifest["contract_sha256"] == sha(protocol)
@@ -299,7 +396,7 @@ def audit_matrix(root, cfg0, tracking, *, extension):
     )
     levels = [
         (scope, cfg, hz, scale, mode)
-        for scope, cfg in groups(cfg0, extension)
+        for scope, cfg in groups(cfg0, stage)
         for hz, scale, mode in itertools.product(
             cfg["electrical_hz"],
             cfg["inductance_scale"] + cfg["pole_stress_scales"],
@@ -313,13 +410,13 @@ def audit_matrix(root, cfg0, tracking, *, extension):
         for pulse in cfg["pulse_q_a"]
     }
     names.add("tick-jacobians.json")
-    if not extension:
+    if stage == "baseline":
         names.add("small-signal-reference.npz")
     check_files(root, manifest, names)
     measured = read(root / "tick-jacobians.json")
     check(set(measured) == {key(h, s, m) for _, _, h, s, m in levels}, "wrong Jacobian case set")
-    anchors = {} if extension else load_trace(root / "small-signal-reference.npz")
-    if not extension:
+    anchors = {} if stage != "baseline" else load_trace(root / "small-signal-reference.npz")
+    if stage == "baseline":
         check(
             set(anchors)
             == {key(h, s, m) for _, cfg, h, s, m in levels if s in cfg["inductance_scale"]},
@@ -349,8 +446,8 @@ def audit_matrix(root, cfg0, tracking, *, extension):
             run = key(hz, scale, mode, pulse)
             file = "traces/" + run + ".npz"
             z = load_trace(root / file)
-            metrics = check_trace(z, cfg, ref, hz, pulse, tracking)
-            if not extension and pulse == 0.25:
+            metrics = check_trace(z, {**cfg, "actual_scale": scale}, ref, hz, pulse, tracking)
+            if stage == "baseline" and pulse == 0.25:
                 metrics["original_current_difference_a"] = check_anchor(
                     z,
                     anchors[name],
@@ -365,7 +462,7 @@ def audit_matrix(root, cfg0, tracking, *, extension):
                     controller=mode,
                     pulse_a=pulse,
                     scope=scope,
-                    trace=("tracking/" if extension else "") + file,
+                    trace=(stage + "/" if stage != "baseline" else "") + file,
                     pulse_ticks=cfg["pulse_ticks"],
                     sha256=manifest["files"][file],
                     **metrics,
@@ -376,14 +473,43 @@ def audit_matrix(root, cfg0, tracking, *, extension):
 
 def audit(root):
     cfg, tracking = read(CONTRACT), read(TRACKING)
-    cases, spectra, bw = audit_matrix(root, cfg, tracking, extension=False)
-    extra, extra_spectra, extra_bw = audit_matrix(root / "tracking", cfg, tracking, extension=True)
-    cases += extra
+    cases, spectra, bw = [], [], {}
+    for stage in PROTOCOLS:
+        new, roots, f = audit_matrix(
+            root if stage == "baseline" else root / stage, cfg, tracking, stage
+        )
+        cases.extend(new)
+        spectra.extend(roots)
+        bw.update(f)
+    control_return = read(RETURN)
     records = {c["name"]: c for c in cases}
-    for candidate in extra:
+    for candidate in cases:
+        if candidate["controller"] == "hu_return":
+            parent = records[
+                key(candidate["hz"], candidate["scale"], "hu_tracking", candidate["pulse_a"])
+            ]
+            original, replay = (load_trace(root / r["trace"]) for r in (parent, candidate))
+            split = 2 * (cfg["pre_ticks"] + candidate["pulse_ticks"])
+            diff = max(worst(original[n][:split] - replay[n][:split]) for n in original)
+            check(
+                diff <= control_return["prefix_tolerance"],
+                "return controller changed pulse history",
+            )
+            candidate["pulse_prefix_difference"] = diff
+            if not parent["clipped_half_slots"]:
+                check(
+                    not candidate["return_active_ticks"]
+                    and worst(original["end_iq_a"] - replay["end_iq_a"])
+                    <= control_return["prefix_tolerance"],
+                    "unlimited pulse entered bounded return",
+                )
         if candidate["controller"] != tracking["candidate"]:
             continue
-        parent = records[key(candidate["hz"], candidate["scale"], "hu_dual", candidate["pulse_a"])]
+        parent = records.get(
+            key(candidate["hz"], candidate["scale"], "hu_dual", candidate["pulse_a"])
+        )
+        if parent is None:
+            continue
         if parent["clipped_half_slots"] == 0:
             baseline, comp = (load_trace(root / r["trace"]) for r in (parent, candidate))
             diff = max(
@@ -401,8 +527,10 @@ def audit(root):
         "tracking_contract": tracking,
         "manifest_sha256": sha(root / "manifest.json"),
         "tracking_manifest_sha256": sha(root / "tracking/manifest.json"),
-        "bandwidth_hz": {**bw, **extra_bw},
-        "spectra": spectra + extra_spectra,
+        "return_contract": control_return,
+        "return_manifest_sha256": sha(root / "return/manifest.json"),
+        "bandwidth_hz": bw,
+        "spectra": spectra,
         "cases": cases,
     }
 

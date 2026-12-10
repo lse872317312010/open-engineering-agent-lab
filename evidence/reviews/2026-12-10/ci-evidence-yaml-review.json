@@ -1,0 +1,15 @@
+{
+  "all_workflows": 93,
+  "changed": 93,
+  "mechanical_count": 88,
+  "substantive": [
+    ".github/workflows/p7-femm-nonlinear-probe.yml",
+    ".github/workflows/p8-external-fit.yml"
+  ],
+  "new": [
+    ".github/workflows/assemble-evidence.yml",
+    ".github/workflows/ci-workflow-policy.yml",
+    ".github/workflows/nightly-repro.yml"
+  ],
+  "gate_changes": []
+}

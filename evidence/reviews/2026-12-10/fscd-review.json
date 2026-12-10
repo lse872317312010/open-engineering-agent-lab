@@ -1,0 +1,184 @@
+{
+  "reviewed_pr_102": "efdba38bba9c462304f4f2969c6c83f326613100",
+  "reviewed_pr_103": "3983d39bfdd1a55cc12dc948160798e97aacfc8e",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "local_lean_run": false,
+  "observed_lean_workflow_run": 48454483854,
+  "observed_lean_job": 148838813434,
+  "tests_passed": 5,
+  "outputs_identical_to_pr102": 15,
+  "artifacts": {
+    "paper_fig6_reconstruction.csv": "657683b8af61047dbc73eb70d9ce88bf2b7ca4b76273cfb6a1a83ee0d294d4e8",
+    "step-1166.667hz-0.7-hu_dual.csv": "edb5767e22d51105b5a383968d346b22e3e3793d730ff2bf9b1a02c5074d06b8",
+    "step-1166.667hz-0.7-pi.csv": "b3833dc77bd3a63f8f97dc77c5ce4bbb9340dd90f8fe073ac7c5ba261a648412",
+    "step-1166.667hz-1.0-hu_dual.csv": "546eb47734ae38e9d07287acff7bcd0dc542482b312e7019d0ecb4b7e81dc92a",
+    "step-1166.667hz-1.0-pi.csv": "ccdf5e77a79e30832df02bd399de334b64f0e6399a379f99c1b9f2fb6a2883fb",
+    "step-1166.667hz-1.3-hu_dual.csv": "3197cb0cdb62b0cefb06ea866cd1ac2b1d3c87ded0634f76fe46ba45220f4b5e",
+    "step-1166.667hz-1.3-pi.csv": "a791a514ae585e50f77f050155db0d6764744bec0d408a353ffa5941d9b6f38b",
+    "step-125.000hz-0.7-hu_dual.csv": "293003e817fae26fc151cdcdeb2343939a8b7a1b256dd10948f2a19e44120209",
+    "step-125.000hz-0.7-pi.csv": "f9f0a5ad2da63356eca0668dd71c690ef3c6c62661480caf7c150ee09f62dfc7",
+    "step-125.000hz-1.0-hu_dual.csv": "3849b975de80ffb5eeb641625c17a8bb6c7373c5d95dcd5a4e7382fc927a4dce",
+    "step-125.000hz-1.0-pi.csv": "1405a729d9f898b24c6ac4d2779c3e89ddc7d813abc10a62d963b30cac89f968",
+    "step-125.000hz-1.3-hu_dual.csv": "db1ee6edeb95304aa6fd6ec71005e57c1d1224928adcbe08cceecb7066844d0f",
+    "step-125.000hz-1.3-pi.csv": "3d9d92a360013025e95f5d5ef908a92db187f30368e599fbff39fa7c2a7ffe5e",
+    "step_matrix.csv": "3cc86853ad57d84a61ce5d44199fa73c7337df2117da9ee9954578e83c3a7e9a",
+    "summary.json": "171384bb52f7cfe1324fd004eddb06144ba235ecfe9026610f59ead814dabaa7"
+  },
+  "summary": {
+    "doi": "10.1109/TTE.2025.3619989",
+    "evidence_level": "model_simulated",
+    "algorithm": "1-DOF FSCD",
+    "paper_k": 0.4,
+    "paper_model": {
+      "resistance": 0.57,
+      "inductance": 0.00375,
+      "electrical_hz": 500.0,
+      "ts": 0.0002,
+      "n": 4,
+      "m": 2
+    },
+    "target_model": {
+      "rs_ohm": 0.3,
+      "l_h": 0.0008,
+      "ts_s": 5e-05,
+      "n": 2,
+      "m": 1,
+      "vbus_v": 48.0,
+      "flux_wb": 0.003,
+      "iq_step_a": 0.25
+    },
+    "fig6a_m2": [
+      {
+        "mode": "single_dq",
+        "crossover_hz": 308.1525075682965,
+        "phase_margin_deg": 56.894738227018564,
+        "max_cross_axis_loop_gain": 6.230804115607523e-13
+      },
+      {
+        "mode": "dual_dq",
+        "crossover_hz": 314.1750790869975,
+        "phase_margin_deg": 67.84606614205556,
+        "max_cross_axis_loop_gain": 4.1538696855048774e-13
+      }
+    ],
+    "max_exact_vs_rk4_current_a": 7.211331084836738e-09,
+    "max_relative_q_bandwidth_mismatch": 8.315225590305175e-07,
+    "thresholds": {
+      "cross_axis": 1e-10,
+      "integrator_a": 2e-06,
+      "bandwidth_relative": 0.005
+    },
+    "checks_passed": true,
+    "step_cases": [
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 0.7,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2236.8739952502046,
+        "peak_d_a": 0.009271530087902257,
+        "q_iae_20_samples_a_s": 1.599326021495204e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 0.7,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2236.874008167901,
+        "peak_d_a": 0.00182899814424823,
+        "q_iae_20_samples_a_s": 1.5634019739494066e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 1.0,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2236.8739952502046,
+        "peak_d_a": 0.007057710249193779,
+        "q_iae_20_samples_a_s": 1.9130207563889485e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 1.0,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2236.874008167901,
+        "peak_d_a": 2.375007878080773e-13,
+        "q_iae_20_samples_a_s": 1.9013057670443795e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 1.3,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2236.8739952502046,
+        "peak_d_a": 0.008988235443371307,
+        "q_iae_20_samples_a_s": 2.8477692880016625e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 125.0,
+        "inductance_scale": 1.3,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2236.874008167901,
+        "peak_d_a": 0.0018674778389054483,
+        "q_iae_20_samples_a_s": 2.8312658788108547e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 0.7,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2229.957746169849,
+        "peak_d_a": 0.10628835497184073,
+        "q_iae_20_samples_a_s": 3.0061053113907812e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 0.7,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2229.955891911219,
+        "peak_d_a": 0.0033178656400467063,
+        "q_iae_20_samples_a_s": 1.503832364572269e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 1.0,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2229.957746169849,
+        "peak_d_a": 0.07147728845526277,
+        "q_iae_20_samples_a_s": 3.1992234136243394e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 1.0,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2229.955891911219,
+        "peak_d_a": 5.906595438448514e-09,
+        "q_iae_20_samples_a_s": 1.8986238731544943e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 1.3,
+        "controller": "pi",
+        "nominal_q_bandwidth_hz": 2229.957746169849,
+        "peak_d_a": 0.08138369294318265,
+        "q_iae_20_samples_a_s": 3.3727942177517514e-05,
+        "limited_events": 0
+      },
+      {
+        "electrical_hz": 1166.6666666666667,
+        "inductance_scale": 1.3,
+        "controller": "hu_dual",
+        "nominal_q_bandwidth_hz": 2229.955891911219,
+        "peak_d_a": 0.0022380422194186495,
+        "q_iae_20_samples_a_s": 2.8477027748424423e-05,
+        "limited_events": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "observed_date": "2026-12-10",
+  "head_sha": "46d58b15320f20afee8e815ae78d602f87bdb18b",
+  "run_url": "https://github.com/lse872317312010/open-engineering-agent-lab/actions/runs/43739635186",
+  "job_id": 132889713643,
+  "evidence_origin": "Retrieved historical hosted CI job log; not locally rerun",
+  "summary_passed": false,
+  "holdouts": {
+    "count": 16,
+    "all_passed": true,
+    "max_relative_map_error": 0.00041670527360650634
+  },
+  "dynamics": [
+    {
+      "profile": "smooth",
+      "direction": 1,
+      "ambient_c": 50,
+      "dt_s": 0.000005,
+      "eligible_windows": 160,
+      "unready_scored_windows": 0,
+      "max_unready_window_relative_error": 0,
+      "unguarded_total_copper_error": 0.0002337701757124768,
+      "score_actual_copper_j": 0.018117882996941833,
+      "score_predicted_copper_j": 0.0181136475762501,
+      "relative_total_copper_error": 0.0002337701757124768,
+      "max_window_relative_error": 0.04803438656678408,
+      "max_balance_j": 2.379015387465877e-11,
+      "max_thermal_balance_j": 2.393918396847994e-16,
+      "max_l1_current_a": 0.46443839979247575,
+      "limited_commands": 0,
+      "dop_performed": true,
+      "dop_current_error_a": 4.557632049539961e-12,
+      "dop_energy_error_j": [
+        1.2509104863056564e-11,
+        1.4127130021357459e-11,
+        3.1046276660617877e-12
+      ],
+      "passed": true,
+      "name": "smooth-+1"
+    },
+    {
+      "profile": "smooth",
+      "direction": -1,
+      "ambient_c": 100,
+      "dt_s": 0.000005,
+      "eligible_windows": 160,
+      "unready_scored_windows": 0,
+      "max_unready_window_relative_error": 0,
+      "unguarded_total_copper_error": 0.0001531722047654443,
+      "score_actual_copper_j": 0.021410153287316557,
+      "score_predicted_copper_j": 0.021406873846933173,
+      "relative_total_copper_error": 0.0001531722047654443,
+      "max_window_relative_error": 0.05217357687032288,
+      "max_balance_j": 2.820610064957485e-11,
+      "max_thermal_balance_j": 2.706168622523819e-16,
+      "max_l1_current_a": 0.4630871187167789,
+      "limited_commands": 0,
+      "dop_performed": false,
+      "dop_current_error_a": 0,
+      "dop_energy_error_j": [
+        0,
+        0,
+        0
+      ],
+      "passed": false,
+      "name": "smooth--1"
+    },
+    {
+      "profile": "step",
+      "direction": 1,
+      "ambient_c": 50,
+      "dt_s": 0.000005,
+      "eligible_windows": 144,
+      "unready_scored_windows": 16,
+      "max_unready_window_relative_error": 0.797328859629714,
+      "unguarded_total_copper_error": 0.0012658231586622761,
+      "score_actual_copper_j": 0.02366852778057426,
+      "score_predicted_copper_j": 0.02366869797410162,
+      "relative_total_copper_error": 0.000007190710336500666,
+      "max_window_relative_error": 0.0458101824187694,
+      "max_balance_j": 8.289941649808341e-12,
+      "max_thermal_balance_j": 4.996003610813204e-16,
+      "max_l1_current_a": 0.5067103925957531,
+      "limited_commands": 0,
+      "dop_performed": false,
+      "dop_current_error_a": 0,
+      "dop_energy_error_j": [
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "name": "step-+1"
+    }
+  ],
+  "refinement": {
+    "max_current_difference_a": 1.7883342376401323e-12,
+    "relative_copper_difference": 6.724765189147774e-10,
+    "passed": true
+  },
+  "thermal_applications": [
+    {
+      "name": "thermal--1-25C",
+      "direction": -1,
+      "ambient_c": 25,
+      "max_balance_j": 8.748202162678353e-11,
+      "max_model_difference_k": 0.00009147353945593295,
+      "within_domain": true,
+      "passed": true
+    },
+    {
+      "name": "thermal--1-75C",
+      "direction": -1,
+      "ambient_c": 75,
+      "max_balance_j": 8.759570846450515e-11,
+      "max_model_difference_k": 0.00010662925896554043,
+      "within_domain": true,
+      "passed": true
+    },
+    {
+      "name": "thermal-+1-25C",
+      "direction": 1,
+      "ambient_c": 25,
+      "max_balance_j": 8.748202162678353e-11,
+      "max_model_difference_k": 0.00009145677216082504,
+      "within_domain": true,
+      "passed": true
+    },
+    {
+      "name": "thermal-+1-75C",
+      "direction": 1,
+      "ambient_c": 75,
+      "max_balance_j": 9.322320693172514e-11,
+      "max_model_difference_k": 0.00010660911109994231,
+      "within_domain": true,
+      "passed": true
+    }
+  ],
+  "audit": {
+    "audit_passed": true,
+    "transient_gate_passed": false,
+    "summary_sha256": "102f2401c1e9783d5ac92b68556e1a946272864a895285d2587a7a4f91df1046",
+    "audit_source_sha256": "3e9508fffd54693120f26eded5d99e491c3087814290a973e48b27c148c8fd17",
+    "manifest_files": 89,
+    "finite_npz_files": 43,
+    "raw_window_checks": [
+      {
+        "name": "smooth-+1",
+        "windows_above_five_percent": 0,
+        "max_ready_window_error": 0.04803438656678405
+      },
+      {
+        "name": "smooth--1",
+        "windows_above_five_percent": 2,
+        "max_ready_window_error": 0.05217357687032287
+      },
+      {
+        "name": "step-+1",
+        "windows_above_five_percent": 0,
+        "max_ready_window_error": 0.04581018241876933
+      }
+    ],
+    "fine": {
+      "profile": "smooth",
+      "direction": -1,
+      "ambient_c": 100,
+      "dt_s": 0.0000025,
+      "eligible_windows": 160,
+      "unready_scored_windows": 0,
+      "max_unready_window_relative_error": 0,
+      "unguarded_total_copper_error": 0.00015317148044162937,
+      "score_actual_copper_j": 0.021410153271805604,
+      "score_predicted_copper_j": 0.02140687384693248,
+      "relative_total_copper_error": 0.00015317148044162937,
+      "max_window_relative_error": 0.05217357698137943,
+      "max_balance_j": 1.7349698067103958e-12,
+      "max_thermal_balance_j": 2.8102520310824275e-16,
+      "max_l1_current_a": 0.46308711871777897,
+      "limited_commands": 0,
+      "dop_performed": true,
+      "dop_current_error_a": 1.1784601072761802e-12,
+      "dop_energy_error_j": [
+        3.502975687297294e-12,
+        1.0015252516204498e-12,
+        2.8173019472887972e-12
+      ],
+      "passed": false
+    },
+    "max_current_difference_a": 1.8153048508828817e-12,
+    "relative_copper_difference": 6.729079515821468e-10
+  },
+  "artifact": {
+    "id": 14171584578,
+    "bytes": 732785984,
+    "zip_sha256": "77ae0c2b75db3cf7c701cccc56f910a16b1e5fca70b467703c872ffe1a393917",
+    "downloaded_during_audit": false
+  }
+}

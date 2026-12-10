@@ -1,0 +1,10 @@
+{
+  "run_id": 48461012080,
+  "head_sha": "da4432319e1031edfd62b856a00b2a8d89be0360",
+  "status": "numeric parity passed; simulation unit warnings present",
+  "sha256": {
+    "relevant-log-excerpt.txt": "69a7b9c459eda8875698a3d4ff63a2289abc2af569799781cb56ff9621821cbf",
+    "fmpy-joint-pulse.zip": "1e0909bd78c569a422fc8f540cd5e0c0fdb8cbc2cf1342e65f06dbf88548f59b",
+    "simulink-joint-pulse.zip": "f572c17ef1153f3a4d5c6838abd8f68a0670a79864f4d8cb680e308c3d37b82d"
+  }
+}

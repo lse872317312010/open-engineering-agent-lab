@@ -1,0 +1,41 @@
+{
+  "run_id": 48476387365,
+  "head_sha": "c34fda33ea7bb7e62d8b2784911f188dd5dc4f87",
+  "comparator_path": "experiments/simulink-fmu/pulse.py",
+  "comparator_git_blob": "eea72f318bd41bd9b8c45c10823fdd2589329853",
+  "comparator_sha256": "3b74b797f20179b2c26eea1ea9d634d21af74ce1246426412d7c3716bb426606",
+  "artifact_digests_verified": true,
+  "compare_exit_code": 0,
+  "hosted_report_recomputed_equal": true,
+  "simulation_warning_counts": [
+    0,
+    0
+  ],
+  "warning_scope": "Simulink SimulationMetadata.ExecutionInfo.WarningDiagnostics for the two pulse simulations only; MATLAB startup and GitHub Action warnings are outside this assertion.",
+  "host_state_tolerance": 1e-08,
+  "fmu_sha256": "42c7a759635116f14a674f9cf1ca0d0a6c47d98a039c74283cfea977abd33622",
+  "max_errors": {
+    "aligned": {
+      "id_a": 4.87890977618477e-19,
+      "iq_a": 4.996003610813204e-16,
+      "shaft_nm": 4.85722573273506e-17
+    },
+    "-delayed": {
+      "id_a": 4.87890977618477e-19,
+      "iq_a": 4.996003610813204e-16,
+      "shaft_nm": 4.85722573273506e-17
+    }
+  },
+  "negative_control": {
+    "time_s": 0.0001,
+    "iq_a_aligned": 0.0618750676163786,
+    "iq_a_delayed": 0.0,
+    "delay_s": 5e-05,
+    "max_errors": {
+      "id_a": 3.3578504979428996e-05,
+      "iq_a": 0.0618750676163786,
+      "shaft_nm": 0.00117978828684543
+    }
+  },
+  "raw_data_storage": "Original ZIP files retain raw CSV and FMU bytes; extraction used only a temporary directory."
+}

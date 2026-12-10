@@ -1,0 +1,14 @@
+{
+  "wrong_sha": "manifest git_sha does not match expected value",
+  "wrong_run": "manifest run id does not match expected value",
+  "wrong_attempt": "manifest run attempt does not match expected value",
+  "wrong_phase": "manifest phase does not match expected value",
+  "duplicate_output": "duplicate, missing or changed outputs file: p8-external-fit/current-model.npz",
+  "missing_output": "outputs must cover all artifact files",
+  "bad_utc_time": "month must be in 1..12",
+  "boolean_seed": "invalid seed",
+  "extra.txt": "outputs must cover all artifact files",
+  ".unexpected": "unsupported artifact path: .unexpected",
+  "symlink": "unsupported artifact path: p8-external-fit/current-model.npz",
+  "tar_roundtrip": "passed"
+}

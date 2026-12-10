@@ -1,0 +1,17 @@
+{
+  "main": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d",
+  "source_pr_head": "5ee60930041c27dc8ba70fcfcd09ac013a2c1c67",
+  "main_workflows": 90,
+  "all_result_workflows": 93,
+  "mechanical": 88,
+  "substantive": [
+    ".github/workflows/p7-femm-nonlinear-probe.yml",
+    ".github/workflows/p8-external-fit.yml"
+  ],
+  "protected_field_changes": [],
+  "resolved_files_match_main_after_pin_runner_normalization": [
+    ".github/workflows/p8-external-drive.yml",
+    ".github/workflows/p8-final-holdout.yml"
+  ],
+  "p8_99_code_tests_byte_identical_to_main": true
+}

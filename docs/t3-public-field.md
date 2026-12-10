@@ -45,3 +45,12 @@ python replay.py field --results repeat --solver /path/to/femmcli --output fresh
 ```
 
 独立验收从占空比重建实际电压，重算每一子步的法拉第平衡和磁链、转矩、气隙磁密，检查控制器、延迟与归零触发，并比较两档积分。冻结数据下最大法拉第残差为 2.42 × 10⁻¹⁴ Wb。NPZ 同时含两种时钟，20/23 个控制/电压通道按保持段排列，8 个场通道含初始端点和每个场积分子步的端点。下一步是在该公开电机上引入转子运动与负载，并接入已有开关桥和热反馈。
+
+## 从波形选定另一个原生场点
+
+在网页选择机械角、电流指令、控制器和积分档，移动游标，导出所选端点的角度和实际 dq 电流 JSON，并下载同页的 point.py。将二者放入已解压的公开电机复算包。也可给脚本传 --kit 指定该目录。独立运行后把 field-point.json 载回网页，可再选择对应的 trial.ans 检查文件 SHA-256。匹配当前样本后会显示原生与场表的转矩及磁链偏差。
+
+```sh
+python point.py selected-field.json --solver /path/to/femmcli --output my-field
+python point.py selected-field.json --check --output my-field
+```

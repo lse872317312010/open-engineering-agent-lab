@@ -48,6 +48,10 @@ signals.npz 第 k+1 行的轴状态和极点计数对应该行时刻，控制器
 python reproduce.py field examples/p9-field-point.json --solver /path/to/femmcli --output my-field
 ```
 
+## 一次从网页到求场再回读的操作
+
+在公开工作台导出一个 50 °C、650 ns 的 B 区反转请求和一份静态场请求。使用发布包运行，再将两份原生结果载回该页。反转在 250 ms 内完成，4400 拍中 3943 拍合格。取 30.05 ms 的最大速度误差时刻，将实际轴角及三相励磁送回原生 xFEMM。场表转矩为 −0.020684 N·m，独立场解为 −0.021520 N·m，偏差绝对值 0.000836 N·m。该工作点提示磁图的局部误差也需要纳入精度预算。示例包包含两份网页请求、完整开关轨迹、可回读的工作台结果，以及两套原生 FEMM 输入、求解日志和 .ans 文件。 [整套实操示例](https://github.com/lse872317312010/open-engineering-agent-lab/raw/refs/heads/codex/p9-resistance-deadtime/benchmarks/assets/p9-resistance-workflow/example.zip)
+
 ## 复算
 
 登记的 ECCE 2022 DOI 可调起本阶段的全部工程试验。论文原图复现和本阶段的扩展分别标记。完整数据另见离线包。 [交互网页](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-resistance-deadtime) · [复算包](https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/paper-resistance-deadtime.zip) · [论文](https://doi.org/10.1109/ECCE50734.2022.9947858)

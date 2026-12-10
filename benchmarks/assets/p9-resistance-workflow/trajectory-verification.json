@@ -1,0 +1,19 @@
+{
+  "source_sha256": "30d976a587b2ac6057ed0b38a3a40b1de8d6f656c3f8b47fe8bbe5e00867f85c",
+  "control_tick": 601,
+  "time_ms": 30.05,
+  "speed_rad_s": -0.02291547307734207,
+  "reference_rad_s": -0.03,
+  "load_nm": -0.02,
+  "phase_a": [
+    0.10720297698725072,
+    -0.2096346895843815,
+    0.10243171259713077
+  ],
+  "table_torque_nm": -0.0206837781370745,
+  "case": "case.json",
+  "native_torque_nm": -0.021520053998844935,
+  "torque_delta_nm": -0.0008362758617704337,
+  "flux_vector_difference_wb": 3.779000021386229e-06,
+  "native_solution_sha256": "2c4cf092208cd888553d11b357f07a525618063abdf1e6078f50713158eb4952"
+}

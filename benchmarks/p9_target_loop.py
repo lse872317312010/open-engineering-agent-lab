@@ -113,7 +113,10 @@ class DomainStop(Exception):
         self.detail = detail
 
 
-def field_step(table, state, t, dt, voltage, load, tangent, *, resistance=R):
+def field_step(table, state, t, dt, voltage, load, tangent, *, resistance=R, locked_rotor=False):
+    if locked_rotor and state.speed_rad_s != 0:
+        raise ValueError("the locked-rotor fixture requires zero shaft speed")
+
     def bounded(ab, theta):
         d, q = park(*ab, rotor_axes(table, theta))
         if abs(d) > 0.6 + 1e-12 or abs(q) > 1.5 + 1e-12:
@@ -127,7 +130,7 @@ def field_step(table, state, t, dt, voltage, load, tangent, *, resistance=R):
             voltage,
             resistance,
             load,
-            J,
+            math.inf if locked_rotor else J,
             B,
             tangent,
             bounded,
@@ -155,10 +158,26 @@ def field_step(table, state, t, dt, voltage, load, tangent, *, resistance=R):
                 )
             ) from err
     first, f1, w1 = field_step(
-        table, state, t, dt / 2, voltage, load, tangent, resistance=resistance
+        table,
+        state,
+        t,
+        dt / 2,
+        voltage,
+        load,
+        tangent,
+        resistance=resistance,
+        locked_rotor=locked_rotor,
     )
     second, f2, w2 = field_step(
-        table, first, t + dt / 2, dt / 2, voltage, load, tangent, resistance=resistance
+        table,
+        first,
+        t + dt / 2,
+        dt / 2,
+        voltage,
+        load,
+        tangent,
+        resistance=resistance,
+        locked_rotor=locked_rotor,
     )
     return second, max(f1, f2), max(w1, w2)
 

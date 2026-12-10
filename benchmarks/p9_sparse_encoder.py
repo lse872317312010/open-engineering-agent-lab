@@ -45,7 +45,7 @@ class FluxEncoder:
     def record_duty(self, duty):
         self.applied, self.pending = self.pending, tuple(round(4096 * x) / 4096 for x in duty)
 
-    def step(self, code_angle, phase_currents, bus):
+    def step(self, code_angle, phase_currents, bus, *, measured_duty=None):
         code = round(code_angle / self.lsb) % self.codes
         currents = clarke(*phase_currents)[:2]
         if self.current is None:
@@ -56,7 +56,8 @@ class FluxEncoder:
             slope = (self.flux(currents, a + da) - self.flux(currents, a - da)) / (2 * da)
             delta_i_flux = self.flux(currents, a) - self.flux(self.current, a)
             mean_i = (complex(*currents) + complex(*self.current)) / 2
-            v = complex(*clarke(*self.applied)[:2]) * (bus + self.bus) / 2
+            duty = self.applied if measured_duty is None else measured_duty
+            v = complex(*clarke(*duty)[:2]) * (bus + self.bus) / 2
             delta_flux = (v - self.resistance * mean_i) * TS - delta_i_flux
             if abs(slope) < 1e-5:
                 raise ValueError("commissioned angle/flux slope too small for speed reconstruction")

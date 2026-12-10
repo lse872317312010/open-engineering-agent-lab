@@ -40,6 +40,9 @@ PITCH_KIT = (
 )
 
 
+RESISTANCE_KIT = PITCH_KIT.replace("pitch-drive", "resistance-deadtime")
+
+
 def digest(path):
     with path.open("rb") as stream:
         hasher = hashlib.sha256()
@@ -423,6 +426,40 @@ def pitch_experiment(upstream, table, result):
     return commands, sources
 
 
+def resistance_experiment(upstream, table, result):
+    runner = ROOT / "p9_resistance_experiment.py"
+    verify = ROOT / "p9_resistance_verify.py"
+    field = ROOT / "p9_resistance_field.py"
+    convergence = ROOT / "p9_resistance_convergence.py"
+    _, shared = pitch_experiment(upstream, table, result)
+    sources = [
+        *shared,
+        convergence,
+        runner,
+        verify,
+        field,
+        *(
+            ROOT / name
+            for name in (
+                "p7_bridge.py",
+                "p9_deadtime_bridge.py",
+                "p9_resistance_commission.py",
+                "p9_resistance_waveform.py",
+                "p9_resistance_custom.py",
+                "assets/p9-resistance-protocol.json",
+                "assets/p9-deadtime-compensation.json",
+                "assets/p9-resistance-field.zip",
+            )
+        ),
+    ]
+    return [
+        [runner, "--table", table, "--upstream", upstream, "--output", result],
+        [verify, "--table", table, "--results", result],
+        [convergence, "--table", table, "--upstream", upstream, "--output", result],
+        [field, "--primary", result / "primary", "--output", result / "field.json"],
+    ], sources
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paper", help="DOI, official source URL or path to the registered PDF")
@@ -468,6 +505,11 @@ def main(argv=None):
         action="store_true",
         help="run full-pitch starting and 14-bit low-speed feedback on the switched motor",
     )
+    transfer.add_argument(
+        "--target-resistance",
+        action="store_true",
+        help="identify winding resistance, resolve gate dead time and score PWM compensation",
+    )
     parser.add_argument(
         "--table", type=Path, help="target field-table override; default is inputs/cycle-plant.json"
     )
@@ -485,20 +527,23 @@ def main(argv=None):
     audited = (
         args.target_startup or args.target_multiphysics or args.target_tracking or args.target_hold
     )
-    audited = audited or args.target_pitch
+    audited = audited or args.target_pitch or args.target_resistance
     target = args.target_spmsm or audited
     if target and case_id != PMSM:
         parser.error("The target SPMSM controller trial is registered for the ECCE 2022 DOI.")
     if args.table and not target:
         parser.error(
             "--table applies to --target-spmsm, --target-startup, "
-            "--target-multiphysics, --target-tracking, --target-hold or --target-pitch"
+            "--target-multiphysics, --target-tracking, --target-hold, --target-pitch "
+            "or --target-resistance"
         )
     output = args.output.absolute()
     if output.exists() or output.is_symlink():
         parser.error(f"Choose a new output directory: {output}")
     kit_url = case["download"]
-    if args.target_pitch:
+    if args.target_resistance:
+        kit_url = RESISTANCE_KIT
+    elif args.target_pitch:
         kit_url = PITCH_KIT
     elif args.target_hold:
         kit_url = HOLD_KIT
@@ -521,7 +566,9 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".p9-", dir=output.parent) as tmp:
         result = Path(tmp) / "results"
-        if args.target_pitch:
+        if args.target_resistance:
+            commands, inputs = resistance_experiment(upstream, table, result)
+        elif args.target_pitch:
             commands, inputs = pitch_experiment(upstream, table, result)
         elif args.target_hold:
             commands, inputs = hold_experiment(upstream, table, result)
@@ -539,7 +586,7 @@ def main(argv=None):
             if not path.is_file():
                 parser.error(f"Missing {path.name} for this case. Unpack {kit_url}")
         input_snapshot = {p: digest(p) for p in [*inputs, table]} if audited else {}
-        if args.target_pitch:
+        if args.target_pitch or args.target_resistance:
             geometry = table.with_name("SPMSM_001.json")
             if not geometry.is_file():
                 parser.error(f"Missing public geometry beside the field table: {geometry}")
@@ -576,6 +623,8 @@ def main(argv=None):
                 required.update(("switching/switching.json", "authority.json"))
             elif args.target_multiphysics:
                 required.update(("sensor-refinement/report.json", "regen-sink/report.json"))
+            elif args.target_resistance:
+                required.update(("commissioning/report.json", "quarter/report.json", "field.json"))
             elif args.target_pitch:
                 required.update(("authority/report.json", "field.json"))
             elif args.target_hold:
@@ -619,11 +668,16 @@ def main(argv=None):
                     or args.target_tracking
                     or args.target_hold
                     or args.target_pitch
+                    or args.target_resistance
                 ):
                     experiment_id = "spmsm_target_multiphysics"
-                    if args.target_pitch:
+                    if args.target_pitch or args.target_resistance:
                         provenance["inputs_sha256"]["inputs/SPMSM_001.json"] = digest(geometry)
-                        experiment_id = "spmsm_target_pitch"
+                        experiment_id = (
+                            "spmsm_target_resistance"
+                            if args.target_resistance
+                            else "spmsm_target_pitch"
+                        )
                     elif args.target_hold:
                         experiment_id = "spmsm_target_hold"
                     elif args.target_tracking:
@@ -656,6 +710,8 @@ def main(argv=None):
         label = "SPMSM_001 sustained speed tracking"
     if args.target_pitch:
         label = "SPMSM_001 pitch crossing and 14-bit speed feedback"
+    if args.target_resistance:
+        label = "SPMSM_001 resistance commissioning and inverter dead time"
     print(f"{label} evidence: {output}")
     return 0
 

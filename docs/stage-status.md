@@ -1,5 +1,9 @@
 # 阶段状态与证据索引
 
+## 2026-12-10 · 锁轴辨识与开关逆变器补偿
+
+SPMSM_001 在 25 °C、65 °C 分别辨识出 0.30070 Ω、0.34774 Ω 的相电阻。两档控制步进加七组四分步复核共 71 条闭环轨迹。在八组 500 ns 死区工况中，端电压反馈加 PWM 补偿的一步整窗通过 4/8，两步通过 3/8。冷态 B 区正转四步复核有 14 拍越界。可从网页导出独立原生有限元工作点并导入求解结果。 [工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-resistance-deadtime) · [输入、数据与边界](p9-resistance-deadtime.md)
+
 ## 2026-12-09 · 整齿槽起动与 14 位低速反馈
 
 同一 SPMSM_001 和开关逆变器执行 450 ms 带载起动与 250 ms 低速跟踪。直接从静止加力的四个工况均未跨越 15°；允许反摆后四个均通过。磁链估速使 14 位本地低速跟踪从 0/8 提高至 7/8。保留电阻偏差和采样量化的失败记录与 B 区四个原生 xFEMM 对照点。 [运行与下载](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pitch-drive) · [物理边界与复核](p9-pitch-drive.md)

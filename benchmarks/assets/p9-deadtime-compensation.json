@@ -1,0 +1,12 @@
+{
+  "schema": "oeal.p9.deadtime-actuation.v1",
+  "method": "compensated_pole",
+  "temperatures_c": [25, 65],
+  "cases": ["Bpos", "Bneg", "Cpos", "Cneg"],
+  "deadtime_ns": 500,
+  "polarity": "sign of latest sampled phase current; zero gives no correction",
+  "duty_increment": "joint_deadtime_s / sample_s times measured phase polarity",
+  "voltage_feedback": "latched terminal pole high times",
+  "resistance_feedback": "locked-rotor terminal fit",
+  "limits": "clip each compensated duty to [0,1]; retain one-period PWM delay"
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "oeal.p9.resistance-protocol.v1",
+  "sample_s": 5e-05,
+  "horizon_s": 0.25,
+  "speed_rad_s": 0.03,
+  "score_after_s": 0.03,
+  "steady_after_s": 0.05,
+  "band_rad_s": 0.003,
+  "phase_cap_a": 0.95,
+  "dc_cap_v": 16.0,
+  "deadtime_ns": 500,
+  "timer_hz": 100000000,
+  "adc_bits": 12,
+  "phase_adc_peak_a": 2,
+  "dc_adc_fullscale_v": 20,
+  "prior_resistance_ohm": 0.315,
+  "locked_angle_deg": 7.5,
+  "plateau_s": 0.025,
+  "measurement_window_s": 0.008,
+  "commission_iq_a": [
+    0.18,
+    -0.18,
+    0.42,
+    -0.42,
+    0.3,
+    -0.3
+  ],
+  "fit_plateaus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "validation_plateaus": [
+    4,
+    5
+  ],
+  "temperatures_c": [
+    25,
+    65
+  ],
+  "cases": [
+    {
+      "key": "Bpos",
+      "initial_deg": 52.3,
+      "direction": 1,
+      "load_magnitude_nm": 0.02
+    },
+    {
+      "key": "Bneg",
+      "initial_deg": 52.7,
+      "direction": -1,
+      "load_magnitude_nm": 0.02
+    },
+    {
+      "key": "Cpos",
+      "initial_deg": 67.32,
+      "direction": 1,
+      "load_magnitude_nm": 0.019
+    },
+    {
+      "key": "Cneg",
+      "initial_deg": 67.68,
+      "direction": -1,
+      "load_magnitude_nm": 0.019
+    }
+  ],
+  "policies": [
+    "prior_command",
+    "fitted_command",
+    "prior_pole",
+    "fitted_sign",
+    "fitted_pole"
+  ],
+  "core_sector": "B",
+  "transfer_sector": "C"
+}

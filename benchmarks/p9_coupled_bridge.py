@@ -107,10 +107,12 @@ class CoupledBridge:
         freeze_resistance=False,
         fixed_bus_reading=False,
         regen_sink=False,
+        field_solver=None,
     ):
         if not math.isfinite(initial_winding_c) or not 0 <= initial_winding_c <= 125:
             raise ValueError("finite initial winding temperature in [0,125] Celsius required")
         self.carrier, self.writer = carrier, writer
+        self.field_solver = field_step if field_solver is None else field_solver
         self.initial = float(initial_winding_c)
         self.w, self.c = self.initial - AMBIENT, 0.0
         self.bus = self.measured = BUS
@@ -216,7 +218,7 @@ class CoupledBridge:
             if bus_mid <= 0 or r_mid <= 0:
                 raise ValueError("nonpositive midpoint voltage or phase resistance")
             voltage = bus_mid * unit_voltage
-            nxt, fr, wr = field_step(
+            nxt, fr, wr = self.field_solver(
                 table, state, start, dt, voltage, load, tangent, resistance=r_mid
             )
             after = nxt.field.current_abc_a

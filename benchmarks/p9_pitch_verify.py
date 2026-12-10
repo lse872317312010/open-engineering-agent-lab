@@ -39,6 +39,15 @@ def audit_feedback(wave, method, phase, applied, field, zero):
     r = 0.315 if method in ("rplus5", "combined") else 0.3
     gain = 1.02 if method == "combined" else 1.0
 
+    return audit_flux_equation(wave, field, zero, ab, voltage, r, gain, codes, centers)
+
+
+def audit_flux_equation(wave, field, zero, ab, voltage, r, gain, codes, centers):
+    """Reconstruct the commissioned magnetic observer from its externally measured inputs."""
+    lsb = math.tau / (1 << 14)
+    position = wave["encoder_angle_rad"][1:]
+    speed = wave["encoder_speed_rad_s"][1:]
+
     def magnetic(curr, angle):
         dq = curr * np.exp(-1j * (4 * angle + zero))
         return gain * field(angle, dq.real, dq.imag)[0]

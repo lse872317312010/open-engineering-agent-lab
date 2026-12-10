@@ -1,5 +1,7 @@
 # Open Engineering Agent Lab
 
+**绕组电阻与逆变器死区。** 在同一公开电机上设置有限元工作点，运行锁轴标定和低速控制，查看实际门极、端电压和速度误差。 [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-resistance-deadtime) · [模型与复算](docs/p9-resistance-deadtime.md)
+
 **跨齿槽起动与 14 位轴反馈。** 选择起点、负载与策略，查看 450 ms 带载穿越或 250 ms 极低速控制波形，并按登记的论文 DOI 复算。 [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-pitch-drive) · [验证结果与模型](docs/p9-pitch-drive.md)
 
 **250 ms 持续跟踪。** 可按机械角、负载和速度筛选转矩余量，查看理想、14 位和 20 位编码器的速度、电流及母线曲线，导出并复算自选工况。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/paper-hold-envelope) · [模型与复核](docs/p9-hold-envelope.md)

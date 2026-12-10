@@ -75,11 +75,20 @@ def paper_parts(case: Case, dual: bool):
     return g, p1, p2, (x * a, (1 - x) * a + b, a + y * b, (1 - y) * b)
 
 
+def paper_normalizer(p1: complex, p2: complex) -> float:
+    """Reject a singular or unrepresentable det(Phi1 + Phi2) before division."""
+    magnitude = abs(p1 + p2)
+    determinant = magnitude * magnitude
+    if not math.isfinite(determinant) or determinant <= 0:
+        raise ValueError("Hu normalization requires finite positive det(Phi1 + Phi2)")
+    return determinant
+
+
 def paper_loop(case: Case, frequencies, dual: bool):
     g, p1, p2, (a, b, c, d) = paper_parts(case, dual)
     z = np.exp(2j * math.pi * np.asarray(frequencies) * case.ts)[:, None, None]
     eye = np.eye(2)
-    v = K * case.inductance / abs(p1 + p2) ** 2 * (z * eye - dq(g)) / (z - 1)
+    v = K * case.inductance / paper_normalizer(p1, p2) * (z * eye - dq(g)) / (z - 1)
     combined = dq(p1) @ (dq(a) + dq(b) / z) + dq(p2) @ (dq(c) + dq(d) / z) / z
     return np.linalg.solve(case.inductance * (z * eye - dq(g)), combined @ v)
 
@@ -131,6 +140,7 @@ def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
     """1-DOF, fixed speed, shared equilibrium and limits. Each command is applied once."""
     g, h, emf = actual.substep()
     ng, p1, p2, (a, b, c, d) = paper_parts(nominal, mode == "hu_dual")
+    normalizer = 1.0 if mode == "pi" else paper_normalizer(p1, p2)
     motor = MotorParameters(
         actual.resistance, actual.inductance, actual.inductance, TARGET_FLUX_WB, 10, 0.002,
     )
@@ -164,7 +174,7 @@ def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
             limited += int(u.voltage_limited)
         else:
             e = ref - i
-            new_v0 = v0 + K / abs(p1 + p2) ** 2 * nominal.inductance * (e - ng * previous_error)
+            new_v0 = v0 + K / normalizer * nominal.inductance * (e - ng * previous_error)
             u1 = equilibrium + a * new_v0 + b * v0
             u2 = equilibrium + c * new_v0 + d * v0
             v0, previous_error = new_v0, e

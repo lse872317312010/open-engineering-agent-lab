@@ -34,7 +34,8 @@ TRACKING = HERE / "tracking-contract.json"
 
 
 RETURN = HERE / "return-contract.json"
-PROTOCOLS = {"baseline": CONTRACT, "tracking": TRACKING, "return": RETURN}
+EDGE = HERE / "edge-contract.json"
+PROTOCOLS = {"baseline": CONTRACT, "tracking": TRACKING, "return": RETURN, "edge": EDGE}
 
 
 def groups(cfg, stage):
@@ -47,15 +48,24 @@ def groups(cfg, stage):
         return [("matched", {**cfg, "controllers": [tracking["candidate"]]}), ("holdout700", early)]
     bounded = read(RETURN)
     check(
-        stage == "return" and bounded["tracking_contract_sha256"] == sha(TRACKING),
+        stage in ("return", "edge") and bounded["tracking_contract_sha256"] == sha(TRACKING),
         "return parent contract changed",
     )
     patch = {
         "controllers": [bounded["candidate"]],
         "max_horizon_ticks": bounded["max_horizon_ticks"],
     }
-    return [
+    cases = [
         ("bounded", {**cfg, **patch}),
         ("replay700", {**early, **patch}),
         ("holdout900", {**cfg, **patch, **bounded["new_holdout"], "pole_stress_scales": []}),
     ]
+    if stage == "return":
+        return cases
+    edge = read(EDGE)
+    check(edge["return_contract_sha256"] == sha(RETURN), "edge parent contract changed")
+    replay = [(scope, {**params, "controllers": [edge["candidate"]]}) for scope, params in cases]
+    replay.append(
+        ("holdout1050", {**cfg, **patch, **edge["new_holdout"], "pole_stress_scales": []})
+    )
+    return replay

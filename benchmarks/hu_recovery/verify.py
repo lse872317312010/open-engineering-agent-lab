@@ -6,7 +6,19 @@ import math
 from pathlib import Path
 
 import numpy as np
-from fixture import CONTRACT, PROTOCOLS, RETURN, TRACKING, check, groups, key, read, sha, write
+from fixture import (
+    CONTRACT,
+    EDGE,
+    PROTOCOLS,
+    RETURN,
+    TRACKING,
+    check,
+    groups,
+    key,
+    read,
+    sha,
+    write,
+)
 from scipy.linalg import expm
 from scipy.optimize import brentq
 
@@ -130,7 +142,7 @@ class Reference:
             self.v1 = (a * self.next_mem + b * mem) / self.ts
             self.v2 = c * self.next_mem / self.ts
             self.r1, self.r2 = a * gain / self.ts, c * gain / self.ts
-            if mode in ("hu_tracking", "hu_return"):
+            if mode in ("hu_tracking", "hu_return", "hu_return_edge"):
                 self.word_map = real_blocks(np.array([[a / self.ts], [c / self.ts]]))
         current_row = self.g**2 * i + self.g * self.b * pending + self.b * self.v1
         rows = [current_row, self.next_mem]
@@ -142,7 +154,7 @@ class Reference:
         self.B = real_blocks(np.array([*ref, self.r2])[:, None])
 
         self.local_A = self.A
-        if mode == "hu_return":
+        if mode in ("hu_return", "hu_return_edge"):
             # In the latched return mode near equilibrium the one-tick steering solution applies.
             gn, bn, _ = plant(cfg, hz, 1)
             self.local_A = real_blocks(
@@ -174,7 +186,7 @@ class Reference:
             word = clip(u1, self.limit)
             memory += self.back_calculation * (word - u1)
             return (u1, word), (u2, word), memory
-        if self.mode in ("hu_tracking", "hu_return"):
+        if self.mode in ("hu_tracking", "hu_return", "hu_return_edge"):
             residues = np.array([clip(u1, self.limit) - u1, clip(u2, self.limit) - u2])
             # Independent four-real-equation solve of the two-component memory correction.
             correction = np.linalg.lstsq(self.word_map, residues.view(float), rcond=None)[0]
@@ -240,8 +252,10 @@ def check_trace(z, cfg, ref, hz, target, tracking):
         "memory_d_v",
         "memory_q_v",
     }
-    if ref.mode == "hu_return":
+    if ref.mode in ("hu_return", "hu_return_edge"):
         cols.update(("return_active", "horizon_ticks"))
+    if ref.mode == "hu_return_edge":
+        cols.add("trigger_reason")
     check(set(z) == cols, "missing or extra raw channel")
     check(
         all(a.shape == half.shape and np.isfinite(a).all() for a in z.values()), "invalid samples"
@@ -273,19 +287,24 @@ def check_trace(z, cfg, ref, hz, target, tracking):
     pending = (ref.eq, ref.eq)
     max_command_error = 0.0
     clipped_pulse = False
+    trigger = 0
     for tick in range(ticks):
         j = tick * 2
         x[0] = before[j]
-        active = ref.mode == "hu_return" and clipped_pulse and iqref[j] == 0
+        u1, u2, next_mem = ref.issued(x, 1j * iqref[j])
+        exceeded = any(abs(raw) > ref.limit + 1e-10 for raw in (u1[0], u2[0]))
+        if tick < release:
+            clipped_pulse |= bool(iqref[j]) and exceeded
+        elif ref.mode in ("hu_return", "hu_return_edge") and trigger == 0:
+            trigger = 1 if clipped_pulse else int(ref.mode == "hu_return_edge" and exceeded) * 2
+        active = bool(trigger)
         horizon = 0
         if active:
             a, b, horizon, *_ = ref.nominal_return.allocate(x[0], clip(pending[1], ref.limit))
             u1, u2, next_mem = (a, a), (b, b), 0j
-        else:
-            u1, u2, next_mem = ref.issued(x, 1j * iqref[j])
-            if iqref[j] and max(abs(u1[0]), abs(u2[0])) > ref.limit + 1e-10:
-                clipped_pulse = True
-        if ref.mode == "hu_return":
+        if ref.mode == "hu_return_edge":
+            check(np.all(z["trigger_reason"][j : j + 2] == trigger), "release trigger mismatch")
+        if ref.mode in ("hu_return", "hu_return_edge"):
             check(
                 np.all(z["return_active"][j : j + 2] == int(active))
                 and np.all(z["horizon_ticks"][j : j + 2] == horizon),
@@ -333,10 +352,12 @@ def check_trace(z, cfg, ref, hz, target, tracking):
     mean_q = float(at_ticks[release - tail_ticks + 1 : release + 1].imag.mean())
     pulse_pass = abs(mean_q / target - 1) <= tracking["signed_tail_relative_tolerance"]
     witness = {}
-    if ref.mode == "hu_return":
+    if ref.mode in ("hu_return", "hu_return_edge"):
         oracle = Reachability(cfg, hz, cfg["actual_scale"], ref.eq)
         witness = oracle.witness(before[2 * release], applied[2 * release], cfg["recovery_band_a"])
         witness["return_active_ticks"] = int(np.count_nonzero(z["return_active"][::2]))
+    if ref.mode == "hu_return_edge":
+        witness["trigger_reason"] = trigger
     return {
         **witness,
         "recovery_s": settled,
@@ -484,10 +505,19 @@ def audit(root):
     control_return = read(RETURN)
     records = {c["name"]: c for c in cases}
     for candidate in cases:
-        if candidate["controller"] == "hu_return":
-            parent = records[
-                key(candidate["hz"], candidate["scale"], "hu_tracking", candidate["pulse_a"])
-            ]
+        if candidate["controller"] in ("hu_return", "hu_return_edge"):
+            parent_mode = (
+                "hu_return" if candidate["controller"] == "hu_return_edge" else "hu_tracking"
+            )
+            parent = records.get(
+                key(candidate["hz"], candidate["scale"], parent_mode, candidate["pulse_a"])
+            )
+            if parent is None:
+                check(
+                    candidate["scope"] == "holdout1050" and parent_mode == "hu_tracking",
+                    "missing paired release case",
+                )
+                continue
             original, replay = (load_trace(root / r["trace"]) for r in (parent, candidate))
             split = 2 * (cfg["pre_ticks"] + candidate["pulse_ticks"])
             diff = max(worst(original[n][:split] - replay[n][:split]) for n in original)
@@ -527,6 +557,8 @@ def audit(root):
         "tracking_contract": tracking,
         "manifest_sha256": sha(root / "manifest.json"),
         "tracking_manifest_sha256": sha(root / "tracking/manifest.json"),
+        "edge_contract": read(EDGE),
+        "edge_manifest_sha256": sha(root / "edge/manifest.json"),
         "return_contract": control_return,
         "return_manifest_sha256": sha(root / "return/manifest.json"),
         "bandwidth_hz": bw,

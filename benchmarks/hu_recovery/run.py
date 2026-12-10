@@ -103,7 +103,7 @@ class Loop:
             kp, ki, kp, ki, self.bus / math.sqrt(3), cfg["reference_limit_a"], tune
         )
 
-        if controller == "hu_return":
+        if controller in ("hu_return", "hu_return_edge"):
             self.returner = NominalReturn(
                 nominal, self.eq, self.pi.voltage_limit_v, cfg["max_horizon_ticks"]
             )
@@ -137,7 +137,7 @@ class Loop:
         mem = memory + self.hu_gain * (error - self.ng * previous_error)
         u1 = self.eq + (a * mem + b * memory) / self.nominal.ts
         u2 = self.eq + (c * mem + d * memory) / self.nominal.ts
-        if self.mode in ("hu_tracking", "hu_return"):
+        if self.mode in ("hu_tracking", "hu_return", "hu_return_edge"):
             # Both circular limits are known at issue time on this stiff bus. Only the next
             # memory changes. The two original commands keep their assigned latch times.
             g1, g2 = a / self.nominal.ts, c / self.nominal.ts
@@ -157,7 +157,7 @@ class Loop:
 
     def local_step(self, x):
         """Physical tick about zero current. Input and output pending voltage are deviations."""
-        if self.mode == "hu_return":
+        if self.mode in ("hu_return", "hu_return_edge"):
             i, pending = x[0], self.eq + x[-1]
             u1, u2, _ = self.returner.words(i, self.limited(pending))
             half, _, _ = self.hold(i, Word(pending, pending), 0.0)
@@ -174,7 +174,9 @@ class Loop:
         return np.array([*state, u2.sent - self.eq], dtype=complex)
 
     def jacobian(self):
-        n = {"pi": 3, "hu_dual": 4, "hu_tracking": 4, "hu_return": 2}[self.mode]
+        n = {"pi": 3, "hu_dual": 4, "hu_tracking": 4, "hu_return": 2, "hu_return_edge": 2}[
+            self.mode
+        ]
         result = np.empty((2 * n, 2 * n))
         for col in range(2 * n):
             delta = np.zeros(n, dtype=complex)
@@ -189,17 +191,22 @@ class Loop:
         release = cfg["pre_ticks"] + cfg["pulse_ticks"]
         rows = []
         limited_pulse = False
+        reason = 0
         for tick in range(release + cfg["recovery_ticks"]):
             ref = 1j * target if cfg["pre_ticks"] <= tick < release else 0j
-            active = self.mode == "hu_return" and limited_pulse and ref == 0j
+            u1, u2, mem, error = self.command(current, memory, old_error, ref)
+            clipping = max(abs(u1.request), abs(u2.request)) > self.pi.voltage_limit_v + 1e-10
+            if ref:
+                limited_pulse |= clipping
+            elif tick >= release and not reason and self.mode in ("hu_return", "hu_return_edge"):
+                if limited_pulse:
+                    reason = 1
+                elif self.mode == "hu_return_edge" and clipping:
+                    reason = 2
             horizon = 0
-            if active:
+            if reason:
                 u1, u2, horizon = self.returner.words(current, self.limited(carry.sent))
                 mem = error = 0j
-            else:
-                u1, u2, mem, error = self.command(current, memory, old_error, ref)
-                if ref and max(abs(u1.request), abs(u2.request)) > self.pi.voltage_limit_v + 1e-10:
-                    limited_pulse = True
             for half, (word, origin, slot) in enumerate(((carry, tick - 1, 2), (u1, tick, 1))):
                 t = (tick * 2 + half) * self.actual.h
                 end, applied, duty = self.hold(current, word, t)
@@ -225,16 +232,21 @@ class Loop:
                         memory.imag,
                     )
                 )
-                if self.mode == "hu_return":
-                    rows[-1] += (int(active), horizon)
+                if self.mode in ("hu_return", "hu_return_edge"):
+                    rows[-1] += (int(bool(reason)), horizon)
+                if self.mode == "hu_return_edge":
+                    rows[-1] += (reason,)
                 current = end
             carry, memory, old_error = u2, mem, error
         table = np.asarray(rows)
         types = {"tick": "<i4", "word_tick": "<i4", "word_slot": "|u1"}
         names = COLUMNS
-        if self.mode == "hu_return":
+        if self.mode in ("hu_return", "hu_return_edge"):
             names += ("return_active", "horizon_ticks")
             types.update(return_active="|u1", horizon_ticks="<i4")
+        if self.mode == "hu_return_edge":
+            names += ("trigger_reason",)
+            types["trigger_reason"] = "|u1"
         return {name: table[:, i].astype(types.get(name, "<f8")) for i, name in enumerate(names)}
 
 

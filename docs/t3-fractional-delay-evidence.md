@@ -21,3 +21,21 @@
    验证“实验完整性通过”不等于“设计筛选通过”的合成例，不是产品指标，也不改 B1 阈值。
 5. 独立审计失败须返回非零；包括 raw CSV 被改写、摘要谎报且 raw 不变、丢失工况。保留原始数据和交叉校验输出。
    新工作流只使用现有生产者和只读校验，无 LLM、MATLAB 许可、硬件、私有凭据或发布步骤。
+
+## 怎么复跑
+
+在 GitHub Actions 运行 **T3 current loop evidence replay**。本地也可在两个固定 SHA 的干净 checkout 上运行相同命令；
+使用 Python 3.12 和工作流内固定依赖。以下假设审计仓库旁有 `../oeal-delay` 和 `../oeal-hu`：
+
+```sh
+PYTHONPATH=../oeal-delay/src python ../oeal-delay/benchmarks/foc_actuation_delay.py \
+  --output outputs/t3/delay
+PYTHONPATH=../oeal-hu/src python ../oeal-hu/benchmarks/reproduce_hu_fscd.py \
+  --output outputs/t3/fscd
+python benchmarks/audit_t3_current_loop.py \
+  outputs/t3/delay outputs/t3/fscd --exercise-rejections > outputs/t3/audit.json
+```
+
+独立审计输出筛选决策及全部工况波形散列。受控篡改只作用于临时副本；
+原始文件在 CI 工件保留 14 天。正式数学检查从 #103 的锁定 SHA 和 CI 查证，
+通用后端选择、双宿主 Skill 以及独立抗饱和研究仍未完成。

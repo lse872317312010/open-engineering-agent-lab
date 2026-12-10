@@ -1,0 +1,12 @@
+{
+  "name": "oeal-lab",
+  "interface": { "displayName": "Open Engineering Agent Lab" },
+  "plugins": [
+    {
+      "name": "oeal",
+      "source": { "source": "local", "path": "./plugins/oeal" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

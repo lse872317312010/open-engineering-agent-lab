@@ -1,0 +1,7 @@
+{
+  "name": "oeal-lab",
+  "owner": { "name": "Open Engineering Agent Lab contributors" },
+  "plugins": [
+    { "name": "oeal", "source": "./plugins/oeal" }
+  ]
+}

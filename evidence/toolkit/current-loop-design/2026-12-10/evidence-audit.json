@@ -1,0 +1,95 @@
+{
+  "checks": {
+    "p3_passed": true,
+    "first_candidate_failed": true,
+    "second_candidate_passed": true,
+    "repeat_hash_matches_iteration": true,
+    "api_trace_matches_fixed_regression": true,
+    "all_p3_ledger_content_hashes_valid": true,
+    "50.0_raw_result_and_input_hashes_valid": true,
+    "2000.0_raw_result_and_input_hashes_valid": true,
+    "cli_samples_equal_passed_candidate": true,
+    "git_tracked_changes_absent": true,
+    "git_status_empty": true
+  },
+  "all_checks_passed": true,
+  "p3_repeat_sha256": "16c2a2ce6df64356872030007004990b7c35dee5d29b88f16d404bdce0949670",
+  "candidates": [
+    {
+      "proposal": {
+        "bandwidth_per_s": 50.0,
+        "tracking_rate_per_s": 50.0
+      },
+      "verification": {
+        "passed": false,
+        "metrics": {
+          "steady_error_a": 2.027713474504095,
+          "overshoot_a": 0.0,
+          "settling_time_s": null,
+          "peak_abs_id_a": 0.004230430958447767,
+          "voltage_violation_count": 0,
+          "saturation_duration_s": 0.0
+        },
+        "result_sha256": "bcc1e72c99e5646fc425d398771cc703e5dcf296c8c722f1f21cbb6f38290c7b",
+        "experiment_sha256": "031bb7b647e7aa428238fbbf8a91f650b2cc33ba867d18d3afa941467eea0116",
+        "evidence_level": "model_simulated",
+        "reason": "fixed B1 acceptance failed; inspect settling, error, overshoot or voltage"
+      },
+      "raw_ledger_path": "/workspace/scratch/530572371951/skill-task/outputs/p3/ledger/a4ba802396c2cd6e201d64cf55e85f87fe5dea199c1014d4bb95e9eac920a796.json",
+      "verification_ledger_path": "/workspace/scratch/530572371951/skill-task/outputs/p3/ledger/bde4be3e4719c8e7ea68a2dee585ace6b75d0438a9cf101f5e69107ee1590135.json",
+      "sample_count": 401,
+      "active_sample_count": 381,
+      "tail_sample_count": 38,
+      "tail_start_s": 0.01815,
+      "tail_end_s": 0.02,
+      "final_iq_a": 3.0643901653731325,
+      "peak_iq_a": 3.0643901653731325,
+      "peak_voltage_magnitude_v": 2.109803617987313,
+      "min_duty": 0.4635698852329678,
+      "max_duty": 0.5364301147670322,
+      "source_commit": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d",
+      "sample_semantics": "control_ticks_and_endpoint",
+      "kp_d_and_q_v_per_a": 0.04,
+      "ki_d_and_q_v_per_as": 15.0,
+      "heuristic_2pct_settling_s": 0.07824046010856292
+    },
+    {
+      "proposal": {
+        "bandwidth_per_s": 2000.0,
+        "tracking_rate_per_s": 2000.0
+      },
+      "verification": {
+        "passed": true,
+        "metrics": {
+          "steady_error_a": 0.0001291158866250086,
+          "overshoot_a": 0.0001451049640426305,
+          "settling_time_s": 0.0019000000000000002,
+          "peak_abs_id_a": 0.001515740974017944,
+          "voltage_violation_count": 0,
+          "saturation_duration_s": 0.0
+        },
+        "result_sha256": "83ec88af7786b8d385c12b2fdb301196963df089cb41556794109f535ff2ea07",
+        "experiment_sha256": "958b381e78de941958fbf62fa015972461d8ad206fb58d8ad773c7f8cb85aac1",
+        "evidence_level": "model_simulated",
+        "reason": "fixed B1 acceptance passed"
+      },
+      "raw_ledger_path": "/workspace/scratch/530572371951/skill-task/outputs/p3/ledger/74a2db367c5759969023a3e7b9edb5e1c84fe353b8f2df148424e84474f8857d.json",
+      "verification_ledger_path": "/workspace/scratch/530572371951/skill-task/outputs/p3/ledger/e4ebd203eb06b978ba30ff132c47bba328193ec646b01591a9836809dd31f23d.json",
+      "sample_count": 401,
+      "active_sample_count": 381,
+      "tail_sample_count": 38,
+      "tail_start_s": 0.01815,
+      "tail_end_s": 0.02,
+      "final_iq_a": 5.000145104964043,
+      "peak_iq_a": 5.000145104964043,
+      "peak_voltage_magnitude_v": 8.15,
+      "min_duty": 0.3529561033157672,
+      "max_duty": 0.6470438966842328,
+      "source_commit": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d",
+      "sample_semantics": "control_ticks_and_endpoint",
+      "kp_d_and_q_v_per_a": 1.6,
+      "ki_d_and_q_v_per_as": 600.0,
+      "heuristic_2pct_settling_s": 0.001956011502714073
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OEAL Current Loop Design"
+  short_description: "Verify PMSM current-loop designs with fixed evidence"
+  default_prompt: "Use $current-loop-design to reproduce the protected OEAL current-loop benchmark and report both failed and passed candidates."

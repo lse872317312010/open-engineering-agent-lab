@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oeal",
+  "version": "0.1.0",
+  "description": "Shared motor-control engineering skills using the existing OEAL runtime and independent verification.",
+  "author": { "name": "Open Engineering Agent Lab contributors" },
+  "repository": "https://github.com/lse872317312010/open-engineering-agent-lab",
+  "license": "MIT"
+}

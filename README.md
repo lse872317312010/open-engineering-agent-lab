@@ -1,6 +1,6 @@
 # Open Engineering Agent Lab
 
-**项目治理：** [项目宪法 v1.0](CONSTITUTION.md)。OEAL 是面向任意 Agent 的工程工具集成、能力打包、领域知识与可信验证基础设施；有合法可用的 MATLAB/Simulink 时优先复用，无可用商业后端时采用满足契约的开源方案。通用 Harness 外部复用，Skills/Plugins/MCP/CLI/API 为目标接入方式。以下历史开发记录保留原意，战略冲突以宪法为准。
+**项目治理：** [项目宪法 v1.1](CONSTITUTION.md)。OEAL 是面向任意 Agent 的工程工具集成、能力打包、领域知识与可信验证基础设施；有合法可用的 MATLAB/Simulink 时优先复用，无可用商业后端时采用满足契约的开源方案。通用 Harness 外部复用，Skills/Plugins/MCP/CLI/API 为目标接入方式。以下历史开发记录保留原意，战略冲突以宪法为准。
 
 **2026-11-17 开发约束：** 优先集成成熟开源电机仿真、控制与优化工具，不自研已有能力的求解器、控制器或优化器；必要的适配、编排和验证保留。逆变器非线性暂不考虑。首个外部磁链模型接口见 [开源联合实验](docs/open-motor-model.md)。
 

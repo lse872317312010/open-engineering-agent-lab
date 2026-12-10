@@ -2,7 +2,7 @@ from unittest import TestCase
 
 import numpy as np
 
-from benchmarks.reproduce_hu_fscd import K, Case, paper_loop, paper_normalizer, simulate
+from benchmarks.reproduce_hu_fscd import Case, K, paper_loop, paper_normalizer, simulate
 
 
 class AlgebraFixture(Case):
@@ -42,6 +42,7 @@ class HuFormalContractTests(TestCase):
 
     def test_numeric_normalizer_rejects_nonfinite_or_underflowed_values(self):
         for value in (complex("nan"), complex("inf"), complex(1e200), complex(1e-200)):
-            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "finite positive det"):
-                paper_normalizer(value, 0j)
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "finite positive det"):
+                    paper_normalizer(value, 0j)
         self.assertAlmostEqual(paper_normalizer(2 + 3j, -1 + 4j), 50.0)

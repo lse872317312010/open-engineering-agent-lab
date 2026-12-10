@@ -41,7 +41,8 @@ theorem numerator_eq (a b : R × R) (x y t : R) :
 theorem numerator_at_one (a b : R × R) (x y : R) :
     numerator a b x y 1 = (normSq (addP a b), 0) := by
   rw [numerator_eq]
-  apply Prod.ext <;> dsimp [normSq, addP] <;> ring
+  apply Prod.ext <;> dsimp [normSq, addP]
+  ring
 
 theorem numerator_dual (a b : R × R) (x t : R) :
     numerator a b x 1 t =

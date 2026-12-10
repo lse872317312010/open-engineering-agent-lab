@@ -19,6 +19,12 @@ DC 检查，但双指令的常数项从 `(26,0)` 变成 `(53,11)`。这里 `t=0`
 多项式常数项，并非调用 `paper_loop(z=0)`。`B=−A` 时分母为 0：代数
 恒等式仍有效，但归一化无效，Python 的频域和时域入口都拒绝该输入。
 
+**为什么从式 (8)、(11) 展开，而不直接抄迹公式？** 按通常的矩阵迹定义，
+交叉项是 `tr(adj(A)·B) = 2 Re(Ā·B)`，并非作者接受稿式 (12b) 中
+`2 tr(A·B)` 的字面读法。上述同一组数据的两种读法分别得到 20 和 −56；
+后者还会让式 (14) 算出的归一化分母从 50 变成 −26。这个对照只针对接受稿
+印刷公式的矩阵迹读法，不涉及作者实际代码或实验台架。
+
 ## 分开验收
 
 - **代数：** Lean 检查通用恒等式和精确整数样本。独立审计命令只允许 Lean
@@ -33,7 +39,7 @@ DC 检查，但双指令的常数项从 `(26,0)` 变成 `(53,11)`。这里 `t=0`
 根目录执行：
 
 ```bash
-(cd formal/hu-fscd && lake exe cache get Mathlib/Tactic/Ring.lean Mathlib/Tactic/NormNum.lean && lake build)
+(cd formal/hu-fscd && lake exe cache get Mathlib.Tactic.Ring Mathlib.Tactic.NormNum && lake build)
 python formal/hu-fscd/audit_axioms.py
 python -m pip install -e '.[dev]'
 python -m unittest discover -s tests -p 'test_hu_fscd*.py' -v

@@ -37,7 +37,7 @@ jobs:
         working-directory: formal/hu-fscd
         run: |
           lean --version
-          lake exe cache get Mathlib/Tactic/Ring.lean Mathlib/Tactic/NormNum.lean
+          lake exe cache get Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
           lake build
           git diff --exit-code -- lake-manifest.json lean-toolchain
       - name: Audit theorem axioms

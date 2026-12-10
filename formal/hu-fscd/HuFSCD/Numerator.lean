@@ -13,6 +13,13 @@ def conjP (a : R × R) : R × R := (a.1, -a.2)
 def scaleP (x : R) (a : R × R) : R × R := (x * a.1, x * a.2)
 def normSq (a : R × R) : R := a.1 ^ 2 + a.2 ^ 2
 
+def traceP (a : R × R) : R := 2 * a.1
+
+theorem cross_eq_trace (a b : R × R) :
+    addP (mulP (conjP a) b) (mulP (conjP b) a) =
+      (traceP (mulP (conjP a) b), 0) := by
+  apply Prod.ext <;> dsimp [addP, mulP, conjP, traceP] <;> ring
+
 -- t is the delay variable z⁻¹, not the physical dq rotation unit.
 def firstPath (a b : R × R) (x t : R) : R × R :=
   addP (scaleP x (conjP a)) (scaleP t (addP (scaleP (1 - x) (conjP a)) (conjP b)))
@@ -67,5 +74,10 @@ theorem fixture_missing_delay_at_zero :
 
 theorem fixture_singular : normSq (addP ((2 : ℤ), 3) (-2, -3)) = 0 := by
   norm_num [normSq, addP]
+
+theorem fixture_trace_readings :
+    traceP (mulP (conjP ((2 : ℤ), 3)) (-1, 4)) = 20 ∧
+      2 * traceP (mulP ((2 : ℤ), 3) (-1, 4)) = -56 := by
+  norm_num [traceP, mulP, conjP]
 
 end HuFSCD

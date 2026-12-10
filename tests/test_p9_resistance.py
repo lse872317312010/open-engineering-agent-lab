@@ -101,3 +101,22 @@ def test_registered_pairs_and_custom_range():
         "p9_resistance_field.py",
     ]
     assert all(f.is_file() for f in inputs)
+
+
+def test_four_step_selection_includes_a_changed_steady_window():
+    from p9_resistance_convergence import selected
+
+    base = {"key": "example", "passed": False, "steady": {"passed": False}}
+    changed = {**base, "steady": {"passed": True}}
+    assert selected([base], [changed]) == [(base, changed)]
+    assert selected([base], [base]) == []
+
+
+def test_native_point_rejects_out_of_map_currents_before_running_solver(tmp_path):
+    from p9_resistance_point import run
+
+    path = tmp_path / "request.json"
+    path.write_text(json.dumps({"angle_deg": 52.3, "id_a": 0.61, "iq_a": 0.32}))
+    with pytest.raises(ValueError, match="id"):
+        run(path, tmp_path / "solver", tmp_path / "table", tmp_path / "output")
+    assert not (tmp_path / "output").exists()

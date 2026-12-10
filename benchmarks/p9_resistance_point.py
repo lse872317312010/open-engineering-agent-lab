@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import numpy as np
 from p7_cycle_plant import CyclePlant
 from p7_live_slotted import MODEL_FILE, MODELS, SlottedXFEMM
-from p9_target_loop import MODEL_ZERO, P, TABLE_SHA, sha
+from p9_target_loop import MODEL_ZERO, TABLE_SHA, P, sha
 from p9_tracking_field_witness import EVIDENCE, EVIDENCE_SHA, GRID, parse_native
 
 from oeal.transforms import clarke, inverse_clarke, inverse_park

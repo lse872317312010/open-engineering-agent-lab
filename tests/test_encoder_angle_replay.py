@@ -37,10 +37,9 @@ class EncoderReplayTests(TestCase):
             # A coherent component cannot be checked using root-sum-square weights.
             w = 2 * math.pi * 16800 * 30e-6
 
-            def sine_phase(phi):
-                return evaluator(*(0.05 * math.cos(phi - j * w) for j in range(3)))
-
-            ripple_peak = math.hypot(sine_phase(0), sine_phase(math.pi / 2))
+            real = evaluator(*(0.05 * math.cos(-j * w) for j in range(3)))
+            imag = evaluator(*(0.05 * math.cos(math.pi / 2 - j * w) for j in range(3)))
+            ripple_peak = math.hypot(real, imag)
             self.assertAlmostEqual(ripple_peak, 0.19994 if expected[-1] == 0 else 0.57475,
                                    delta=0.0003)
 

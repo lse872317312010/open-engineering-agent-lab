@@ -214,9 +214,9 @@ def analytic(model, beta, hz):
     z = cmath.exp(2j * math.pi * hz * TS)
     p = model.plant(z)
     i = KI * TS / (1 - 1 / z)
-    l = (KP + i) * p
-    s = np.linalg.solve(np.eye(2) + l, np.eye(2))
-    return {"plant": p, "return": l, "sensitivity": s,
+    loop = (KP + i) * p
+    s = np.linalg.solve(np.eye(2) + loop, np.eye(2))
+    return {"plant": p, "return": loop, "sensitivity": s,
             "disturbance": p @ s, "tracking": (beta * KP + i) * p @ s}
 
 
@@ -235,8 +235,8 @@ def run(path):
         "voltage_v": BUS, "resistance_ohm": RS, "flux_wb": FLUX, "kp": KP, "ki": KI,
         "relative_fit": 1e-5, "max_condition": 100, "max_transfer_error": TRANSFER_TOL,
     }}
-    for name, rpm, l, delay in CASES:
-        model = Plant(rpm, l, delay)
+    for name, rpm, inductance, delay in CASES:
+        model = Plant(rpm, inductance, delay)
         a, b = model.coefficients
         y, u = 0.24 - 0.5j, 0.11 - 0.06j
         independent = abs(numeric_interval(model, y, u) - (a * y + b * u))
@@ -265,7 +265,7 @@ def run(path):
                                  "beta_tracking_q_mag": [float(abs(x["tracking"][1, 1]))
                                                          for x in grouped]}
         summary["spinning"][name] = {
-            "rpm": rpm, "inductance_h": l, "delay_ticks": delay,
+            "rpm": rpm, "inductance_h": inductance, "delay_ticks": delay,
             "rk4_exact_error_a": independent, "tones": sections,
         }
     (path / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n",

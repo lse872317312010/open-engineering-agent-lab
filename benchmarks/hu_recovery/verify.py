@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from fixture import CONTRACT, check, key, read, sha, write
+from fixture import CONTRACT, TRACKING, check, groups, key, read, sha, write
 from scipy.linalg import expm
 from scipy.optimize import brentq
 
@@ -52,12 +52,12 @@ class Reference:
         n = 3 if mode == "pi" else 4
         eye = np.eye(n, dtype=complex)
         i, mem, pending = eye[0], eye[1], eye[-1]
+        self.back_calculation = -math.expm1(-tune * self.ts)
         if mode == "pi":
             kp, kit = tune * l_h, tune * r * self.ts
             self.next_mem, self.mem_ref = mem - kit * i, kit
             self.v1 = self.v2 = mem + (1j * 2 * math.pi * hz * l_h - kp - kit) * i
             self.r1 = self.r2 = kp + kit
-            self.back_calculation = -math.expm1(-tune * self.ts)
         else:
             gn, bn, _ = plant(cfg, hz, 1)
             p1, p2 = l_h * bn, l_h * gn * bn
@@ -68,10 +68,12 @@ class Reference:
             self.v1 = (a * self.next_mem + b * mem) / self.ts
             self.v2 = c * self.next_mem / self.ts
             self.r1, self.r2 = a * gain / self.ts, c * gain / self.ts
+            if mode == "hu_tracking":
+                self.word_map = real_blocks(np.array([[a / self.ts], [c / self.ts]]))
         current_row = self.g**2 * i + self.g * self.b * pending + self.b * self.v1
         rows = [current_row, self.next_mem]
         ref = [self.b * self.r1, self.mem_ref]
-        if mode == "hu_dual":
+        if mode != "pi":
             rows.append(-i)
             ref.append(1)
         self.A = real_blocks(np.array([*rows, self.v2]))
@@ -98,6 +100,11 @@ class Reference:
             word = clip(u1, self.limit)
             memory += self.back_calculation * (word - u1)
             return (u1, word), (u2, word), memory
+        if self.mode == "hu_tracking":
+            residues = np.array([clip(u1, self.limit) - u1, clip(u2, self.limit) - u2])
+            # Independent four-real-equation solve of the two-component memory correction.
+            correction = np.linalg.lstsq(self.word_map, residues.view(float), rcond=None)[0]
+            memory += self.back_calculation * complex(*correction)
         return (u1, u1), (u2, u2), memory
 
     def voltage_required(self, target):
@@ -132,7 +139,7 @@ def poles(ref, stored, tol):
     }
 
 
-def check_trace(z, cfg, ref, hz, target):
+def check_trace(z, cfg, ref, hz, target, tracking):
     ts = cfg["period_s"]
     release = cfg["pre_ticks"] + cfg["pulse_ticks"]
     ticks = release + cfg["recovery_ticks"]
@@ -201,7 +208,7 @@ def check_trace(z, cfg, ref, hz, target):
                 abs(x[1] - mem[index]),
             )
         x[1], x[-1] = next_mem, u2[1] - ref.eq
-        if ref.mode == "hu_dual":
+        if ref.mode != "pi":
             x[2] = 1j * iqref[j] - before[j]
         pending = u2
     check(
@@ -231,9 +238,15 @@ def check_trace(z, cfg, ref, hz, target):
     )
     passed = first <= deadline_tick and settled is not None
     one, two = ref.voltage_required(1j * target)
+    tail_ticks = math.ceil(cfg["pulse_ticks"] * tracking["tail_fraction_of_pulse"])
+    mean_q = float(at_ticks[release - tail_ticks + 1 : release + 1].imag.mean())
+    pulse_pass = abs(mean_q / target - 1) <= tracking["signed_tail_relative_tolerance"]
     return {
         "recovery_s": settled,
         "recovery_pass": passed,
+        "pulse_tail_q_a": mean_q,
+        "pulse_delivery_pass": pulse_pass,
+        "joint_pass": pulse_pass and passed,
         "tail_peak_from_deadline_a": float(max(recovery[deadline_tick:])),
         "release_current_a": float(recovery[0]),
         "final_current_a": float(recovery[-1]),
@@ -251,91 +264,145 @@ def check_trace(z, cfg, ref, hz, target):
     }
 
 
-def audit(root):
-    cfg, manifest = read(CONTRACT), read(root / "manifest.json")
-    check(
-        manifest["contract_sha256"] == sha(CONTRACT)
-        and (manifest["schema"], manifest["evidence_level"], manifest["hu_source_commit"])
-        == (cfg["schema"], cfg["evidence_level"], cfg["hu_source_commit"]),
-        "fixture provenance mismatch",
-    )
-    levels = list(
-        itertools.product(cfg["electrical_hz"], cfg["inductance_scale"], cfg["controllers"])
-    )
-    stress = list(
-        itertools.product(cfg["electrical_hz"], cfg["pole_stress_scales"], cfg["controllers"])
-    )
-    all_names = {
-        "traces/" + key(*case, pulse) + ".npz" for case in levels for pulse in cfg["pulse_q_a"]
-    }
-    check(
-        set(manifest["files"]) == all_names | {"tick-jacobians.json", "small-signal-reference.npz"},
-        "wrong frozen artifact set",
-    )
-    check(
-        {p.name for p in (root / "traces").iterdir()} == {Path(n).name for n in all_names},
-        "wrong frozen trace directory",
-    )
+def check_files(root, manifest, filenames):
+    check(set(manifest["files"]) == filenames, "wrong frozen artifact set")
+    expected = {Path(n).name for n in filenames if n.startswith("traces/")}
+    check({p.name for p in (root / "traces").iterdir()} == expected, "wrong frozen trace directory")
     for file, digest in manifest["files"].items():
         check(sha(root / file) == digest, "raw artifact hash differs: " + file)
+
+
+def load_trace(path):
+    with np.load(path, allow_pickle=False) as f:
+        return dict(f)
+
+
+def check_anchor(z, upstream, release, tol):
+    anchor = upstream[: release + 1]
+    starts = slice(0, 2 * (release + 1), 2)
+    check(upstream.shape == (160, 4) and np.isfinite(upstream).all(), "upstream anchor shape")
+    check(worst(anchor[:, 0] - z["t_s"][starts]) < 1e-14, "upstream sample clock")
+    check(np.array_equal(anchor[:-1, 3], z["iq_ref_a"][: 2 * release : 2]), "upstream reference")
+    difference = max(worst(anchor[:, j] - z[n][starts]) for j, n in ((1, "id_a"), (2, "iq_a")))
+    check(difference <= tol, "lost upstream small signal")
+    return difference
+
+
+def audit_matrix(root, cfg0, tracking, *, extension):
+    protocol = TRACKING if extension else CONTRACT
+    manifest = read(root / "manifest.json")
+    check(
+        manifest["contract_sha256"] == sha(protocol)
+        and (manifest["schema"], manifest["evidence_level"], manifest["hu_source_commit"])
+        == (read(protocol)["schema"], cfg0["evidence_level"], cfg0["hu_source_commit"]),
+        "fixture provenance mismatch",
+    )
+    levels = [
+        (scope, cfg, hz, scale, mode)
+        for scope, cfg in groups(cfg0, extension)
+        for hz, scale, mode in itertools.product(
+            cfg["electrical_hz"],
+            cfg["inductance_scale"] + cfg["pole_stress_scales"],
+            cfg["controllers"],
+        )
+    ]
+    names = {
+        "traces/" + key(hz, scale, mode, pulse) + ".npz"
+        for _, cfg, hz, scale, mode in levels
+        if scale in cfg["inductance_scale"]
+        for pulse in cfg["pulse_q_a"]
+    }
+    names.add("tick-jacobians.json")
+    if not extension:
+        names.add("small-signal-reference.npz")
+    check_files(root, manifest, names)
     measured = read(root / "tick-jacobians.json")
-    check(set(measured) == {key(*c) for c in levels + stress}, "wrong Jacobian case set")
+    check(set(measured) == {key(h, s, m) for _, _, h, s, m in levels}, "wrong Jacobian case set")
+    anchors = {} if extension else load_trace(root / "small-signal-reference.npz")
+    if not extension:
+        check(
+            set(anchors)
+            == {key(h, s, m) for _, cfg, h, s, m in levels if s in cfg["inductance_scale"]},
+            "wrong upstream anchor set",
+        )
     cases, spectra, bw = [], [], {}
-    release = cfg["pre_ticks"] + cfg["pulse_ticks"]
-    with np.load(root / "small-signal-reference.npz", allow_pickle=False) as anchors:
-        check(set(anchors.files) == {key(*c) for c in levels}, "wrong upstream anchor set")
-        for hz, scale, mode in levels + stress:
-            name = key(hz, scale, mode)
-            tuned = manifest["tuning"][str(hz)]
-            ref = Reference(cfg, hz, scale, mode, tuned["pi_tune_rad_s"])
-            spec = poles(ref, measured[name], cfg["checks"])
-            spectra.append(dict(name=name, hz=hz, scale=scale, controller=mode, **spec))
-            if scale == 1:
-                bandwidth = ref.bandwidth()
+    for scope, cfg, hz, scale, mode in levels:
+        name = key(hz, scale, mode)
+        tuned = manifest["tuning"][str(hz)]
+        tune = tuned["pi_tune_rad_s"]
+        check(math.isfinite(tune) and tune > 0, "invalid nominal PI tuning")
+        ref = Reference(cfg, hz, scale, mode, tune)
+        spec = poles(ref, measured[name], cfg["checks"])
+        spectra.append(dict(name=name, hz=hz, scale=scale, controller=mode, scope=scope, **spec))
+        if str(hz) not in bw:
+            values = {m: Reference(cfg, hz, 1.0, m, tune).bandwidth() for m in ("pi", "hu_dual")}
+            for value in values.values():
                 check(
-                    abs(bandwidth / tuned["hu_q_bandwidth_hz"] - 1)
+                    abs(value / tuned["hu_q_bandwidth_hz"] - 1)
                     <= cfg["checks"]["bandwidth_relative"],
                     "nominal closed-loop q bandwidth mismatch",
                 )
-                bw.setdefault(str(hz), {})[mode] = bandwidth
-            if scale in cfg["pole_stress_scales"]:
-                continue
-            for pulse in cfg["pulse_q_a"]:
-                run = key(hz, scale, mode, pulse)
-                file = "traces/" + run + ".npz"
-                with np.load(root / file, allow_pickle=False) as f:
-                    z = dict(f)
-                metrics = check_trace(z, cfg, ref, hz, pulse)
-                if pulse == 0.25:
-                    anchor = anchors[name][: release + 1]
-                    starts = slice(0, 2 * (release + 1), 2)
-                    check(worst(anchor[:, 0] - z["t_s"][starts]) < 1e-14, "upstream sample clock")
-                    difference = max(
-                        worst(anchor[:, j] - z[n][starts]) for j, n in ((1, "id_a"), (2, "iq_a"))
-                    )
-                    check(
-                        difference <= cfg["checks"]["previous_small_signal_a"],
-                        "lost upstream small signal",
-                    )
-                    metrics["original_current_difference_a"] = difference
-                cases.append(
-                    dict(
-                        name=run,
-                        hz=hz,
-                        scale=scale,
-                        controller=mode,
-                        pulse_a=pulse,
-                        sha256=manifest["files"][file],
-                        **metrics,
-                    )
+            bw[str(hz)] = values
+        if scale in cfg["pole_stress_scales"]:
+            continue
+        for pulse in cfg["pulse_q_a"]:
+            run = key(hz, scale, mode, pulse)
+            file = "traces/" + run + ".npz"
+            z = load_trace(root / file)
+            metrics = check_trace(z, cfg, ref, hz, pulse, tracking)
+            if not extension and pulse == 0.25:
+                metrics["original_current_difference_a"] = check_anchor(
+                    z,
+                    anchors[name],
+                    cfg["pre_ticks"] + cfg["pulse_ticks"],
+                    cfg["checks"]["previous_small_signal_a"],
                 )
+            cases.append(
+                dict(
+                    name=run,
+                    hz=hz,
+                    scale=scale,
+                    controller=mode,
+                    pulse_a=pulse,
+                    scope=scope,
+                    trace=("tracking/" if extension else "") + file,
+                    pulse_ticks=cfg["pulse_ticks"],
+                    sha256=manifest["files"][file],
+                    **metrics,
+                )
+            )
+    return cases, spectra, bw
+
+
+def audit(root):
+    cfg, tracking = read(CONTRACT), read(TRACKING)
+    cases, spectra, bw = audit_matrix(root, cfg, tracking, extension=False)
+    extra, extra_spectra, extra_bw = audit_matrix(root / "tracking", cfg, tracking, extension=True)
+    cases += extra
+    records = {c["name"]: c for c in cases}
+    for candidate in extra:
+        if candidate["controller"] != tracking["candidate"]:
+            continue
+        parent = records[key(candidate["hz"], candidate["scale"], "hu_dual", candidate["pulse_a"])]
+        if parent["clipped_half_slots"] == 0:
+            baseline, comp = (load_trace(root / r["trace"]) for r in (parent, candidate))
+            diff = max(
+                worst(baseline[n] - comp[n]) for n in ("id_a", "iq_a", "end_id_a", "end_iq_a")
+            )
+            check(
+                diff <= tracking["unlimited_wave_match_a"] and not candidate["clipped_half_slots"],
+                "tracking changed unlimited control waveform",
+            )
+            candidate["unlimited_wave_difference_a"] = diff
     return {
         "schema": cfg["schema"],
         "evidence_level": cfg["evidence_level"],
         "contract": cfg,
+        "tracking_contract": tracking,
         "manifest_sha256": sha(root / "manifest.json"),
-        "bandwidth_hz": bw,
-        "spectra": spectra,
+        "tracking_manifest_sha256": sha(root / "tracking/manifest.json"),
+        "bandwidth_hz": {**bw, **extra_bw},
+        "spectra": spectra + extra_spectra,
         "cases": cases,
     }
 

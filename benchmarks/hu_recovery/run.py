@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
-from fixture import CONTRACT, check, key, read, sha, write
+from fixture import CONTRACT, TRACKING, check, groups, key, read, sha, write
 
 ROOT = Path(__file__).resolve().parents[2]
 COLUMNS = (
@@ -66,6 +66,7 @@ class Loop:
         self.ng, p1, p2, self.parts = hu.paper_parts(nominal, True)
         self.hu_gain = nominal.ts * hu.K * nominal.inductance / hu.paper_normalizer(p1, p2)
         kp, ki = nominal.inductance * tune, nominal.resistance * tune
+        self.tracking_beta = -math.expm1(-tune * nominal.ts)
         self.pi = hu.CurrentPIParameters(
             kp, ki, kp, ki, self.bus / math.sqrt(3), cfg["reference_limit_a"], tune
         )
@@ -96,6 +97,14 @@ class Loop:
         mem = memory + self.hu_gain * (error - self.ng * previous_error)
         u1 = self.eq + (a * mem + b * memory) / self.nominal.ts
         u2 = self.eq + (c * mem + d * memory) / self.nominal.ts
+        if self.mode == "hu_tracking":
+            # Both circular limits are known at issue time on this stiff bus. Only the next
+            # memory changes. The two original commands keep their assigned latch times.
+            g1, g2 = a / self.nominal.ts, c / self.nominal.ts
+            applied1 = complex(*self.hu.average_svpwm(u1.real, u1.imag, self.bus)[:2])
+            applied2 = complex(*self.hu.average_svpwm(u2.real, u2.imag, self.bus)[:2])
+            residual = g1.conjugate() * (applied1 - u1) + g2.conjugate() * (applied2 - u2)
+            mem += self.tracking_beta * residual / (abs(g1) ** 2 + abs(g2) ** 2)
         return Word(u1, u1), Word(u2, u2), mem, error
 
     def hold(self, current, word, t):
@@ -109,17 +118,17 @@ class Loop:
     def local_step(self, x):
         """Physical tick about zero current. Input and output pending voltage are deviations."""
         i, memory, pending = x[0], x[1], self.eq + x[-1]
-        old_error = x[2] if self.mode == "hu_dual" else 0j
+        old_error = x[2] if self.mode != "pi" else 0j
         u1, u2, memory, error = self.command(i, memory, old_error, 0j)
         half, _, _ = self.hold(i, Word(pending, pending), 0.0)
         end, _, _ = self.hold(half, u1, self.actual.h)
         state = [end, memory]
-        if self.mode == "hu_dual":
+        if self.mode != "pi":
             state.append(error)
         return np.array([*state, u2.sent - self.eq], dtype=complex)
 
     def jacobian(self):
-        n = 4 if self.mode == "hu_dual" else 3
+        n = 4 if self.mode != "pi" else 3
         result = np.empty((2 * n, 2 * n))
         for col in range(2 * n):
             delta = np.zeros(n, dtype=complex)
@@ -168,50 +177,57 @@ class Loop:
         return {name: table[:, i].astype(types.get(name, "<f8")) for i, name in enumerate(COLUMNS)}
 
 
-def produce(out, hu_source):
-    cfg = read(CONTRACT)
-    hu = upstream(hu_source, cfg)
-    (out / "traces").mkdir()
+def calibrate(hu, cfg, hz):
+    nominal = hu.Case(
+        cfg["resistance_ohm"],
+        cfg["nominal_inductance_h"],
+        hz,
+        cfg["period_s"],
+        cfg["halves_per_tick"],
+        cfg["delay_halves"],
+    )
+    f = hu.frequency_grid(nominal.ts)
+    response = hu.closed_paper(hu.paper_loop(nominal, f, True))[:, 1, 1]
+    bandwidth, _ = hu.crossing(f, response, 1 / math.sqrt(2))
+    tune = hu.match_pi(nominal, bandwidth)
+    return nominal, tune, bandwidth
+
+
+def produce_matrix(out, hu, cfg0, *, extension):
+    (out / "traces").mkdir(parents=True)
     trace_hashes, references, matrices, tuning = {}, {}, {}, {}
-    for hz in cfg["electrical_hz"]:
-        nominal = hu.Case(
-            cfg["resistance_ohm"],
-            cfg["nominal_inductance_h"],
-            hz,
-            cfg["period_s"],
-            cfg["halves_per_tick"],
-            cfg["delay_halves"],
-        )
-        f = hu.frequency_grid(nominal.ts)
-        response = hu.closed_paper(hu.paper_loop(nominal, f, True))[:, 1, 1]
-        bandwidth, _ = hu.crossing(f, response, 1 / math.sqrt(2))
-        tune = hu.match_pi(nominal, bandwidth)
-        tuning[str(hz)] = {"pi_tune_rad_s": tune, "hu_q_bandwidth_hz": bandwidth}
-        for scale in cfg["inductance_scale"] + cfg["pole_stress_scales"]:
-            for mode in cfg["controllers"]:
-                loop = Loop(hu, cfg, nominal, scale, mode, tune)
-                name = key(hz, scale, mode)
-                matrices[name] = loop.jacobian().tolist()
-                if scale in cfg["pole_stress_scales"]:
-                    continue
-                reference, limited = hu.simulate(nominal, loop.actual, mode, tune, exact=True)
-                check(limited == 0, "upstream small-signal anchor unexpectedly clipped")
-                references[name] = reference[:, :4]
-                for target in cfg["pulse_q_a"]:
-                    filename = "traces/" + key(hz, scale, mode, target) + ".npz"
-                    np.savez_compressed(out / filename, **loop.pulse(cfg, target))
-                    trace_hashes[filename] = sha(out / filename)
-    np.savez_compressed(out / "small-signal-reference.npz", **references)
+    protocol = TRACKING if extension else CONTRACT
+    for _, cfg in groups(cfg0, extension):
+        for hz in cfg["electrical_hz"]:
+            nominal, tune, bandwidth = calibrate(hu, cfg, hz)
+            tuning[str(hz)] = {"pi_tune_rad_s": tune, "hu_q_bandwidth_hz": bandwidth}
+            for scale in cfg["inductance_scale"] + cfg["pole_stress_scales"]:
+                for mode in cfg["controllers"]:
+                    loop = Loop(hu, cfg, nominal, scale, mode, tune)
+                    name = key(hz, scale, mode)
+                    matrices[name] = loop.jacobian().tolist()
+                    if scale in cfg["pole_stress_scales"]:
+                        continue
+                    if not extension:
+                        anchor, limited = hu.simulate(nominal, loop.actual, mode, tune, exact=True)
+                        check(limited == 0, "upstream small-signal anchor unexpectedly clipped")
+                        references[name] = anchor[:, :4]
+                    for target in cfg["pulse_q_a"]:
+                        filename = "traces/" + key(hz, scale, mode, target) + ".npz"
+                        np.savez_compressed(out / filename, **loop.pulse(cfg, target))
+                        trace_hashes[filename] = sha(out / filename)
+    if references:
+        np.savez_compressed(out / "small-signal-reference.npz", **references)
+        trace_hashes["small-signal-reference.npz"] = sha(out / "small-signal-reference.npz")
     write(out / "tick-jacobians.json", matrices)
-    for name in ("small-signal-reference.npz", "tick-jacobians.json"):
-        trace_hashes[name] = sha(out / name)
+    trace_hashes["tick-jacobians.json"] = sha(out / "tick-jacobians.json")
     write(
         out / "manifest.json",
         {
-            "schema": cfg["schema"],
-            "evidence_level": cfg["evidence_level"],
-            "contract_sha256": sha(CONTRACT),
-            "hu_source_commit": cfg["hu_source_commit"],
+            "schema": read(protocol)["schema"],
+            "evidence_level": cfg0["evidence_level"],
+            "contract_sha256": sha(protocol),
+            "hu_source_commit": cfg0["hu_source_commit"],
             "tuning": tuning,
             "files": trace_hashes,
         },
@@ -225,7 +241,10 @@ def run(directory, hu_source):
     with tempfile.TemporaryDirectory(dir=directory.parent) as temp:
         out = Path(temp) / "result"
         out.mkdir()
-        produce(out, hu_source.resolve())
+        cfg = read(CONTRACT)
+        hu = upstream(hu_source.resolve(), cfg)
+        produce_matrix(out, hu, cfg, extension=False)
+        produce_matrix(out / "tracking", hu, cfg, extension=True)
         out.rename(directory)
 
 

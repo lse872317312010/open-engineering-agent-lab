@@ -28,3 +28,17 @@ def key(hz, scale, controller, pulse=None):
 def check(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+TRACKING = HERE / "tracking-contract.json"
+
+
+def groups(cfg, extension=False):
+    if not extension:
+        return [("registered", cfg)]
+    add = read(TRACKING)
+    check(add["parent_contract_sha256"] == sha(CONTRACT), "tracking parent contract changed")
+    return [
+        ("matched", {**cfg, "controllers": [add["candidate"]]}),
+        ("holdout", {**cfg, **add["holdout"], "pole_stress_scales": []}),
+    ]

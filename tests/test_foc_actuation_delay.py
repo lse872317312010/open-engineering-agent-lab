@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 import numpy as np
 
@@ -51,6 +52,45 @@ class ActuationDelayTests(TestCase):
             simulate_foc(
                 self.motor, replace(self.settings, delay_samples=1), actuation_delay_s=17e-6,
             )
+
+    def test_actual_integration_budget_rejected_before_running_plant(self):
+        # Both requests pass the old duration / maximum-step lower bound, but
+        # require 2.4 million RK4 steps after tick/event boundary rounding.
+        for maximum_step, delay in ((50e-6, 25e-6), (30e-6, 0)):
+            with self.subTest(maximum_step=maximum_step, delay=delay):
+                with patch(
+                    'oeal.foc._advance_stationary',
+                    side_effect=AssertionError('plant ran before budget rejection'),
+                ) as advance:
+                    with self.assertRaisesRegex(ValueError, 'simulation budget exceeded'):
+                        settings = replace(
+                            self.settings, duration_s=60, integration_step_s=maximum_step,
+                        )
+                        simulate_foc(self.motor, settings, actuation_delay_s=delay)
+                    advance.assert_not_called()
+
+    def test_exact_budget_and_accepted_tick_rounding_are_not_rejected(self):
+        # Ten ticks, two fractional holds per tick. Keep the test small while
+        # exercising the inclusive limit and an already accepted timing epsilon.
+        settings = replace(
+            self.settings, duration_s=10 * self.settings.control_period_s + 1e-15,
+            integration_step_s=self.settings.control_period_s,
+        )
+        expected = simulate_foc(self.motor, settings, actuation_delay_s=25e-6).samples
+        with patch('oeal.foc._MAX_INTEGRATION_STEPS', 20):
+            actual = simulate_foc(self.motor, settings, actuation_delay_s=25e-6).samples
+            np.testing.assert_array_equal(actual, expected)
+            for delay in (0, settings.control_period_s):
+                endpoint_settings = replace(
+                    settings, duration_s=20 * settings.control_period_s + 1e-15,
+                )
+                trace = simulate_foc(self.motor, endpoint_settings, actuation_delay_s=delay)
+                self.assertEqual(len(trace.samples), 21)
+            with self.assertRaisesRegex(ValueError, 'simulation budget exceeded'):
+                simulate_foc(
+                    self.motor, replace(settings, duration_s=11 * settings.control_period_s),
+                    actuation_delay_s=25e-6,
+                )
 
     def test_signed_cli_step_reports_mirrored_metrics(self):
         config = json.loads(Path('examples/foc_step.json').read_text())

@@ -14,6 +14,8 @@ from oeal.current_control import (
 from oeal.models import MotorParameters, PMSMInput, PMSMState, state_derivative
 from oeal.transforms import inverse_clarke, inverse_park, park
 
+_MAX_INTEGRATION_STEPS = 2_000_000
+
 
 def decoupling_voltage(
     motor: MotorParameters, state: PMSMState
@@ -77,7 +79,10 @@ class FOCConfig:
             ratio = interval / self.control_period_s
             if not math.isclose(ratio, round(ratio), rel_tol=0, abs_tol=1e-8):
                 raise ValueError("duration and step time must align with control ticks")
-        if self.duration_s / self.integration_step_s > 2_000_000:
+        ticks = round(self.duration_s / self.control_period_s)
+        if ticks * math.ceil(self.control_period_s / self.integration_step_s) > (
+            _MAX_INTEGRATION_STEPS
+        ):
             raise ValueError("simulation budget exceeded")
 
 
@@ -145,6 +150,13 @@ def simulate_foc(
         if c.delay_samples:
             raise ValueError("actuation_delay_s cannot be combined with delay_samples=1")
         delay = actuation_delay_s
+    ticks = round(c.duration_s / c.control_period_s)
+    steps_per_tick = sum(
+        math.ceil(duration / c.integration_step_s)
+        for duration in (delay, c.control_period_s - delay)
+    )
+    if ticks * steps_per_tick > _MAX_INTEGRATION_STEPS:
+        raise ValueError("simulation budget exceeded")
     p = CurrentPIParameters(
         nominal.d_inductance_h * c.bandwidth_per_s,
         nominal.stator_resistance_ohm * c.bandwidth_per_s,
@@ -155,7 +167,6 @@ def simulate_foc(
     pi = CurrentPIState()
     held = (0.0, 0.0, (0.5, 0.5, 0.5))
     rows = []
-    ticks = round(c.duration_s / c.control_period_s)
     step_tick = round(c.step_time_s / c.control_period_s)
     for tick in range(ticks):
         id_ref = c.id_reference_a if tick >= step_tick else 0.0

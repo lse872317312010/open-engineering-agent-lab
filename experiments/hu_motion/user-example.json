@@ -1,0 +1,5 @@
+{
+  "angle_deg": 18.0, "initial_rad_s": 7.0, "load_nm": 0.025, "winding_c": 48.0,
+  "target_a": 0.65, "deadtime_ns": 625, "refinement": 2,
+  "controllers": ["hu_dual", "hu_bias_return"]
+}

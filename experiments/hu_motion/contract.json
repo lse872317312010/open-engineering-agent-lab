@@ -1,0 +1,22 @@
+{
+  "schema": "oeal.hu.loaded-drive.v1",
+  "parent": "1af36461bdf8845fa663a2803f7b1324455a7ea4",
+  "p9_commit": "85c2322c3c9c6e2766e8f3e15cf7325fea71b1c7",
+  "motulator_commit": "9971fcb77a08cc8d1f1603554a047ff5a59291e9",
+  "field_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+  "scenarios": {
+    "forward": {"angle_deg": 7.5, "initial_rad_s": 6.0, "load_nm": 0.020, "winding_c": 25.0},
+    "reverse": {"angle_deg": 52.3, "initial_rad_s": -9.0, "load_nm": -0.030, "winding_c": 65.0}
+  },
+  "targets_a": [-0.8, 0.8], "modes": ["hu_dual", "hu_tracking", "hu_return_edge"],
+  "period_s": 0.00005, "pre_ticks": 5, "pulse_ticks": 40, "recovery_ticks": 240,
+  "deadtime_s": 0.0000005, "counter_levels": 4096, "refinements": [1, 2],
+  "ablation": "Zero dead time, both scenarios and targets, hu_dual and hu_return_edge, refined dwell integration only.",
+  "control": "Use the locked-field nominal motor and Hu gain, design electrical speed fixed to the initial shaft speed times four. Sample current, angle, speed and bus once per control tick. Project both voltage words into the stationary frame at predicted latch angles and compute compares immediately. Latch previous u2 then current u1. No subsequent reprojection or bus correction of an issued compare.",
+  "physics": "SPMSM_001 periodic 819-point stationary-field map, free shaft with J=0.002 kg m2 and B=0.00001 Nm s/rad, constant signed load, 10.8 V/1 ohm diode source, 80 uF DC link, 12 V/2 ohm regenerative sink, diode freewheeling during blanking, two-node winding/case thermal feedback. Ideal conducting rails and encoder. No speed loop.",
+  "recovery_band_a": 0.05, "recovery_deadline_s": 0.002, "pulse_tail_relative": 0.10, "phase_peak_review_a": 0.95,
+  "score": "Recovery uses the earliest release-relative control-sample time after which every sample through the final endpoint remains inside the dq magnitude band. Tail is the mean q-current over the last quarter of the pulse using tick endpoints. Joint pass requires both. Score edge ripple and phase peak separately. Check the previous 50 us paired advantage for each sign and operating point; report censored times and failures.",
+  "witness": "Use the first maximum dq magnitude among integrated edge endpoints in reverse, +0.8 A, hu_return_edge, 500 ns, refinement two. Re-solve native xFEMM at actual angle and currents.",
+  "checks": {"flux_wb": 3e-10, "speed_rad_s": 3e-7, "energy_j": 1e-8, "field_torque_nm": 2e-9, "command_v": 3e-7},
+  "evidence_level": "model_simulated"
+}

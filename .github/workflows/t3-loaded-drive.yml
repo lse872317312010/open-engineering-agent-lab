@@ -1,0 +1,34 @@
+name: T3 loaded switching drive
+on:
+  pull_request:
+    paths: ['experiments/hu_motion/**', 'benchmarks/hu_recovery/**', 'benchmarks/hu_field/**', '.github/workflows/t3-loaded-drive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r benchmarks/hu_recovery/requirements.txt
+      - run: python experiments/hu_motion/bundle.py check experiments/hu_motion/evidence
+      - run: unzip -q experiments/hu_motion/evidence/replay.zip -d kit
+      - run: cd kit && python replay.py check-published
+      - name: Run current source across the 52 preregistered fixtures
+        run: python experiments/hu_motion/drive.py --sources kit --output rebuilt --jobs 3
+      - run: python experiments/hu_motion/audit.py rebuilt --sources kit
+      - run: python experiments/hu_motion/test_motion.py rebuilt --sources kit
+      - run: python experiments/hu_motion/native.py kit/expected --sources kit --folder kit/native
+      - name: Compare fresh engineering verdicts with the publication
+        run: python experiments/hu_motion/compare.py kit/expected/report.json rebuilt/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: loaded-drive-replay
+          path: 'rebuilt/*.json'
+          if-no-files-found: error

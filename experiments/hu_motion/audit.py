@@ -5,9 +5,25 @@ import math
 from pathlib import Path
 
 import numpy as np
-from audit_field import MapCheck
-from common import CFG, REGISTER, cases, check, filename, read, sha, write
-from verify import Reference, clip, worst
+from common import (
+    BIAS,
+    BIAS_CONTRACT,
+    CFG,
+    HOLDOUT,
+    REGISTER,
+    SCENARIOS,
+    cases,
+    check,
+    filename,
+    read,
+    sha,
+    write,
+)
+
+# isort: split
+# common locates the frozen field and controller references.
+from audit_field import MapCheck  # noqa: E402
+from verify import Reference, clip, worst  # noqa: E402
 
 
 def close(actual, expected, tolerance, label):
@@ -51,27 +67,43 @@ def words(z, ref, case, zero):
         phases = abc(clip(v, bus / math.sqrt(3)) * np.exp(1j * phi))
         return np.rint(count * (0.5 + (phases - (max(phases) + min(phases)) / 2) / bus))
 
-    setup = CFG["scenarios"][scenario]
+    setup = SCENARIOS[scenario]
     prior = compare(ref.eq, zero + 4 * math.radians(setup["angle_deg"]), CFG["bus_v"])
     state = np.zeros(4, dtype=complex)
     pending = ref.eq
     trigger = 0
     limited = False
+    adaptive = mode == BIAS["candidate"]
+    bias = 0j
+    prediction = None
     for j in k:
         bus = z["bus_v"][j]
         ref.limit = bus / math.sqrt(3)
         state[0] = complex(z["id_a"][j], z["iq_a"][j])
+        if adaptive:
+            if prediction is not None:
+                estimate = (prediction - state[0]) / (ref.b * (1 + ref.g))
+                decay = math.exp(-ts / BIAS["time_constant_s"])
+                bias = clip(decay * bias + (1 - decay) * estimate, BIAS["bias_limit_v"])
+            close(
+                [bias], [complex(z["bias_d_v"][j], z["bias_q_v"][j])], 3e-8, "causal bias estimate"
+            )
         goal = 1j * z["ref_q_a"][j]
         one, two, mem = ref.issued(state, goal)
         saturated = max(abs(one[0]), abs(two[0])) > ref.limit + 1e-10
         if goal:
             limited |= saturated
-        elif j >= release and mode == "hu_return_edge" and not trigger:
+        elif j >= release and mode in ("hu_return_edge", BIAS["candidate"]) and not trigger:
             trigger = 1 if limited else 2 * int(saturated)
         horizon = 0
         if trigger:
             ref.nominal_return.limit = ref.limit
             ref.nominal_return.radii = ref.limit * np.cumsum(ref.nominal_return.norm)[::2]
+            if adaptive:
+                equilibrium = clip(ref.eq + bias, ref.limit)
+                rr = ref.nominal_return
+                rr.bias = np.array([equilibrium.real, equilibrium.imag])
+                rr.bias_at = -np.cumsum(rr.maps @ rr.bias, axis=0)[::2]
             a, b, horizon, *_ = ref.nominal_return.allocate(state[0], clip(pending, ref.limit))
             one, two, mem = (a, a), (b, b), 0j
         close([trigger, horizon], [z["reason"][j], z["horizon"][j]], 0, "bounded return latch")
@@ -91,6 +123,11 @@ def words(z, ref, case, zero):
             close([z[token + p][j] for p in "abc"], expected, 0, "compare at issue")
         for half, expected in [(2 * j, prior), (2 * j + 1, first)]:
             close([z["compare_" + p][half] for p in "abc"], expected, 0, "compare at latch")
+        if adaptive:
+            phase_rot = np.exp(2j * np.pi * np.arange(3) / 3)
+            v1 = 2 / 3 * bus * (prior @ phase_rot) / count * np.exp(-1j * frame[j])
+            v2 = 2 / 3 * bus * (first @ phase_rot) / count * np.exp(-1j * (frame[j] + lead))
+            prediction = ref.g**2 * state[0] + ref.b * (ref.g * (v1 - ref.eq) + v2 - ref.eq)
         prior, pending = second, two[1]
         state[1:] = mem, 0j if trigger else goal - state[0], two[1]
     j = np.arange(2 * total)
@@ -149,7 +186,7 @@ def map_values(table, theta, dq):
 
 
 def audit_case(z, case, table, ref):
-    setup = CFG["scenarios"][case[0]]
+    setup = SCENARIOS[case[0]]
     check(all(x.ndim == 1 and np.isfinite(x).all() for x in z.values()), "nonfinite trace")
     words(z, ref, case, table.zero)
     phase, before, rails = gates(z, case)
@@ -270,17 +307,21 @@ def audit(folder, sources):
     table = MapCheck(sources / "plant.json.gz", CFG)
     manifest = read(folder / "manifest.json")
     check(
-        manifest["contract"] == sha(REGISTER)
+        manifest["bias_contract"] == sha(BIAS_CONTRACT)
+        and manifest["contract"] == sha(REGISTER)
         and set(manifest["files"]) == {filename(c) for c in cases()},
         "incomplete trial matrix",
     )
     refs, rates = {}, {}
-    for name, p in CFG["scenarios"].items():
+    for name, p in SCENARIOS.items():
         hz = p["initial_rad_s"] * 4 / (2 * math.pi)
         _, rate, bw = calibrate(hu, CFG, hz)
         rates[name] = dict(frequency_hz=hz, pi_rate=rate, q_bandwidth_hz=bw)
         for m in CFG["modes"]:
             refs[name, m] = Reference(CFG, hz, 1, m, rate)
+        independent = Reference(CFG, hz, 1, "hu_return_edge", rate)
+        independent.back_calculation = 0.0
+        refs[name, BIAS["candidate"]] = independent
         check(
             abs(
                 Reference(CFG, hz, 1, "pi", rate).bandwidth() / refs[name, "hu_dual"].bandwidth()
@@ -299,6 +340,13 @@ def audit(folder, sources):
             z = dict(arch)
         stats = audit_case(z, case, table, refs[scenario, mode])
         record = dict(
+            group=(
+                "holdout"
+                if scenario == HOLDOUT["name"]
+                else "observer_replay"
+                if mode == BIAS["candidate"]
+                else "registered"
+            ),
             trace=path.name,
             sha256=digest,
             scenario=scenario,
@@ -313,8 +361,16 @@ def audit(folder, sources):
     pairs, refinement = [], []
     for case, (r, i, w) in tracks.items():
         scenario, target, mode, n, dead = case
-        if mode == "hu_return_edge":
+        if mode in ("hu_return_edge", BIAS["candidate"]):
             baseline = tracks[scenario, target, "hu_dual", n, dead][0]
+            if mode == BIAS["candidate"]:
+                cut = CFG["pre_ticks"] + CFG["pulse_ticks"] + 1
+                close(
+                    i[:cut],
+                    tracks[scenario, target, "hu_dual", n, dead][1][:cut],
+                    2e-11,
+                    "candidate must reproduce the original Hu pulse",
+                )
             a, b = baseline["recovery_s"], r["recovery_s"]
             gain = round((a - b) * 1e6, 8) if a is not None and b is not None else None
             pairs.append(
@@ -323,6 +379,7 @@ def audit(folder, sources):
                     target_a=target,
                     refinement=n,
                     deadtime_ns=round(dead * 1e9),
+                    controller=mode,
                     advantage_us=gain,
                     baseline_tail_a=baseline["tail_q_a"],
                     candidate_tail_a=r["tail_q_a"],
@@ -341,6 +398,7 @@ def audit(folder, sources):
     return dict(
         schema="oeal.hu.loaded-drive.report.v1",
         contract_sha256=sha(REGISTER),
+        bias_contract_sha256=sha(BIAS_CONTRACT),
         tuning=rates,
         cases=report,
         pairs=pairs,

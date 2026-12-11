@@ -14,13 +14,31 @@ REGISTER = HERE / "contract.json"
 CFG = {**read(CONTRACT), **read(CONTEXT), **read(REGISTER)}
 
 
-def cases():
+BIAS_CONTRACT = HERE / "bias-contract.json"
+BIAS = read(BIAS_CONTRACT)
+HOLDOUT = BIAS["holdout"]
+SCENARIOS = {**CFG["scenarios"], HOLDOUT["name"]: HOLDOUT}
+
+
+def primary_cases():
     for scenario, target, mode, n in itertools.product(
         CFG["scenarios"], CFG["targets_a"], CFG["modes"], CFG["refinements"]
     ):
         yield scenario, target, mode, n, CFG["deadtime_s"]
         if n == 2 and mode != "hu_tracking":
             yield scenario, target, mode, n, 0.0
+
+
+def cases():
+    yield from primary_cases()
+    for scenario, target, n in itertools.product(SCENARIOS, CFG["targets_a"], CFG["refinements"]):
+        modes = [BIAS["candidate"]]
+        dead = CFG["deadtime_s"]
+        if scenario == HOLDOUT["name"]:
+            modes += ["hu_dual", "hu_return_edge"]
+            dead = HOLDOUT["deadtime_s"]
+        for mode in modes:
+            yield scenario, target, mode, n, dead
 
 
 def filename(case):

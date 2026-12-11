@@ -10,7 +10,20 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from common import CFG, HERE, REGISTER, cases, check, filename, read, sha, write
+from common import (
+    BIAS,
+    BIAS_CONTRACT,
+    CFG,
+    HERE,
+    REGISTER,
+    SCENARIOS,
+    cases,
+    check,
+    filename,
+    read,
+    sha,
+    write,
+)
 from run import Loop, Word, calibrate, upstream
 from simulate import expose_table, use_field
 
@@ -127,6 +140,39 @@ def put(rows, names, prefix=""):
     }
 
 
+class VoltageBias:
+    """Observe the last tick from sampled current and compare registers available to firmware."""
+
+    def __init__(self, loop):
+        self.loop = loop
+        self.g = loop.g
+        self.b = loop.h / loop.nominal.inductance
+        self.weight = -math.expm1(-CFG["period_s"] / BIAS["time_constant_s"])
+        self.value = 0j
+        self.prediction = None
+
+    def observe(self, current):
+        if self.prediction is not None:
+            residual = (self.prediction - current) / (self.b * (1 + self.g))
+            updated = self.value + self.weight * (residual - self.value)
+            self.value = updated * min(1.0, BIAS["bias_limit_v"] / abs(updated)) if updated else 0j
+        returner = self.loop.returner
+        returner.eq = self.loop.limited(self.loop.eq + self.value)
+        returner.offset = -returner.eq * np.cumsum(returner.gains)[returner.lengths - 1]
+        return self.value
+
+    def predict(self, current, previous, first, frame, lead):
+        from oeal.transforms import clarke, park
+
+        i = current
+        for counts, angle in ((previous, frame), (first, frame + lead)):
+            phase = self.loop.bus * counts / CFG["counter_levels"]
+            ab = clarke(*phase)[:2]
+            applied = complex(*park(*ab, angle))
+            i = self.g * i + self.b * (applied - self.loop.eq)
+        self.prediction = i
+
+
 def simulate(case, *, sources, table_path, output):
     scenario, target, mode, refine, dead = case
     hu = prepare(sources)
@@ -137,10 +183,15 @@ def simulate(case, *, sources, table_path, output):
 
     from oeal.transforms import park
 
-    setup = CFG["scenarios"][scenario]
+    setup = SCENARIOS[scenario]
     freq = setup["initial_rad_s"] * CFG["pole_pairs"] / (2 * math.pi)
     nominal, tune, _ = calibrate(hu, CFG, freq)
-    loop = Loop(hu, CFG, nominal, 1, mode, tune)
+    adaptive = mode == BIAS["candidate"]
+    loop = Loop(hu, CFG, nominal, 1, "hu_return_edge" if adaptive else mode, tune)
+    observer = VoltageBias(loop) if adaptive else None
+    bias_history = []
+    if adaptive:
+        loop.tracking_beta = 0.0
     table = CyclePlant(table_path, MODEL_ZERO)
     theta = math.radians(setup["angle_deg"])
     zero = np.zeros(2)
@@ -165,12 +216,16 @@ def simulate(case, *, sources, table_path, output):
         loop.pi = replace(loop.pi, voltage_limit_v=loop.bus / math.sqrt(3))
         if hasattr(loop, "returner"):
             loop.returner.limit = loop.pi.voltage_limit_v
+        if observer is not None:
+            bias_history.append(observer.observe(i))
         ref = target if CFG["pre_ticks"] <= k < release else 0.0
         u1, u2, mem, err, clipped, reason, horizon = loop.issue(
             i, memory, error, 1j * ref, pending, k >= release, clipped, reason
         )
         lead = 4 * state.speed_rad_s * h
         c1, c2 = compare(loop, u1.sent, frame + lead), compare(loop, u2.sent, frame + 2 * lead)
+        if observer is not None:
+            observer.predict(i, previous, c1, frame, lead)
         ticks.append(
             (
                 k * 2 * h,
@@ -243,7 +298,13 @@ def simulate(case, *, sources, table_path, output):
             halves.append((j * h, origin, word, *counts, *(volt_seconds / h)))
         previous, pending, memory, error = c2, u2, mem, err
     out = output / filename(case)
-    np.savez_compressed(out, **put(ticks, TICK), **put(halves, HALF), **put(edges, EDGE, "edge_"))
+    extra = {}
+    if observer is not None:
+        bias = np.asarray(bias_history)
+        extra = {"bias_d_v": bias.real, "bias_q_v": bias.imag}
+    np.savez_compressed(
+        out, **put(ticks, TICK), **put(halves, HALF), **put(edges, EDGE, "edge_"), **extra
+    )
     return out.name, sha(out)
 
 
@@ -261,7 +322,10 @@ def run(sources, output, jobs=1):
             for name, digest in pool.map(solve, cases()):
                 manifest[name] = digest
                 print(name, flush=True)
-        write(folder / "manifest.json", {"contract": sha(REGISTER), "files": manifest})
+        write(
+            folder / "manifest.json",
+            {"contract": sha(REGISTER), "bias_contract": sha(BIAS_CONTRACT), "files": manifest},
+        )
         folder.rename(output)
 
 

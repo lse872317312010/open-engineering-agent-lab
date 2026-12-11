@@ -1,0 +1,12 @@
+{
+  "schema": "oeal.hu.motion-bias.v1",
+  "question": "Can a causal disturbance estimate recover pulse delivery and release settling after the fixed-equilibrium allocator failed on the moving shaft?",
+  "candidate": "hu_bias_return",
+  "estimator": "At the next tick reconstruct the previous two planned stationary voltage holds from the irrevocable compare counts and the bus reading at the previous tick. Rotate each into dq at its predicted latch angle. Compare the nominal two-half end current to the newly sampled current. Convert that error to an equivalent common bias voltage using b(1+g), low-pass the estimate, and limit its magnitude. No post-issue field, rail, or torque measurements enter the observer.",
+  "time_constant_s": 0.00030, "bias_limit_v": 4.0,
+  "pulse_controller": "Use the original Hu dual words through the pulse. At release use the previously registered saturation-triggered minimum-horizon return with nominal equilibrium plus estimated bias. Keep original Hu gain, latch times, voltage limits, phase projection and all physics.",
+  "replays": ["forward", "reverse"],
+  "holdout": {"name": "midangle", "angle_deg": 31.25, "initial_rad_s": 11.5, "load_nm": 0.025, "winding_c": 45.0, "deadtime_s": 0.00000075},
+  "matrix": "Replay the candidate on both parent scenarios and signed 0.8 A targets at 500 ns, refinements 1 and 2. Run hu_dual, hu_return_edge and hu_bias_return on both signed 0.8 A targets at the new holdout, 750 ns, refinements 1 and 2. Retain the 32 parent traces and their original membership.",
+  "scoring": "Carry forward the frozen tail/recovery joint gate, 12 ms observation, complete edge-band settling, 0.95 A phase review and conservation checks. Report fitted and new cases separately. Compare candidate pre-release waveforms against hu_dual."
+}

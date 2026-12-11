@@ -61,3 +61,14 @@ python replay.py field --solver /absolute/path/to/femmcli --output recaptured
 The first four commands use the bundled table, pinned field and controller sources and unmodified motulator carrier module. Native field recapture additionally requires the xFEMM CLI. The raw native geometry, solution, solver script/log, density image and archived hash are included. Each case contains one-dimensional NPZ columns at the control, PWM half-period and physical switching clocks. The browser exports each clock independently. Archive member hashes and trace byte ranges are published in `index.json`.
 
 For repository development, use an extracted kit as `--sources` for `drive.py`, `audit.py` and `native.py`. The dedicated CI executes the current repository implementation. For a user-defined magnetostatic point the parent workbench provides the point runner and the geometry/material choices. The next engineering question is transfer to a speed-command loop with sampled/quantized sensors and inverter nonidealities while retaining the current and thermal gates.
+
+## Run your own drive case
+
+The workbench's custom-case form exports a recipe and the standalone [runner](custom.py). Place the runner beside the extracted replay kit or pass its location through `--kit`. A [sample recipe](user-example.json) compares the original Hu core with the bias variant at 18° mechanical, +7 rad/s, 48 °C and 625 ns dead time. The geometry, 50 µs controller, 40-tick pulse and 12 ms recovery window are shared with the published comparisons.
+
+```sh
+python custom.py user-example.json --kit /path/to/extracted-kit --output my-drive.json
+python custom.py my-drive.json --kit /path/to/extracted-kit --check
+```
+
+The result is a portable JSON file containing the recipe, independently audited per-controller scores, checksummed compressed raw arrays and any field-domain stop details. The workbench reads it locally and can overlay the original controller, export each time base, or turn any moving endpoint into a native field request. Custom cases appear separately from the 52 registered traces.

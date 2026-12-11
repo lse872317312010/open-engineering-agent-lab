@@ -27,6 +27,10 @@ jobs:
       - run: python experiments/hu_motion/native.py kit/expected --sources kit --folder kit/native
       - name: Compare fresh engineering verdicts with the publication
         run: python experiments/hu_motion/compare.py kit/expected/report.json rebuilt/report.json
+      - name: Run and independently inspect a user-defined coupled drive case
+        run: |
+          python experiments/hu_motion/custom.py experiments/hu_motion/user-example.json --kit kit --output custom.json
+          python experiments/hu_motion/custom.py custom.json --kit kit --check
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: loaded-drive-replay

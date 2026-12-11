@@ -185,6 +185,23 @@ class Loop:
             result[:, col] = diff.view(float)
         return result
 
+    def issue(self, current, memory, old_error, ref, carry, released, limited_pulse, reason):
+        """Issue both words before either can reach its latch."""
+        u1, u2, mem, error = self.command(current, memory, old_error, ref)
+        clipping = max(abs(u1.request), abs(u2.request)) > self.pi.voltage_limit_v + 1e-10
+        if ref:
+            limited_pulse |= clipping
+        elif released and not reason and self.mode in ("hu_return", "hu_return_edge"):
+            if limited_pulse:
+                reason = 1
+            elif self.mode == "hu_return_edge" and clipping:
+                reason = 2
+        horizon = 0
+        if reason:
+            u1, u2, horizon = self.returner.words(current, self.limited(carry.sent))
+            mem = error = 0j
+        return u1, u2, mem, error, limited_pulse, reason, horizon
+
     def pulse(self, cfg, target):
         current = memory = old_error = 0j
         carry = Word(self.eq, self.eq)
@@ -194,19 +211,9 @@ class Loop:
         reason = 0
         for tick in range(release + cfg["recovery_ticks"]):
             ref = 1j * target if cfg["pre_ticks"] <= tick < release else 0j
-            u1, u2, mem, error = self.command(current, memory, old_error, ref)
-            clipping = max(abs(u1.request), abs(u2.request)) > self.pi.voltage_limit_v + 1e-10
-            if ref:
-                limited_pulse |= clipping
-            elif tick >= release and not reason and self.mode in ("hu_return", "hu_return_edge"):
-                if limited_pulse:
-                    reason = 1
-                elif self.mode == "hu_return_edge" and clipping:
-                    reason = 2
-            horizon = 0
-            if reason:
-                u1, u2, horizon = self.returner.words(current, self.limited(carry.sent))
-                mem = error = 0j
+            u1, u2, mem, error, limited_pulse, reason, horizon = self.issue(
+                current, memory, old_error, ref, carry, tick >= release, limited_pulse, reason
+            )
             for half, (word, origin, slot) in enumerate(((carry, tick - 1, 2), (u1, tick, 1))):
                 t = (tick * 2 + half) * self.actual.h
                 end, applied, duty = self.hold(current, word, t)

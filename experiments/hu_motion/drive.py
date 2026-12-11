@@ -1,0 +1,274 @@
+"""Couple two pre-issued Hu compare registers to motulator, P9 and the moving FE map."""
+
+import argparse
+import math
+import sys
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from functools import partial
+from pathlib import Path
+
+import numpy as np
+from common import CFG, HERE, REGISTER, cases, check, filename, read, sha, write
+from run import Loop, Word, calibrate, upstream
+from simulate import expose_table, use_field
+
+TICK = (
+    "t_s",
+    "ref_q_a",
+    "id_a",
+    "iq_a",
+    "theta_rad",
+    "speed_rad_s",
+    "bus_v",
+    "memory_d_v",
+    "memory_q_v",
+    "u1d_v",
+    "u1q_v",
+    "u2d_v",
+    "u2q_v",
+    "reason",
+    "horizon",
+    "u1a",
+    "u1b",
+    "u1c",
+    "u2a",
+    "u2b",
+    "u2c",
+)
+HALF = (
+    "half_t_s",
+    "word_tick",
+    "word_slot",
+    "compare_a",
+    "compare_b",
+    "compare_c",
+    "applied_alpha_v",
+    "applied_beta_v",
+)
+EDGE = (
+    "end_s",
+    "half",
+    "cmd",
+    "blank",
+    "rails",
+    "ia_a",
+    "ib_a",
+    "ic_a",
+    "valpha_v",
+    "vbeta_v",
+    "vdc_v",
+    "bridge_a",
+    "source_a",
+    "sink_a",
+    "tw_c",
+    "tc_c",
+    "r_ohm",
+    "copper_w",
+    "theta_rad",
+    "speed_rad_s",
+    "id_a",
+    "iq_a",
+    "flux_alpha_wb",
+    "flux_beta_wb",
+    "torque_nm",
+    "br_t",
+    "bt_t",
+)
+INTS = {
+    "reason",
+    "horizon",
+    "word_tick",
+    "word_slot",
+    "u1a",
+    "u1b",
+    "u1c",
+    "u2a",
+    "u2b",
+    "u2c",
+    "compare_a",
+    "compare_b",
+    "compare_c",
+    "half",
+    "cmd",
+    "blank",
+    "rails",
+}
+
+
+def prepare(sources):
+    use_field(sources / "p9-source", CFG)
+    for name, digest in read(HERE / "inputs.json").items():
+        check(sha(sources / name) == digest, f"input differs: {name}")
+    sys.path.insert(0, str(sources / "carrier"))
+    return upstream(sources / "hu-source", CFG)
+
+
+class DwellLog:
+    def writerow(self, row):
+        self.row = row
+
+
+def mask(bits):
+    return int(bits[0]) * 4 + int(bits[1]) * 2 + int(bits[2])
+
+
+def compare(loop, word, angle):
+    alpha, beta = loop.hu.inverse_park(word.real, word.imag, angle)
+    duty = loop.hu.average_svpwm(alpha, beta, loop.bus)[2]
+    return np.rint(np.asarray(duty) * CFG["counter_levels"]).astype(int)
+
+
+def put(rows, names, prefix=""):
+    return {
+        prefix + key: np.asarray(col, dtype="<i4" if key in INTS else "<f8")
+        for key, col in zip(names, zip(*rows, strict=True), strict=True)
+    }
+
+
+def simulate(case, *, sources, table_path, output):
+    scenario, target, mode, refine, dead = case
+    hu = prepare(sources)
+    from motulator.common.model._pwm import CarrierComparison
+    from p7_bridge import pole_voltages
+    from p9_coupled_bridge import CoupledBridge
+    from p9_target_loop import MODEL_ZERO, CyclePlant, MotorState, current_tangent
+
+    from oeal.transforms import park
+
+    setup = CFG["scenarios"][scenario]
+    freq = setup["initial_rad_s"] * CFG["pole_pairs"] / (2 * math.pi)
+    nominal, tune, _ = calibrate(hu, CFG, freq)
+    loop = Loop(hu, CFG, nominal, 1, mode, tune)
+    table = CyclePlant(table_path, MODEL_ZERO)
+    theta = math.radians(setup["angle_deg"])
+    zero = np.zeros(2)
+    state = MotorState(zero, theta, setup["initial_rad_s"], table.sample(zero, theta))
+    tangent = current_tangent(table, state)
+    log = DwellLog()
+    carrier = CarrierComparison(t_d=dead, delay=0, N=CFG["counter_levels"])
+    bridge = CoupledBridge(carrier, log, setup["winding_c"], regen_sink=True)
+    pending = Word(loop.eq, loop.eq)
+    previous = compare(loop, pending.sent, table.zero + 4 * theta)
+    memory = error = 0j
+    clipped, reason = False, 0
+    ticks, halves, edges = [], [], []
+    h = CFG["period_s"] / 2
+    levels = CFG["counter_levels"]
+    poles = {"on_resistance_ohm": 0.0, "diode_drop_v": 0.0}
+    release = CFG["pre_ticks"] + CFG["pulse_ticks"]
+    for k in range(release + CFG["recovery_ticks"]):
+        frame = table.zero + 4 * state.theta_rad
+        i = complex(*park(*state.current_ab_a, frame))
+        loop.bus = bridge.sampled_voltage()
+        loop.pi = replace(loop.pi, voltage_limit_v=loop.bus / math.sqrt(3))
+        if hasattr(loop, "returner"):
+            loop.returner.limit = loop.pi.voltage_limit_v
+        ref = target if CFG["pre_ticks"] <= k < release else 0.0
+        u1, u2, mem, err, clipped, reason, horizon = loop.issue(
+            i, memory, error, 1j * ref, pending, k >= release, clipped, reason
+        )
+        lead = 4 * state.speed_rad_s * h
+        c1, c2 = compare(loop, u1.sent, frame + lead), compare(loop, u2.sent, frame + 2 * lead)
+        ticks.append(
+            (
+                k * 2 * h,
+                ref,
+                i.real,
+                i.imag,
+                state.theta_rad,
+                state.speed_rad_s,
+                loop.bus,
+                memory.real,
+                memory.imag,
+                u1.request.real,
+                u1.request.imag,
+                u2.request.real,
+                u2.request.imag,
+                reason,
+                horizon,
+                *c1,
+                *c2,
+            )
+        )
+        for slot, (counts, origin, word) in enumerate(((previous, k - 1, 2), (c1, k, 1))):
+            j = 2 * k + slot
+            duty = counts / levels
+            durations, gates = carrier(h, duty)
+            elapsed = 0.0
+            volt_seconds = np.zeros(2)
+            for duration, (upper, blank) in zip(durations, gates, strict=True):
+                # Restore the desired command during blanking (upper is zero on both rails).
+                mid = (elapsed + duration / 2) / h
+                cmd = (mid >= 1 - duty if slot == 0 else mid < duty).astype(int)
+                check(np.array_equal(upper, cmd * (1 - blank)), "ideal and physical gate disagree")
+                dt = duration / refine
+                for m in range(refine):
+                    start = j * h + elapsed + m * dt
+                    rails = tuple(
+                        map(int, pole_voltages(cmd, blank, state.field.current_abc_a, 1, poles))
+                    )
+                    state, _, _, v = bridge.advance(
+                        table, state, k, start, dt, rails, setup["load_nm"], tangent
+                    )
+                    volt_seconds += dt * v
+                    row = log.row
+                    dq = park(*state.current_ab_a, table.zero + 4 * state.theta_rad)
+                    edges.append(
+                        (
+                            row[2],
+                            j,
+                            mask(cmd),
+                            mask(blank),
+                            mask(rails),
+                            *row[4:9],
+                            row[11],
+                            row[12],
+                            row[13],
+                            row[-5],
+                            row[16],
+                            row[19],
+                            row[20],
+                            row[21],
+                            state.theta_rad,
+                            state.speed_rad_s,
+                            *dq,
+                            *state.flux_ab_wb,
+                            state.field.torque_nm,
+                            *state.field.gap_b_t,
+                        )
+                    )
+                elapsed += duration
+            halves.append((j * h, origin, word, *counts, *(volt_seconds / h)))
+        previous, pending, memory, error = c2, u2, mem, err
+    out = output / filename(case)
+    np.savez_compressed(out, **put(ticks, TICK), **put(halves, HALF), **put(edges, EDGE, "edge_"))
+    return out.name, sha(out)
+
+
+def run(sources, output, jobs=1):
+    check(not output.exists(), "choose a fresh output directory")
+    output.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        folder = Path(tmp) / "results"
+        folder.mkdir()
+        table = Path(tmp) / "plant.json"
+        expose_table(sources / "plant.json.gz", table, CFG)
+        solve = partial(simulate, sources=sources.resolve(), table_path=table, output=folder)
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            manifest = {}
+            for name, digest in pool.map(solve, cases()):
+                manifest[name] = digest
+                print(name, flush=True)
+        write(folder / "manifest.json", {"contract": sha(REGISTER), "files": manifest})
+        folder.rename(output)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--sources", type=Path, required=True)
+    cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--jobs", type=int, default=1)
+    a = cli.parse_args()
+    run(a.sources, a.output, a.jobs)

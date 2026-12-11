@@ -1,0 +1,11 @@
+{
+  "p9-source/benchmarks/p7_bridge.py": "3baf42c31e8fd3d4e58499c4a074542df166bc49306c5dbe0993fec35513d7b7",
+  "p9-source/benchmarks/p9_coupled_bridge.py": "07fe4d5c8baec623daa2c3f29be85fed3f211bf81125ad9e8c9ce4bd17f3e181",
+  "p9-source/benchmarks/p9_startup_switching.py": "f08449fddcbec94613d636c63ba628eebe06884ae7be28aaea75351b54c331d8",
+  "p9-source/benchmarks/p9_target_startup.py": "1784223a900217bdfa4e5f040dfa2963554c8d1154aad0130c32f6e8b73e8e5f",
+  "carrier/motulator/common/model/_pwm.py": "afaad720a2a0625cc63a0ba8a685f67d969e5ffb2e7a0366e9aeeab10e6932aa",
+  "carrier/motulator/common/utils/_dead_time.py": "571ac4267495cb9dda6e7584daf5a1d5230f7d3cef76c73eedda86df37f42846",
+  "carrier/LICENSE": "58c19672e810156320c4a022542006fb35cd8ecedb27b6d5a3698fb6882a162f",
+  "carrier/motulator/__init__.py": "4f6dd26d25ab6143c65c5a221a7ce70046edeb69aad9218a185ff80e42a888e6",
+  "carrier/motulator/common/__init__.py": "2020f1ff7d2c6d50fd890791fc2074f7b905e9146203999020002990840a277c"
+}

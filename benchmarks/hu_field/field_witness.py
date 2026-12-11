@@ -24,12 +24,12 @@ def selected(directory):
         return name, index, float(z["field_t_s"][index]), recipe, float(z["torque_nm"][index])
 
 
-def inspect(directory, folder):
+def inspect(directory, folder, select=selected):
     from p9_resistance_point import GRID, MODEL_ZERO, MODELS, P, parse_native
 
     from oeal.transforms import clarke, inverse_clarke, inverse_park
 
-    name, index, t, recipe, torque = selected(directory)
+    name, index, t, recipe, torque = select(directory)
     actual = read(folder / "field-point.json")
     check(actual["request"] == recipe, "solver did not use the trajectory-selected currents")
     check(

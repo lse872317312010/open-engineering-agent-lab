@@ -1,0 +1,10 @@
+{
+  "schema":"oeal.hu.speed-response.v1",
+  "baseline_sha256":"27ade61ba79a29e17ce7af3354e9ce62521239178ce60449f4704d3b9327865a",
+  "reason":"All 32 geometry pairs resolved lower speed ripple with three packets. Failures cluster around the signed load reversal. Reuse motulator two-degree-of-freedom SpeedController; separate integral disturbance response from setpoint tracking.",
+  "control":"Three nominal packets, no feedforward or disk. Hold alpha_s=100 rad/s, step torque gain J*alpha_s and all limiters fixed. Compare alpha_i=100 vs 200 rad/s (10 vs 5 ms integral time). kp=J*(alpha_s+alpha_i), ki=J*alpha_s*alpha_i, kt=J*alpha_s, u_i(0)=J*alpha_i*w0. v=u_i-J*alpha_i*w, u=clip(J*alpha_s*(w_ref-w)+v), u_i+=.001*alpha_i*(u-v).",
+  "integral_bandwidth_rad_s":[100,200],
+  "extension":"No further tuning. Reuse 32 base A/B traces at 100 from frozen report, compute 32 at 200. Keep both directions, two original seeds, PI and Hu, both n. For new C run both 100 and 200, two unseen seeds, both directions, both inner controls and n (32 further records). Only A/B informed the decision. Unchanged signed loads and all remaining settings from contract.json.",
+  "C":{"angle_deg":142.15,"spacing_scale":1.015,"seeds":[40423,80571]},
+  "accept":"All previous criteria apply unchanged, including every 200-tick window and the 0.95 A phase limit. Compare at fixed direction, start, seed and inner controller. Show current RMS, phase peak and copper impact with the same resolution rule. Require every candidate trace in A/B and C at both n to pass for a joint success. Report incomplete recovery otherwise."
+}

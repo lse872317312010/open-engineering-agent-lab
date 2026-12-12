@@ -1,0 +1,30 @@
+{
+  "schema": "oeal.hu.margin.v1",
+  "evidence_level": "model_simulated",
+  "parent": "ad0bd52261d7c456fc087fe7318122e2ff41905f",
+  "kit_sha256": "174611649a8d76079c9d8e56b27b8466ca8be9a3e4d91102dca545a448eb7353",
+  "angle_sha256": "9b5c81124eec0d78370399045a7cc2cd19de7b188b3447330dbe1f2f307ce609",
+  "anchor_review_sha256": "4aa01f329fb2dc43cc23bdf694b03330961fc7a35c2d7bceda7e2dc45e76d6af",
+  "question": "Does v79's only resolved reduction in worst speed RMS (Hu vs PI, forward, 3.75 mechanical degrees, TI typ45) survive two held-out measurement sequences and neighbouring initial angles?",
+  "hypothesis": "The resolved reduction may be conditional on the particular initial angle and noise. Small changes can move the worst window or reverse a small difference. Do not use this study for retuning.",
+  "paper": "10.1109/TTE.2025.3619989, existing one-DOF Hu FSCD K=0.4 and matched OEAL PI under shared outer PI, identical v79 tuning. Application sensitivity, not reproduction of the original test rig.",
+  "model": "Use v79 C fixture 3 packets spacing 1.015, J=0.002 kg m^2, +/-9 to +/-10 rad/s, early schedule, field table, v79 TI CSD17313Q2 typ45 R(Tj[k-1]) at 4.5 V gate, 26 mOhm at 25 C. Keep all loads, quantization, thermal RC and switching assumptions. No low-current switching calibration or hardware claims.",
+  "matrix": {
+    "angles_mdeg": [3250, 3500, 3750, 4000, 4250],
+    "seeds": [40423, 67391, 91753],
+    "anchor_mdeg": 3750,
+    "anchor_seed": 40423,
+    "directions": [-1, 1],
+    "inner": ["pi", "hu_dual"],
+    "grids": [1, 2],
+    "profile": "typ45",
+    "noise": "NumPy Generator(PCG64(seed)), integers(-1,2,(40860,4)) in time-major order, row 0 reset to zero. Signed LSB for A, B (4/4096 A), bus (16/4096 V), encoder (2 pi/262144 rad). Timing input frozen. No resampling."
+  },
+  "accept": {
+    "gates": "Retain every failure. 40860 x 50 us, 40041 200-tick windows from 620 zero based. Each run RMS <=0.12 rad/s, absolute peak <=0.20 rad/s, signed travel >=1080 deg, each edge correct speed sign, phase peak <0.95 A, zero missed latches. Pair eligible iff all four runs pass.",
+    "inputs": "Independently regenerate the four noise hashes per seed, require same timing and noise within each matched block. Recompute v79 metrics, all 11 contrasts and port checks. Compare all eight 3750/40423 controls to the pinned v79 report including 93 hashes and waveform SHA-256 on the reference host. Portable comparison uses v79 tolerances, identical gates, inputs and primary decisions, reporting any drift.",
+    "endpoint": "Primary per block Hu minus PI worst 10 ms speed RMS in rad/s, separately maximized per trajectory. Delta n = Hu_n - PI_n. Same strict sign at n=1 and 2 and min(abs(delta)) > abs(Hu_2-Hu_1)+abs(PI_2-PI_1)+1e-10. Otherwise unresolved. This is a two-grid screen, not an error bound. Do not rank ineligible blocks.",
+    "repeat": "Require eligible resolved lower at 3750 forward for both held-out seeds AND original to retain the center claim. Neighbourhood extension requires all 15 forward blocks. Reverse is separate. Report each seed and angle, no averaging or significance inference. Also report smallest absolute headroom to each limit with case ID. No interpolation to the continuous range.",
+    "negative": "Reject missing, duplicate, relabelled or mixed-seed cases, shifted sensor noise, clock drift, swapped traces, stale reviews and non-finite inputs. Demonstrate sign reversal, equality and gate veto. User-selected angle/seed pairs do not count toward registered claims."
+  }
+}

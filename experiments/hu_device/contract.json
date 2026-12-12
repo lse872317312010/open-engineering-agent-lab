@@ -1,0 +1,35 @@
+{
+  "schema": "oeal.hu.bridge.v1",
+  "evidence_level": "model_simulated",
+  "parent": "6c61dbc44cce312a71d511a3f402f5f9c4f1f14d",
+  "parent_kit_sha256": "d92883fd7a54c9ce8d0bff97ca8bf697df4f31378a8fbf840a4a72d73fb95408",
+  "p6_sha256": {
+    "energy.py": "2dd78a50dc7626d0a90d29dc4aa3ea5ffa1199a4c4618dfd50fba61e7baa9856",
+    "refined_thermal.py": "ad511884658b082029692348f19a4c918587da11bf89953d62ef4ef8e49755ed"
+  },
+  "question": "Which parts of the previously estimated inverter heat actually change DC draw and motor voltage? Does advancing release still clear timing under the same thermal load model?",
+  "hypothesis": "The series path consumes AC voltage, the additional DC branch raises bus demand and the independent thermal state changes next-tick resistance. An earlier release should remove missed latches even with losses. Do not infer resolved speed differences from numerical noise.",
+  "profiles": {
+    "anchor": ["early",false,false,false],
+    "series": ["early",true,false,false],
+    "both": ["early",true,true,false],
+    "feedback": ["early",true,true,true],
+    "delayed": ["joint",true,true,true]
+  },
+  "fields": ["v77_schedule","series","switching","temperature_return"],
+  "matrix": "All eight v77 nominal three-packet C cases per profile. Keep parent calibration, reference, sensors, offset sequence, duties computed in loop, motion, load cycles, n=1,2, signs and Hu/PI frozen. 40860 periods of 50 us each. No retuning.",
+  "model": {
+    "ambient_c":25.0, "r25_ohm":0.02, "coefficient_j_per_a":0.00002, "slope_per_k":0.004,
+    "conduction":"Equivalent equal series legs, not a nonlinear transistor model. R[k]=R25*(1+alpha*(Tj[k]-25)) on temperature return, otherwise R25 or zero. At each electrical dwell use mid-phase currents m. Motor voltage in alpha-beta is Vmid*Clarke(rails)-R*m_ab. Energy removed is h*R*sum(m_phase^2) in J. Use the actual average phase current squared, distinct from inherited winding quadrature.",
+    "switching":"Reuse OEAL P6 auxiliary_device_power on minus off, i.e. six equivalent events * 20 uJ/A * |i_ab(kT)| per tick. Hold average W over the tick, drawing Psw/Vmid from DC alongside rails dot m on each substep and off-grid ADC probe. Positive drain during regeneration. No second DC debit for conduction. Not gate-count or voltage-dependent Eon/Eoff.",
+    "temperature":"Extract P6 junction/board/sink block with the external case terminal of the board resistor fixed at 25 C. Capacities [0.5,25,100] J/K. Rjb=0.8, Rbs=1.2, Rba=2, Rsa=3 K/W. All start 25 C. Exact zero-order-hold RC step with tick-mean (Pcond+Psw,0,0) W. Return junction to the following tick only. Motor winding/case stay P9. No shared cold-plate claim.",
+    "provenance":"P6 OEAL energy and thermal research assumptions, newly declared synthetic alpha=0.004/K sensitivity only. Device leg and bus port adaptation within the P7/P9 solver, use motulator for carrier and controllers, SciPy for the P6 linear RC block. No part rating, fitted curve, measured board schedule, semiconductor transient, steady state or efficiency map."
+  },
+  "accept": {
+    "parent":"Keep v77 physics and clock tests including ADC probes. Anchor all 87 v77 raw arrays bitwise on reference. Keep failed cases. Speed worst 200-tick RMS <= 0.12 rad/s and absolute peak <= 0.20 past tick 619, same sign, travel >=1080 deg, phase peak <0.95 A, timing no misses. Both step sizes required. Delayed remains a negative control with 1569 misses including 507 ties.",
+    "audit":"Reconstruct losses independently of the production helpers. Check all edge pole/flux, charge and mechanical balances and causal R, start-current switching, heat states and AC/DC energy. Incremental bridge residual excludes motor copper quadrature and magnetic model error. No whole-machine energy claim.",
+    "max_port_w":2e-9, "max_tick_w":2e-8, "max_temperature_k":1e-8, "max_device_energy_j":0.0000002,
+    "comparison":"Evaluate anchor to series, series to both, both to feedback, delayed to feedback on both grids. Require consistent signed changes exceeding sum of within-arm coarse/fine spreads + 1e-10 in SI for a direction. Report all small/unresolved differences. No sign gate on speed.",
+    "controls":"Zero losses preserve physical traces. Zero current, balanced power, thermal decay, signed reverse current, charge injected without debit, frozen hot leg, double count and off-by-one temperature must be checked. For independent hosts retain parent portable tolerances for traces, require identical gates and clocks, disclose every unequal raw digest."
+  }
+}

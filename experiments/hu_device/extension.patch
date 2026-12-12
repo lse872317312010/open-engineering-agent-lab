@@ -1,0 +1,94 @@
+--- a/experiments/hu_paired/dwell.cpp
++++ b/experiments/hu_paired/dwell.cpp
+@@ -100 +100 @@
+-              double *row) {
++              double *row, const double *port, double *credit) {
+@@ -101,0 +102 @@
++    const double leg=port[0], sw=port[1];
+@@ -110 +111 @@
+-        int status=step(map,s,next,h,v*ua,v*ub,r,load);
++        int status=step(map,s,next,h,v*ua,v*ub,r+leg,load);
+@@ -118 +119,2 @@
+-        double voltage=vmid(s.bus,amps,h);
++        double draw=amps+sw/v;
++        double voltage=vmid(s.bus,draw,h);
+@@ -129 +131 @@
+-        next.bus=s.bus+h*(source-amps-sink)/80e-6;
++        next.bus=s.bus+h*(source-draw-sink)/80e-6;
+@@ -132,0 +135,3 @@
++        double ma=.5*(s.a+next.a), mb=.5*(s.b+next.b);
++        // Partial ADC reads have no authority to credit package heat.
++        if(credit)*credit+=h*1.5*leg*(ma*ma+mb*mb);
+@@ -136 +141 @@
+-        double values[]={after[0],after[1],after[2],v*ua,v*ub,s.bus,amps,source,sink,
++        double values[]={after[0],after[1],after[2],v*ua-leg*ma,v*ub-leg*mb,s.bus,amps,source,sink,
+@@ -150 +155 @@
+-                    const double *gate,const double *duty,double *edges,int capacity) {
++                    const double *gate,const double *duty,double *edges,int capacity,double *port) {
+@@ -178 +183 @@
+-            int status=integrate(map,s,rails,load,dt,row);
++            int status=integrate(map,s,rails,load,dt,row,port,port+2);
+--- a/experiments/hu_timing/probe.cpp
++++ b/experiments/hu_timing/probe.cpp
+@@ -6 +6 @@
+-                       const double *edges,int count,long long target,double load,double *out){
++                       const double *edges,int count,long long target,double load,double *out,const double *port){
+@@ -28 +28 @@
+-        int status=integrate(map,s,rails,load,(target-left)*unit,row);
++        int status=integrate(map,s,rails,load,(target-left)*unit,row,port,nullptr);
+--- a/experiments/hu_timing/timing_kernel.py
++++ b/experiments/hu_timing/timing_kernel.py
+@@ -63,0 +64 @@
++            ptr,
+@@ -68 +69 @@
+-    def capture(self, k, edges, begin, end, feedback, nominal, applied):
++    def capture(self, k, edges, begin, end, feedback, nominal, applied, port):
+@@ -80,0 +82 @@
++            port,
+--- a/experiments/hu_paired/engine.py
++++ b/experiments/hu_paired/engine.py
+@@ -57,0 +58 @@
++        buf,
+@@ -129,0 +131 @@
++        from device import Bridge
+@@ -130,0 +133,2 @@
++
++        package = Bridge(cell.arm, count)
+@@ -141,0 +146 @@
++            package.begin(k, state[0], state[1])
+@@ -199,0 +205 @@
++                    package.pointer,
+@@ -210 +216,2 @@
+-            timer.capture(k, edges, begin, num, fb, nominal_sample, applied)
++            timer.capture(k, edges, begin, num, fb, nominal_sample, applied, package.pointer)
++            package.finish(k)
+@@ -216,0 +224 @@
++            **package.channels(),
+--- a/experiments/hu_timing/probe_check.py
++++ b/experiments/hu_timing/probe_check.py
+@@ -60,0 +61,3 @@
++    # Probe for task k belongs to the integration interval of k-1.
++    port_tick = z["edge_half"][mark] // 2
++    voltage -= z["leg_ohm"][port_tick] * (iab0 + iab) / 2
+@@ -65 +68 @@
+-    current = np.maximum(0, 10.8 - vm) - np.maximum(0, (vm - 12) / 2) - iDC
++    current = np.maximum(0, 10.8 - vm) - np.maximum(0, (vm - 12) / 2) - iDC - z["switch_w"][port_tick] / vm
+--- a/experiments/hu_motion/audit.py
++++ b/experiments/hu_motion/audit.py
+@@ -248 +248,5 @@
+-    close(voltage, vm * rail_ab, 2e-10, "physical pole voltage")
++    from ports import edge_ports
++
++    tick = half // 2
++    drop = z["leg_ohm"][tick] * (iab[1:] + iab[:-1]) / 2
++    close(voltage, vm * rail_ab - drop, 2e-10, "motor terminal voltage")
+@@ -276 +280,3 @@
+-    close(80e-6 * (vdc - prev(vdc, 10.8)), dt * (src - sink - bridge), 3e-14, "capacitor KCL")
++    ports = edge_ports(z, dt, vm, iab, phase, before, bridge, voltage, rails, tick)
++    draw = bridge + z["switch_w"][tick] / vm
++    close(80e-6 * (vdc - prev(vdc, 10.8)), dt * (src - sink - draw), 3e-14, "capacitor KCL")
+@@ -278 +284 @@
+-        np.cumsum(dt * (10.8 * src - src**2 - vm * bridge - 12 * sink - 2 * sink**2))
++        np.cumsum(dt * (10.8 * src - src**2 - vm * draw - 12 * sink - 2 * sink**2))
+@@ -304,0 +311 @@
++        **ports,

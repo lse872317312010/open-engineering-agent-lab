@@ -19,6 +19,8 @@ from simulate import expose_table, use_field  # noqa: E402
 
 CONTRACT = HERE / "contract.json"
 PLAN = read(CONTRACT)
+FOLLOWUP = HERE / "response.json"
+REG = read(FOLLOWUP)
 TICKS = round(PLAN["duration_ms"] / (1000 * PERIOD))
 check(TICKS == 13620 and START == 620 and CFG["counter_levels"] == 4096, "clock drift")
 check(
@@ -44,7 +46,8 @@ class Cell:
 
     @property
     def setup(self):
-        s = {**PLAN["fixed"], **PLAN["starts"][self.start]}
+        fixture = REG["C"] if self.start == "C" else PLAN["starts"][self.start]
+        s = {**PLAN["fixed"], **fixture}
         for k in ("initial_rad_s", "increment_rad_s"):
             s[k] *= self.direction
         return dict(s, load_nm=self.direction * PLAN["loads"][0][2], noise_seed=self.seed)
@@ -102,6 +105,49 @@ def cells():
     return sorted(rows, key=lambda c: (not c.anchor, not c.witness, c.key))
 
 
+@dataclass(frozen=True)
+class Response(Cell):
+    alpha_i: int
+
+    @property
+    def key(self):
+        if self.start == "C":
+            return super().key[:-1] + f"i{self.alpha_i}-{self.n}"
+        return "G" + super().key
+
+
+def followup():
+    ab = [
+        Response(c.packets, c.outer, c.inner, c.direction, c.start, c.seed, c.n, 200)
+        for c in cells()
+        if c.packets == 3 and c.outer == "pi"
+    ]
+    unseen = [
+        Response(3, "pi", m, d, "C", s, n, a)
+        for m, d, s, n, a in product(
+            PLAN["axes"]["inner"],
+            [-1, 1],
+            REG["C"]["seeds"],
+            [1, 2],
+            REG["integral_bandwidth_rad_s"],
+        )
+    ]
+    check(
+        len(ab) == len(unseen) == 32 and len({c.key for c in ab + unseen}) == 64,
+        "additional matrix",
+    )
+    return ab + unseen
+
+
+def selection(block):
+    if block is None:
+        return cells()
+    rows = followup() if block in ("G", "C") else cells()
+    chosen = [c for c in rows if c.key.startswith(block)]
+    check(len(chosen) == 32, "block size")
+    return chosen
+
+
 class TrialPI(PacketPI):
     def __init__(self, cell, table, count=TICKS):
         super().__init__(("holdout", cell.packets, 0, cell.outer, cell.n), table)
@@ -109,6 +155,11 @@ class TrialPI(PacketPI):
         self.setup = cell.setup
         self.w_ref = self.setup["initial_rad_s"]
         self.pi.u_i = self.pi.k_t * self.w_ref
+        if isinstance(cell, Response):
+            from motulator.drive.control._common import SpeedController
+
+            self.pi = SpeedController(0.002, 100.0, alpha_i=cell.alpha_i, tau_M_max=self.pi.u_max)
+            self.pi.u_i = 0.002 * cell.alpha_i * self.w_ref
         self.noise = np.random.Generator(np.random.PCG64(cell.seed)).integers(
             -1, 2, (TICKS, 4), dtype=np.int64
         )[:count]

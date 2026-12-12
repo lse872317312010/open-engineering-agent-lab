@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
-from paired import CONTRACT, HERE, PLAN, TICKS, cells, check, read, sha
+from paired import CONTRACT, FOLLOWUP, HERE, PLAN, REG, TICKS, check, read, selection, sha
 
 # isort: split
 from common import same_report
@@ -67,12 +67,14 @@ def validate_record(c, row, signal):
 
 def validate(folder, block=None):
     report = read(folder / "report.json")
+    extra = block in ("C", "G")
     check(
-        report["contract"] == sha(CONTRACT) and report["schema"] == PLAN["schema"],
+        report["contract"] == sha(FOLLOWUP if extra else CONTRACT)
+        and report["schema"] == (REG if extra else PLAN)["schema"],
         "protocol mismatch",
     )
     rows = report["cases"]
-    selected = [c for c in cells() if not block or c.key.startswith(block)]
+    selected = selection(block)
     check(len(rows) == len(selected) > 0, "incomplete matrix")
     for c, r in zip(selected, rows, strict=True):
         path = folder / (c.key + ".npz")

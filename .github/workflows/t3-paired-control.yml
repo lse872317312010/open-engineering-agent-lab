@@ -1,0 +1,60 @@
+name: T3 paired control and load reversal
+on:
+  pull_request:
+    paths: ['experiments/hu_paired/**', 'experiments/hu_inertia/**', '.github/workflows/t3-paired-control.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [baseline, response]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify the sources, evidence archives and case selection
+        run: |
+          python -m pip install -r benchmarks/hu_recovery/requirements.txt
+          base=experiments/hu_paired
+          python "$base/bundle_pairs.py" "$base/evidence"
+          for z in "$base"/evidence/{replay,fields}.zip "$base"/evidence/*/replay.zip; do
+            unzip -qo "$z" -d kit
+          done
+          cd kit
+          sha256sum --quiet -c SHA256SUMS
+          python "$base/test_pairs.py"
+      - name: Check registered sectors and recompute the 128 paired trajectories
+        if: matrix.study == 'baseline'
+        working-directory: kit
+        run: |
+          base=experiments/hu_paired
+          python "$base/check_pairs.py" expected
+          python "$base/sector_check.py" expected native --jobs 2
+          python "$base/run_pairs.py" rebuilt/main --jobs 3
+          python "$base/check_pairs.py" rebuilt/main --expected expected --portable
+      - name: Rebuild integral response and the independent starts
+        if: matrix.study == 'response'
+        working-directory: kit
+        run: |
+          base=experiments/hu_paired
+          for group in G C; do
+            python "$base/check_pairs.py" "expected/$group" --block "$group"
+            python "$base/run_pairs.py" "rebuilt/$group" --block "$group" --jobs 3
+            python "$base/check_pairs.py" "rebuilt/$group" --block "$group" --expected "expected/$group" --portable
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paired-${{ matrix.study }}-metrics
+          path: kit/rebuilt/*/report.json
+          if-no-files-found: error

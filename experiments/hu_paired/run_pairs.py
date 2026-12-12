@@ -7,7 +7,21 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from paired import CFG, CONTRACT, PLAN, START, cells, check, prepare_input, sha, write
+from paired import (
+    CFG,
+    CONTRACT,
+    FOLLOWUP,
+    PLAN,
+    REG,
+    START,
+    cells,
+    check,
+    followup,
+    prepare_input,
+    selection,
+    sha,
+    write,
+)
 
 # isort: split
 from audit import MapCheck
@@ -86,11 +100,12 @@ def task(c):
 
 
 def assemble(folder, rows):
+    extra = "alpha_i" in rows[0]
     full = len(rows) == 128
     reports = [r["anchor"] for r in rows if "anchor" in r]
     result = dict(
-        schema=PLAN["schema"],
-        contract=sha(CONTRACT),
+        schema=REG["schema"] if extra else PLAN["schema"],
+        contract=sha(FOLLOWUP if extra else CONTRACT),
         evidence_level=PLAN["evidence_level"],
         cases=rows,
         comparisons=compare(rows) if full else [],
@@ -121,17 +136,16 @@ if __name__ == "__main__":
     cli.add_argument("--anchors", type=Path)
     cli.add_argument("--jobs", type=int, default=1)
     cli.add_argument("--cell", action="append")
-    cli.add_argument("--block", choices=["Ar", "Af", "Br", "Bf"])
+    cli.add_argument("--block", choices=["Ar", "Af", "Br", "Bf", "G", "C"])
     cli.add_argument(
         "--full", action="store_true", help="also write every raw array of each selected trace"
     )
     a = cli.parse_args()
-    matrix = cells()
+    matrix = selection(a.block)
     if a.cell:
-        matrix = [c for c in matrix if c.key in a.cell]
+        matrix = [c for c in cells() + followup() if c.key in a.cell]
         check(len(matrix) == len(a.cell) and not a.block, "invalid cell selection")
-    elif a.block:
-        matrix = [c for c in matrix if c.key.startswith(a.block)]
+        check(len({c in cells() for c in matrix}) == 1, "separate the two protocols")
     sources = a.sources.resolve()
     report = run(
         a.folder.resolve(), sources, a.anchors or sources / "anchors", matrix, a.jobs, a.full

@@ -51,7 +51,8 @@ def pick(c, row, signal):
 def solve(q, dest, kit, solver):
     folder = dest / q["key"] / str(q["sector"])
     pts = [point(folder / str(i), request, kit, solver) for i, request in enumerate(q["requests"])]
-    for r in pts:
+    for i, r in enumerate(pts):
+        check(sha(folder / str(i) / "trial.ans") == r["solution_sha256"], "native solution hash")
         check(
             max(abs(np.array(r["phase_currents_a"]) - q["phase_current_a"])) < 2e-12, "common ABC"
         )

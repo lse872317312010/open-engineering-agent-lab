@@ -6,7 +6,7 @@ from dataclasses import asdict, replace
 from functools import partial
 
 import numpy as np
-from paired import CFG, PLAN, START, TICKS, cells, check, offsets
+from paired import CFG, PLAN, START, TICKS, Response, cells, check, offsets
 
 # isort: split
 from audit import Reference, audit_physics, close, words, worst
@@ -56,6 +56,24 @@ def sensor_input(z, c):
     return actual, load
 
 
+def response_command(c, speed):
+    # Independent positional PI with explicit tracking anti-windup.
+    check(c.outer == "pi" and c.packets == 3 and c.alpha_i in (100, 200), "disturbance design")
+    gain = 0.002 * 100
+    kp = 0.002 * (100 + c.alpha_i)
+    kt = 1.5 * 4 * CFG["flux_wb"]
+    goal = c.direction * (9.0 + (np.arange(TICKS) >= 20))
+    integral = c.direction * 0.002 * c.alpha_i * 9
+    ref = []
+    for i, w in enumerate(speed[::20]):
+        desired = goal[20 * i]
+        raw = integral + gain * desired - kp * w
+        torque = np.clip(raw, -0.88 * kt, 0.88 * kt)
+        ref.append(torque / kt)
+        integral += 0.001 * c.alpha_i * (gain * (desired - w) + torque - raw)
+    return goal, np.repeat(ref, 20), np.zeros(TICKS)
+
+
 def inputs(c, z, table, tune):
     s = c.setup
     ref = ControllerCheck(CFG, 4 * s["initial_rad_s"] / math.tau, 1, c.inner, tune)
@@ -74,7 +92,10 @@ def inputs(c, z, table, tune):
     speed[20:] = (lines[20:] - lines[:-20]) * math.tau / (262144 * (aperture[20:] - aperture[:-20]))
     close(speed, seen["speed_rad_s"], 3e-10, "encoder unwrap")
     seen["speed_rad_s"] = speed
-    goal, iq, ff = command(s, c.outer, seen, table, offsets(c.packets))
+    if isinstance(c, Response):
+        goal, iq, ff = response_command(c, speed)
+    else:
+        goal, iq, ff = command(s, c.outer, seen, table, offsets(c.packets))
     close(z["reference_rad_s"], goal, 1e-13, "speed reference")
     close(z["feedforward_nm"], ff, 3e-12, "speed FF")
     words({**z, **seen}, ref, c.case, table.zero, setup=s, speed_command=iq)

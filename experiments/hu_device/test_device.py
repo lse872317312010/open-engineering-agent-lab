@@ -3,7 +3,6 @@
 import unittest
 
 import numpy as np
-
 from device import Bridge
 from ports import check_ports, thermal_residual
 

@@ -173,7 +173,7 @@ class VoltageBias:
         self.prediction = i
 
 
-def simulate(case, *, sources, table_path, output):
+def simulate(case, *, sources, table_path, output, feedback=None, trace_name=None):
     scenario, target, mode, refine, dead = case
     hu = prepare(sources)
     from motulator.common.model._pwm import CarrierComparison
@@ -183,7 +183,7 @@ def simulate(case, *, sources, table_path, output):
 
     from oeal.transforms import park
 
-    setup = SCENARIOS[scenario]
+    setup = SCENARIOS[scenario] if feedback is None else feedback.setup
     freq = setup["initial_rad_s"] * CFG["pole_pairs"] / (2 * math.pi)
     nominal, tune, _ = calibrate(hu, CFG, freq)
     adaptive = mode == BIAS["candidate"]
@@ -209,20 +209,26 @@ def simulate(case, *, sources, table_path, output):
     levels = CFG["counter_levels"]
     poles = {"on_resistance_ohm": 0.0, "diode_drop_v": 0.0}
     release = CFG["pre_ticks"] + CFG["pulse_ticks"]
-    for k in range(release + CFG["recovery_ticks"]):
+    steps = release + CFG["recovery_ticks"] if feedback is None else feedback.steps
+    for k in range(steps):
         frame = table.zero + 4 * state.theta_rad
-        i = complex(*park(*state.current_ab_a, frame))
-        loop.bus = bridge.sampled_voltage()
+        physical = complex(*park(*state.current_ab_a, frame))
+        bus = bridge.sampled_voltage()
+        i, speed, loop.bus = physical, state.speed_rad_s, bus
+        if feedback is not None:
+            i, frame, speed, loop.bus = feedback.sample(k, state, bus, table.zero)
         loop.pi = replace(loop.pi, voltage_limit_v=loop.bus / math.sqrt(3))
         if hasattr(loop, "returner"):
             loop.returner.limit = loop.pi.voltage_limit_v
         if observer is not None:
             bias_history.append(observer.observe(i))
         ref = target if CFG["pre_ticks"] <= k < release else 0.0
+        if feedback is not None and feedback.speed:
+            ref = feedback.command(k, speed)
         u1, u2, mem, err, clipped, reason, horizon = loop.issue(
             i, memory, error, 1j * ref, pending, k >= release, clipped, reason
         )
-        lead = 4 * state.speed_rad_s * h
+        lead = 4 * speed * h
         c1, c2 = compare(loop, u1.sent, frame + lead), compare(loop, u2.sent, frame + 2 * lead)
         if observer is not None:
             observer.predict(i, previous, c1, frame, lead)
@@ -230,11 +236,11 @@ def simulate(case, *, sources, table_path, output):
             (
                 k * 2 * h,
                 ref,
-                i.real,
-                i.imag,
+                physical.real,
+                physical.imag,
                 state.theta_rad,
                 state.speed_rad_s,
-                loop.bus,
+                bus,
                 memory.real,
                 memory.imag,
                 u1.request.real,
@@ -296,12 +302,16 @@ def simulate(case, *, sources, table_path, output):
                     )
                 elapsed += duration
             halves.append((j * h, origin, word, *counts, *(volt_seconds / h)))
+            if feedback is not None and slot == 0:
+                feedback.capture_half(k, state, bridge.sampled_voltage())
         previous, pending, memory, error = c2, u2, mem, err
-    out = output / filename(case)
+    out = output / (trace_name or filename(case))
     extra = {}
     if observer is not None:
         bias = np.asarray(bias_history)
         extra = {"bias_d_v": bias.real, "bias_q_v": bias.imag}
+    if feedback is not None:
+        extra.update(feedback.channels())
     np.savez_compressed(
         out, **put(ticks, TICK), **put(halves, HALF), **put(edges, EDGE, "edge_"), **extra
     )

@@ -52,14 +52,18 @@ def midpoint(x, initial):
     return (x + prev(x, initial)) / 2
 
 
-def words(z, ref, case, zero):
+def words(z, ref, case, zero, *, setup=None, speed_command=None):
     scenario, target, mode, _, _ = case
     ts = CFG["period_s"]
-    total = CFG["pre_ticks"] + CFG["pulse_ticks"] + CFG["recovery_ticks"]
     release = CFG["pre_ticks"] + CFG["pulse_ticks"]
+    total = release + CFG["recovery_ticks"] if speed_command is None else len(speed_command)
     k = np.arange(total)
     close(z["t_s"], k * ts, 1e-14, "control times")
-    close(z["ref_q_a"], np.where((k >= CFG["pre_ticks"]) & (k < release), target, 0), 0, "pulse")
+    if speed_command is None:
+        pulse = np.where((k >= CFG["pre_ticks"]) & (k < release), target, 0)
+        close(z["ref_q_a"], pulse, 0, "pulse")
+    else:
+        close(z["ref_q_a"], speed_command, 3e-12, "outer speed command")
     frame = zero + 4 * z["theta_rad"]
     count = CFG["counter_levels"]
 
@@ -67,7 +71,8 @@ def words(z, ref, case, zero):
         phases = abc(clip(v, bus / math.sqrt(3)) * np.exp(1j * phi))
         return np.rint(count * (0.5 + (phases - (max(phases) + min(phases)) / 2) / bus))
 
-    setup = SCENARIOS[scenario]
+    if setup is None:
+        setup = SCENARIOS[scenario]
     prior = compare(ref.eq, zero + 4 * math.radians(setup["angle_deg"]), CFG["bus_v"])
     state = np.zeros(4, dtype=complex)
     pending = ref.eq
@@ -187,8 +192,14 @@ def map_values(table, theta, dq):
 
 def audit_case(z, case, table, ref):
     setup = SCENARIOS[case[0]]
-    check(all(x.ndim == 1 and np.isfinite(x).all() for x in z.values()), "nonfinite trace")
     words(z, ref, case, table.zero)
+    physical = audit_physics(z, case, table, setup)
+    return {**pulse_metrics(z, case), **physical}
+
+
+def audit_physics(z, case, table, setup):
+    """Check the physical states independently of the controller's measurement model."""
+    check(all(x.ndim == 1 and np.isfinite(x).all() for x in z.values()), "nonfinite trace")
     phase, before, rails = gates(z, case)
 
     def e(name):
@@ -260,32 +271,9 @@ def audit_case(z, case, table, ref):
         worst(np.cumsum(dt * (transfer - cooling)) - 200 * (tc - 25)),
     )
     check(max(dc, heat) <= CFG["checks"]["energy_j"], "DC or thermal energy closure")
-    release = CFG["pre_ticks"] + CFG["pulse_ticks"]
-    control = np.r_[dq_all[boundary], dq[-1]]
-    band = CFG["recovery_band_a"]
-
-    def settle(current, times):
-        exceed = np.flatnonzero(abs(current) > band)
-        first = exceed[-1] + 1 if len(exceed) else 0
-        return float(times[first]) if first < len(times) else None
-
-    rec = settle(control[release:], np.arange(len(control) - release) * 2 * h)
-    release_t = release * 2 * h
-    endpoints = starts[2 * release]
-    en = settle(dq_all[endpoints:], np.r_[0.0, time][endpoints:] - release_t)
-    tail = float(np.mean(control[release - CFG["pulse_ticks"] // 4 + 1 : release + 1].imag))
-    delivered = abs(tail / case[1] - 1) <= CFG["pulse_tail_relative"]
-    recovered = rec is not None and rec <= CFG["recovery_deadline_s"]
     return dict(
-        tail_q_a=tail,
-        recovery_s=rec,
-        edge_recovery_s=en,
-        pulse_pass=bool(delivered),
-        recovery_pass=recovered,
-        joint_pass=bool(delivered and recovered),
         peak_phase_a=worst(phase),
         phase_review_pass=worst(phase) < CFG["phase_peak_review_a"],
-        ripple_late_a=worst(dq[time >= release_t + 0.002]),
         peak_torque_nm=worst(e("torque_nm")),
         min_bus_v=float(min(10.8, vdc.min())),
         max_bus_v=float(max(10.8, vdc.max())),
@@ -297,6 +285,38 @@ def audit_case(z, case, table, ref):
         momentum_rad_s=momentum,
         dc_balance_j=dc,
         heat_balance_j=heat,
+    )
+
+
+def pulse_metrics(z, case):
+    release = CFG["pre_ticks"] + CFG["pulse_ticks"]
+    period = CFG["period_s"]
+    release_t = release * period
+    time = z["edge_end_s"]
+    dq = z["edge_id_a"] + 1j * z["edge_iq_a"]
+    ends = np.r_[np.flatnonzero(np.diff(z["edge_half"] // 2)), len(time) - 1]
+    control = np.r_[0j, dq[ends]]
+    band = CFG["recovery_band_a"]
+
+    def settle(current, times):
+        exceed = np.flatnonzero(abs(current) > band)
+        first = exceed[-1] + 1 if len(exceed) else 0
+        return float(times[first]) if first < len(times) else None
+
+    rec = settle(control[release:], np.arange(len(control) - release) * period)
+    start = ends[release - 1]
+    en = settle(dq[start:], time[start:] - release_t)
+    tail = float(np.mean(control[release - CFG["pulse_ticks"] // 4 + 1 : release + 1].imag))
+    delivered = abs(tail / case[1] - 1) <= CFG["pulse_tail_relative"]
+    recovered = rec is not None and rec <= CFG["recovery_deadline_s"]
+    return dict(
+        tail_q_a=tail,
+        recovery_s=rec,
+        edge_recovery_s=en,
+        pulse_pass=bool(delivered),
+        recovery_pass=recovered,
+        joint_pass=bool(delivered and recovered),
+        ripple_late_a=worst(dq[time >= release_t + 0.002]),
     )
 
 

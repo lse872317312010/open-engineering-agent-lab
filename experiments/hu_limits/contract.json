@@ -1,0 +1,29 @@
+{
+  "schema": "oeal.hu.phase-bus.v1",
+  "parent": "974e3c27e1b5bca5eb181ca6778ce639ff92f394",
+  "evidence_level": "model_simulated",
+  "question": "Does the phase and finite-bus limit rule out the warm reverse launch, and when does measured-angle cogging feedforward actually help the paper current loop?",
+  "hypothesis": "The reverse start has little energy margin. Loss of early current while waiting for the 1 ms speed command may preclude monotone passage even if the initial relaxed bound is open. A different starting angle may allow passage without tracking. Signed zero-current compensation may improve short low-speed tracking near a restoring zero.",
+  "plant": "Retain the public SPMSM_001 90 degree periodic field, speed/drive contracts, clock, limits, source, bridge, shaft, thermal feedback and integration rules from the parent. New fixtures are prospective engineering choices. No mechanical or electromagnetic parameter adjustment.",
+  "fixtures": {
+    "reverse": {"angle_deg":52.3,"initial_rad_s":-9,"increment_rad_s":-1,"load_nm":-0.030,"winding_c":65,"deadtime_ns":500,"profile":"codes"},
+    "offset": {"angle_deg":59.5,"initial_rad_s":-9,"increment_rad_s":-1,"load_nm":-0.030,"winding_c":65,"deadtime_ns":500,"profile":"codes"},
+    "trim_pos": {"angle_deg":7.36,"initial_rad_s":0,"increment_rad_s":0.30,"load_nm":0.020,"winding_c":25,"deadtime_ns":500,"profile":"codes"},
+    "trim_neg": {"angle_deg":52.64,"initial_rad_s":0,"increment_rad_s":-0.30,"load_nm":-0.030,"winding_c":65,"deadtime_ns":500,"profile":"codes"},
+    "unseen": {"angle_deg":82.34,"initial_rad_s":0,"increment_rad_s":0.33,"load_nm":0.027,"winding_c":55,"deadtime_ns":750,"profile":"predict"}
+  },
+  "holdout": "unseen",
+  "matrix": "Five fixtures x plain motulator speed PI and the same PI with u_ff x one and two integrations per switching dwell. Reverse PI must reproduce all parent channels. Offset changes only starting angle. The last three are finite position strokes with speed steps, not sustained rotation. Run unseen after freezing both policies, without tuning any gains.",
+  "policies": ["pi", "feedforward"],
+  "control": "At each 1 ms PI update, use u_ff = -T(estimated mechanical angle,0,0) before the existing torque limiter, passed through motulator compute_output. No load, instantaneous plant angle, torque or future voltage is read by the policy. All clocks and anti-windup unchanged. The unseen fixture uses the prior 25 us aperture and same nominal causal predictor for both policies, extended here to speed tracking.",
+  "score": "41 ms, step at 1 ms, true final 200 mechanical tick endpoints. RMS <= 0.12 rad/s, absolute peak <= 0.20 rad/s, every integrated absolute phase endpoint < 0.95 A, parent independent command, physics and energy audit. Both resolutions must pass. Report failure, stop, censoring, differences and first pitch separately. Never pool the two tasks.",
+  "launches": ["forward", "reverse", "wrap", "offset"],
+  "resolutions": [{"per_degree":20, "d_strips":24},{"per_degree":100,"d_strips":120}],
+  "prefix_ms": [0,0.05,0.25,0.5,0.75,1,1.25,1.5,2,3,5],
+  "phase_bound": "Along monotone mechanical travel x toward s=sign(w0), start from the previous Bernstein torque bound. Impose all three phase strips |d cos(phi) - q sin(phi)| <= 0.95 A, phi=electrical angle minus phase offset. Relax each midpoint strip by the maximum dq magnitude times the maximum angular deviation in radians. Partition d in [-0.6,0.6], preserve zero and the angular spline knots. Verify the signed torque is monotone in signed q at all control values. Maximize the upper envelopes of all feasible strips, integrate into the initial kinetic energy without dissipative drag.",
+  "voltage_bound": "At zero-current launch, additionally bound s*q using the q-axis flux equation, amplitude invariant coordinates. Vdc starts at 10.8 V, C=80 uF, finite diode source and sink at 12 V through 2 ohm. With balanced phases bounded by P=0.95 A, |Ibridge|<=P, so Vdc<=min(12+2P,10.8+P*t/C). |v_q|<=2 Vdc/3. Use R<=0.45 ohm and d-flux lower bound. Upper bound elapsed time only while the worst opposing torque and drag guarantee positive speed. Verify positive q-flux slope using the same spline envelopes. Revert to the phase bound wherever no useful launch-time bound exists.",
+  "conditional_bound": "For reverse, also restart the phase-only upper bound at frozen timestamps in the actual fine PI and feedforward records, with actual kinetic energy, same remaining target angle, instantaneous free current and unlimited bus thereafter. Use only samples before the first stop or pitch. This conditional test asks whether a new controller can still recover monotone transit from a recorded state.",
+  "exclusion_j": -0.000001,
+  "decision": "Exclude continuous first-pitch monotone motion only when the corresponding minimum upper budget is below -1 microjoule at both grids. All other cases remain open. A nonnegative upper bound is not a witness. These are conditional numerical bounds on the published interpolant under continuous current limits, not formal proofs, measured machine limits or a hardware rating.",
+  "validation": "Independent reconstruction of speed PI and feedforward from raw sensor history, two angular grids, dense feasible-current probes, constant-torque work and balanced-phase analytic limits, raw-channel mutations and a holdout. Compare analytical available work with actual torque/load/drag line integrals to 1e-7 J before first reversal or crossing."
+}

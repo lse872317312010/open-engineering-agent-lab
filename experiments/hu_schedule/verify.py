@@ -110,7 +110,21 @@ def verify(folder, baseline, portable):
         print(row["key"], "different raw digests", different)
 
 
+def sample_archive():
+    with ZipFile(HERE / "sample-run.zip") as f:
+        info = f.read("result.json")
+        require(info == (HERE / "example.json").read_bytes(), "sample record")
+        r = json.loads(info)
+        require(hashlib.sha256(f.read("clock.csv")).hexdigest() == r["clock_sha256"], "input data")
+        require(len(f.namelist()) == 4, "unexpected ZIP members")
+        for row in r["cases"]:
+            require(
+                hashlib.sha256(f.read(row["trace"])).hexdigest() == row["sha256"], "example wave"
+            )
+
+
 if __name__ == "__main__":
+    sample_archive()
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--export", type=Path)
     cli.add_argument("--baseline", type=Path)

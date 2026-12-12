@@ -42,19 +42,24 @@ def payload(results, source):
     return items
 
 
+def pack(files, path):
+    """Store checksummed records with uncompressed, range-addressable NPZ members."""
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in sorted(files.items()):
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            method = zipfile.ZIP_STORED if name.endswith(".npz") else zipfile.ZIP_DEFLATED
+            archive.writestr(info, data, compress_type=method, compresslevel=9)
+
+
 def build(results, source, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
     check(not destination.exists(), "choose a new archive directory")
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         output = Path(temp) / "ready"
         output.mkdir()
-        with zipfile.ZipFile(output / ARCHIVE, "w") as archive:
-            for name, data in sorted(payload(results, source).items()):
-                info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-                info.create_system = 3
-                info.external_attr = 0o100644 << 16
-                method = zipfile.ZIP_STORED if name.endswith(".npz") else zipfile.ZIP_DEFLATED
-                archive.writestr(info, data, compress_type=method, compresslevel=9)
+        pack(payload(results, source), output / ARCHIVE)
         write(output / "index.json", inspect(output / ARCHIVE))
         validate(output)
         output.rename(destination)

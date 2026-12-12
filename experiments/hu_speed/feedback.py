@@ -51,16 +51,19 @@ class Feedback:
             self.q_ref = torque / KT
         return self.q_ref
 
-    def capture_half(self, k, state, bus):
-        if self.profile == "lag":
-            self.previous_half = ((k + 0.5) * PERIOD, state, bus)
+    def configure(self, g, b, equilibrium):
+        self.g, self.b, self.equilibrium = g, b, equilibrium
+
+    def capture_half(self, k, state, bus, first):
+        if self.profile in ("lag", "predict"):
+            self.previous_half = ((k + 0.5) * PERIOD, state, bus, first)
 
     def sample(self, k, state, bus, zero):
         from oeal.transforms import clarke, park
 
         instant = k * PERIOD
         if self.previous_half is not None:
-            instant, state, bus = self.previous_half
+            instant, state, bus, first = self.previous_half
         angle, speed = state.theta_rad, state.speed_rad_s
         current = state.current_ab_a
         if self.profile != "ideal":
@@ -81,6 +84,14 @@ class Feedback:
                 speed = encoder_speed(before, count, instant - start, self.count)
         frame = zero + CFG["pole_pairs"] * angle
         measured = complex(*park(*current, frame))
+        if self.profile == "predict" and self.previous_half is not None:
+            # U1 of tick k-1 occupies the half between the old sample and tick k.
+            # Do not use the future U2 latch, actual rail states or integrated voltage.
+            phase = bus * first / CFG["counter_levels"]
+            voltage = complex(*park(*clarke(*phase)[:2], frame))
+            measured = self.g * measured + self.b * (voltage - self.equilibrium)
+            angle += speed * PERIOD / 2
+            frame = zero + CFG["pole_pairs"] * angle
         self.records.append((instant, measured.real, measured.imag, angle, speed, bus))
         return measured, frame, speed, bus
 

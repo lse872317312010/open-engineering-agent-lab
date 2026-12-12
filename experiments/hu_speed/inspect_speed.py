@@ -10,6 +10,7 @@ import numpy as np
 from protocol import (
     CFG,
     CONTRACT,
+    FOLLOWUP,
     PERIOD,
     SPEC,
     STRIDE,
@@ -26,7 +27,7 @@ from audit import MapCheck, Reference, audit_physics, close, pulse_metrics, word
 from common import read
 
 
-def measurements(z, setup, profile, zero):
+def measurements(z, setup, profile, zero, ref):
     time = z["t_s"]
     if profile == "ideal":
         close(z["sample_s"], time, 1e-15, "sample time")
@@ -34,7 +35,7 @@ def measurements(z, setup, profile, zero):
 
     # Sample from the physical endpoint before the selected half-carrier starts.
     halves = z["edge_half"]
-    aperture = np.maximum(0, 2 * np.arange(len(time)) - int(profile == "lag"))
+    aperture = np.maximum(0, 2 * np.arange(len(time)) - int(profile in ("lag", "predict")))
     slots = np.searchsorted(halves, aperture)
     times = np.r_[0.0, z["edge_end_s"]][slots]
     close(times, aperture * PERIOD / 2, 2e-14, "feedback aperture")
@@ -58,6 +59,14 @@ def measurements(z, setup, profile, zero):
         close(z[key], expected, 0, key + " codes")
     ab = (a + 1j * (a + 2 * b) / math.sqrt(3)) / scale
     measured = ab * np.exp(-1j * (zero + CFG["pole_pairs"] * decoded))
+    if profile == "predict":
+        phases = np.exp(2j * np.pi * np.arange(3) / 3)
+        counts = np.column_stack([z["u1" + p][:-1] for p in "abc"])
+        bus = u[1:] * SPEC["bus_fullscale_v"] / levels
+        vector = 2 / 3 * bus * (counts @ phases) / CFG["counter_levels"]
+        voltage = vector * np.exp(-1j * (zero + CFG["pole_pairs"] * decoded[1:]))
+        measured[1:] = ref.g * measured[1:] + ref.b * voltage + ref.d
+        decoded[1:] += speed[1:] * (time[1:] - times[1:])
     return dict(
         id_a=measured.real,
         iq_a=measured.imag,
@@ -119,12 +128,12 @@ def inspect_case(z, trial, table):
     )
     close(z["t_s"], PERIOD * np.arange(total), 1e-14, "control times")
     physical = audit_physics(z, case, table, setup)
-    observed = measurements(z, setup, profile, table.zero)
-    for key, expected in observed.items():
-        close(z["seen_" + key], expected, 3e-10, "measured " + key)
     hz = CFG["pole_pairs"] * setup["initial_rad_s"] / (2 * math.pi)
     # Neither registered law uses PI tuning or back-calculation.
     ref = Reference(CFG, hz, 1, "hu_dual" if task == "speed" else "hu_return_edge", 0.0)
+    observed = measurements(z, setup, profile, table.zero, ref)
+    for key, expected in observed.items():
+        close(z["seen_" + key], expected, 3e-10, "measured " + key)
     if task == "speed":
         goal, current = command_trace(setup, observed["speed_rad_s"])
         metrics = score_speed(z, goal, physical["phase_review_pass"])
@@ -144,6 +153,7 @@ def inspect_case(z, trial, table):
 def inspect(folder, sources):
     manifest = read(folder / "manifest.json")
     check(manifest["contract"] == sha(CONTRACT), "contract hash")
+    check(manifest["followup"] == sha(FOLLOWUP), "diagnostics contract hash")
     files = manifest["files"]
     check(len(files) == len(list(trials())), "unexpected case count")
     table = MapCheck(sources / "plant.json.gz", CFG)
@@ -199,6 +209,7 @@ def inspect(folder, sources):
         schema=SPEC["schema"],
         evidence_level=SPEC["evidence_level"],
         contract_sha256=sha(CONTRACT),
+        followup_sha256=sha(FOLLOWUP),
         cases=rows,
         refinement=pairs,
     )

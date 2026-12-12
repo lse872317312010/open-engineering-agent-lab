@@ -188,6 +188,8 @@ def simulate(case, *, sources, table_path, output, feedback=None, trace_name=Non
     nominal, tune, _ = calibrate(hu, CFG, freq)
     adaptive = mode == BIAS["candidate"]
     loop = Loop(hu, CFG, nominal, 1, "hu_return_edge" if adaptive else mode, tune)
+    if feedback is not None:
+        feedback.configure(loop.g, loop.h / loop.nominal.inductance, loop.eq)
     observer = VoltageBias(loop) if adaptive else None
     bias_history = []
     if adaptive:
@@ -303,7 +305,7 @@ def simulate(case, *, sources, table_path, output, feedback=None, trace_name=Non
                 elapsed += duration
             halves.append((j * h, origin, word, *counts, *(volt_seconds / h)))
             if feedback is not None and slot == 0:
-                feedback.capture_half(k, state, bridge.sampled_voltage())
+                feedback.capture_half(k, state, bridge.sampled_voltage(), c1)
         previous, pending, memory, error = c2, u2, mem, err
     out = output / (trace_name or filename(case))
     extra = {}

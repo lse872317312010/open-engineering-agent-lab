@@ -1,6 +1,7 @@
 """Pinned inputs and clocks for the moving SPMSM_001 transfer experiment."""
 
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -44,3 +45,17 @@ def cases():
 def filename(case):
     scenario, target, mode, n, dead = case
     return f"{scenario}_{target:+.2f}A_{mode}_n{n}_{round(dead * 1e9)}ns.npz"
+
+
+def same_report(observed, expected, path="report"):
+    if isinstance(expected, dict):
+        check(observed.keys() == expected.keys(), path)
+        for key, value in expected.items():
+            same_report(observed[key], value, path + "." + key)
+    elif isinstance(expected, list):
+        for n, (a, b) in enumerate(zip(observed, expected, strict=True)):
+            same_report(a, b, f"{path}[{n}]")
+    elif type(expected) is float:
+        check(math.isclose(observed, expected, abs_tol=1e-11, rel_tol=1e-8), path)
+    else:
+        check(observed == expected, path)

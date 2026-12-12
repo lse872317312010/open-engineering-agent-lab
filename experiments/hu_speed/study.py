@@ -6,10 +6,10 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from protocol import CONTRACT, bind_sources, check, motion_case, sha, stem, trials
+from protocol import CONTRACT, FOLLOWUP, bind_sources, check, motion_case, sha, stem, trials
 
 # isort: split
-from common import CFG, read, write
+from common import CFG, read, same_report, write
 from simulate import expose_table, use_field
 
 
@@ -54,7 +54,10 @@ def run(sources, output, jobs):
             for name, digest in pool.map(worker, trials()):
                 files[name] = digest
                 print(name, flush=True)
-        write(folder / "manifest.json", {"contract": sha(CONTRACT), "files": files})
+        write(
+            folder / "manifest.json",
+            {"contract": sha(CONTRACT), "followup": sha(FOLLOWUP), "files": files},
+        )
         folder.rename(output)
 
 
@@ -77,5 +80,5 @@ if __name__ == "__main__":
         if args.action == "audit":
             write(path, report)
         else:
-            check(read(path) == report, "independent replay disagrees with the saved report")
+            same_report(report, read(path))
         print(len(report["cases"]), "cases audited")

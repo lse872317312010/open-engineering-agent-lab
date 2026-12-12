@@ -7,6 +7,22 @@ from clock_check import COUNT, owners, reference, schedule
 
 
 class ClockTests(unittest.TestCase):
+    def test_budget_is_inclusive_only_after_strict_deadline(self):
+        from margin import evaluate, interval
+
+        self.assertEqual(interval(), [7001, 20000])
+        for a in (7001, 10000, 20000):
+            self.assertTrue(evaluate(a)["feasible"])
+        self.assertGreater(evaluate(7000)["first_misses"], 0)
+        self.assertGreater(evaluate(20001)["unready_adc"], 0)
+        self.assertEqual(evaluate(0)["first_misses"], int(reference("joint")["missed"].sum()))
+        self.assertEqual(
+            evaluate(10000)["minimum_slack_ns"], int(reference("early")["slack_ns"].min())
+        )
+        for invalid in (1.1, -1, 25001):
+            with self.assertRaises(ValueError):
+                evaluate(invalid)
+
     def test_hold_does_not_depend_on_value_change(self):
         z = reference("late")
         z["word_tick"] = np.repeat(np.arange(COUNT), 2) - 1

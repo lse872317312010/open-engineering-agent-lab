@@ -36,11 +36,19 @@ class StudyTools:
     def inspect_model(self):
         return copy.deepcopy(self._goal["model"])
 
+    def _check_gain(self, key, value):
+        low, high = self._bounds[key]
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError("proposal exceeds the fixed tuning bounds")
+
     def _check_scope(self, candidate):
         validate_document(candidate)
         protected = copy.deepcopy(candidate)
         for key in self._allowed:
-            protected["settings"][key] = self._goal["settings"][key]
+            if key not in candidate["settings"]:
+                raise ValueError("proposal removes a declared gain")
+            self._check_gain(key, candidate["settings"][key]["value"])
+            protected["settings"][key]["value"] = self._goal["settings"][key]["value"]
         if canonical(protected) != canonical(self._goal):
             raise ValueError("proposal changes protected model, target, clock, seed or budget")
 
@@ -49,9 +57,7 @@ class StudyTools:
             raise ValueError("only declared, allowlisted control gains may change")
         candidate = copy.deepcopy(self._goal)
         for key, value in patch.items():
-            low, high = self._bounds[key]
-            if type(value) not in (int, float) or not low <= value <= high:
-                raise ValueError("proposal exceeds the fixed tuning bounds")
+            self._check_gain(key, value)
             candidate["settings"][key]["value"] = value
         self._check_scope(candidate)
         self.record_evidence({"proposal": patch, "candidate_sha256": document_hash(candidate)})
@@ -68,8 +74,8 @@ class StudyTools:
     def run_experiment(self, candidate):
         self._check_scope(candidate)
         result = run_experiment(candidate, self._assets_root)
-        self._trusted.add(self._token(result))
         self.record_evidence({"experiment": candidate, "result": result})
+        self._trusted.add(self._token(result))
         return result
 
     def verify_change(self, candidate, result):

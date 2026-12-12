@@ -110,6 +110,20 @@ class StudyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tools.propose_change({"bandwidth_per_s": 99999})
 
+    def test_execution_and_verification_recheck_declared_tuning_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            tools = StudyTools(example(), directory)
+            candidate = tools.propose_change({"bandwidth_per_s": 5000})
+            for invalid in (0.5, 5001):
+                candidate["settings"]["bandwidth_per_s"]["value"] = invalid
+                with self.assertRaisesRegex(ValueError, "fixed tuning bounds"):
+                    tools.run_experiment(candidate)
+                with self.assertRaisesRegex(ValueError, "fixed tuning bounds"):
+                    tools.verify_change(candidate, {})
+            del candidate["settings"]["bandwidth_per_s"]
+            with self.assertRaisesRegex(ValueError, "removes a declared gain"):
+                tools.run_experiment(candidate)
+
     def test_switching_peak_and_robot_tuning_scope_are_protected(self):
         spec = example()
         result = run_experiment(spec)

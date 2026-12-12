@@ -12,6 +12,17 @@ from oeal.metrics import b1_passes, current_step_metrics
 _ALLOWED = frozenset({"bandwidth_per_s", "tracking_rate_per_s"})
 
 
+def _check_gain(value):
+    if type(value) not in (int, float) or not 0 < value <= 5000:
+        raise ValueError("gain proposal outside finite allowed range (0,5000]")
+
+
+def _trace_token(result):
+    # Recompute metrics from samples. All other fields, including provenance,
+    # must be exactly those of a run recorded in this session.
+    return document_hash({key: value for key, value in result.items() if key != "metrics"})
+
+
 class ExperimentTools:
     """Trusted host creates a session with a protected goal; proposals only tune gains."""
 
@@ -21,7 +32,7 @@ class ExperimentTools:
             raise ValueError("agent session requires native FOC")
         if goal["settings"]["iq_reference_a"] != 5 or goal["settings"]["id_reference_a"] != 0:
             raise ValueError("v0.1 acceptance goal requires id=0 and iq=5 A")
-        self._runs = set()
+        self._runs = {}
         self._goal = copy.deepcopy(goal)
         self._ledger = Path(ledger_dir)
         self._ledger.mkdir(parents=True, exist_ok=True)
@@ -33,6 +44,7 @@ class ExperimentTools:
         validate_document(candidate)
         protected = copy.deepcopy(candidate)
         for key in _ALLOWED:
+            _check_gain(candidate["settings"][key])
             protected["settings"][key] = self._goal["settings"][key]
         if canonical(protected) != canonical(self._goal):
             raise ValueError("proposal modifies protected model, goal or acceptance context")
@@ -41,8 +53,7 @@ class ExperimentTools:
         if not isinstance(patch, dict) or not patch or set(patch) - _ALLOWED:
             raise ValueError("only allowlisted controller tuning fields may change")
         for value in patch.values():
-            if type(value) not in (int, float) or not 0 < value <= 5000:
-                raise ValueError("gain proposal outside finite allowed range (0,5000]")
+            _check_gain(value)
         candidate = copy.deepcopy(self._goal)
         candidate["settings"].update(patch)
         self._check_scope(candidate)
@@ -51,11 +62,8 @@ class ExperimentTools:
     def run_experiment(self, candidate):
         self._check_scope(candidate)
         result = run_experiment(candidate)
-        self._runs.add(document_hash({
-            "input": result["experiment_sha256"], "samples": result["samples"],
-            "columns": result["columns"],
-        }))
         self.record_evidence({"experiment": candidate, "result": result})
+        self._runs[_trace_token(result)] = document_hash(result)
         return result
 
     def verify_change(self, candidate, result):
@@ -69,11 +77,8 @@ class ExperimentTools:
             "iq_reference_a", "voltage_limited",
         ]:
             raise ValueError("unexpected trace columns")
-        raw_digest = document_hash({
-            "input": result["experiment_sha256"], "samples": result["samples"],
-            "columns": result["columns"],
-        })
-        if raw_digest not in self._runs:
+        recorded_digest = self._runs.get(_trace_token(result))
+        if recorded_digest is None:
             raise ValueError("trace was not produced by this trusted session")
         settings = self._goal["settings"]
         data = np.asarray(result["samples"], dtype=float)
@@ -92,7 +97,7 @@ class ExperimentTools:
         )
         verification = {
             "passed": b1_passes(metrics), "metrics": metrics,
-            "result_sha256": document_hash(result),
+            "result_sha256": recorded_digest,
             "experiment_sha256": document_hash(candidate),
             "evidence_level": "model_simulated",
             "reason": "fixed B1 acceptance passed" if b1_passes(metrics)

@@ -5,6 +5,13 @@
 验收器只读取原始 samples 重算指标，忽略可伪造的 result.metrics。
 固定阈值仍为 P1 在实验前声明的 b1_passes，不允许工具调用设置阈值或电流目标。
 
+IR 0.1 与 IR 0.2 会话在提案、执行和验收时都检查各自允许的增益范围。
+直接提交候选或修改已返回的候选也受此约束。成功写入实验和原始结果后，
+本次会话才允许验收。IR 0.1 的 result_sha256 始终指向账本中原始 result
+的规范散列。调用方修改报告指标不会改变该散列或验收结论。
+来源提交、采样语义等其他字段必须与会话中的原始记录一致。
+该绑定检查只证明会话内的一致性，不验证外部提交的真实性。
+
 工具：inspect_model、propose_change、run_experiment、compare_results、
 verify_change、record_evidence。只接受 JSON/标量，不接受路径、代码、动态导入、
 shell、编译器参数或目标设备。对 native FOC 接口提供固定功能，不开放任意 Python。

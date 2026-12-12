@@ -1,0 +1,14 @@
+{
+  "schema": "oeal.hu.three-turn.v1",
+  "evidence_level":"model_simulated",
+  "parent":"a403f3340d8f248dfc15ab70594ae812fb5a3cef",
+  "parent_kit_sha256":"1ee905ae9957cf5367a707c180c0e8b17a806fda2b75bcda6f17b17b04d23198",
+  "parent_report_sha256":"8127f6e3e03360e9e6629c60c8a3f61a86add3f03bb2b41adf2e40e8c9f333b6",
+  "problem":"Is the frozen 5 ms speed setting still sufficient on repeated signed load pulses with the plant inertia 20 percent above or below the assumed J? A sensitivity screen, not a motor tolerance specification.",
+  "axes":{"plant_j_kg_m2":[0.002,0.0016,0.0024],"direction":[-1,1],"inner":["hu_dual","pi"],"n":[2,1]},
+  "fixed":{"fixture":"C","seed":40423,"alpha_i":200,"outer":"pi","packets":3,"control_j_kg_m2":0.002,"periods":3,"cycle_ticks":13620},
+  "input":"Inherit Hu paired response C without feedforward or disk. Keep w0 = signed 9 rad/s and step to signed 10 at 1 ms ONCE. Repeat only the original 681 ms load schedule three times across 2043 ms. Continuous solver, controller, carrier, thermal and noise states; no reinitialization. Only change J in mechanics. Seed 40423 is a reused anchor, not an unseen trial.",
+  "accept":"Retain every original 200-endpoint sliding window rule from tick index 620 to 40859 including period boundaries. 40041 windows per trajectory. True speed error RMS <= 0.12 and absolute peak <= 0.20 rad/s. Every substep phase magnitude strictly <0.95 A. No velocity sign violation. Scored travel >=1080 degrees. Both grids pass separately. All 24 required for a grid-wide pass. Keep failures, disagreements, and first threshold crossing. No tuning.",
+  "audit":"Reuse P7/P9 independent electrical/thermal and shaft audits with actual inertia, sensor replay, command reconstruction and tolerances. Require equality of all 73 raw array prefixes with the eight nominal parent cases on the reference host. Check full raw hashes, endpoint observations and decisions on independent replay. Portable comparisons additionally report raw hash differences and use existing replay-contract.json per trajectory; no relaxed gates. Period summaries assign windows by END tick; boundaries include history. Include dq tracking RMS, phase peak and copper energy.",
+  "limits":"One fixture, one seeded sequence, synthetic inertia corners. Time periods are not mechanical turns. No xFEMM recalibration, thermal steady state, sampling jitter, hardware test or 3D interpretation."
+}

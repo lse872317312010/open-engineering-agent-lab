@@ -1,0 +1,49 @@
+--- a/experiments/hu_paired/paired.py
++++ b/experiments/hu_paired/paired.py
+@@ -24,2 +24,3 @@
+-TICKS = round(PLAN["duration_ms"] / (1000 * PERIOD))
+-check(TICKS == 13620 and START == 620 and CFG["counter_levels"] == 4096, "clock drift")
++CYCLE = round(PLAN["duration_ms"] / (1000 * PERIOD))
++TICKS = 3 * CYCLE
++check(CYCLE == 13620 and START == 620 and CFG["counter_levels"] == 4096, "clock drift")
+@@ -171,2 +172,2 @@
+-        check(len(torque) == TICKS, "load length")
+-        self.load = torque[:count]
++        check(len(torque) == CYCLE, "load length")
++        self.load = (torque * 3)[:count]
+--- a/experiments/hu_paired/engine.py
++++ b/experiments/hu_paired/engine.py
+@@ -15 +15 @@
+-def compile_step(folder):
++def compile_step(folder, inertia):
+@@ -21,0 +22 @@
++            f"-DPLANT_J={inertia}",
+--- a/experiments/hu_paired/dwell.cpp
++++ b/experiments/hu_paired/dwell.cpp
+@@ -8 +8 @@
+-constexpr double half_tick = 25e-6, J = .002, damping = 1.e-5;
++constexpr double half_tick = 25e-6, J = PLANT_J, damping = 1.e-5;
+--- a/experiments/hu_paired/verify_pairs.py
++++ b/experiments/hu_paired/verify_pairs.py
+@@ -51 +51 @@
+-    ms = k // 20
++    ms = (k // 20) % 681
+@@ -148 +148 @@
+-            v.shape == ((681,) if k in ("ff", "ref") else (TICKS,)) and np.isfinite(v).all(),
++            v.shape == ((TICKS // 20,) if k in ("ff", "ref") else (TICKS,)) and np.isfinite(v).all(),
+@@ -160 +160 @@
+-        windows.shape == (12801, 200) and abs(max_rms - metrics["worst_rms_rad_s"]) < 1e-12,
++        windows.shape == (40041, 200) and abs(max_rms - metrics["worst_rms_rad_s"]) < 1e-12,
+@@ -181,0 +182 @@
++        inertia=c.plant_j_kg_m2,
+@@ -184 +185 @@
+-    work = mechanics(z, c.setup, table, c.shifts, 0.002, load)["work_residual_j"]
++    work = mechanics(z, c.setup, table, c.shifts, c.plant_j_kg_m2, load)["work_residual_j"]
+@@ -190 +191 @@
+-        ok and metrics["late_deg"] >= 360 and metrics["speed_pass"] and metrics["phase_review_pass"]
++        ok and metrics["late_deg"] >= 1080 and metrics["speed_pass"] and metrics["phase_review_pass"]
+--- a/experiments/hu_paired/check_pairs.py
++++ b/experiments/hu_paired/check_pairs.py
+@@ -52 +52 @@
+-        and row["late_deg"] >= 360
++        and row["late_deg"] >= 1080

@@ -1,0 +1,12 @@
+{
+ "schema":"oeal.hu.clock-input.v1",
+ "kit_revision":"6528416b42f0438adb2c300f38497e6d49a40458",
+ "kit_sha256":"174611649a8d76079c9d8e56b27b8466ca8be9a3e4d91102dca545a448eb7353",
+ "question":"Can recorded digital task timing, including sub-1250 ns ADC jitter, drive the actual two-grid SPMSM thermal feedback simulation without interpolating measured current or changing any gate?",
+ "reuse":"Pinned T3 v78 feedback arm only. Preserve field solver, P6 package, latched control words, calibration, carrier, encoder and verifier. Extend the isolated capture timestamp arithmetic and schedule input only. No hardware link.",
+ "csv":"UTF-8, optional BOM. Header k,adc_time_ns,release_ns,compute_ns. Exactly 40860 strictly contiguous integer rows k=0..40859. Epoch k=0 is simulation start. T=50000 ns. ADC absolute, release relative to kT, execution duration positive. At k=0 ADC=0, release=0 using initialized state. Subsequent ADC=kT-25000 plus any integer jitter in [-2500,2500] ns. Task must wait for 2500 ns conversion and previous completion. U1 at or after +25000 ns misses, U2 must finish strictly before +50000 ns. Reject incomplete, invalid or overlapping inputs; never auto-fix.",
+ "lattice":"Compare absolute ADC time in ns *1024 against carrier edge counts *125 (one edge unit is 125/1024 ns). Use fractional duration to read from the left state. Keep the parent trajectory integration grid.",
+ "accept":"Every parent physics, thermal, clock and latch audit applies to both step sizes. Independently re-read the supplied schedule and match all timing and decision channels. Separate any physical failure from any missed U1 and keep both reports. No edit to the 40 pinned cases. On the original v78 feedback schedule require all 93 parent channels equal on the reference host. Independent-host replay checks all gates, clocks and v77 portable tolerances with all digest differences reported. Fail closed on malformed files, early reads, overlap, U2 overrun, kit drift and mistimed acknowledgements.",
+ "fixture":"Synthetic only. k>0 offset=(137*k mod 5001)-2500 ns. Base task 12000 ns at release 0. For k mod 1000 = 219,220,221 use 24999,25000,25001 ns. Expect exactly 82 missed first-word updates including 41 ties and no missing U2. Replay both step sizes on reverse Hu. Report traces and hashes regardless of timing verdict.",
+ "limits":"External logs are unverified inputs. Only task and ADC times replay. Temperatures, response, sensing, PWM, currents are still simulated. No measured clock claim or calibration guarantee."
+}

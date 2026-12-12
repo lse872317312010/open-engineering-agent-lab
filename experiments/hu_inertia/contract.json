@@ -1,0 +1,32 @@
+{
+  "schema": "oeal.hu.inertia-skew.v1",
+  "parent": "6b163c36488ef16eb5de402303ed46352590cf7f",
+  "archive_sha256": "d2034692ee7c52ce0963efa105e244b373f024439780f479d9e4582ec53caa35",
+  "evidence_level": "model_simulated",
+  "question": "What can meet the previous warm reverse step and keep the instantaneous speed within its original band over a full mechanical field period?",
+  "hypothesis": "More inertia smooths cogging but delays the 1 rad/s step. Equal axial packets placed at distinct cogging phases can cancel the largest spatial harmonic while preserving most of the mean torque per ampere. An offset error, quantization noise and a signed load pulse may spoil that benefit.",
+  "origin": "Prospective load geometry and step skew on SPMSM_001. These are design alternatives, not measured rotor properties. No gain adjustment. Reuse P7 CyclePlant, P9 motion and thermal bridge, the programmed Hu FSCD loop and motulator speed PI and carrier. No hardware rating.",
+  "disk": {
+    "radius_m": 0.10, "mass_kg": [0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2],
+    "law": "Rigid coaxial uniform solid disk at 1:1 speed. J_total = 0.002 + m*r^2/2 in kg m^2. Keep B=1e-5, signed loads and controller design inertia 0.002. Ignore shaft compliance and added losses."
+  },
+  "stack": {
+    "packets": [1,2,3,5], "length_mm": 50, "pitch_deg": 15, "pole_pairs": 4,
+    "law": "Equal length 2D axial slices. Mechanical offsets delta_j = (j-(N-1)/2)*15/N degrees. Slice j receives the same stationary current, angle theta+delta_j. Thus idq_j = idq*exp(-i*4*delta_j), flux_dq = mean(flux_dq_j*exp(i*4*delta_j)) with radians in exponents. Take the arithmetic mean of full-length torque, phase flux and fixed gap readings. Keep the original end winding proxy, resistance and thermal network. No axial coupling or extra leakage.",
+    "domain": "Enforce the original central and every local map domain |d|<=0.6 A, |q|<=1.5 A. Do not clip current to the map. An unsuccessful nonlinear trial is not a physical current measurement. Treat any domain stop as a failure.",
+    "diagnostics": "Sample a full 90 degree mechanical map at 0.05 degree intervals. Record zero-current torque RMS, peak, spatial harmonics and fundamental flux factor. Estimate torque per ampere by central secant at d=0, q=+/-0.5 A. No claim of hardware or 3D validity."
+  },
+  "screen": "For the straight and three stepped stacks, apply the two parent angular grids to every mass. Rotate and average per-slice signed torque bounds, allowing independent feasible slice currents only for the outer bound. The normal 200-sample test minimizes unavoidable work over all starting phases. A second test considers every possible 4 degree subarc if the 31.05 to 201 ms minimum transit spans at least 94 degrees. This second test uses a maximum because a full cycle plus one subarc contains every alignment. Reserve 1 microjoule. If the grids disagree report unresolved. Non-exclusion is not a pass.",
+  "primary": "Exact reverse fixture, 52.30 degrees, -9 to -10 rad/s at 1 ms, constant -0.030 Nm, 65 C, 500 ns dead time. First recover the original single stack without added mass. Then for N=1,2,3,5 simulate the lightest disk passing the 200-sample necessary screen on both grids, unless none. Do not use the extended test to filter a short task. Use original PI and PI with negative nominal mean no-current torque from estimated encoder angle. No load information or plant parameters fitted to results. Both n=1 and n=2 dwell integrations.",
+  "acceptance": "41 ms and the parent 200 true speed tick endpoints at 31.05..41 ms, RMS <=0.12 rad/s and absolute peak <=0.20 rad/s. All phase endpoints strictly below 0.95 A plus independent sensor, command, flux, shaft, heat and bus audit. Preserve phase, speed and joint decisions. Candidate for extension must additionally cross 15 degrees without reversal, pass both grids of the sustained screen and both 41 ms dwell refinements.",
+  "select": "Among passing candidates prefer least added mass, then fewest packets, then smallest worst-refinement 41 ms RMS, PI wins an exact tie. No selection means stop the extension and report failure. Retain all earlier failures. Freeze the selection before running the holdout.",
+  "duration_ms": 201,
+  "extended": "Run selected candidate without resetting state from 0 to 201 ms under nominal and held-out conditions, both refinements. Require the parent 41 ms gate, no reversal, at least 90 degrees of signed travel from 31.05 to 201 ms, peak limit over the entire interval and RMS limit over EVERY rolling 200-sample window starting at 31.05 ms through the end. Recheck phase and balances throughout. Do not substitute averaged speed. Keep nominal and held-out verdicts separate.",
+  "holdout": {
+    "angle_deg": 59.5, "initial_rad_s": -9.0, "increment_rad_s": -1.0, "load_nm": -0.030,
+    "winding_c": 55, "deadtime_ns": 750, "profile": "predict", "spacing_scale": 1.01,
+    "pulse_start_ms": 61, "pulse_end_ms": 86, "pulse_nm": -0.015, "noise_seed": 721065,
+    "perturbation": "Controller still uses the nominal slice locations. Physical angular offsets multiplied by 1.01. Signed load pulse [61,86) ms. Apply independent bounded measurement perturbations of -1, 0 or +1 LSB to current A, current B, bus and encoder before quantization. PCG64(seed) integers(-1,2,size=(4020,4),dtype=int64), force row 0 zero. Prior half-carrier sample with prediction. No retuning or restart."
+  },
+  "validation": "Compare parent reverse against prior raw NPZ. Audit each slice using a separate periodic B-spline and rotating dq reference. Check work residual <=1e-7 J. Test analytic uniform disk, harmonic cancellation, rotation invariants, cyclic work, zero/one perturbation, deliberate corruption and expected negative controls. Compare verdicts, not just final speeds. One synthetic holdout is not a statistical guarantee."
+}

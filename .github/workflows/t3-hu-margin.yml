@@ -1,0 +1,76 @@
+name: T3 Hu paired angle and noise sensitivity
+on:
+  pull_request:
+    paths:
+      - 'experiments/hu_margin/**'
+      - 'experiments/hu_angle/**'
+      - 'experiments/hu_device/evidence/replay.zip'
+      - 'benchmarks/hu_recovery/requirements.txt'
+      - '.github/workflows/t3-hu-margin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+defaults:
+  run:
+    working-directory: experiments/hu_margin
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /benchmarks/hu_recovery/requirements.txt
+            /experiments/hu_angle/angle-study.zip
+            /experiments/hu_angle/evidence/review.json
+            /experiments/hu_angle/evidence/typ45-003750-*.npz
+            /experiments/hu_device/evidence/replay.zip
+            /experiments/hu_margin/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Validate raw traces, eight v79 controls, decision boundaries and negative controls
+        run: |
+          python -m pip install -r ../../benchmarks/hu_recovery/requirements.txt
+          python test_margin.py
+          python release.py
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [40423, 67391, 91753]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /benchmarks/hu_recovery/requirements.txt
+            /experiments/hu_angle/angle-study.zip
+            /experiments/hu_device/evidence/replay.zip
+            /experiments/hu_margin/margin-study.zip
+            /experiments/hu_margin/evidence/review.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run 40 fresh simulations without archived waveforms and require identical decisions
+        run: |
+          python -m pip install -r ../../benchmarks/hu_recovery/requirements.txt
+          python margin-study.zip --kit ../hu_device/evidence/replay.zip \
+            --adapter ../hu_angle/angle-study.zip --block ${{ matrix.seed }} \
+            --out independent --jobs 3 --portable --expect evidence/review.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paired-margin-${{ matrix.seed }}
+          path: experiments/hu_margin/independent/*.json
+          if-no-files-found: error

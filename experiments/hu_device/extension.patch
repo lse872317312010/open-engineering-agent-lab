@@ -1,142 +1,94 @@
 --- a/experiments/hu_paired/dwell.cpp
 +++ b/experiments/hu_paired/dwell.cpp
-@@ -99,4 +99,5 @@
- int integrate(const Map &map, State &s, const int *rails, double load, double h,
+@@ -100 +100 @@
 -              double *row) {
 +              double *row, const double *port, double *credit) {
-     const auto before=s.abc();
+@@ -101,0 +102 @@
 +    const double leg=port[0], sw=port[1];
-     double ua=(2.*rails[0]-rails[1]-rails[2])/3.;
-@@ -109,3 +110,3 @@
-         if (!(v>0 && r>0)) return 4;
+@@ -110 +111 @@
 -        int status=step(map,s,next,h,v*ua,v*ub,r,load);
 +        int status=step(map,s,next,h,v*ua,v*ub,r+leg,load);
-         if (status) return status;
-@@ -117,3 +118,4 @@
-         }
+@@ -118 +119,2 @@
 -        double voltage=vmid(s.bus,amps,h);
 +        double draw=amps+sw/v;
 +        double voltage=vmid(s.bus,draw,h);
-         double d11=1+kw*(gw-slope*i2), d22=1+kc*(gw+ga);
-@@ -128,3 +130,3 @@
-         double loss=resistance*i2, transfer=gw*(tw-tc);
+@@ -129 +131 @@
 -        next.bus=s.bus+h*(source-amps-sink)/80e-6;
 +        next.bus=s.bus+h*(source-draw-sink)/80e-6;
-         next.tw=s.tw+h*(loss-transfer)/60;
-@@ -132,2 +134,5 @@
-         if (!(next.bus>0 && next.tw>=-25 && next.tw<=100)) return 5;
+@@ -132,0 +135,3 @@
 +        double ma=.5*(s.a+next.a), mb=.5*(s.b+next.b);
 +        // Partial ADC reads have no authority to credit package heat.
 +        if(credit)*credit+=h*1.5*leg*(ma*ma+mb*mb);
-         s=next;
-@@ -135,3 +140,3 @@
-         // drive.EDGE[5:] in SI units.
+@@ -136 +141 @@
 -        double values[]={after[0],after[1],after[2],v*ua,v*ub,s.bus,amps,source,sink,
 +        double values[]={after[0],after[1],after[2],v*ua-leg*ma,v*ub-leg*mb,s.bus,amps,source,sink,
-                          s.tw+25,s.tc+25,resistance,loss,s.theta,s.w,s.a*co+s.b*si,
-@@ -149,3 +154,3 @@
-                     double *state,int index,int n,double load,int size,const double *duration,
+@@ -150 +155 @@
 -                    const double *gate,const double *duty,double *edges,int capacity) {
 +                    const double *gate,const double *duty,double *edges,int capacity,double *port) {
-     if ((n!=1 && n!=2) || (packets!=2 && packets!=3) || size<1 || size>10 ||
-@@ -177,3 +182,3 @@
-             row[1]=index;row[2]=mask;row[3]=off;row[4]=bits;
+@@ -178 +183 @@
 -            int status=integrate(map,s,rails,load,dt,row);
 +            int status=integrate(map,s,rails,load,dt,row,port,port+2);
-             if(status) return status;
 --- a/experiments/hu_timing/probe.cpp
 +++ b/experiments/hu_timing/probe.cpp
-@@ -5,3 +5,3 @@
- extern "C" int capture(const double *coeff,const double *offsets,int packets,double zero,
+@@ -6 +6 @@
 -                       const double *edges,int count,long long target,double load,double *out){
 +                       const double *edges,int count,long long target,double load,double *out,const double *port){
-     if(count<=0 || packets!=3 || target<=0) return -1;
-@@ -27,3 +27,3 @@
-         double row[27]={};
+@@ -28 +28 @@
 -        int status=integrate(map,s,rails,load,(target-left)*unit,row);
 +        int status=integrate(map,s,rails,load,(target-left)*unit,row,port,nullptr);
-         if(status) return -10-status;
 --- a/experiments/hu_timing/timing_kernel.py
 +++ b/experiments/hu_timing/timing_kernel.py
-@@ -63,2 +63,3 @@
-             ptr,
+@@ -63,0 +64 @@
 +            ptr,
-         ]
-@@ -67,3 +68,3 @@
- 
+@@ -68 +69 @@
 -    def capture(self, k, edges, begin, end, feedback, nominal, applied):
 +    def capture(self, k, edges, begin, end, feedback, nominal, applied, port):
-         idx = k + 1
-@@ -80,2 +81,3 @@
-             a.ctypes.data,
+@@ -80,0 +82 @@
 +            port,
-         )
 --- a/experiments/hu_paired/engine.py
 +++ b/experiments/hu_paired/engine.py
-@@ -57,2 +57,3 @@
-         integer,
+@@ -57,0 +58 @@
 +        buf,
-     ]
-@@ -129,3 +130,6 @@
-         fixed = self.c.ctypes.data, offsets.ctypes.data, cell.packets, self.zero, state.ctypes.data
+@@ -129,0 +131 @@
 +        from device import Bridge
-         from timing_kernel import Timing
+@@ -130,0 +133,2 @@
 +
 +        package = Bridge(cell.arm, count)
- 
-@@ -141,2 +145,3 @@
-         for k in range(count):
+@@ -141,0 +146 @@
 +            package.begin(k, state[0], state[1])
-             bus = state[4]
-@@ -199,2 +204,3 @@
-                     len(edges) - num,
+@@ -199,0 +205 @@
 +                    package.pointer,
-                 )
-@@ -209,3 +215,4 @@
-                     nominal_sample = sample
+@@ -210 +216,2 @@
 -            timer.capture(k, edges, begin, num, fb, nominal_sample, applied)
 +            timer.capture(k, edges, begin, num, fb, nominal_sample, applied, package.pointer)
 +            package.finish(k)
-             previous, pending, memory, error = second, u2, mem, err
-@@ -216,2 +223,3 @@
-             **fb.channels(),
+@@ -216,0 +224 @@
 +            **package.channels(),
-             **timer.channels(s, CFG["bus_v"]),
 --- a/experiments/hu_timing/probe_check.py
 +++ b/experiments/hu_timing/probe_check.py
-@@ -60,2 +60,5 @@
-     voltage = vm * 2 / 3 * (rails @ np.exp(2j * np.pi * np.arange(3) / 3))
+@@ -60,0 +61,3 @@
 +    # Probe for task k belongs to the integration interval of k-1.
 +    port_tick = z["edge_half"][mark] // 2
 +    voltage -= z["leg_ohm"][port_tick] * (iab0 + iab) / 2
-     wm = (w0 + w) / 2
-@@ -64,3 +67,3 @@
-     iDC = np.sum(rails * (phase + before) / 2, axis=1)
+@@ -65 +68 @@
 -    current = np.maximum(0, 10.8 - vm) - np.maximum(0, (vm - 12) / 2) - iDC
 +    current = np.maximum(0, 10.8 - vm) - np.maximum(0, (vm - 12) / 2) - iDC - z["switch_w"][port_tick] / vm
-     heat = resistance * np.sum((phase**2 + before**2) / 2, axis=1)
 --- a/experiments/hu_motion/audit.py
 +++ b/experiments/hu_motion/audit.py
-@@ -247,3 +247,7 @@
-     rail_ab = 2 / 3 * (rails @ np.exp(2j * np.pi * np.arange(3) / 3))
+@@ -248 +248,5 @@
 -    close(voltage, vm * rail_ab, 2e-10, "physical pole voltage")
 +    from ports import edge_ports
 +
 +    tick = half // 2
 +    drop = z["leg_ohm"][tick] * (iab[1:] + iab[:-1]) / 2
 +    close(voltage, vm * rail_ab - drop, 2e-10, "motor terminal voltage")
-     vw = np.add.reduceat(dt * voltage, starts) / h
-@@ -275,5 +279,7 @@
-     close(e("sink_a"), sink, 2e-10, "sink diode")
+@@ -276 +280,3 @@
 -    close(80e-6 * (vdc - prev(vdc, 10.8)), dt * (src - sink - bridge), 3e-14, "capacitor KCL")
 +    ports = edge_ports(z, dt, vm, iab, phase, before, bridge, voltage, rails, tick)
 +    draw = bridge + z["switch_w"][tick] / vm
 +    close(80e-6 * (vdc - prev(vdc, 10.8)), dt * (src - sink - draw), 3e-14, "capacitor KCL")
-     dc = worst(
+@@ -278 +284 @@
 -        np.cumsum(dt * (10.8 * src - src**2 - vm * bridge - 12 * sink - 2 * sink**2))
 +        np.cumsum(dt * (10.8 * src - src**2 - vm * draw - 12 * sink - 2 * sink**2))
-         - 0.5 * 80e-6 * (vdc**2 - 10.8**2)
-@@ -304,2 +310,3 @@
-         edge_count=len(time),
+@@ -304,0 +311 @@
 +        **ports,
-         faraday_wb=faraday,

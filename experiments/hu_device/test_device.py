@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 from device import Bridge
-from ports import check_ports, thermal_residual
+from ports import FIELDS, check_ports, check_ticks, thermal_residual
 
 
 class TestDevice(unittest.TestCase):
@@ -49,6 +49,21 @@ class TestDevice(unittest.TestCase):
         dev.finish(0)
         self.assertLess(dev.log[0, 3], 30.0)
         self.assertGreater(dev.log[0, 4], 25.0)
+
+    def test_tick_causality(self):
+        dev = Bridge("feedback", 4)
+        for k, current in enumerate((0.0, 0.5, 0.35, 0.25)):
+            dev.begin(k, current, 0.0)
+            dev.buffer[2] = 1.5 * 0.02 * current**2 * 50e-6
+            dev.finish(k)
+        z = {**dev.channels(), "id": np.array([0.5, 0.35, 0.25, 0.0]), "iq": np.zeros(4)}
+        self.assertTrue(all(name in z for name in FIELDS))
+        check_ticks("feedback", z)
+        for alt in [np.roll(z["leg_ohm"], 1), np.full(4, 0.02)]:
+            with self.assertRaisesRegex(ValueError, "resistance"):
+                check_ticks("feedback", {**z, "leg_ohm": alt})
+        with self.assertRaisesRegex(ValueError, "switching"):
+            check_ticks("feedback", {**z, "id": np.roll(z["id"], -1)})
 
     def test_two_quadrants_and_double_debit(self):
         # m = (+/-0.5, -/+0.25, -/+0.25) A. A leg tied high at Vmid=10 V.

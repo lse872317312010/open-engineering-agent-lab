@@ -1,0 +1,46 @@
+name: T3 inverter loss ports and thermal return
+on:
+  pull_request:
+    paths: ['experiments/hu_device/**', 'experiments/hu_timing/**', '.github/workflows/t3-bridge-thermal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify pinned timing solver, range records, power and thermal controls
+        run: |
+          python -m pip install -r benchmarks/hu_recovery/requirements.txt
+          base=experiments/hu_device
+          python "$base/archive.py"
+          for pack in "$base"/evidence/replay.zip "$base"/evidence/*/replay.zip; do
+            unzip -q "$pack" -d kit
+          done
+          cd kit
+          sha256sum --quiet -c SHA256SUMS
+          for manifest in *.sha256; do sha256sum --quiet -c "$manifest"; done
+          python "$base/test_device.py"
+      - name: Recompute all 40 trajectories with AC, DC and thermal audits
+        working-directory: kit
+        run: |
+          base=experiments/hu_device
+          python "$base/study.py" fresh --jobs 2 --portable
+          python "$base/inspect_device.py" fresh --expected expected/device --portable --save effects.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: device-loss-replay
+          path: |
+            kit/fresh/*.json
+            kit/effects.json
+          if-no-files-found: error

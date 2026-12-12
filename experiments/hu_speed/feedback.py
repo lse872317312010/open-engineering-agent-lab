@@ -17,8 +17,8 @@ def encoder_speed(previous, current, elapsed, count):
 
 
 class Feedback:
-    def __init__(self, fixture, task, profile):
-        self.setup = SPEC["fixtures"][fixture]
+    def __init__(self, fixture, task, profile, *, setup=None):
+        self.setup = SPEC["fixtures"][fixture] if setup is None else setup
         self.profile = profile
         self.speed = task == "speed"
         self.steps = (

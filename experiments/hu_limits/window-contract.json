@@ -1,0 +1,10 @@
+{
+  "schema":"oeal.hu.phase-bus.speed-window.v1",
+  "origin":"After the initial switched experiments, before the speed-window calculation. The second reverse angle crossed a pitch but missed tracking.",
+  "hypothesis":"Periodic torque may force a change in kinetic energy larger than the original peak speed band permits over the last 200 samples even if the initial angle is arbitrary and the controller may demand any voltage.",
+  "fixtures":["forward","reverse","offset","wrap","trim_pos","trim_neg","unseen"],
+  "check":"For every possible phase of a 90 degree map, integrate bounds on directional torque over consecutive whole cells contained in the shortest possible angular travel between the first and last scored tick endpoints. Include opposing load and bound viscous drag. Every sub-arc must fit inside the kinetic-energy span allowed by the entire speed band. Require at least one such sub-arc to violate the budget at every starting phase, on both preregistered grids, before excluding tracking.",
+  "intersample":"T = 50 us. Let A be a Bernstein bound on |Te| anywhere in the map, b = 1e-5, J = 0.002, M = |target| and e = 0.20. By the nearest endpoint, the worst deviation is bounded by D=(e+T*(A+|load|+b*M)/(2J))/(1-b*T/(2J)). The guaranteed transit is (M-D)*199*T. If M<=D leave open. Wrap all 90 degrees, include floor(transit/grid_width)-1 full cells, discard both partial boundaries. Kinetic energy span = 2*J*M*D.",
+  "excess_j":0.000001,
+  "scope":"Continuous field interpolant, peak gate at 200 consecutive samples, balanced continuous phase limit and registered inertia, damping and constant load. Numerical sufficient condition only. Unlimited voltage. A positive test of exclusion is stronger than a failure of a single controller. A negative or ambiguous test does not establish feasibility. Preserve the old PI results and the separate launch gate."
+}

@@ -173,7 +173,18 @@ class VoltageBias:
         self.prediction = i
 
 
-def simulate(case, *, sources, table_path, output, feedback=None, trace_name=None):
+def simulate(
+    case,
+    *,
+    sources,
+    table_path,
+    output,
+    feedback=None,
+    trace_name=None,
+    adapt_table=None,
+    field_solver=None,
+    load_by_tick=None,
+):
     scenario, target, mode, refine, dead = case
     hu = prepare(sources)
     from motulator.common.model._pwm import CarrierComparison
@@ -195,13 +206,17 @@ def simulate(case, *, sources, table_path, output, feedback=None, trace_name=Non
     if adaptive:
         loop.tracking_beta = 0.0
     table = CyclePlant(table_path, MODEL_ZERO)
+    if adapt_table is not None:
+        table = adapt_table(table)
     theta = math.radians(setup["angle_deg"])
     zero = np.zeros(2)
     state = MotorState(zero, theta, setup["initial_rad_s"], table.sample(zero, theta))
     tangent = current_tangent(table, state)
     log = DwellLog()
     carrier = CarrierComparison(t_d=dead, delay=0, N=CFG["counter_levels"])
-    bridge = CoupledBridge(carrier, log, setup["winding_c"], regen_sink=True)
+    bridge = CoupledBridge(
+        carrier, log, setup["winding_c"], regen_sink=True, field_solver=field_solver
+    )
     pending = Word(loop.eq, loop.eq)
     previous = compare(loop, pending.sent, table.zero + 4 * theta)
     memory = error = 0j
@@ -212,7 +227,10 @@ def simulate(case, *, sources, table_path, output, feedback=None, trace_name=Non
     poles = {"on_resistance_ohm": 0.0, "diode_drop_v": 0.0}
     release = CFG["pre_ticks"] + CFG["pulse_ticks"]
     steps = release + CFG["recovery_ticks"] if feedback is None else feedback.steps
+    if load_by_tick is not None:
+        check(len(load_by_tick) == steps and np.isfinite(load_by_tick).all(), "load history")
     for k in range(steps):
+        load = setup["load_nm"] if load_by_tick is None else load_by_tick[k]
         frame = table.zero + 4 * state.theta_rad
         physical = complex(*park(*state.current_ab_a, frame))
         bus = bridge.sampled_voltage()
@@ -273,7 +291,7 @@ def simulate(case, *, sources, table_path, output, feedback=None, trace_name=Non
                         map(int, pole_voltages(cmd, blank, state.field.current_abc_a, 1, poles))
                     )
                     state, _, _, v = bridge.advance(
-                        table, state, k, start, dt, rails, setup["load_nm"], tangent
+                        table, state, k, start, dt, rails, load, tangent
                     )
                     volt_seconds += dt * v
                     row = log.row

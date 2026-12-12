@@ -1,0 +1,7 @@
+{
+  "schema": "oeal.hu.step-skew.native.v1",
+  "stage": "Registered after selection and before inspecting extended verdicts or launching any native solves. This is a follow-up diagnostic, not a controller selection rule.",
+  "xfemm_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+  "rule": "In each n=2 extended trace take the first maximum absolute speed error among all scored 50 us tick endpoints from 31.05 ms onward. Independently solve every physical packet using its actual mechanical offset, including spacing error, and the same stationary abc currents. Compare the mean native 2D torque and stationary flux to the actual coupled lookup values. Retain all observed discrepancies without fitting or changing any gate.",
+  "tolerance": "Map to recorded endpoint agreement 2e-9 Nm, 3e-10 Wb. Native-to-map deviations are reported independently, no accuracy threshold calibrated. Does not validate 3D end effects or motion over the whole trajectory."
+}

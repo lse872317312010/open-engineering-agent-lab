@@ -197,7 +197,9 @@ def audit_case(z, case, table, ref):
     return {**pulse_metrics(z, case), **physical}
 
 
-def audit_physics(z, case, table, setup):
+def audit_physics(
+    z, case, table, setup, *, field_reference=map_values, inertia=0.002, load_by_tick=None
+):
     """Check the physical states independently of the controller's measurement model."""
     check(all(x.ndim == 1 and np.isfinite(x).all() for x in z.values()), "nonfinite trace")
     phase, before, rails = gates(z, case)
@@ -216,7 +218,7 @@ def audit_physics(z, case, table, setup):
     dq = e("id_a") + 1j * e("iq_a")
     dq_all = np.r_[0j, dq]
     angle = np.r_[theta0, theta]
-    mapped = map_values(table, angle, dq_all)
+    mapped = field_reference(table, angle, dq_all)
     frame = table.zero + 4 * angle
     iab = dq_all * np.exp(1j * frame)
     close(phase, abc(iab[1:]), 2e-12, "Park/Clarke current")
@@ -247,7 +249,8 @@ def audit_physics(z, case, table, setup):
     wm = midpoint(w, w0)
     close(theta - prev(theta, theta0), dt * wm, 2e-13, "angle integration")
     torque = (mapped[1:, 3] + mapped[:-1, 3]) / 2
-    momentum = worst(w - prev(w, w0) - dt * (torque - setup["load_nm"] - 1e-5 * wm) / 0.002)
+    load = setup["load_nm"] if load_by_tick is None else load_by_tick[half // 2]
+    momentum = worst(w - prev(w, w0) - dt * (torque - load - 1e-5 * wm) / inertia)
     check(momentum <= CFG["checks"]["speed_rad_s"], "rotor momentum")
     bridge = ((phase + before) / 2 * rails).sum(axis=1)
     close(e("bridge_a"), bridge, 3e-10, "bridge current")

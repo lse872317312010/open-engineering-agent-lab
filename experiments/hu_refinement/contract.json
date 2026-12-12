@@ -1,0 +1,30 @@
+{
+  "schema": "oeal.hu.refinement.v1",
+  "evidence_level": "model_simulated",
+  "parent": "725cb6548954f49b2e70b2c9145542d61ed22175",
+  "model_sha256": "174611649a8d76079c9d8e56b27b8466ca8be9a3e4d91102dca545a448eb7353",
+  "angle_sha256": "9b5c81124eec0d78370399045a7cc2cd19de7b188b3447330dbe1f2f307ce609",
+  "margin_sha256": "ac2603316e2cb5a8aa04a7e3b94b073a2b638d8aa48c0f812117f92c18627abe",
+  "reference_sha256": "856ddfb901688dbf7dc2d794eebfe3b8211b0967ccbc22dade17811d12b632e2",
+  "question": "At 3.75 mechanical degrees, does the Hu versus PI worst speed RMS ranking persist after two further dwell refinements? Do the same joint gates survive at the narrowest reverse RMS case?",
+  "hypothesis": "In this sampled quantized loop a change in the plant integration can first affect a measured code or a latched duty and then shift the worst window. A resolved 1/2 result need not persist at 2/4 and 4/8. No retuning or ex post selection.",
+  "paper": "10.1109/TTE.2025.3619989. Use the existing OEAL Hu one-DOF FSCD implementation K=0.4 and bandwidth-matched PI under the same motulator speed PI. This is a model application test.",
+  "matrix": {
+    "angle_mdeg": 3750,
+    "forward_seeds": [40423, 67391, 91753],
+    "reverse_sentinel": 67391,
+    "inner": ["pi", "hu_dual"],
+    "grids": [1, 2, 4, 8],
+    "dwell": "n equal integration steps per switching dwell, NOT carrier periods. For all grids use lcm(4096,100,20)*8=819200 integer units per 25 us half carrier, 50 us controller period, 750 ns blanking and 1250 ns ADC jitter quantum. Same equations, carrier counts, controller, measurement stream and aperture times as v80.",
+    "conditions": "v80 C fixture, three rotor packets spaced at 1.015, J=0.002 kg m^2, +/-9 to +/-10 rad/s, original 3 load cycles, SPMSM_001 flux and torque table, thermal and bus feedback, TI CSD17313Q2 typ45 curve, early schedule, PCG64 seed shared within each block. 24 forward trajectories plus 8 reverse at the previously identified smallest RMS margin. Any other input is exploratory only."
+  },
+  "accept": {
+    "gates": "Keep all failures. Each run 40860 ticks, 40041 complete 200-tick (10 ms) windows from tick 620 zero-based. Individual worst speed RMS <=0.12 rad/s, absolute peak <=0.20 rad/s, phase peak <0.95 A, signed travel >=1080 deg from tick 620, correct sign at every integration edge, zero missed latches. Report smallest headroom with ID.",
+    "inputs": "All 16 n=1,2 controls must reproduce v80's 93 raw fingerprints and NPZ hashes on the reference host. Keep v80 input reconstruction, edge and thermal audits. Require integer grid, positive equal subdivisions of each carrier dwell and unchanged half cycles. Portable comparison uses v80 envelopes with identical clocks, noise, joint gates and primary directions; report differing channel fingerprints.",
+    "primary": "Delta_n = Hu minus PI, each evaluated at its own maximum speed error RMS. For every adjacent pair n,2n use the original strict same sign and min(abs(delta)) > |PI_2n-PI_n| + |Hu_2n-Hu_n| + 1e-10 SI, otherwise uncertain. A failed trajectory makes its pair ineligible. Report all 11 v79 metrics.",
+    "persistence": "Only if all eight runs pass and both 2/4 and 4/8 screens resolve the same direction, label the fine-grid ranking persistent. Report 1/2 separately, and all-screen agreement only if 1/2 also resolves to that direction. A repeatable forward Hu reduction at these settings requires persistent lower for each of the three seeds. Reverse serves only as a gate sentinel. No claim of asymptotic convergence, formal error bound or population significance.",
+    "diagnostics": "For each controller and adjacent grid pair record first changed ADC code and latched comparison, number of ticks with any changed component, speed endpoint differences and worst-window shifts. A change is descriptive and does not establish causality.",
+    "negative": "Reject unregistered n, rounded off-lattice times, shortened and unequal subdivisions, invalid axes, relabelled or absent traces, altered gate and clock, stale decisions. Include sign, equality, reversals and veto controls."
+  },
+  "scope": "No higher spatial resolution or new device calibration. The field is tabulated and the bridge switching law and thermal network remain model assumptions. Offline only."
+}

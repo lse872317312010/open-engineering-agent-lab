@@ -3,10 +3,33 @@ import argparse
 import hashlib
 import json
 import math
-from importlib.metadata import version
+import re
+from importlib.metadata import distribution, version
+from inspect import Parameter, signature
 from pathlib import Path
 
 import numpy as np
+
+PINNED_GRADNET = "940d3b2daf3abd3ecca157f93cf4cc5363f5bb80"
+
+
+def installed_gradnet_commit():
+    """Use the revision recorded at installation, never a movable source checkout."""
+    direct_url = distribution("motulator-gradnet").read_text("direct_url.json")
+    origin = json.loads(direct_url or "{}")
+    vcs = origin.get("vcs_info", {})
+    commit = vcs.get("commit_id")
+    if vcs.get("vcs") != "git" or not isinstance(commit, str):
+        return None
+    return commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None
+
+
+def training_seed(train, commit):
+    seed = signature(train).parameters.get("seed")
+    if seed is not None and seed.kind in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY):
+        return {"seed": 42}, {"upstream_seed": 42, "seed_source": "explicit"}
+    known_default = 42 if commit == PINNED_GRADNET else None
+    return {}, {"upstream_seed": known_default, "seed_source": "upstream_default"}
 
 
 def file_hash(path):
@@ -134,6 +157,8 @@ def main():
     from motulator.drive import utils
     from motulator_gradnet import train_gradnet
 
+    upstream_commit = installed_gradnet_commit()
+    seed_kwargs, seed_summary = training_seed(train_gradnet, upstream_commit)
     nominal = utils.NominalValues(U=vals["voltage_v"], I=vals["current_a"],
                                   f=vals["frequency_hz"], P=vals["power_w"],
                                   tau=vals["torque_nm"])
@@ -142,7 +167,8 @@ def main():
     for is_flux, name in ((True, "flux"), (False, "current")):
         path = output / (name + "-model.npz")
         train_gradnet(dataset_path=args.train, base=base, is_flux_map=is_flux,
-                      epochs=args.epochs, save_model_path=path, device=torch.device("cpu"))
+                      epochs=args.epochs, save_model_path=path, device=torch.device("cpu"),
+                      **seed_kwargs)
         loaded = gn.load_gradnet(path)
         models[name] = gn.FluxMap(loaded) if is_flux else gn.CurrentMap(loaded)
     results = {}
@@ -213,7 +239,8 @@ def main():
                                                         "torch", "numpy", "scipy")},
         "nominal": cfg, "base_current_a": float(base.i), "base_flux_wb": float(base.psi),
         "source_manifests": {"train": train_manifest, "validation": validation_manifest},
-        "epochs": args.epochs, "device": "cpu", "upstream_seed": 42, "results": results,
+        "epochs": args.epochs, "device": "cpu", "results": results,
+        "upstream_commit": upstream_commit, **seed_summary,
         "plots": ["validation-flux.png", "validation-current.png", "validation-inductance.png"],
         "jacobian_cross_asymmetry_max_h": float(
             np.max(np.abs(incremental[:, 0, 1] - incremental[:, 1, 0]))),

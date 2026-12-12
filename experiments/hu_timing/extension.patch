@@ -1,0 +1,56 @@
+--- a/experiments/hu_paired/engine.py
++++ b/experiments/hu_paired/engine.py
+@@ -28 +28 @@
+-            HERE / "dwell.cpp",
++            HERE.parent / "hu_timing" / "probe.cpp",
+@@ -94,0 +95 @@
++        self.library = library
+@@ -128,0 +130,4 @@
++        from timing_kernel import Timing
++
++        check(count == TICKS, "complete run required")
++        timer = Timing(cell.profile, self.library, fixed[:4])
+@@ -166 +171,4 @@
+-            for slot, counts in enumerate((previous, first)):
++            begin = num
++            missed = bool(timer.miss[k])
++            applied = previous if missed else first
++            for slot, counts in enumerate((previous, applied)):
+@@ -198 +206,2 @@
+-                halves[j] = (j * h, k - 1 + slot, 2 - slot, *counts, state[7], state[8])
++                issued = slot if not missed else 0
++                halves[j] = (j * h, k - 1 + issued, 2 - issued, *counts, state[7], state[8])
+@@ -200 +209,2 @@
+-                    fb.capture_half(k, sample, state[4], first)
++                    nominal_sample = sample
++            timer.capture(k, edges, begin, num, fb, nominal_sample, applied)
+@@ -206,0 +217 @@
++            **timer.channels(s, CFG["bus_v"]),
+--- a/experiments/hu_paired/verify_pairs.py
++++ b/experiments/hu_paired/verify_pairs.py
+@@ -49,0 +50,3 @@
++        if col != "encoder":
++            probe = {"a": "ia", "b": "ib", "bus": "bus"}[col]
++            actual[f][indices] = z["probe_" + probe][1:]
+--- a/experiments/hu_speed/inspect_speed.py
++++ b/experiments/hu_speed/inspect_speed.py
+@@ -64 +64 @@
+-        counts = np.column_stack([z["u1" + p][:-1] for p in "abc"])
++        counts = np.column_stack([z["compare_" + p][1::2][:-1] for p in "abc"])
+--- a/experiments/hu_motion/audit.py
++++ b/experiments/hu_motion/audit.py
+@@ -129 +129,2 @@
+-        for half, expected in [(2 * j, prior), (2 * j + 1, first)]:
++        latched = prior if z["missed"][j] else first
++        for half, expected in [(2 * j, prior), (2 * j + 1, latched)]:
+@@ -140,2 +141,3 @@
+-    close(z["word_tick"], (j - 1) // 2, 0, "word owner")
+-    close(z["word_slot"], 2 - j % 2, 0, "word slot")
++    held = (j % 2) * z["missed"][j // 2]
++    close(z["word_tick"], (j - 1) // 2 - held, 0, "word owner")
++    close(z["word_slot"], 2 - j % 2 + held, 0, "word slot")
+--- a/experiments/hu_paired/check_pairs.py
++++ b/experiments/hu_paired/check_pairs.py
+@@ -40 +40 @@
+-    check(len(row["arrays"]) == 73, "missing raw hashes")
++    check(len(row["arrays"]) == 87, "missing raw hashes")

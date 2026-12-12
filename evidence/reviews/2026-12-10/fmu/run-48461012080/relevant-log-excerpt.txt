@@ -1,0 +1,34 @@
+2026-12-10T03:01:01.3233310Z   ref: da4432319e1031edfd62b856a00b2a8d89be0360
+2026-12-10T03:01:02.3404371Z   name: fmpy-joint-pulse
+2026-12-10T03:01:02.6931180Z - fmpy-joint-pulse (ID: 16361141903, Size: 34802, Expected Digest: sha256:1e0909bd78c569a422fc8f540cd5e0c0fdb8cbc2cf1342e65f06dbf88548f59b)
+2026-12-10T03:01:03.0547566Z ##[group]Run python3 experiments/simulink-fmu/pulse.py verify --bundle outputs/simulink-input
+2026-12-10T03:01:03.0548687Z [36;1mpython3 experiments/simulink-fmu/pulse.py verify --bundle outputs/simulink-input[0m
+2026-12-10T03:04:37.9094247Z   command: addpath('experiments/simulink-fmu'); oeal_simulink_fmu_smoke(fullfile(pwd,'outputs','simulink-input'), fullfile(pwd,'outputs','simulink-parity'))
+2026-12-10T03:05:06.4555040Z [Warning: 'Output Port 1' of 'oeal_fmu_import_smoke/Zero' sends a signal of unit
+2026-12-10T03:05:06.4556322Z 'V', but 'Input Port 4' of 'oeal_fmu_import_smoke/Plant' expects a signal of
+2026-12-10T03:05:06.4557431Z unit 'W'. Units have different assigned physical quantities. Investigate <a
+2026-12-10T03:05:06.4561692Z [> In oeal_simulink_fmu_smoke>run_pulse (line 54)
+2026-12-10T03:05:06.4567172Z [Warning: 'Output Port 1' of 'oeal_fmu_import_smoke/Zero' sends a signal of unit
+2026-12-10T03:05:06.4568880Z 'V', but 'Input Port 3' of 'oeal_fmu_import_smoke/Plant' expects a signal of
+2026-12-10T03:05:06.4573383Z unit 'N*m'. Units are dimensionally incompatible. Investigate <a
+2026-12-10T03:05:06.4576583Z [> In oeal_simulink_fmu_smoke>run_pulse (line 54)
+2026-12-10T03:05:07.9156267Z [Warning: 'Output Port 1' of 'oeal_fmu_import_smoke/Zero' sends a signal of unit
+2026-12-10T03:05:07.9157006Z 'V', but 'Input Port 4' of 'oeal_fmu_import_smoke/Plant' expects a signal of
+2026-12-10T03:05:07.9158166Z unit 'W'. Units have different assigned physical quantities. Investigate <a
+2026-12-10T03:05:07.9163938Z [> In oeal_simulink_fmu_smoke>run_pulse (line 54)
+2026-12-10T03:05:07.9166542Z [Warning: 'Output Port 1' of 'oeal_fmu_import_smoke/Zero' sends a signal of unit
+2026-12-10T03:05:07.9167525Z 'V', but 'Input Port 3' of 'oeal_fmu_import_smoke/Plant' expects a signal of
+2026-12-10T03:05:07.9168497Z unit 'N*m'. Units are dimensionally incompatible. Investigate <a
+2026-12-10T03:05:07.9170598Z [> In oeal_simulink_fmu_smoke>run_pulse (line 54)
+2026-12-10T03:05:10.4227345Z ##[group]Run python3 experiments/simulink-fmu/pulse.py compare --bundle outputs/simulink-input \
+2026-12-10T03:05:10.4228413Z [36;1mpython3 experiments/simulink-fmu/pulse.py compare --bundle outputs/simulink-input \[0m
+2026-12-10T03:05:10.4229180Z [36;1m  --output outputs/simulink-parity[0m
+2026-12-10T03:05:10.4715333Z   "fmu_sha256": "aae70c15ddb80233d34c593c317380c59f01e3d4043e72f665c40b77361b5935",
+2026-12-10T03:05:10.4721601Z     "version": "26.1.0.3346908 (R2026a) Update 5"
+2026-12-10T03:05:10.4723107Z       "iq_a": 4.996003610813204e-16,
+2026-12-10T03:05:10.4724518Z       "iq_a": 4.996003610813204e-16,
+2026-12-10T03:05:10.4727500Z       "iq_a": 0.0618750676163786,
+2026-12-10T03:05:10.4820093Z   name: simulink-joint-pulse
+2026-12-10T03:05:10.4820377Z   path: outputs/simulink-parity/
+2026-12-10T03:05:11.6000267Z Artifact simulink-joint-pulse.zip successfully finalized. Artifact ID 16361368855
+2026-12-10T03:05:11.6001880Z Artifact simulink-joint-pulse has been successfully uploaded! Final size is 17296 bytes. Artifact ID is 16361368855

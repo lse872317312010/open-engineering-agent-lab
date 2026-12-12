@@ -1,0 +1,26 @@
+{
+  "command": [
+    "gcc",
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pedantic",
+    "-shared",
+    "-fPIC",
+    "-I",
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fmpy/c-code",
+    "/home/runner/work/open-engineering-agent-lab/open-engineering-agent-lab/firmware/fmi/joint.c",
+    "-lm",
+    "-o",
+    "/home/runner/work/open-engineering-agent-lab/open-engineering-agent-lab/outputs/joint-fmi/package/binaries/linux64/oeal_joint.so"
+  ],
+  "fmpy": "0.3.26",
+  "platform": "linux64",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "source_sha256": "722bd72853cf8a63422f6b0e51ebf525b472a5a8927813f0a6c362d17c2e813f",
+  "binary_sha256": "4359d05cc9f395f25b204dfada7f90423f655882a047ecae59168903f893562b",
+  "fmu_sha256": "42c7a759635116f14a674f9cf1ca0d0a6c47d98a039c74283cfea977abd33622",
+  "code_commit": "c34fda33ea7bb7e62d8b2784911f188dd5dc4f87"
+}

@@ -47,3 +47,28 @@
 @@ -52 +52 @@
 -        and row["late_deg"] >= 360
 +        and row["late_deg"] >= 1080
+--- a/experiments/hu_motion/audit.py
++++ b/experiments/hu_motion/audit.py
+@@ -211 +211,13 @@
+-    dt = time - prev(time, 0.0)
++    # The gate schedule was independently checked above. Avoid subtracting
++    # two absolute floats near 2 s to recover sub-microsecond dwell times.
++    # Half-period / 4096, 3/100 half-period dead time, n=1 or n=2.
++    check(case[-1] == 750e-9 and case[-2] in (1, 2), "time grid")
++    unit = CFG["period_s"] / (2 * 204800)
++    ticks = np.rint(time / unit).astype(np.int64)
++    close(time, ticks * unit, 2e-15, "subdivision clock")
++    dt = np.diff(ticks, prepend=0) * unit
++    absolute_dt = time - prev(time, 0.0)
++    boundaries = np.r_[0, np.flatnonzero(np.diff(e("half"))) + 1]
++    totals = np.add.reduceat(np.diff(ticks, prepend=0), boundaries)
++    check(np.all(totals == 204800), "incomplete half clock")
++    check(np.all(absolute_dt > 0), "nonmonotone raw time")
+@@ -236 +248,3 @@
+-    close(z["applied_alpha_v"] + 1j * z["applied_beta_v"], vw, 2e-10, "half volt-seconds")
++    applied = z["applied_alpha_v"] + 1j * z["applied_beta_v"]
++    close(applied, vw, 2e-10, "half volt-seconds")
++    direct = np.add.reduceat(absolute_dt * voltage, starts) / h
+@@ -278,0 +293,2 @@
++        absolute_time_avg_error_v=worst(direct - applied),
++        clock_avg_error_v=worst(vw - applied),

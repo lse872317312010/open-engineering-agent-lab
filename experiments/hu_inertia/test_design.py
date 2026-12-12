@@ -22,26 +22,28 @@ class DesignTests(unittest.TestCase):
             for order in range(1, 7):
                 factor = np.exp(24j * order * a).mean()
                 self.assertAlmostEqual(abs(factor), float(order % n == 0), places=12)
-            self.assertAlmostEqual(np.mean(np.cos(4*a)), math.sin(math.pi/6)/(n*math.sin(math.pi/(6*n))))
+            self.assertAlmostEqual(
+                np.mean(np.cos(4 * a)), math.sin(math.pi / 6) / (n * math.sin(math.pi / (6 * n)))
+            )
 
     def test_same_stationary_current(self):
         def analytic(theta, dq):
             # Ideal isotropic inductance, magnet flux along each local d axis.
-            return 0.05 + 0.001*dq, 0.3*dq.imag + np.sin(24*theta)
+            return 0.05 + 0.001 * dq, 0.3 * dq.imag + np.sin(24 * theta)
 
-        current = np.array([0.1+0.4j, -0.1-0.4j])
+        current = np.array([0.1 + 0.4j, -0.1 - 0.4j])
         theta = np.array([0.2, -0.4])
         flux, torque = aggregate(analytic, theta, current, offsets(3))
-        factor = (1 + 2*math.cos(math.radians(20))) / 3
-        np.testing.assert_allclose(flux, 0.05*factor + 0.001*current, atol=1e-13)
-        np.testing.assert_allclose(torque, 0.3*factor*current.imag, atol=1e-13)
+        factor = (1 + 2 * math.cos(math.radians(20))) / 3
+        np.testing.assert_allclose(flux, 0.05 * factor + 0.001 * current, atol=1e-13)
+        np.testing.assert_allclose(torque, 0.3 * factor * current.imag, atol=1e-13)
 
     def test_rolling_not_final(self):
         e = np.zeros(420)
         e[110:310] = 0.15
         peak, rms, start = score_windows(e)
-        self.assertEqual(peak, .15)
-        self.assertAlmostEqual(rms, .15)
+        self.assertEqual(peak, 0.15)
+        self.assertAlmostEqual(rms, 0.15)
         self.assertEqual(start, 110)
         with self.assertRaises(ValueError):
             score_windows(e[:199])

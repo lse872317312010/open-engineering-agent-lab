@@ -21,13 +21,19 @@ COLUMNS = [
 def run_foc(config_path: Path, output_dir: Path):
     raw = config_path.read_bytes()
     config = json.loads(raw)
-    unknown = set(config) - {"model", "control", "initial_state", "load_torque_nm"}
+    unknown = set(config) - {
+        "model", "control", "initial_state", "load_torque_nm", "actuation_delay_s",
+    }
     if unknown:
         raise ValueError(f"unknown config fields: {sorted(unknown)}")
     motor = MotorParameters(**config["model"])
     settings = FOCConfig(**config["control"])
     initial = PMSMState(**config.get("initial_state", {}))
-    trace = simulate_foc(motor, settings, initial, config.get("load_torque_nm", 0.0))
+    actuation_delay = config.get("actuation_delay_s")
+    trace = simulate_foc(
+        motor, settings, initial, config.get("load_torque_nm", 0.0),
+        actuation_delay_s=actuation_delay,
+    )
     metrics = current_step_metrics(
         trace.samples, settings.step_time_s, settings.iq_reference_a,
         settings.vdc_v / (3 ** 0.5),
@@ -49,6 +55,8 @@ def run_foc(config_path: Path, output_dir: Path):
         "metrics": metrics, "b1_acceptance_passed": b1_passes(metrics),
         "limitations": "Synthetic parameters; ideal average inverter; no hardware measurement.",
     }
+    if actuation_delay is not None:
+        summary["run_metadata"]["actuation_delay_s"] = actuation_delay
     summary_path = output_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     return trace_path, summary_path

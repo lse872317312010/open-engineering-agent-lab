@@ -1,0 +1,6 @@
+{
+  "local":"All fields including each raw channel hash, all metrics and waveform hashes must match on this host.",
+  "portable":"Re-audit all generated arrays and gains. Allow CPU math library differences to reach different ADC codes. Never substitute the original arrays or modify original comparisons. Preserve all gate decisions, report every differing raw fingerprint. Use numerical envelopes only for the separate cross-host reproduction check.",
+  "max_abs":{"worst_rms_rad_s":0.02,"worst_peak_rad_s":0.02,"peak_phase_a":0.008,"late_deg":0.25,"current_rms_a":0.005,"copper_energy_j":0.002,"tune_rad_s":0.0001},
+  "flags":["passed","phase_review_pass","speed_pass","monotone","windows"]
+}

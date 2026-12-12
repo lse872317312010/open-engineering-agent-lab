@@ -15,6 +15,7 @@ from limits_config import (
     CONTRACT,
     FIX,
     PLAN,
+    SPEC,
     STRIDE,
     WINDOW,
     bind_sources,
@@ -56,8 +57,6 @@ class MeasuredAnglePI(Feedback):
         if self.policy == "pi":
             super().command(k, speed)
         elif k % STRIDE == 0:
-            from protocol import SPEC
-
             if k == SPEC["step_tick"]:
                 self.w_ref += self.setup["increment_rad_s"]
             # Mechanical angle decoded from the available encoder sample (or its

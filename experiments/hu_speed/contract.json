@@ -1,0 +1,23 @@
+{
+  "schema": "oeal.hu.speed-feedback.v1",
+  "parent": "328bb082d02153bd6e6d460191e624ae0bd8dd36",
+  "evidence_level": "model_simulated",
+  "question": "Can a sampled shaft-speed loop drive the Hu dual-word current controller, and does the previously successful current release survive quantization and a half-carrier measurement delay?",
+  "hypothesis": "Finite codes cause speed ripple. Delayed current feedback can compromise the 50 mA release despite apparently good mechanical tracking.",
+  "model": "Same SPMSM_001 field, free shaft, diode/bridge, copper and bus laws, 50 us current tick, PWM halves, dead time and tolerances as the parent. No sensor filtering, analog noise or shaft elasticity.",
+  "profiles": {"ideal": "Unquantized instantaneous samples", "codes": "Quantized at issue", "lag": "Same codes sampled at the preceding half-carrier boundary, 25 us old. Start from the initial snapshot."},
+  "fixtures": {
+    "forward": {"angle_deg":7.5, "initial_rad_s":6, "load_nm":0.020, "winding_c":25, "deadtime_ns":500, "increment_rad_s":1.0, "pulse_a":0.8},
+    "reverse": {"angle_deg":52.3, "initial_rad_s":-9, "load_nm":-0.030, "winding_c":65, "deadtime_ns":500, "increment_rad_s":-1.0, "pulse_a":-0.8},
+    "wrap": {"angle_deg":359.25, "initial_rad_s":8.5, "load_nm":0.027, "winding_c":55, "deadtime_ns":750, "increment_rad_s":0.8, "pulse_a":-0.8}
+  },
+  "holdout": "wrap",
+  "adc_bits": 12, "current_range_a": 2.0, "bus_fullscale_v": 16.0, "encoder_bits": 18,
+  "sensing": "Signed A and B ADC at 4 A/4096, reconstruct C by KCL. Unsigned 16 V/4096 bus. Mechanical angle counts modulo a turn. Round ties to even, clamp ADC codes. Differentiate shortest signed count difference over 20 current ticks, using actual sample times. Before the window fills use the declared initial speed. No extrapolation.",
+  "speed_stride": 20, "speed_ticks": 820, "step_tick": 20, "alpha_rad_s":100.0, "J_kg_m2":0.002,
+  "speed_law": "motulator SpeedController with equal tracking and integral bandwidths. At 1 kHz, tau=clip(J*a*(wref-2*w)+u, +/- Kt*0.88), v=u-J*a*w, u+=.001*a*(tau-v). Initialize u=J*a*w0. Kt=1.5*4*0.06548 Nm/A nominal. Hold iq*=tau/Kt between updates. Continuous hu_dual with design speed fixed at w0. Use independently reconstructed sensor values for both comparison words and their projection.",
+  "speed_score": {"tail_ticks":200, "rms_max_rad_s":0.12, "peak_max_rad_s":0.2},
+  "verdict": "Speed pass requires final 200 true mechanical tick endpoints to satisfy both RMS and max absolute speed error limits, plus all integrated phase endpoints strictly below 0.95 A. Report final-window dq tracking ripple and copper energy. Pulse tests bypass outer PI and use hu_bias_return with parent tail, settling, ripple, phase review and energy tests. A stop is a failed trial. No transfer claim absent a pass at both refinements.",
+  "matrix": "Cross 3 fixtures, speed and pulse, 3 feedback profiles, one and two substeps per dwell. Record disagreements; no averaging across gates.",
+  "source": "Sensor ranges, latency, step profiles and speed gates are prospective engineering fixtures. Reuse unchanged motulator 9971fcb77a08cc8d1f1603554a047ff5a59291e9 (MIT), Hu FSCD DOI 10.1109/TTE.2025.3619989 and the parent simulation. Extra PI and release logic are project extensions."
+}

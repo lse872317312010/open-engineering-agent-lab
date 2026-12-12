@@ -1,31 +1,16 @@
 """Audit published waveforms, replay the experiments or repeat the native field solve."""
 
 import argparse
-import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "experiments/hu_motion"))
 from audit import audit  # noqa: E402
-from common import check, read, sha, write  # noqa: E402
+from common import check, read, same_report, sha, write  # noqa: E402
 from compare import compare  # noqa: E402
 from drive import run  # noqa: E402
 from native import witness  # noqa: E402
-
-
-def same_report(observed, expected, path="report"):
-    if isinstance(expected, dict):
-        check(observed.keys() == expected.keys(), path)
-        for key, value in expected.items():
-            same_report(observed[key], value, path + "." + key)
-    elif isinstance(expected, list):
-        for n, (a, b) in enumerate(zip(observed, expected, strict=True)):
-            same_report(a, b, f"{path}[{n}]")
-    elif type(expected) is float:
-        check(math.isclose(observed, expected, abs_tol=1e-11, rel_tol=1e-8), path)
-    else:
-        check(observed == expected, path)
 
 
 def main():

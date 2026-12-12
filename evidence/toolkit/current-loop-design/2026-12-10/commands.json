@@ -1,0 +1,67 @@
+[
+  {
+    "name": "import-check",
+    "command": "python -c 'import oeal; print(oeal.__file__); print(oeal.__version__)'",
+    "environment": {
+      "PYTHONPATH": "src",
+      "GITHUB_SHA": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d"
+    },
+    "cwd": "/workspace/scratch/530572371951/skill-task",
+    "started_utc": "2026-12-10T05:02:42.785270+00:00",
+    "exit_code": 0,
+    "stdout_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/import-check.stdout.log",
+    "stderr_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/import-check.stderr.log"
+  },
+  {
+    "name": "validate-spec",
+    "command": "python -m oeal validate-spec examples/ir/foc-experiment.json",
+    "environment": {
+      "PYTHONPATH": "src",
+      "GITHUB_SHA": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d"
+    },
+    "cwd": "/workspace/scratch/530572371951/skill-task",
+    "started_utc": "2026-12-10T05:02:42.797220+00:00",
+    "exit_code": 0,
+    "stdout_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/validate-spec.stdout.log",
+    "stderr_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/validate-spec.stderr.log"
+  },
+  {
+    "name": "list-models",
+    "command": "python -m oeal list-models",
+    "environment": {
+      "PYTHONPATH": "src",
+      "GITHUB_SHA": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d"
+    },
+    "cwd": "/workspace/scratch/530572371951/skill-task",
+    "started_utc": "2026-12-10T05:02:43.026924+00:00",
+    "exit_code": 0,
+    "stdout_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/list-models.stdout.log",
+    "stderr_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/list-models.stderr.log"
+  },
+  {
+    "name": "validate-p3",
+    "command": "python benchmarks/validate_p3.py",
+    "environment": {
+      "PYTHONPATH": "src",
+      "GITHUB_SHA": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d"
+    },
+    "cwd": "/workspace/scratch/530572371951/skill-task",
+    "started_utc": "2026-12-10T05:02:43.276787+00:00",
+    "exit_code": 0,
+    "stdout_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/validate-p3.stdout.log",
+    "stderr_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/validate-p3.stderr.log"
+  },
+  {
+    "name": "cli-experiment",
+    "command": "python -m oeal run-experiment examples/ir/foc-experiment.json --output outputs/current-loop/result.json",
+    "environment": {
+      "PYTHONPATH": "src",
+      "GITHUB_SHA": "6709e916ba91ad9fc2a3cecf027d9e4dd398584d"
+    },
+    "cwd": "/workspace/scratch/530572371951/skill-task",
+    "started_utc": "2026-12-10T05:02:44.232939+00:00",
+    "exit_code": 0,
+    "stdout_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/cli-experiment.stdout.log",
+    "stderr_path": "/workspace/scratch/530572371951/skill-task/outputs/current-loop/cli-experiment.stderr.log"
+  }
+]

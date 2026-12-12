@@ -1,0 +1,302 @@
+{
+  "adapter_sha256": "9b5c81124eec0d78370399045a7cc2cd19de7b188b3447330dbe1f2f307ce609",
+  "review_sha256": "4aa01f329fb2dc43cc23bdf694b03330961fc7a35c2d7bceda7e2dc45e76d6af",
+  "files": {
+    "typ45-142150-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5485249
+    },
+    "typ45-142150-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5483822
+    },
+    "typ45-142150-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5484989
+    },
+    "typ45-142150-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5484332
+    },
+    "typ45-142150-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5469832
+    },
+    "typ45-142150-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5467310
+    },
+    "typ45-142150-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5469462
+    },
+    "typ45-142150-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5468427
+    },
+    "typ45-000000-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5479742
+    },
+    "typ45-000000-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5477992
+    },
+    "typ45-000000-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5480152
+    },
+    "typ45-000000-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5479322
+    },
+    "typ45-000000-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5476194
+    },
+    "typ45-000000-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5476490
+    },
+    "typ45-000000-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5476178
+    },
+    "typ45-000000-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5475970
+    },
+    "typ45-003750-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5477957
+    },
+    "typ45-003750-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5477540
+    },
+    "typ45-003750-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5478626
+    },
+    "typ45-003750-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5478618
+    },
+    "typ45-003750-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5476826
+    },
+    "typ45-003750-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5474912
+    },
+    "typ45-003750-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5476324
+    },
+    "typ45-003750-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5476052
+    },
+    "typ45-007500-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5477215
+    },
+    "typ45-007500-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5476988
+    },
+    "typ45-007500-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5478827
+    },
+    "typ45-007500-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5477248
+    },
+    "typ45-007500-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5475518
+    },
+    "typ45-007500-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5475684
+    },
+    "typ45-007500-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5475898
+    },
+    "typ45-007500-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5475358
+    },
+    "typ45-059500-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5484347
+    },
+    "typ45-059500-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5482764
+    },
+    "typ45-059500-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5483781
+    },
+    "typ45-059500-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5483001
+    },
+    "typ45-059500-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5475815
+    },
+    "typ45-059500-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5473922
+    },
+    "typ45-059500-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5475184
+    },
+    "typ45-059500-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5473991
+    },
+    "typ45-359250-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5493461
+    },
+    "typ45-359250-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5494101
+    },
+    "typ45-359250-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5493658
+    },
+    "typ45-359250-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5493003
+    },
+    "typ45-359250-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5463000
+    },
+    "typ45-359250-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5461502
+    },
+    "typ45-359250-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5462437
+    },
+    "typ45-359250-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5461700
+    },
+    "p6-142150-r-pi-1.npz": {
+      "archive": "v78-feedback",
+      "offset": 32842397,
+      "size": 5485546
+    },
+    "p6-142150-r-pi-2.npz": {
+      "archive": "v78-feedback",
+      "offset": 38328026,
+      "size": 5484265
+    },
+    "p6-142150-r-hu_dual-1.npz": {
+      "archive": "v78-feedback",
+      "offset": 21874051,
+      "size": 5485111
+    },
+    "p6-142150-r-hu_dual-2.npz": {
+      "archive": "v78-feedback",
+      "offset": 27359245,
+      "size": 5483069
+    },
+    "p6-142150-f-pi-1.npz": {
+      "archive": "v78-feedback",
+      "offset": 10937646,
+      "size": 5468474
+    },
+    "p6-142150-f-pi-2.npz": {
+      "archive": "v78-feedback",
+      "offset": 16406203,
+      "size": 5467765
+    },
+    "p6-142150-f-hu_dual-1.npz": {
+      "archive": "v78-feedback",
+      "offset": 83,
+      "size": 5469323
+    },
+    "p6-142150-f-hu_dual-2.npz": {
+      "archive": "v78-feedback",
+      "offset": 5469489,
+      "size": 5468074
+    },
+    "typ80-142150-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5484723
+    },
+    "typ80-142150-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5483505
+    },
+    "typ80-142150-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5485563
+    },
+    "typ80-142150-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5484276
+    },
+    "typ80-142150-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5469375
+    },
+    "typ80-142150-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5467396
+    },
+    "typ80-142150-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5469168
+    },
+    "typ80-142150-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5468459
+    },
+    "max45-142150-r-pi-1.npz": {
+      "archive": "v79",
+      "size": 5484650
+    },
+    "max45-142150-r-pi-2.npz": {
+      "archive": "v79",
+      "size": 5483511
+    },
+    "max45-142150-r-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5485760
+    },
+    "max45-142150-r-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5483504
+    },
+    "max45-142150-f-pi-1.npz": {
+      "archive": "v79",
+      "size": 5468773
+    },
+    "max45-142150-f-pi-2.npz": {
+      "archive": "v79",
+      "size": 5467158
+    },
+    "max45-142150-f-hu_dual-1.npz": {
+      "archive": "v79",
+      "size": 5469139
+    },
+    "max45-142150-f-hu_dual-2.npz": {
+      "archive": "v79",
+      "size": 5467623
+    }
+  }
+}

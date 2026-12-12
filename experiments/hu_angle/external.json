@@ -1,0 +1,2464 @@
+{
+  "schema": "oeal.hu.angle.v1",
+  "evidence_level": "model_simulated",
+  "contract_sha256": "edd8428d782312dc3a9a9c88f0279add17702e68313e6a33e38cb106f8e294f1",
+  "model_sha256": "174611649a8d76079c9d8e56b27b8466ca8be9a3e4d91102dca545a448eb7353",
+  "clock_sha256": "5b18d36a0369f9684508cb92726b7900c6b781aa992645333b48498c801f6c68",
+  "settings": {
+    "angle": 17.625,
+    "model": "typ80",
+    "direction": 1
+  },
+  "paper": {
+    "doi": "10.1109/TTE.2025.3619989",
+    "candidate": "hu_dual",
+    "baseline": "pi",
+    "scope": "Existing OEAL implementation of one-DOF Hu FSCD, K=0.4. Equal first nominal q -3 dB bandwidth within 0.1%, shared motulator PI outer loop. Application test under new conditions. No claim to reproduce the paper's original rig or recover arbitrary papers."
+  },
+  "cases": [
+    {
+      "key": "typ80-017625-f-pi-1",
+      "packets": 3,
+      "outer": "pi",
+      "inner": "pi",
+      "direction": 1,
+      "start": "C",
+      "seed": 40423,
+      "n": 1,
+      "alpha_i": 200,
+      "plant_j_kg_m2": 0.002,
+      "profile": "external",
+      "arm": "feedback",
+      "resistance": "typ80",
+      "initial_mdeg": 17625,
+      "pi_hz": 2239.3911863004387,
+      "hu_hz": 2239.3913851575053,
+      "tune_rad_s": 7943.618005081589,
+      "peak_phase_a": 0.6293449915223557,
+      "absolute_time_avg_error_v": 2.070278982168158e-10,
+      "clock_avg_error_v": 1.9389211565826713e-15,
+      "phase_review_pass": true,
+      "peak_torque_nm": 0.21786271198930884,
+      "min_bus_v": 10.403377186790065,
+      "max_bus_v": 12.033768347965877,
+      "winding_change_k": -1.2419764038833705,
+      "final_speed_rad_s": 9.959290346370587,
+      "copper_energy_j": 0.014074902088704412,
+      "edge_count": 571929,
+      "port_error_w": 3.169997597751717e-11,
+      "mean_error_w": 5.204170427930421e-18,
+      "terminal_j": 0.6649121876823539,
+      "dc_draw_j": 1.119855818211291,
+      "peak_drop_v": 0.015089711481010792,
+      "faraday_wb": 5.644849236759918e-16,
+      "momentum_rad_s": 1.9999843625564517e-13,
+      "dc_balance_j": 7.3782295648573e-13,
+      "heat_balance_j": 4.440892098500626e-11,
+      "worst_rms_rad_s": 0.10348578772937374,
+      "worst_peak_rad_s": 0.12526210391282433,
+      "worst_start_tick": 21441,
+      "peak_tick": 21522,
+      "speed_pass": true,
+      "current_rms_a": 0.01914875261529966,
+      "late_deg": 1152.7542030828376,
+      "windows": 40041,
+      "min_bus_end_v": 10.424922286572649,
+      "peak_phase_tick": 74,
+      "work_residual_j": 3.533714987291603e-12,
+      "monotone": true,
+      "passed": true,
+      "periods": [
+        {
+          "windows": 12801,
+          "rms": 0.10255517698853187,
+          "end_tick": 8025,
+          "peak": 0.12046687217115348,
+          "phase": 0.6293449915223557,
+          "travel_deg": 389.57403453218353,
+          "winding_c": 54.57836839630493
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10348578772937374,
+          "end_tick": 21640,
+          "peak": 0.12526210391282433,
+          "phase": 0.287757182310442,
+          "travel_deg": 390.1799148621404,
+          "winding_c": 54.16441677211016
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10046193893793769,
+          "end_tick": 35261,
+          "peak": 0.12307185602270287,
+          "phase": 0.27108594408104336,
+          "travel_deg": 390.18647252825815,
+          "winding_c": 53.75802359611663
+        }
+      ],
+      "first_violation_tick": null,
+      "missed_count": 82,
+      "changed_count": 82,
+      "first_miss": 220,
+      "ties": 41,
+      "min_slack_ns": -1,
+      "min_adc_margin_ns": 20000,
+      "max_error_a": 0.3932084513832856,
+      "affected_ticks": 246,
+      "affected_rms_a": 0.03391622768894194,
+      "timing_pass": false,
+      "temperature_step_k": 2.0393720891707934e-13,
+      "device_balance_j": 1.022376627801691e-12,
+      "conduction_j": 0.0010038286271492794,
+      "switching_j": 0.4539398019032515,
+      "device_j": 0.4549436305304007,
+      "peak_junction_c": 25.182858023798218,
+      "final_junction_c": 25.179543734541685,
+      "final_r_ohm": 0.024015513023102862,
+      "original": "j2000-Cf40423-3pp-i200-1",
+      "probe": {
+        "partial_count": 40851,
+        "flux_wb": 5.850924804370745e-16,
+        "momentum_rad_s": 1.990251581298003e-13,
+        "charge_c": 3.5331861812345e-18,
+        "thermal_k": 5.328600414915025e-15,
+        "angle_rad": 1.7762890767644701e-15
+      },
+      "arrays": {
+        "adc_a": [
+          "<i4",
+          40860,
+          "56fb386a338645c1c6752785abea298ca162dd610a3f638a0e9776ada67788a9"
+        ],
+        "adc_b": [
+          "<i4",
+          40860,
+          "301efe3d8ce25d0754d707aff5048f540c7fcabd194786e329b95bebd6d9c33f"
+        ],
+        "adc_bus": [
+          "<i4",
+          40860,
+          "0694cb053cae65e2be687efccfe450b3ce015fbe93cd45ccaf5aa02cadeb7a29"
+        ],
+        "adc_time_ns": [
+          "<i8",
+          40860,
+          "ab2ddbf96badcddb79132fa11d3b40d059e5769f11b137c4e8319e79ffc5efd3"
+        ],
+        "applied_alpha_v": [
+          "<f8",
+          81720,
+          "71a5623261161398865007d632ced30bbf8df31e59bf17ecedbea99d626f881c"
+        ],
+        "applied_beta_v": [
+          "<f8",
+          81720,
+          "fdc500f080a528da36878d18ca0b1b36e1756b1c2003d7d478efdacadeb05503"
+        ],
+        "board_c": [
+          "<f8",
+          40860,
+          "7ea2429948a817abfc6b8eb81437eb3b8b468b46049dd44d32ff515836cf7f5c"
+        ],
+        "bus_v": [
+          "<f8",
+          40860,
+          "ef5ad7f4907f5c73cce42062b885d9eb3fd8e769d9f087da79760512ef732e6d"
+        ],
+        "compare_a": [
+          "<i4",
+          81720,
+          "57bd075ddf716a267fa5474ba78b123d7c6da8ca4ad312313f68bff9f1089300"
+        ],
+        "compare_b": [
+          "<i4",
+          81720,
+          "c13eaf310beb7179bd33c3ddc31eb3fa954e61c337ae6627a8f16f64d2f40beb"
+        ],
+        "compare_c": [
+          "<i4",
+          81720,
+          "3c2900122e4bfc28ba05af0f246deb86920e83a8791fec77d1a0d70c9c5588cf"
+        ],
+        "compute_ns": [
+          "<i4",
+          40860,
+          "3bf0e8f22b6af2cb4835e9b39c8de0bd9318c71da373045f327593ecc95d267e"
+        ],
+        "edge_blank": [
+          "<i4",
+          571929,
+          "8fc9c52a646d13da0bbf44b88c16fd5e071eee5bd0160704b63b986f657c8e59"
+        ],
+        "edge_br_t": [
+          "<f8",
+          571929,
+          "57a2a9483f12f8ea913add9043610194050b0cfd1e52d5be809059ab8add0d3e"
+        ],
+        "edge_bridge_a": [
+          "<f8",
+          571929,
+          "fd0e530732252a6901937450f46f1c87c0bf2c6512f33e6b8918b8cf09dc07d0"
+        ],
+        "edge_bt_t": [
+          "<f8",
+          571929,
+          "4062699cca9cfd74eeaf86cfdda4928a649cd629ca1aa6e242e63e3168c418ad"
+        ],
+        "edge_cmd": [
+          "<i4",
+          571929,
+          "191cd7b24dee320bdf30e85cc343553f02055e270c5ddc469f46c93c8185263e"
+        ],
+        "edge_copper_w": [
+          "<f8",
+          571929,
+          "5d3924587aeac338805c4c8bc8d99c7b6a38e86166aececdaf4d4506f27eb98d"
+        ],
+        "edge_end_s": [
+          "<f8",
+          571929,
+          "1ca9c23bc649f65a65bf0d3943cb8a964082b4eb171f114a97058b2e8abc9d27"
+        ],
+        "edge_flux_alpha_wb": [
+          "<f8",
+          571929,
+          "1b665590bb68476fc68bb7323da4e81eaf81c8f70634e722b9bffa37f2272c92"
+        ],
+        "edge_flux_beta_wb": [
+          "<f8",
+          571929,
+          "82961830f38fd1b45df9a382635a87db724cf075eb61f413d313dadc76ef5943"
+        ],
+        "edge_half": [
+          "<i4",
+          571929,
+          "838a752afbeb54ed7631660fa375c55b410edf51a206bc64b73836f8c135a68b"
+        ],
+        "edge_ia_a": [
+          "<f8",
+          571929,
+          "c0c2286e6318239086ec614e56237066261d02efeb3c87bc334f885e670594b1"
+        ],
+        "edge_ib_a": [
+          "<f8",
+          571929,
+          "009f0beb0ed8372b1a5fbfab402f88d2c3290bcfccffffe3c2a9acb65e7994ff"
+        ],
+        "edge_ic_a": [
+          "<f8",
+          571929,
+          "7cf06ed9e845540017399de127c0b62ab583398080fc7f7dd85627100d5e0f42"
+        ],
+        "edge_id_a": [
+          "<f8",
+          571929,
+          "1f8b99bd5ae160f3a6be9b07e458decfeca097719cb42a2871c5fb2442fe8aec"
+        ],
+        "edge_iq_a": [
+          "<f8",
+          571929,
+          "886bce7ad325c719529c1cd274a902aa29285714d03d904ea7ba7c233c5ce47d"
+        ],
+        "edge_r_ohm": [
+          "<f8",
+          571929,
+          "c191ad38b9486ee6a904daff760fd1688809c2a63a9161c7c9bd3e823bf66d2c"
+        ],
+        "edge_rails": [
+          "<i4",
+          571929,
+          "2073dac5af12d50bcb827706d0f58f443d3fa6b118672506792d5fa92a56aa90"
+        ],
+        "edge_sink_a": [
+          "<f8",
+          571929,
+          "d7820e95df05eef0634656c9fc4a022f684ed4ac77866e2edc81b97a579885c6"
+        ],
+        "edge_source_a": [
+          "<f8",
+          571929,
+          "3400fb02305a4bc4a834e87480be4544c683bd934207e2ed73e435f359a620e9"
+        ],
+        "edge_speed_rad_s": [
+          "<f8",
+          571929,
+          "78ea8f8093fd92ae31d776a9919a8c0b70ed17137171940ce175dd6d91bd5c95"
+        ],
+        "edge_tc_c": [
+          "<f8",
+          571929,
+          "e2e7089385e0a0add47c94e7aae75c2ae4c6f4c33c92c743715e0da2a7484814"
+        ],
+        "edge_theta_rad": [
+          "<f8",
+          571929,
+          "26686972b2ffb2379772142ac53844ef54b3422fe7e1048c5748ea3873916686"
+        ],
+        "edge_torque_nm": [
+          "<f8",
+          571929,
+          "9c50e1a4321ab4d1cb9a421667063bc421e32a51490cf64d784cc33159f12eca"
+        ],
+        "edge_tw_c": [
+          "<f8",
+          571929,
+          "934a52fc77578af9d366e154a46d3ac96ddccd65e9c660ce699d9e5d6e6bc514"
+        ],
+        "edge_valpha_v": [
+          "<f8",
+          571929,
+          "e13e33cc3e8cfe27db5e2ad324470ad213c3c73bb6c5cc7d51d5ebaacacc5b1c"
+        ],
+        "edge_vbeta_v": [
+          "<f8",
+          571929,
+          "b08f703b28f2c82d54008da9b520974e329b3d324df7c7c7b98b6ffae06f7f5e"
+        ],
+        "edge_vdc_v": [
+          "<f8",
+          571929,
+          "e157b6a3b6d9f077b58a6ce4d7e6e6527b82c3f9efe9ac3039eb85c686c59a79"
+        ],
+        "encoder": [
+          "<i4",
+          40860,
+          "50251ec7191e0650cf3995087c67d154ebb35c3da9d96d2bde5c22b030971592"
+        ],
+        "feedforward_nm": [
+          "<f8",
+          40860,
+          "e5dd73d57e56b4da7336691a0c98c142b5657eb06d5a3adb40d027034631d8b4"
+        ],
+        "half_t_s": [
+          "<f8",
+          81720,
+          "d0d5541f2f9091c8b51e291da4c9155bd58250ef8adc7074833aa75689a39f04"
+        ],
+        "horizon": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "id_a": [
+          "<f8",
+          40860,
+          "97c0f6de2f88d8850a8510391dac8f726f0e0b046df89ee9dbef7e39f23a2162"
+        ],
+        "iq_a": [
+          "<f8",
+          40860,
+          "59ea44f1b737d719bb7f20ecd1ef4f379cda5fb30b06be5175f2e15140fe7340"
+        ],
+        "jitter_ns": [
+          "<i4",
+          40860,
+          "eab93f886cf08c905beaafb08490ad75686795176b4c0dcc02e0df93b441244c"
+        ],
+        "junction_c": [
+          "<f8",
+          40860,
+          "e5afe30640241eeca30caea02bbf54d0738975ffe62c61f819926e9b9c15f611"
+        ],
+        "leg_ohm": [
+          "<f8",
+          40860,
+          "7371f8e980e35180b87aa937676a52192a775cfe48160ce6066cd02480e62269"
+        ],
+        "load_nm": [
+          "<f8",
+          40860,
+          "e547e907cbab2517b70be4c488a2aff30c298f034d75037d66f090b08a124d3d"
+        ],
+        "memory_d_v": [
+          "<f8",
+          40860,
+          "c9c988221e382524c2db0fdd91adef88c0b25e09b3e378740cde16484db3435f"
+        ],
+        "memory_q_v": [
+          "<f8",
+          40860,
+          "7206bfc46da208c0e8ca39553e53c3db004acffa1bf8a2aa1e15c4b82a00659b"
+        ],
+        "missed": [
+          "|u1",
+          40860,
+          "2ab97dd999ea2602eb0a98a47e6e914efe5b4781bd4a851dc7fff7440ab16ddf"
+        ],
+        "noise_a": [
+          "<i4",
+          40860,
+          "6e5bedba3b039193ee4f2c46a7a3179383157f3f25156b152f7fe14c176e57e6"
+        ],
+        "noise_b": [
+          "<i4",
+          40860,
+          "9eff1e9820cce26d024a482b5cb50c563b251f805e8ce527d6a459fa070c2503"
+        ],
+        "noise_bus": [
+          "<i4",
+          40860,
+          "bd3fb997cc94c39d1a320a53cd7e1246c9fcce33fa2978482984614075b3fd90"
+        ],
+        "noise_encoder": [
+          "<i4",
+          40860,
+          "0c34c3ede77959f5d56834a6a6806d69feadbab3bb071b1b502890f0713f5000"
+        ],
+        "probe_bus": [
+          "<f8",
+          40860,
+          "214a840da0134622aa288ea7f17d83c19e1d8753300d943fc2880f9210dc50bb"
+        ],
+        "probe_edge": [
+          "<i4",
+          40860,
+          "6e19fe4c3e4e6370d2115a43dfe9817e72ec3a9e852034928672d511b7c4db72"
+        ],
+        "probe_ia": [
+          "<f8",
+          40860,
+          "2003a4fba970a283f1c7b90e9592f4f9f4b9a67cc2e47148a0bb7c948820d5c5"
+        ],
+        "probe_ib": [
+          "<f8",
+          40860,
+          "b167bc4da5fd3440d83882ac592a5491873a9edcf2fc1e2038bcedd219b55dc1"
+        ],
+        "probe_speed": [
+          "<f8",
+          40860,
+          "5d48d9330e2c4dbe2d13a6d856c24e85c7706ddf934b137352db3fb4c42d41b9"
+        ],
+        "probe_tc": [
+          "<f8",
+          40860,
+          "9d7c204b0e2fe5afea97ff38efdb102e6bf4bbd26f2fb13a4b61ade4f0b77be3"
+        ],
+        "probe_theta": [
+          "<f8",
+          40860,
+          "fde70d8cfb491ddcb1eae7edaf4a078aac439a7953f2272394c78aa879dd2bb1"
+        ],
+        "probe_tw": [
+          "<f8",
+          40860,
+          "7ba4a9322426f7d8fff0881319efc2fd10772827247329a76fa8065b8da7d2f6"
+        ],
+        "reason": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "ref_q_a": [
+          "<f8",
+          40860,
+          "cc6385ee4ea3b9675a40b6e21a191d48e4aba6311856ba7715ee8ca4fd04a5fa"
+        ],
+        "reference_rad_s": [
+          "<f8",
+          40860,
+          "9e15573ef00ab9a7a09751bb7188a3552831e24fb5dc5dd363267ea81c41a1a9"
+        ],
+        "release_ns": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "sample_s": [
+          "<f8",
+          40860,
+          "bdbe801b97fc042a54d20f366a03375e50d8c1bcddbf38be2a4dcc5fc6f6cd09"
+        ],
+        "seen_bus_v": [
+          "<f8",
+          40860,
+          "3577eda95d563d7133a0d7e36fdeaedc21edda5c43668161a8ad742aa8aa27e1"
+        ],
+        "seen_id_a": [
+          "<f8",
+          40860,
+          "928480f1209bdd205b051b947e246a7d6ab8f308771d78bbd6062ecc183ff7a3"
+        ],
+        "seen_iq_a": [
+          "<f8",
+          40860,
+          "67703bf8a5130b17f85938f6bf22ec3643cf7c14a62104a84aeb6cbf28160110"
+        ],
+        "seen_speed_rad_s": [
+          "<f8",
+          40860,
+          "7fe346ea541980ae21f01ca2d28ddeabc366f58f8b8f20d30c821b4f396c1339"
+        ],
+        "seen_theta_rad": [
+          "<f8",
+          40860,
+          "48b5668cc0e112961c5754ff28b279f770dfb87f01b3a223a03979313476ab6a"
+        ],
+        "series_w": [
+          "<f8",
+          40860,
+          "03160919c1d8da926521abf3394bf518cdddc228d8364170ba8627b0fe1c7066"
+        ],
+        "sink_c": [
+          "<f8",
+          40860,
+          "ed57b3346e882e994c4f829ea0e4a5668c3e662e2891a2be4b71b958c7067fae"
+        ],
+        "slack_ns": [
+          "<i4",
+          40860,
+          "b9ca39379e17c87262e627cce3a47c0d1488c729806898841e796ce365b0d706"
+        ],
+        "speed_rad_s": [
+          "<f8",
+          40860,
+          "79848b621c7a5920075122b757c3b6f7400c1967c2e98ca7937487593dc426bb"
+        ],
+        "switch_w": [
+          "<f8",
+          40860,
+          "63f673196fa97e93ef02c97d733a7d21fa694a6497ca8c063e2539c3edd51ad9"
+        ],
+        "t_s": [
+          "<f8",
+          40860,
+          "a789bdf39a03add14d6be09fcea3b4ccbe04638d450ad050eb2ccd24c6175fa0"
+        ],
+        "theta_rad": [
+          "<f8",
+          40860,
+          "892b62eccf19c0b2dd0cfda470e67a55d600c041f3390794df268c7b615c9ec4"
+        ],
+        "u1a": [
+          "<i4",
+          40860,
+          "dd49db3538c1210fa132c8291d03d97f665c7d43d5b22acd5e88f023f79e9261"
+        ],
+        "u1b": [
+          "<i4",
+          40860,
+          "9c3a8959cc6428398b6b6bc7aa8f66d9bd927ac557cbe52e1b5ebebf9d544b0a"
+        ],
+        "u1c": [
+          "<i4",
+          40860,
+          "1500cf4a4b4e8353d73a755b83ff3401622c0c74c48b169abe76e0e90f32182c"
+        ],
+        "u1d_v": [
+          "<f8",
+          40860,
+          "087653049ae4cdb495db337212cbb45ec6db7e7cda72f3b258bbaa3884cfa3e9"
+        ],
+        "u1q_v": [
+          "<f8",
+          40860,
+          "12f63206d39c59bbebd8691066984870aec4f807f691d7fd186418c37b95db47"
+        ],
+        "u2a": [
+          "<i4",
+          40860,
+          "d9b1e98f423d91fb79b931e052336bce410563a7c3486c7414cb587ece1e7d97"
+        ],
+        "u2b": [
+          "<i4",
+          40860,
+          "9866b8cbd6627ed47a3fdbfaca1cb61c1cb4b719325b912fbc1db743b94e6eda"
+        ],
+        "u2c": [
+          "<i4",
+          40860,
+          "00268ef4b408a7f10508a3ab8a57b1e4902f350d533306fd502d82a77ef2bb04"
+        ],
+        "u2d_v": [
+          "<f8",
+          40860,
+          "087653049ae4cdb495db337212cbb45ec6db7e7cda72f3b258bbaa3884cfa3e9"
+        ],
+        "u2q_v": [
+          "<f8",
+          40860,
+          "12f63206d39c59bbebd8691066984870aec4f807f691d7fd186418c37b95db47"
+        ],
+        "word_slot": [
+          "<i4",
+          81720,
+          "1bcbee91731dcdc02068f8cb5805c1947284d3274d86c5a1121739e66a5634be"
+        ],
+        "word_tick": [
+          "<i4",
+          81720,
+          "1c8156e2ce521ac7fcfd9f72aed8ab7a46f25ccf8e5fdd8be729b8cfb4f7dbec"
+        ]
+      },
+      "trace": "typ80-017625-f-pi-1.npz",
+      "sha256": "70dc856fc85f08f1f373413a23caa25e71052e02deb537a814d09aee2cc46b23",
+      "joint_pass": false,
+      "reference_differences": null,
+      "initial_word": [
+        1287,
+        2809,
+        2293
+      ]
+    },
+    {
+      "key": "typ80-017625-f-pi-2",
+      "packets": 3,
+      "outer": "pi",
+      "inner": "pi",
+      "direction": 1,
+      "start": "C",
+      "seed": 40423,
+      "n": 2,
+      "alpha_i": 200,
+      "plant_j_kg_m2": 0.002,
+      "profile": "external",
+      "arm": "feedback",
+      "resistance": "typ80",
+      "initial_mdeg": 17625,
+      "pi_hz": 2239.3911863004387,
+      "hu_hz": 2239.3913851575053,
+      "tune_rad_s": 7943.618005081589,
+      "peak_phase_a": 0.6293260731107293,
+      "absolute_time_avg_error_v": 2.5648783158672123e-10,
+      "clock_avg_error_v": 2.5894628196555746e-15,
+      "phase_review_pass": true,
+      "peak_torque_nm": 0.21785573141061992,
+      "min_bus_v": 10.40335311224221,
+      "max_bus_v": 12.061133824545726,
+      "winding_change_k": -1.2419778772240662,
+      "final_speed_rad_s": 9.964943412398336,
+      "copper_energy_j": 0.013984771446982397,
+      "edge_count": 1143910,
+      "port_error_w": 4.82360817954941e-11,
+      "mean_error_w": 5.204170427930421e-18,
+      "terminal_j": 0.6650032370542969,
+      "dc_draw_j": 1.1191937232151548,
+      "peak_drop_v": 0.015095697769255378,
+      "faraday_wb": 5.630996869109538e-16,
+      "momentum_rad_s": 1.9999888137145895e-13,
+      "dc_balance_j": 1.9046256813457646e-13,
+      "heat_balance_j": 5.3788085097039584e-11,
+      "worst_rms_rad_s": 0.10388204703796038,
+      "worst_peak_rad_s": 0.12289517532369487,
+      "worst_start_tick": 21440,
+      "peak_tick": 35141,
+      "speed_pass": true,
+      "current_rms_a": 0.018827139795665852,
+      "late_deg": 1152.7539948297363,
+      "windows": 40041,
+      "min_bus_end_v": 10.424894452683386,
+      "peak_phase_tick": 74,
+      "work_residual_j": 8.120918520981846e-11,
+      "monotone": true,
+      "passed": true,
+      "periods": [
+        {
+          "windows": 12801,
+          "rms": 0.10256000212004195,
+          "end_tick": 8025,
+          "peak": 0.12112441678825903,
+          "phase": 0.6293260731107293,
+          "travel_deg": 389.57402896423395,
+          "winding_c": 54.578367855093596
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10388204703796038,
+          "end_tick": 21639,
+          "peak": 0.12185999673648773,
+          "phase": 0.2884865415523793,
+          "travel_deg": 390.18003810498254,
+          "winding_c": 54.16441614948107
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10092687058268246,
+          "end_tick": 35261,
+          "peak": 0.12289517532369487,
+          "phase": 0.2704165593016166,
+          "travel_deg": 390.1862200706243,
+          "winding_c": 53.758022122775934
+        }
+      ],
+      "first_violation_tick": null,
+      "missed_count": 82,
+      "changed_count": 82,
+      "first_miss": 220,
+      "ties": 41,
+      "min_slack_ns": -1,
+      "min_adc_margin_ns": 20000,
+      "max_error_a": 0.39319861315193677,
+      "affected_ticks": 246,
+      "affected_rms_a": 0.036265032235775714,
+      "timing_pass": false,
+      "temperature_step_k": 2.0211038246654989e-13,
+      "device_balance_j": 1.016464690195562e-12,
+      "conduction_j": 0.0010017743981648962,
+      "switching_j": 0.45318871176315173,
+      "device_j": 0.45419048616131663,
+      "peak_junction_c": 25.182803424913228,
+      "final_junction_c": 25.179729854616852,
+      "final_r_ohm": 0.02401552836441769,
+      "original": "j2000-Cf40423-3pp-i200-2",
+      "probe": {
+        "partial_count": 40851,
+        "flux_wb": 5.726910945529927e-16,
+        "momentum_rad_s": 1.9989947909048334e-13,
+        "charge_c": 3.256735803074378e-18,
+        "thermal_k": 5.329021390289811e-15,
+        "angle_rad": 1.776272136105525e-15
+      },
+      "arrays": {
+        "adc_a": [
+          "<i4",
+          40860,
+          "5141f7757ace6c6522039785999b949a12a8358d5fdf03d27c0d507d95edd0b0"
+        ],
+        "adc_b": [
+          "<i4",
+          40860,
+          "f74200e803921ca20a3e90a73a2a289e07e55a81602a9d62246c534d81618884"
+        ],
+        "adc_bus": [
+          "<i4",
+          40860,
+          "7b854aecd08ff384e74d43834a49391dccaad2ca9e7a055cd79bcbc7cf358289"
+        ],
+        "adc_time_ns": [
+          "<i8",
+          40860,
+          "ab2ddbf96badcddb79132fa11d3b40d059e5769f11b137c4e8319e79ffc5efd3"
+        ],
+        "applied_alpha_v": [
+          "<f8",
+          81720,
+          "37d59435d91ea230e409b529239f1e9065cf240c51e9917f08aa6ef25b96bd9c"
+        ],
+        "applied_beta_v": [
+          "<f8",
+          81720,
+          "1f79ba700b542158e7c894acdfb612cb3c8effdc40cfafcd2e971c52ec989d1e"
+        ],
+        "board_c": [
+          "<f8",
+          40860,
+          "2016532f16e22ca6fde820d62daa9513e99856f4a844814930a62381ee7d14e1"
+        ],
+        "bus_v": [
+          "<f8",
+          40860,
+          "c9994d21243f74981eb79413309a0a66cd9afbe39b11028d743d9f6984642efd"
+        ],
+        "compare_a": [
+          "<i4",
+          81720,
+          "ab8b7ef35c20a7678e7cc41ab59e1564efc45d7259533ec756126799f530d2fb"
+        ],
+        "compare_b": [
+          "<i4",
+          81720,
+          "8d8594349ee1b32b1c8529104c17212a974e141d507e050fa08d5b637c9cfc72"
+        ],
+        "compare_c": [
+          "<i4",
+          81720,
+          "e950d26e21189b56f3756914b1c14c3f396e484f6ad716948bd6d8712cf546a4"
+        ],
+        "compute_ns": [
+          "<i4",
+          40860,
+          "3bf0e8f22b6af2cb4835e9b39c8de0bd9318c71da373045f327593ecc95d267e"
+        ],
+        "edge_blank": [
+          "<i4",
+          1143910,
+          "b584429194b620b9442e027d42235bbff9d62c22cc661540e0d41c65942cef51"
+        ],
+        "edge_br_t": [
+          "<f8",
+          1143910,
+          "bb4f03ccdf8a9303d89be69b352a4e7c9292aff5e809283c0dc6e28760f8301d"
+        ],
+        "edge_bridge_a": [
+          "<f8",
+          1143910,
+          "18e3cd4b1fa1fa25cca55e879044c6f87e786253912601fd784488a0fda5a838"
+        ],
+        "edge_bt_t": [
+          "<f8",
+          1143910,
+          "ae35935fbf21ab2fd1ef1e3bf7a29c19893f3722539cbde3c0ed220403852727"
+        ],
+        "edge_cmd": [
+          "<i4",
+          1143910,
+          "64f883dd9e209672470aa088c9d400387eedb7b29e23ffc221976b13c3f7e668"
+        ],
+        "edge_copper_w": [
+          "<f8",
+          1143910,
+          "eccf9cc475d5c15ab3a434f0b2ed61a62a70949a3e5085ba5b220b80cbf77921"
+        ],
+        "edge_end_s": [
+          "<f8",
+          1143910,
+          "1f1fc1925637519a0aa4a34e046781f534ad04b92b562169395d4ab084f2174e"
+        ],
+        "edge_flux_alpha_wb": [
+          "<f8",
+          1143910,
+          "6bc71f28923c2d4f268002ecc2a4d6f55c1ef0648c0766534f72bc626736e82a"
+        ],
+        "edge_flux_beta_wb": [
+          "<f8",
+          1143910,
+          "680ba6ee967eb60bd853df86b6e8bd805814fb0d0452ae25ff77f7d0b794e5fb"
+        ],
+        "edge_half": [
+          "<i4",
+          1143910,
+          "85a4e4387300cddf0e278e7c0b9a188cb77081b44181f5651ecf066f5b7d7aa1"
+        ],
+        "edge_ia_a": [
+          "<f8",
+          1143910,
+          "b4d72872f9a11f81878fc3ba8e368604a7871dd2a04f439433bd06e89c0d18dd"
+        ],
+        "edge_ib_a": [
+          "<f8",
+          1143910,
+          "327fc9a1638d08b07097550c3d9abd9453f9b62585c51c74212c8af05840f4a7"
+        ],
+        "edge_ic_a": [
+          "<f8",
+          1143910,
+          "04d0458b27109a1de77ce000772ea06fb8463c9f17a618e41c53aa38fe372f0a"
+        ],
+        "edge_id_a": [
+          "<f8",
+          1143910,
+          "beb3b1f8c37c00d24163a809ce4280e0316a726fb520ed63091997c195760750"
+        ],
+        "edge_iq_a": [
+          "<f8",
+          1143910,
+          "d7544f83cca28c47f748ec1b58b552313a34c75243aeafc63fd6c436b21e9270"
+        ],
+        "edge_r_ohm": [
+          "<f8",
+          1143910,
+          "e10a12990b2301d346e86c4bdff176c85bbd47414c88f7ade5121480d102cc4b"
+        ],
+        "edge_rails": [
+          "<i4",
+          1143910,
+          "0be67a6dbf962c6ab05ffcd1fda7a753e92db1ab4fdb36f4d94809469d3b914a"
+        ],
+        "edge_sink_a": [
+          "<f8",
+          1143910,
+          "a8214a58621bd50ef3b6ee266df47b4091f159be95b00614c8da1afc12eb0dfd"
+        ],
+        "edge_source_a": [
+          "<f8",
+          1143910,
+          "04b16ca200613cc6098b7e93dc7fa5662fb01e5d4272c5165b3f4ddc6c393e20"
+        ],
+        "edge_speed_rad_s": [
+          "<f8",
+          1143910,
+          "f15f6fbd3b57058c17770a9bd06eda2c003d6cf0454b4f864d0821041b7afc04"
+        ],
+        "edge_tc_c": [
+          "<f8",
+          1143910,
+          "3078f0cea0a1618eb696719e8f777d04b4c36a28695719fd6cb84f468091a621"
+        ],
+        "edge_theta_rad": [
+          "<f8",
+          1143910,
+          "65ad6e99e47318d7cd8184fa9c148148dc94436a8a934fa6e37915fd5c87191c"
+        ],
+        "edge_torque_nm": [
+          "<f8",
+          1143910,
+          "246177ec830cf21a9f5c34746d5c5e0f6da08700e158b03cb431c81f7117ecf8"
+        ],
+        "edge_tw_c": [
+          "<f8",
+          1143910,
+          "c0071eb98b84273a9c3a147cb542ff5f54f216008fcc7006f33cd48e4b6df8d9"
+        ],
+        "edge_valpha_v": [
+          "<f8",
+          1143910,
+          "c039792ac51cee105bb30f64aa44ce97b82b324f536567e41653cc56fe2cd222"
+        ],
+        "edge_vbeta_v": [
+          "<f8",
+          1143910,
+          "c734ce59def60f2f89d86ea20a6c717c3c9f00d65e0ddba5a70625357576244c"
+        ],
+        "edge_vdc_v": [
+          "<f8",
+          1143910,
+          "c7b3bd50b3b84fedad7d0e8c78da2c0524cf33814a1189a9c4aa829a7a8b980e"
+        ],
+        "encoder": [
+          "<i4",
+          40860,
+          "1ce27b5b9eb7e21d2ffb19b0007678bdfa5b944619c0f2df61b37653bee92ed0"
+        ],
+        "feedforward_nm": [
+          "<f8",
+          40860,
+          "e5dd73d57e56b4da7336691a0c98c142b5657eb06d5a3adb40d027034631d8b4"
+        ],
+        "half_t_s": [
+          "<f8",
+          81720,
+          "d0d5541f2f9091c8b51e291da4c9155bd58250ef8adc7074833aa75689a39f04"
+        ],
+        "horizon": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "id_a": [
+          "<f8",
+          40860,
+          "82eeb3e0bb0093e0f2d6ef8acaded86de1c430fad56389d5fcf83208315e6530"
+        ],
+        "iq_a": [
+          "<f8",
+          40860,
+          "3906628b03a6b0dc991ad336bb816b2b0d883c46252e1dd9a88c487a76477326"
+        ],
+        "jitter_ns": [
+          "<i4",
+          40860,
+          "eab93f886cf08c905beaafb08490ad75686795176b4c0dcc02e0df93b441244c"
+        ],
+        "junction_c": [
+          "<f8",
+          40860,
+          "6041916ea32f11800c7d961c2bfc6e4fe0a6ac52025782310e59cc802b1f1186"
+        ],
+        "leg_ohm": [
+          "<f8",
+          40860,
+          "bfab043e05cf0bbeb375d7a12e304e943fea0167aca7e1c9faf082582ce56c12"
+        ],
+        "load_nm": [
+          "<f8",
+          40860,
+          "e547e907cbab2517b70be4c488a2aff30c298f034d75037d66f090b08a124d3d"
+        ],
+        "memory_d_v": [
+          "<f8",
+          40860,
+          "a7093bbbeb98990b92cc4ef087b2f4867652d17257c1662a292e0967fe2ce211"
+        ],
+        "memory_q_v": [
+          "<f8",
+          40860,
+          "c85f225d23ffe4eb46b5ac2cbfb7d82a3397717fe3fd5c48c5e1abacc6fa30c6"
+        ],
+        "missed": [
+          "|u1",
+          40860,
+          "2ab97dd999ea2602eb0a98a47e6e914efe5b4781bd4a851dc7fff7440ab16ddf"
+        ],
+        "noise_a": [
+          "<i4",
+          40860,
+          "6e5bedba3b039193ee4f2c46a7a3179383157f3f25156b152f7fe14c176e57e6"
+        ],
+        "noise_b": [
+          "<i4",
+          40860,
+          "9eff1e9820cce26d024a482b5cb50c563b251f805e8ce527d6a459fa070c2503"
+        ],
+        "noise_bus": [
+          "<i4",
+          40860,
+          "bd3fb997cc94c39d1a320a53cd7e1246c9fcce33fa2978482984614075b3fd90"
+        ],
+        "noise_encoder": [
+          "<i4",
+          40860,
+          "0c34c3ede77959f5d56834a6a6806d69feadbab3bb071b1b502890f0713f5000"
+        ],
+        "probe_bus": [
+          "<f8",
+          40860,
+          "3a71bc54f1c97b54ed592ad12b6b04f00f59f03f361034b66dec072e672a4734"
+        ],
+        "probe_edge": [
+          "<i4",
+          40860,
+          "fa16c8bed77281ec74e611ac1912cb57460e8b407da90f41c97e219bc1db8f0e"
+        ],
+        "probe_ia": [
+          "<f8",
+          40860,
+          "2d25a23759afcebf2bfcd9d23dafff327f6c0d22e2ba9400b7435a53ba220023"
+        ],
+        "probe_ib": [
+          "<f8",
+          40860,
+          "057226a7eeeddb6f6bd5ad2d2564817b2acfbec1b5a1302fb5b50f68d0b0550c"
+        ],
+        "probe_speed": [
+          "<f8",
+          40860,
+          "5885b9518bc614396dd2549083058fe4333537baa7d8da500a6c363046a806c1"
+        ],
+        "probe_tc": [
+          "<f8",
+          40860,
+          "56a241b8f0904464d549abe4e95ee5a4cfdf492826cc76f593eac3c7589558d9"
+        ],
+        "probe_theta": [
+          "<f8",
+          40860,
+          "5b0f6466e65a849bb9986aad80830480506f31bbe13c7e8d4e67111a584258c7"
+        ],
+        "probe_tw": [
+          "<f8",
+          40860,
+          "d31a1079c06ac73b40b1ee531c6ff71e3892a0c780a886dfeeabbf1ceb92b1ce"
+        ],
+        "reason": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "ref_q_a": [
+          "<f8",
+          40860,
+          "1bf7e5047013cd07b956818457a14a345a1eaeabe19ed683680bd0ad7973a987"
+        ],
+        "reference_rad_s": [
+          "<f8",
+          40860,
+          "9e15573ef00ab9a7a09751bb7188a3552831e24fb5dc5dd363267ea81c41a1a9"
+        ],
+        "release_ns": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "sample_s": [
+          "<f8",
+          40860,
+          "bdbe801b97fc042a54d20f366a03375e50d8c1bcddbf38be2a4dcc5fc6f6cd09"
+        ],
+        "seen_bus_v": [
+          "<f8",
+          40860,
+          "b37531bf853c3bbda2e13afca128039becd0bfc006ea69c079231d71d34943cd"
+        ],
+        "seen_id_a": [
+          "<f8",
+          40860,
+          "8aba7401a7bd75938c52571f39e5e6cab07ff1e4cc12710d09be964def43fd1b"
+        ],
+        "seen_iq_a": [
+          "<f8",
+          40860,
+          "82f059d5a7ec4225aaa8f028d8af4b4bf8a39a2727633739db104cabc28a1069"
+        ],
+        "seen_speed_rad_s": [
+          "<f8",
+          40860,
+          "ec8ceb2dd5d5d2ad37122bd492c32776db80bd3374ffb2d42bca17c2ab3ec476"
+        ],
+        "seen_theta_rad": [
+          "<f8",
+          40860,
+          "266c48dcc32dac6f03327812b508c6244f775ad18178f63aaf320bbbcce73eb1"
+        ],
+        "series_w": [
+          "<f8",
+          40860,
+          "3fc5189f409e91a5887e23926eb97a2059d7ddbbc9cc522b697d016bb57fb8c4"
+        ],
+        "sink_c": [
+          "<f8",
+          40860,
+          "b629cdd5888aa4c4339ee4ff92602e2f7f65f2dcfb129f63768bb51a3e48357b"
+        ],
+        "slack_ns": [
+          "<i4",
+          40860,
+          "b9ca39379e17c87262e627cce3a47c0d1488c729806898841e796ce365b0d706"
+        ],
+        "speed_rad_s": [
+          "<f8",
+          40860,
+          "c55e1f3b1941a447b71b9a3143840eb0025f78c6ee3235bc05f323408b6a775a"
+        ],
+        "switch_w": [
+          "<f8",
+          40860,
+          "7dca48f120d3c00afdd689114ce5d01fd48fa781c6d5006e0d0a044ee5c51896"
+        ],
+        "t_s": [
+          "<f8",
+          40860,
+          "a789bdf39a03add14d6be09fcea3b4ccbe04638d450ad050eb2ccd24c6175fa0"
+        ],
+        "theta_rad": [
+          "<f8",
+          40860,
+          "d72e8314786a177e0f2dd0d71cc68ca3311d6831df8287f5caf44a564308ba02"
+        ],
+        "u1a": [
+          "<i4",
+          40860,
+          "1f1f36210b0256f77fb5ae8d58254db88743e74bd9e83cf6f40eac2aadc75f94"
+        ],
+        "u1b": [
+          "<i4",
+          40860,
+          "08a054c3eb3091e1c22f10baf1407dce95e4a6ed6f5c532370d943b57e55f43b"
+        ],
+        "u1c": [
+          "<i4",
+          40860,
+          "aff5c69feb4973833ee4a9c50dec0ef900f88925d7d9a6ba6c1903d67eb3b986"
+        ],
+        "u1d_v": [
+          "<f8",
+          40860,
+          "e09669c4dd1272fd814aa2e967918f0169f9f7ab865d70f409bc5a48dc6b92c4"
+        ],
+        "u1q_v": [
+          "<f8",
+          40860,
+          "d7faf0a8def9a7376e29c039397a6c8e1a5e43e453ab3739ed8bc64616d868de"
+        ],
+        "u2a": [
+          "<i4",
+          40860,
+          "fc20abfb1c228d4624156a09ea97d08d8d87b1448158714124b704cd9c3748f9"
+        ],
+        "u2b": [
+          "<i4",
+          40860,
+          "f2a1db51df41d186ceb0cf7e9e51fd0bdf8506ee68ad0ddc732ddbf2d111665b"
+        ],
+        "u2c": [
+          "<i4",
+          40860,
+          "5d65b13d64350eb1162c51c1bfc15ebc6b67100a570883e73bf3fea2e4b0e948"
+        ],
+        "u2d_v": [
+          "<f8",
+          40860,
+          "e09669c4dd1272fd814aa2e967918f0169f9f7ab865d70f409bc5a48dc6b92c4"
+        ],
+        "u2q_v": [
+          "<f8",
+          40860,
+          "d7faf0a8def9a7376e29c039397a6c8e1a5e43e453ab3739ed8bc64616d868de"
+        ],
+        "word_slot": [
+          "<i4",
+          81720,
+          "1bcbee91731dcdc02068f8cb5805c1947284d3274d86c5a1121739e66a5634be"
+        ],
+        "word_tick": [
+          "<i4",
+          81720,
+          "1c8156e2ce521ac7fcfd9f72aed8ab7a46f25ccf8e5fdd8be729b8cfb4f7dbec"
+        ]
+      },
+      "trace": "typ80-017625-f-pi-2.npz",
+      "sha256": "2390b1bf45b9a0fff8e2196bd9475d849a5122a9dfd2af8e63833091d7d635a1",
+      "joint_pass": false,
+      "reference_differences": null,
+      "initial_word": [
+        1287,
+        2809,
+        2293
+      ]
+    },
+    {
+      "key": "typ80-017625-f-hu_dual-1",
+      "packets": 3,
+      "outer": "pi",
+      "inner": "hu_dual",
+      "direction": 1,
+      "start": "C",
+      "seed": 40423,
+      "n": 1,
+      "alpha_i": 200,
+      "plant_j_kg_m2": 0.002,
+      "profile": "external",
+      "arm": "feedback",
+      "resistance": "typ80",
+      "initial_mdeg": 17625,
+      "pi_hz": 2239.3911863004387,
+      "hu_hz": 2239.3913851575053,
+      "tune_rad_s": 7943.618005081589,
+      "peak_phase_a": 0.6489922879260096,
+      "absolute_time_avg_error_v": 2.08187213262844e-10,
+      "clock_avg_error_v": 2.5989654674417885e-15,
+      "phase_review_pass": true,
+      "peak_torque_nm": 0.2259331494052398,
+      "min_bus_v": 10.387937837987657,
+      "max_bus_v": 12.03595815661105,
+      "winding_change_k": -1.2419773844322037,
+      "final_speed_rad_s": 9.959379482225149,
+      "copper_energy_j": 0.014014789811850717,
+      "edge_count": 571925,
+      "port_error_w": 3.9217740166463955e-11,
+      "mean_error_w": 5.204170427930421e-18,
+      "terminal_j": 0.6648554524747422,
+      "dc_draw_j": 1.118874782276422,
+      "peak_drop_v": 0.015565051406204584,
+      "faraday_wb": 5.638407935834557e-16,
+      "momentum_rad_s": 1.9999141774064422e-13,
+      "dc_balance_j": 7.363309553829866e-13,
+      "heat_balance_j": 5.6843418860808015e-11,
+      "worst_rms_rad_s": 0.10368836812958498,
+      "worst_peak_rad_s": 0.12713328967886817,
+      "worst_start_tick": 21442,
+      "peak_tick": 21521,
+      "speed_pass": true,
+      "current_rms_a": 0.018739680457062938,
+      "late_deg": 1152.7527018750327,
+      "windows": 40041,
+      "min_bus_end_v": 10.41042414901472,
+      "peak_phase_tick": 74,
+      "work_residual_j": 3.345976273827489e-12,
+      "monotone": true,
+      "passed": true,
+      "periods": [
+        {
+          "windows": 12801,
+          "rms": 0.10208050951189529,
+          "end_tick": 8027,
+          "peak": 0.11990238329789804,
+          "phase": 0.6489922879260096,
+          "travel_deg": 389.5739806550022,
+          "winding_c": 54.57836802765858
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10368836812958498,
+          "end_tick": 21641,
+          "peak": 0.12713328967886817,
+          "phase": 0.30175651067219855,
+          "travel_deg": 390.1799854348043,
+          "winding_c": 54.16441616575253
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10085864502992635,
+          "end_tick": 35258,
+          "peak": 0.12307134903609018,
+          "phase": 0.2726441502299849,
+          "travel_deg": 390.18647088555747,
+          "winding_c": 53.758022615567796
+        }
+      ],
+      "first_violation_tick": null,
+      "missed_count": 82,
+      "changed_count": 82,
+      "first_miss": 220,
+      "ties": 41,
+      "min_slack_ns": -1,
+      "min_adc_margin_ns": 20000,
+      "max_error_a": 0.3929024618856895,
+      "affected_ticks": 246,
+      "affected_rms_a": 0.03553400815292745,
+      "timing_pass": false,
+      "temperature_step_k": 2.0988148285300268e-13,
+      "device_balance_j": 1.0219047830162253e-12,
+      "conduction_j": 0.0009995182486303455,
+      "switching_j": 0.4530198115544999,
+      "device_j": 0.45401932980313014,
+      "peak_junction_c": 25.182758327916677,
+      "final_junction_c": 25.17944850061152,
+      "final_r_ohm": 0.024015504787846528,
+      "original": "j2000-Cf40423-3ph-i200-1",
+      "probe": {
+        "partial_count": 40851,
+        "flux_wb": 5.999745665353535e-16,
+        "momentum_rad_s": 1.997546550912277e-13,
+        "charge_c": 3.539962444812535e-18,
+        "thermal_k": 5.328739857713967e-15,
+        "angle_rad": 1.7763238051153075e-15
+      },
+      "arrays": {
+        "adc_a": [
+          "<i4",
+          40860,
+          "0e9de4f313268809e2df74a4a164916149d18417d9af73faeebcd9a4dd12dfb7"
+        ],
+        "adc_b": [
+          "<i4",
+          40860,
+          "f8d109c38e057198a9ea650c4bcfbe8e5223a4092c93e8b55f424c859e8142cd"
+        ],
+        "adc_bus": [
+          "<i4",
+          40860,
+          "362b26c03fddf731fd5417169be5382274e3dc74f0127ea65c12d5ff6907d865"
+        ],
+        "adc_time_ns": [
+          "<i8",
+          40860,
+          "ab2ddbf96badcddb79132fa11d3b40d059e5769f11b137c4e8319e79ffc5efd3"
+        ],
+        "applied_alpha_v": [
+          "<f8",
+          81720,
+          "1b2ccebec5199d1047da68dc4b5cc98512a31f80cb958620d3e71580e4d2dbc5"
+        ],
+        "applied_beta_v": [
+          "<f8",
+          81720,
+          "2827d6bd283262fc602ae7941bcf84b4b734dfdc5cce74e9fa413c3157ef67df"
+        ],
+        "board_c": [
+          "<f8",
+          40860,
+          "bbfa01aefdb8f3ce8e650473f56c70cc5ece93f011119a2b0d77f94c3d4c77f1"
+        ],
+        "bus_v": [
+          "<f8",
+          40860,
+          "d244029356426fce86dfe0a57bed2e4b34611d1b13f58eee1fc1b747888db3c0"
+        ],
+        "compare_a": [
+          "<i4",
+          81720,
+          "bad946bfb830e33f9de8dc75f82afb64f41fcbb279b5915b45ac8d7ab7af666c"
+        ],
+        "compare_b": [
+          "<i4",
+          81720,
+          "c96cdcae13d8c06c7bab566ff775c7b500ae7bc93e136325e82ae39191d576d1"
+        ],
+        "compare_c": [
+          "<i4",
+          81720,
+          "875470c712471ff434b13c5d3895ba55605466913a413e6045bacad7bdf922d4"
+        ],
+        "compute_ns": [
+          "<i4",
+          40860,
+          "3bf0e8f22b6af2cb4835e9b39c8de0bd9318c71da373045f327593ecc95d267e"
+        ],
+        "edge_blank": [
+          "<i4",
+          571925,
+          "680e9f99d4cf5931f3836ad35a0d574c47729f6a34297dbb787bc21690278c56"
+        ],
+        "edge_br_t": [
+          "<f8",
+          571925,
+          "43cfa91b9096d0e21911f652e148615e5fa574692c776a85baa71fbbcda7771a"
+        ],
+        "edge_bridge_a": [
+          "<f8",
+          571925,
+          "efe04085cf7d8e1ae07390c826bfa068b97db52884131de4691b89ca8fdc09f6"
+        ],
+        "edge_bt_t": [
+          "<f8",
+          571925,
+          "841cc72c5f5c3128e24c5120b28cce6d9e73b99c06ecc56189322668418055b5"
+        ],
+        "edge_cmd": [
+          "<i4",
+          571925,
+          "c62bdba372eaa7faeccb117ecc305c63ab28288b91b06f499f0d64b7d99dede3"
+        ],
+        "edge_copper_w": [
+          "<f8",
+          571925,
+          "c8fb8a2271b43d2deac50408f0a560073fe850917af86b3f2c0d1eed8deea93b"
+        ],
+        "edge_end_s": [
+          "<f8",
+          571925,
+          "9b83e335d39a0d42be1f248225b75e782afc9de2e8e90e15e756a64178b5cc58"
+        ],
+        "edge_flux_alpha_wb": [
+          "<f8",
+          571925,
+          "5c3c2264c563693ee706473ca6a38367173875ec74e1458933dcc24689ed228d"
+        ],
+        "edge_flux_beta_wb": [
+          "<f8",
+          571925,
+          "af57a35d74857cd4b247ba857c8d643be6a3d818ef170cac28776cd80ad73b81"
+        ],
+        "edge_half": [
+          "<i4",
+          571925,
+          "d194fc42e0e2cff26977bce52d07b2d30476f634b6197db38733028794c06855"
+        ],
+        "edge_ia_a": [
+          "<f8",
+          571925,
+          "4e76e81cc6610d70c2c370f5d44ac16baf72929c05a37234fe7906e3005514c6"
+        ],
+        "edge_ib_a": [
+          "<f8",
+          571925,
+          "10b0bb04de135d23f9bc3e60017636e375afee9b4dbd5e6fdbf00465dfbe91ed"
+        ],
+        "edge_ic_a": [
+          "<f8",
+          571925,
+          "0161d79ade0678d546ce1581823d4aebdefa1c78ee09b2cbb7dad8438ae18f29"
+        ],
+        "edge_id_a": [
+          "<f8",
+          571925,
+          "5878d87cb7fb5e35c41170cd42af9f15a3075e4eafa726704d2ec47131efea8d"
+        ],
+        "edge_iq_a": [
+          "<f8",
+          571925,
+          "7f939ee838719c5a55e9da43041f0d4b6540cb8f5c33aef2bb00e9a5336e93c3"
+        ],
+        "edge_r_ohm": [
+          "<f8",
+          571925,
+          "5924a2ac81ea1469c67c1f73c8a959dca8a6611a8118ae523cd491af1fc48690"
+        ],
+        "edge_rails": [
+          "<i4",
+          571925,
+          "9664156839aaac695088c320fde0f46a72e902e7ea6122a05ef2187912b83db3"
+        ],
+        "edge_sink_a": [
+          "<f8",
+          571925,
+          "667e8679a6782e568403f2f8019ac610a1544c3aecaa3e2c17864873a65a5db9"
+        ],
+        "edge_source_a": [
+          "<f8",
+          571925,
+          "2a2f6c25edbb8b8083b95984b629ddfb82ee457170b1f97ae61907cd3f6f7ba4"
+        ],
+        "edge_speed_rad_s": [
+          "<f8",
+          571925,
+          "423a42ebbf25b879785c383175c855274d9725db17d665522141d219e7900595"
+        ],
+        "edge_tc_c": [
+          "<f8",
+          571925,
+          "623ac27a710afaadbbf18fd67055ccd5544c59f0695383f0a865b55257a93592"
+        ],
+        "edge_theta_rad": [
+          "<f8",
+          571925,
+          "821dbca1bba1ee854ed4830c610a6b7af3d228841a2183d8d407d2b2367e1231"
+        ],
+        "edge_torque_nm": [
+          "<f8",
+          571925,
+          "5efc5bdd8f41df1812a9f98807ad07c84f55e1f7990eff2e456098f71c699381"
+        ],
+        "edge_tw_c": [
+          "<f8",
+          571925,
+          "27cc6a7189575ec68889d5a2e9a15d7a7a181bdc7a25c9aafbfde057436a522a"
+        ],
+        "edge_valpha_v": [
+          "<f8",
+          571925,
+          "1d14566ea292fc2d950345feaaa1494e089af6b4b815d70e9d2761a468be4f13"
+        ],
+        "edge_vbeta_v": [
+          "<f8",
+          571925,
+          "cab96adbbbd4b54a2452b858fc9700067f6a53b5d506dc1bdb87996f032232cc"
+        ],
+        "edge_vdc_v": [
+          "<f8",
+          571925,
+          "a56c73b15abb78a258c334139e2257174b12c21acf2b6dc7d545d2e72d2fa089"
+        ],
+        "encoder": [
+          "<i4",
+          40860,
+          "a509372fec3245c8330c5e5249301fe54bc058ac32b1b0e5b4222f30c0e8f1a1"
+        ],
+        "feedforward_nm": [
+          "<f8",
+          40860,
+          "e5dd73d57e56b4da7336691a0c98c142b5657eb06d5a3adb40d027034631d8b4"
+        ],
+        "half_t_s": [
+          "<f8",
+          81720,
+          "d0d5541f2f9091c8b51e291da4c9155bd58250ef8adc7074833aa75689a39f04"
+        ],
+        "horizon": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "id_a": [
+          "<f8",
+          40860,
+          "7ef63ac352ca046bbd245557a6b700d26c3ca9b511704c607b9621545cb2921e"
+        ],
+        "iq_a": [
+          "<f8",
+          40860,
+          "cf7d5a055d36228de3436eeed185b8ed87a6fe6fb4823b70459064db8b81083a"
+        ],
+        "jitter_ns": [
+          "<i4",
+          40860,
+          "eab93f886cf08c905beaafb08490ad75686795176b4c0dcc02e0df93b441244c"
+        ],
+        "junction_c": [
+          "<f8",
+          40860,
+          "7757a79139f092624e422040bee05b488ab8f2f313a90eddcfd4c7d0996a623c"
+        ],
+        "leg_ohm": [
+          "<f8",
+          40860,
+          "2574dce683c5e0f748701358a0b4319413c5047690b62aeb402eedb8a5148e8e"
+        ],
+        "load_nm": [
+          "<f8",
+          40860,
+          "e547e907cbab2517b70be4c488a2aff30c298f034d75037d66f090b08a124d3d"
+        ],
+        "memory_d_v": [
+          "<f8",
+          40860,
+          "b8e12fa16a2b8d27928500da6b2ebc00d04b8d69b1b399999848c932c82cc1d4"
+        ],
+        "memory_q_v": [
+          "<f8",
+          40860,
+          "12ee1e3866b225d397d6aff60cc58023b6fbf57f07763c482180140217fac4a9"
+        ],
+        "missed": [
+          "|u1",
+          40860,
+          "2ab97dd999ea2602eb0a98a47e6e914efe5b4781bd4a851dc7fff7440ab16ddf"
+        ],
+        "noise_a": [
+          "<i4",
+          40860,
+          "6e5bedba3b039193ee4f2c46a7a3179383157f3f25156b152f7fe14c176e57e6"
+        ],
+        "noise_b": [
+          "<i4",
+          40860,
+          "9eff1e9820cce26d024a482b5cb50c563b251f805e8ce527d6a459fa070c2503"
+        ],
+        "noise_bus": [
+          "<i4",
+          40860,
+          "bd3fb997cc94c39d1a320a53cd7e1246c9fcce33fa2978482984614075b3fd90"
+        ],
+        "noise_encoder": [
+          "<i4",
+          40860,
+          "0c34c3ede77959f5d56834a6a6806d69feadbab3bb071b1b502890f0713f5000"
+        ],
+        "probe_bus": [
+          "<f8",
+          40860,
+          "5e519d8aa7b446ccf21735bab94e6aefd3bc2edcdb6ea37d2f7db8ce82e2f76a"
+        ],
+        "probe_edge": [
+          "<i4",
+          40860,
+          "88c1368cb799c9a6c21804d17a64a06cb54ce395c917318192bc7400e7ba2416"
+        ],
+        "probe_ia": [
+          "<f8",
+          40860,
+          "41a3664c55b5b3179e2c494a1708da4a82db76bbf3156a278352263af7d1b501"
+        ],
+        "probe_ib": [
+          "<f8",
+          40860,
+          "3f4584ae77bfe5f7e96bf835d762e263d4eed7da5ef71d868f80af461040e5c2"
+        ],
+        "probe_speed": [
+          "<f8",
+          40860,
+          "c4c19364b7d56e78db8428507e7db230e274604ca810d76954feab1ab3a6066d"
+        ],
+        "probe_tc": [
+          "<f8",
+          40860,
+          "82c19c7c26f9f4eb75e8c270acba0b9177999d02b9bcebd7d9037a97ad0214f5"
+        ],
+        "probe_theta": [
+          "<f8",
+          40860,
+          "e1ae46b81f7e40f11e23cd11ea22f340111ae2639e11e98c35180d91acbbfb58"
+        ],
+        "probe_tw": [
+          "<f8",
+          40860,
+          "aa57b43b9d810fe881497ddd602551f489b566c6b946f1c674f8556d02259110"
+        ],
+        "reason": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "ref_q_a": [
+          "<f8",
+          40860,
+          "9a715be34dfaa358cdf650bbb81d755883b63fd4c4623f8a976fe6776d1e9dc7"
+        ],
+        "reference_rad_s": [
+          "<f8",
+          40860,
+          "9e15573ef00ab9a7a09751bb7188a3552831e24fb5dc5dd363267ea81c41a1a9"
+        ],
+        "release_ns": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "sample_s": [
+          "<f8",
+          40860,
+          "bdbe801b97fc042a54d20f366a03375e50d8c1bcddbf38be2a4dcc5fc6f6cd09"
+        ],
+        "seen_bus_v": [
+          "<f8",
+          40860,
+          "496a92cce8c5aeec4ea823bd84c81e632fc5f54b719ab9250db880275306d800"
+        ],
+        "seen_id_a": [
+          "<f8",
+          40860,
+          "e69e1ae75e554a89958facb080dbf2e041f0fe22a0fa81245a74b555c0de300d"
+        ],
+        "seen_iq_a": [
+          "<f8",
+          40860,
+          "09c37a87a95b6f3bbe312626e3e48369151e3d115eda0704853412a388952d3d"
+        ],
+        "seen_speed_rad_s": [
+          "<f8",
+          40860,
+          "b4e95d77c3895525547dcd44a5dbf970ec993d29c83f3bb0510e45312bf709ac"
+        ],
+        "seen_theta_rad": [
+          "<f8",
+          40860,
+          "ccee7b81e0fd5acecfbeab932610e9b156d3bbec5eeeca0131fa890d154f15fa"
+        ],
+        "series_w": [
+          "<f8",
+          40860,
+          "4e18507d83472d9d6e5658f489942bb829992649efd4440b4eb00abaa94786e2"
+        ],
+        "sink_c": [
+          "<f8",
+          40860,
+          "bffa4b77871ea3d1bffdba30d2355a04e5349483c1106cd01bf12fc87c3f2203"
+        ],
+        "slack_ns": [
+          "<i4",
+          40860,
+          "b9ca39379e17c87262e627cce3a47c0d1488c729806898841e796ce365b0d706"
+        ],
+        "speed_rad_s": [
+          "<f8",
+          40860,
+          "9185004e43df7becd7f3c5831a369faa6a9b78dbb48f59d880a47549c00c0d2d"
+        ],
+        "switch_w": [
+          "<f8",
+          40860,
+          "68eaef2411760607693864e0c35b977ab47d20e04dd5d251d46072728deb238d"
+        ],
+        "t_s": [
+          "<f8",
+          40860,
+          "a789bdf39a03add14d6be09fcea3b4ccbe04638d450ad050eb2ccd24c6175fa0"
+        ],
+        "theta_rad": [
+          "<f8",
+          40860,
+          "312f140363bf4989a01f1bba06f41b552e98669cec214569c40fe26f1abd8029"
+        ],
+        "u1a": [
+          "<i4",
+          40860,
+          "8cc19f155c4c74e1e06e6542cc5f9ff4d72f7cb97fc9127fd12a54c915b74d52"
+        ],
+        "u1b": [
+          "<i4",
+          40860,
+          "7f7b14809a53e907bdcc81e98bad89d0977f52013215c8b3f1f476d13cf9804b"
+        ],
+        "u1c": [
+          "<i4",
+          40860,
+          "6110e0b0c4541a16be7b755045f81f4035b8358cce8ab58b7467e85af0fad2e2"
+        ],
+        "u1d_v": [
+          "<f8",
+          40860,
+          "1e7f8a2c84bcdea614d2aad44c4d71796ae6b038f5e3338ea4db0769b054375c"
+        ],
+        "u1q_v": [
+          "<f8",
+          40860,
+          "f0e4a189d29bcea8a8ab0ab95aed8dc643624432cf3e7128c8a2bb4bcdb5e179"
+        ],
+        "u2a": [
+          "<i4",
+          40860,
+          "ef6912dabbdbda20133f403e5f2405a5c78768c8b2449ae25d43b6b6e6b850fc"
+        ],
+        "u2b": [
+          "<i4",
+          40860,
+          "6db0f2086d2d4bde9a85586a9a9e036fbf379b658e92a21475cb370f9a65d509"
+        ],
+        "u2c": [
+          "<i4",
+          40860,
+          "6e6197f52f21ae61c48069f037faaebab80594d13bbc40bf10044239b6ae701d"
+        ],
+        "u2d_v": [
+          "<f8",
+          40860,
+          "be01cacd7fe6ad9111816b74f27a96f2240c564143b26692f0b3be9cd01a31c9"
+        ],
+        "u2q_v": [
+          "<f8",
+          40860,
+          "986b8dc902c44c6802f3a6bfe24aac087fba8c89f1251b5dbd440b2ba2476382"
+        ],
+        "word_slot": [
+          "<i4",
+          81720,
+          "1bcbee91731dcdc02068f8cb5805c1947284d3274d86c5a1121739e66a5634be"
+        ],
+        "word_tick": [
+          "<i4",
+          81720,
+          "1c8156e2ce521ac7fcfd9f72aed8ab7a46f25ccf8e5fdd8be729b8cfb4f7dbec"
+        ]
+      },
+      "trace": "typ80-017625-f-hu_dual-1.npz",
+      "sha256": "b19daa70999544b4f46cd34bc322b138a3aebbe117a6f35b271230fd21946765",
+      "joint_pass": false,
+      "reference_differences": null,
+      "initial_word": [
+        1287,
+        2809,
+        2293
+      ]
+    },
+    {
+      "key": "typ80-017625-f-hu_dual-2",
+      "packets": 3,
+      "outer": "pi",
+      "inner": "hu_dual",
+      "direction": 1,
+      "start": "C",
+      "seed": 40423,
+      "n": 2,
+      "alpha_i": 200,
+      "plant_j_kg_m2": 0.002,
+      "profile": "external",
+      "arm": "feedback",
+      "resistance": "typ80",
+      "initial_mdeg": 17625,
+      "pi_hz": 2239.3911863004387,
+      "hu_hz": 2239.3913851575053,
+      "tune_rad_s": 7943.618005081589,
+      "peak_phase_a": 0.6487741589800196,
+      "absolute_time_avg_error_v": 2.6977687350932795e-10,
+      "clock_avg_error_v": 2.6701761744068794e-15,
+      "phase_review_pass": true,
+      "peak_torque_nm": 0.22593195363065197,
+      "min_bus_v": 10.387670192811592,
+      "max_bus_v": 12.032260247808368,
+      "winding_change_k": -1.2419774059380444,
+      "final_speed_rad_s": 9.959181608224103,
+      "copper_energy_j": 0.014013700150580817,
+      "edge_count": 1143894,
+      "port_error_w": 4.796074648538706e-11,
+      "mean_error_w": 8.673617379884035e-18,
+      "terminal_j": 0.6649152100182409,
+      "dc_draw_j": 1.1195630894668582,
+      "peak_drop_v": 0.015564846321801972,
+      "faraday_wb": 5.65046254905357e-16,
+      "momentum_rad_s": 1.9999901530854373e-13,
+      "dc_balance_j": 1.9940312964185358e-13,
+      "heat_balance_j": 1.6403589597757673e-10,
+      "worst_rms_rad_s": 0.10383098817365402,
+      "worst_peak_rad_s": 0.12716367889967728,
+      "worst_start_tick": 21441,
+      "peak_tick": 21521,
+      "speed_pass": true,
+      "current_rms_a": 0.01895993618785825,
+      "late_deg": 1152.752752355675,
+      "windows": 40041,
+      "min_bus_end_v": 10.41017765670963,
+      "peak_phase_tick": 74,
+      "work_residual_j": 8.303803131215481e-11,
+      "monotone": true,
+      "passed": true,
+      "periods": [
+        {
+          "windows": 12801,
+          "rms": 0.10240380230878575,
+          "end_tick": 8025,
+          "peak": 0.1210137442670387,
+          "phase": 0.6487741589800196,
+          "travel_deg": 389.5744897501263,
+          "winding_c": 54.57836800084976
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10383098817365402,
+          "end_tick": 21640,
+          "peak": 0.12716367889967728,
+          "phase": 0.3143348493239937,
+          "travel_deg": 390.1797613672466,
+          "winding_c": 54.164416242825325
+        },
+        {
+          "windows": 13620,
+          "rms": 0.10027047351038554,
+          "end_tick": 35261,
+          "peak": 0.12272010238542563,
+          "phase": 0.2710899057162408,
+          "travel_deg": 390.1862167016843,
+          "winding_c": 53.758022594061956
+        }
+      ],
+      "first_violation_tick": null,
+      "missed_count": 82,
+      "changed_count": 82,
+      "first_miss": 220,
+      "ties": 41,
+      "min_slack_ns": -1,
+      "min_adc_margin_ns": 20000,
+      "max_error_a": 0.39288619333947866,
+      "affected_ticks": 246,
+      "affected_rms_a": 0.03477527899788697,
+      "timing_pass": false,
+      "temperature_step_k": 2.1044778875274617e-13,
+      "device_balance_j": 1.0189626920009687e-12,
+      "conduction_j": 0.0010038491918983486,
+      "switching_j": 0.4536440302571965,
+      "device_j": 0.45464787944909485,
+      "peak_junction_c": 25.183035494817897,
+      "final_junction_c": 25.179766726778126,
+      "final_r_ohm": 0.024015532279912676,
+      "original": "j2000-Cf40423-3ph-i200-2",
+      "probe": {
+        "partial_count": 40851,
+        "flux_wb": 5.610875496636431e-16,
+        "momentum_rad_s": 1.9990374136027392e-13,
+        "charge_c": 3.249853660377937e-18,
+        "thermal_k": 5.3282855304168835e-15,
+        "angle_rad": 1.7762179259969008e-15
+      },
+      "arrays": {
+        "adc_a": [
+          "<i4",
+          40860,
+          "1ef52ab3916beb02d1279d90a0c56b261f245925776d94efb8f6f597ce56f7e6"
+        ],
+        "adc_b": [
+          "<i4",
+          40860,
+          "a624846abed4a6b4384d9062b1dd3b7e17a9081a9e534f59c8a579a6d4513dab"
+        ],
+        "adc_bus": [
+          "<i4",
+          40860,
+          "db28bf567a9a520f86a17460b9a44ca3f2be5920db79b16690f7e1672c577d2e"
+        ],
+        "adc_time_ns": [
+          "<i8",
+          40860,
+          "ab2ddbf96badcddb79132fa11d3b40d059e5769f11b137c4e8319e79ffc5efd3"
+        ],
+        "applied_alpha_v": [
+          "<f8",
+          81720,
+          "b5b3fc381e83dc423aa4cd74ef779a4449001731143b26368e57cd3fd21c80df"
+        ],
+        "applied_beta_v": [
+          "<f8",
+          81720,
+          "59b722dc7bd464df57aada1bdbd30fa4be99b01359ccd55ce4c5b68285ff3642"
+        ],
+        "board_c": [
+          "<f8",
+          40860,
+          "d3e7d077e765d18582d522bc25ffb87ce7b1367ee1e0c02b31d2f8e22dcdb4be"
+        ],
+        "bus_v": [
+          "<f8",
+          40860,
+          "8b97584d94cad581c53822b71f7406e43f90d258dddc6f5610b3338cfc339527"
+        ],
+        "compare_a": [
+          "<i4",
+          81720,
+          "ef961db0e3682857127837b0025652d6eccc8345535ee8fbd676f68aa5bb972c"
+        ],
+        "compare_b": [
+          "<i4",
+          81720,
+          "a6474902a763ded51311954cad1b31d16de235ce188207cd6d0f7df807a759c3"
+        ],
+        "compare_c": [
+          "<i4",
+          81720,
+          "89f230af037eeefa32255d79bc917b64184636ee52771ade73bc3e70224e6037"
+        ],
+        "compute_ns": [
+          "<i4",
+          40860,
+          "3bf0e8f22b6af2cb4835e9b39c8de0bd9318c71da373045f327593ecc95d267e"
+        ],
+        "edge_blank": [
+          "<i4",
+          1143894,
+          "77483b45f889020b13e1df499a4146355e6ea96e5e02e55826b0a183e9e8b0ed"
+        ],
+        "edge_br_t": [
+          "<f8",
+          1143894,
+          "2aced3f3e140b61821b4324c6ca8b513e44093259025dc33ba5c55647ed5619a"
+        ],
+        "edge_bridge_a": [
+          "<f8",
+          1143894,
+          "e847162d8365633d69391798b68c5d7aca24de84eb4fc137cdc94a861d839004"
+        ],
+        "edge_bt_t": [
+          "<f8",
+          1143894,
+          "51602c720028f01aebb029cfb905a9e8b7cd27eb864603f44499a95abf6505f6"
+        ],
+        "edge_cmd": [
+          "<i4",
+          1143894,
+          "bb22479196f9b33657ce68c750796b08f5f68272c8735ac3322b3fe34f158c32"
+        ],
+        "edge_copper_w": [
+          "<f8",
+          1143894,
+          "16716806f6671cc11f902ab4fcc1e35802f7f0e9bc38b030475ae2189c3c5b53"
+        ],
+        "edge_end_s": [
+          "<f8",
+          1143894,
+          "a9c3b605a183f2f9e51b997813b9baac5e62a70ebadea43ed06d22042a7c9ef1"
+        ],
+        "edge_flux_alpha_wb": [
+          "<f8",
+          1143894,
+          "ee2f2108accd15dc822e186e91c21dffab75e72a0212c2b8f6f7d70168a369e7"
+        ],
+        "edge_flux_beta_wb": [
+          "<f8",
+          1143894,
+          "0c68394801fd5b78d0fe07318575e0844d61d81474fea48e4dd57f67d73206aa"
+        ],
+        "edge_half": [
+          "<i4",
+          1143894,
+          "25ade4937320568dfa85563ba1e9cf61d26419c3d3033fb1e2aafcf1ac26e9fd"
+        ],
+        "edge_ia_a": [
+          "<f8",
+          1143894,
+          "33bd8ccf891753c88b273845acaa687b65761ad153d62695d2d3cf04e7203726"
+        ],
+        "edge_ib_a": [
+          "<f8",
+          1143894,
+          "38ec4002e391c5d57758fa39d445fdf6f287b66fbe86f12e2750e3651923252b"
+        ],
+        "edge_ic_a": [
+          "<f8",
+          1143894,
+          "ab4c221b384686cdc2acd81967c320a7fd2261de729e8bb2e590ebdfaaec8fc3"
+        ],
+        "edge_id_a": [
+          "<f8",
+          1143894,
+          "8aa5deae9a727971bf1ce1f44c540b70def06a1c53f1930e7c9d85820f5be7a6"
+        ],
+        "edge_iq_a": [
+          "<f8",
+          1143894,
+          "e3931f6d361d3ff2cf457b81d13824e24ddd172167776b93816348acee0ab5c6"
+        ],
+        "edge_r_ohm": [
+          "<f8",
+          1143894,
+          "f47b694300783017d685edae60d93c06ef4cdb37964393d924f870f644a35dbd"
+        ],
+        "edge_rails": [
+          "<i4",
+          1143894,
+          "b3684c18a33f4f9c1d037a9ae05796ac612a4584575158f9f0f1434a0ffae7a7"
+        ],
+        "edge_sink_a": [
+          "<f8",
+          1143894,
+          "92d786866192b1391109180d6a533cfd74dcf9b3a7d17693c6c726cad5ec0317"
+        ],
+        "edge_source_a": [
+          "<f8",
+          1143894,
+          "96f0943077f2b2625acc7c0ada59eda70566bbcdb7a15dd46c074e5422d3b185"
+        ],
+        "edge_speed_rad_s": [
+          "<f8",
+          1143894,
+          "5420d0e56819d73528df88aacea8250effb21c0227470e14e9b0a1a955fdc277"
+        ],
+        "edge_tc_c": [
+          "<f8",
+          1143894,
+          "3544ff6e6acbd6f8908b1d84f2780d759ba72060576423b6d7c3a24c9b3d1bbc"
+        ],
+        "edge_theta_rad": [
+          "<f8",
+          1143894,
+          "f70d983da4c8570e2c15bee5e892c9d4ca140901b3a94ba513a239f7ba507c3a"
+        ],
+        "edge_torque_nm": [
+          "<f8",
+          1143894,
+          "67830385f65aa5d3b1b5c028d539b0b37c29131d2be537c080e3789a18d9bc53"
+        ],
+        "edge_tw_c": [
+          "<f8",
+          1143894,
+          "42fe1282cceb4bf9bef2f9b912f7d97a8e2a327750702f2ddf33434686f33823"
+        ],
+        "edge_valpha_v": [
+          "<f8",
+          1143894,
+          "37928a1157d9212a3fd87c97b7d226e27ff07b56a621802a39962fac37cdfcf8"
+        ],
+        "edge_vbeta_v": [
+          "<f8",
+          1143894,
+          "8442ccdd24ffe2d2fc3399e57cad5e211f28a10d9b0cca2b9d90e58e064aee53"
+        ],
+        "edge_vdc_v": [
+          "<f8",
+          1143894,
+          "88707178d82fb9b99fae15c88802ac417396e1cd4b92a54a7f980d8d3291f49d"
+        ],
+        "encoder": [
+          "<i4",
+          40860,
+          "909d0d2cde72ac3ac6bd97a90bc111d71ea0eb829099684175cf1e06af906414"
+        ],
+        "feedforward_nm": [
+          "<f8",
+          40860,
+          "e5dd73d57e56b4da7336691a0c98c142b5657eb06d5a3adb40d027034631d8b4"
+        ],
+        "half_t_s": [
+          "<f8",
+          81720,
+          "d0d5541f2f9091c8b51e291da4c9155bd58250ef8adc7074833aa75689a39f04"
+        ],
+        "horizon": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "id_a": [
+          "<f8",
+          40860,
+          "4413628ada6fbeae4ed23aa8811cb5576254eefdc71c1e15d163229c50500947"
+        ],
+        "iq_a": [
+          "<f8",
+          40860,
+          "cabe06e3bb125af3632243c3e43b0bf444e77b6d554b0ceddb8a32af07b7ea26"
+        ],
+        "jitter_ns": [
+          "<i4",
+          40860,
+          "eab93f886cf08c905beaafb08490ad75686795176b4c0dcc02e0df93b441244c"
+        ],
+        "junction_c": [
+          "<f8",
+          40860,
+          "5d50688d8bc07839ae74a65f86a1bb8a1a59958c540d4d8cd259fae7643ed2aa"
+        ],
+        "leg_ohm": [
+          "<f8",
+          40860,
+          "ccdb9ff0881612e5fa74e4fde8d3728583eea23d7a34604a40073c81a17fa3ce"
+        ],
+        "load_nm": [
+          "<f8",
+          40860,
+          "e547e907cbab2517b70be4c488a2aff30c298f034d75037d66f090b08a124d3d"
+        ],
+        "memory_d_v": [
+          "<f8",
+          40860,
+          "487bfdb0346dbb12228f4bae725caa0969a68a3bec444f706bdaeacf46167358"
+        ],
+        "memory_q_v": [
+          "<f8",
+          40860,
+          "ff7990495b608877db1513f96649120102dccbdeb6994de983c635cc9df2207d"
+        ],
+        "missed": [
+          "|u1",
+          40860,
+          "2ab97dd999ea2602eb0a98a47e6e914efe5b4781bd4a851dc7fff7440ab16ddf"
+        ],
+        "noise_a": [
+          "<i4",
+          40860,
+          "6e5bedba3b039193ee4f2c46a7a3179383157f3f25156b152f7fe14c176e57e6"
+        ],
+        "noise_b": [
+          "<i4",
+          40860,
+          "9eff1e9820cce26d024a482b5cb50c563b251f805e8ce527d6a459fa070c2503"
+        ],
+        "noise_bus": [
+          "<i4",
+          40860,
+          "bd3fb997cc94c39d1a320a53cd7e1246c9fcce33fa2978482984614075b3fd90"
+        ],
+        "noise_encoder": [
+          "<i4",
+          40860,
+          "0c34c3ede77959f5d56834a6a6806d69feadbab3bb071b1b502890f0713f5000"
+        ],
+        "probe_bus": [
+          "<f8",
+          40860,
+          "0a97043dd6856b376edeb2804f07cab4a985bd52b55a092cda539e7870b12011"
+        ],
+        "probe_edge": [
+          "<i4",
+          40860,
+          "11fb8e7005882e4a11537b8ea947087a72e584ed9c698989529b16b771790bd6"
+        ],
+        "probe_ia": [
+          "<f8",
+          40860,
+          "f64eb3c13273b4c413e891500b6c14b5e34a4747bbe947f08fb483d2febc8217"
+        ],
+        "probe_ib": [
+          "<f8",
+          40860,
+          "ec0710c4ec21356cc040fd1c34ef61ee98faba3af745580b65c37e7c66b4ff07"
+        ],
+        "probe_speed": [
+          "<f8",
+          40860,
+          "8d188756d5bfaa33e48cff2d864d51d8152954a0865eb07ba6fa43a92c6c2775"
+        ],
+        "probe_tc": [
+          "<f8",
+          40860,
+          "0ea242593a8ad69617ea4cbe9daeffc6b1f2dd7de455c6abb39c6916cf9a750a"
+        ],
+        "probe_theta": [
+          "<f8",
+          40860,
+          "d9c274d2e80b3fa63b6617b776d9ca5e49b8c690abca4d1be393fce99650339d"
+        ],
+        "probe_tw": [
+          "<f8",
+          40860,
+          "15a5ab61dab6ccae724a2d999530271a9e851606ef6edca905d427418c7344d7"
+        ],
+        "reason": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "ref_q_a": [
+          "<f8",
+          40860,
+          "08345802f8ae60af6b91c248fc2f6f6d37c61f467ef90a70cf204bde466c1024"
+        ],
+        "reference_rad_s": [
+          "<f8",
+          40860,
+          "9e15573ef00ab9a7a09751bb7188a3552831e24fb5dc5dd363267ea81c41a1a9"
+        ],
+        "release_ns": [
+          "<i4",
+          40860,
+          "b555e7251dce56cf94d4673d34fae6f99f5e3e41f907e20a23a9554691dce9a6"
+        ],
+        "sample_s": [
+          "<f8",
+          40860,
+          "bdbe801b97fc042a54d20f366a03375e50d8c1bcddbf38be2a4dcc5fc6f6cd09"
+        ],
+        "seen_bus_v": [
+          "<f8",
+          40860,
+          "5299748910e02163097003eaef6ad52c8582c5e101a39e87fb3fe8e56362707d"
+        ],
+        "seen_id_a": [
+          "<f8",
+          40860,
+          "3a58d0905a07a9f9f0bffdfdada053e2a059574f54e89f3cd304d947b029a695"
+        ],
+        "seen_iq_a": [
+          "<f8",
+          40860,
+          "d9cf322f517b3fd7cb2690d5982ee33e9a1cb493cd5cb21fc234e4de10b3067e"
+        ],
+        "seen_speed_rad_s": [
+          "<f8",
+          40860,
+          "a5ebd32698a4bf766762cdcb920175e6b9fb87693174fed7d3e2c4faf2c891d0"
+        ],
+        "seen_theta_rad": [
+          "<f8",
+          40860,
+          "583909501bc653e269a4164641481335ae2e689c404bdf3394e709f6d291e140"
+        ],
+        "series_w": [
+          "<f8",
+          40860,
+          "7e9323386c5d43cf6952efc85108254e6040193b7ebed8481d837d70fede57ec"
+        ],
+        "sink_c": [
+          "<f8",
+          40860,
+          "50702b3b4bbaf0f616af9882205e58111f535018d59792ab5311ba12180543b5"
+        ],
+        "slack_ns": [
+          "<i4",
+          40860,
+          "b9ca39379e17c87262e627cce3a47c0d1488c729806898841e796ce365b0d706"
+        ],
+        "speed_rad_s": [
+          "<f8",
+          40860,
+          "4493d28fbdf82b8d927d042478ee88c3550eee70ff20af96f950c2e2d7067f9a"
+        ],
+        "switch_w": [
+          "<f8",
+          40860,
+          "60286e81417c94ac2a511ac6a0152fee27856e31e446363a60dbff2e58e39a00"
+        ],
+        "t_s": [
+          "<f8",
+          40860,
+          "a789bdf39a03add14d6be09fcea3b4ccbe04638d450ad050eb2ccd24c6175fa0"
+        ],
+        "theta_rad": [
+          "<f8",
+          40860,
+          "b88c0126ef52c6b3203684b91a780ad279756fa052837bca4b10cd38275fa7cd"
+        ],
+        "u1a": [
+          "<i4",
+          40860,
+          "00d5f67cac0ad4a806277661c87e0806d178382110db977243d9fbc9762490c1"
+        ],
+        "u1b": [
+          "<i4",
+          40860,
+          "5c6189e3842336b147f4a297e528d61cc1bc64fc11f815cfc91178d654153780"
+        ],
+        "u1c": [
+          "<i4",
+          40860,
+          "f41538a05c1a2fdebd80d48f4a93ce2723d45a3ff623e52c8d5c5c97cbcb9b20"
+        ],
+        "u1d_v": [
+          "<f8",
+          40860,
+          "0cf74c5103416f346d8f658e2236111029c43fb166362186e0770057dd08203b"
+        ],
+        "u1q_v": [
+          "<f8",
+          40860,
+          "30159105f6cbe0ea0e937b1ed4feeed82b01654734dc9a2121d74d776cee853d"
+        ],
+        "u2a": [
+          "<i4",
+          40860,
+          "b3dd1c44fcede5ce7af22062b50debbd6cf19fc83931aff187b3d9c482071998"
+        ],
+        "u2b": [
+          "<i4",
+          40860,
+          "bcdf4a1081b9814bd334ad42ba41a6d802d813c4fb90e0c385187dab5c92bee3"
+        ],
+        "u2c": [
+          "<i4",
+          40860,
+          "a6c0d080d799a9a96c91aba4a30c64ac12604070fe4a9f8cecfd826a96776180"
+        ],
+        "u2d_v": [
+          "<f8",
+          40860,
+          "aa040c5f0ff352d81933787d4c6a08ef1518bf1682366dff9c09b6afa2b717bf"
+        ],
+        "u2q_v": [
+          "<f8",
+          40860,
+          "313e0d2280ba75a2675ca21130917ab50a7e636f4e31f765ec8b40b1c54de502"
+        ],
+        "word_slot": [
+          "<i4",
+          81720,
+          "1bcbee91731dcdc02068f8cb5805c1947284d3274d86c5a1121739e66a5634be"
+        ],
+        "word_tick": [
+          "<i4",
+          81720,
+          "1c8156e2ce521ac7fcfd9f72aed8ab7a46f25ccf8e5fdd8be729b8cfb4f7dbec"
+        ]
+      },
+      "trace": "typ80-017625-f-hu_dual-2.npz",
+      "sha256": "a699bcb68d5f19151d37e36d06781627564e9f272a6be251d18b16760f79fbef",
+      "joint_pass": false,
+      "reference_differences": null,
+      "initial_word": [
+        1287,
+        2809,
+        2293
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "axis": "inner",
+      "baseline": [
+        "typ80-017625-f-pi-1",
+        "typ80-017625-f-pi-2"
+      ],
+      "candidate": [
+        "typ80-017625-f-hu_dual-1",
+        "typ80-017625-f-hu_dual-2"
+      ],
+      "eligible": false,
+      "metrics": {
+        "worst_rms_rad_s": {
+          "deltas": [
+            0.0002025804002112469,
+            -5.105886430635531e-05
+          ],
+          "spread": 0.0005388793526556745,
+          "direction": "uncertain"
+        },
+        "worst_peak_rad_s": {
+          "deltas": [
+            0.001871185766043837,
+            0.0042685035759824075
+          ],
+          "spread": 0.0023973178099385706,
+          "direction": "uncertain"
+        },
+        "current_rms_a": {
+          "deltas": [
+            -0.00040907215823672224,
+            0.0001327963921923976
+          ],
+          "spread": 0.0005418685504291199,
+          "direction": "uncertain"
+        },
+        "peak_phase_a": {
+          "deltas": [
+            0.019647296403653924,
+            0.019448085869290255
+          ],
+          "spread": 0.0002370473576164267,
+          "direction": "higher"
+        },
+        "min_bus_v": {
+          "deltas": [
+            -0.015439348802408048,
+            -0.01568291943061695
+          ],
+          "spread": 0.00029171972392028067,
+          "direction": "lower"
+        },
+        "peak_drop_v": {
+          "deltas": [
+            0.00047533992519379134,
+            0.0004691485525465944
+          ],
+          "spread": 6.191372647196963e-06,
+          "direction": "higher"
+        },
+        "conduction_j": {
+          "deltas": [
+            -4.310378518933853e-06,
+            2.074793733452358e-06
+          ],
+          "spread": 6.385172252386211e-06,
+          "direction": "uncertain"
+        },
+        "switching_j": {
+          "deltas": [
+            -0.0009199903487516203,
+            0.0004553184940447874
+          ],
+          "spread": 0.0013753088427964077,
+          "direction": "uncertain"
+        },
+        "device_j": {
+          "deltas": [
+            -0.0009243007272705661,
+            0.0004573932877782183
+          ],
+          "spread": 0.0013816940150487844,
+          "direction": "uncertain"
+        },
+        "peak_junction_c": {
+          "deltas": [
+            -9.969588154135067e-05,
+            0.00023206990466917432
+          ],
+          "spread": 0.000331765786210525,
+          "direction": "uncertain"
+        },
+        "copper_energy_j": {
+          "deltas": [
+            -6.011227685369554e-05,
+            2.892870359842009e-05
+          ],
+          "spread": 9.122030299191404e-05,
+          "direction": "uncertain"
+        }
+      }
+    }
+  ]
+}

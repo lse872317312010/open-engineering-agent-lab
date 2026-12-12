@@ -186,6 +186,29 @@ class SimulinkWitnessAcceptanceTests(unittest.TestCase):
                 receipt = self.out / "simulink-witness.json"
                 self.assertIs(json.loads(receipt.read_text(encoding="utf-8"))["passed"], False)
 
+    def test_duplicate_warning_counts_cannot_hide_a_diagnostic(self):
+        path = self.out / "simulink.json"
+        clean = path.read_text(encoding="utf-8")
+        path.write_text('{"simulation_warning_counts":[1,0],' + clean[1:], encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            pulse.record_host(self.bundle, self.out, "simulink")
+        receipt = self.out / "simulink-witness.json"
+        self.assertIs(json.loads(receipt.read_text(encoding="utf-8"))["passed"], False)
+
+    def test_split_parity_rejects_ambiguous_nested_payload_digest(self):
+        pulse.record_host(self.bundle, self.bundle, "fmpy")
+        pulse.record_host(self.bundle, self.out, "simulink")
+        path = self.bundle / "fmpy-witness.json"
+        clean = path.read_text(encoding="utf-8")
+        marker = '"payload_sha256": {'
+        self.assertEqual(clean.count(marker), 1)
+        path.write_text(clean.replace(marker, marker + '"fmpy.csv":"stale",'), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            with contextlib.redirect_stdout(io.StringIO()):
+                pulse.compare(self.bundle, self.out, fmpy_dir=self.bundle)
+        report = self.out / "parity.json"
+        self.assertIs(json.loads(report.read_text(encoding="utf-8"))["passed"], False)
+
     def test_split_parity_rechecks_host_receipts(self):
         fmpy = Path(self.tmp.name) / "open"
         fmpy.mkdir()

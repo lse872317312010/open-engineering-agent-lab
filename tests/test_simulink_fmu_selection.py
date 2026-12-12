@@ -61,12 +61,16 @@ class SelectionTests(unittest.TestCase):
             ),
         })
 
-    def with_matlab(self, status, reason, *, exit_code=0, other=(), raw=False):
+    def with_matlab(self, status, reason, *, exit_code=0, other=(), raw=False, prefix=None):
         def child(*_args, env, **_kwargs):
             out = Path(env["OEAL_FMU_OUTPUT"])
             base = {"schema": 1, "token": env["OEAL_FMU_TOKEN"], "arch": "glnxa64",
                     "release": "2026a", "status": status, "reason": reason}
             pulse.write_json(out / "matlab-attempt.json", {**base, **dict(other)})
+            if prefix is not None:
+                path = out / "matlab-attempt.json"
+                path.write_text("{" + prefix + "," + path.read_text(encoding="utf-8")[1:],
+                                encoding="utf-8")
             if raw:
                 (out / "simulink.csv").touch()
             return SimpleNamespace(returncode=exit_code)
@@ -154,6 +158,34 @@ class SelectionTests(unittest.TestCase):
             with self.assertRaisesRegex(witness.GateError, "nonzero_no_substitution"):
                 self.run_selection()
         op.assert_not_called()
+
+    def test_conflicting_execution_status_never_permits_open_fallback(self):
+        # The last status alone would allow a successful fallback. The first
+        # key contains an escape and decodes to the identical member name.
+        with self.with_matlab(
+            "unavailable", "simulink_checkout_refused", prefix=r'"st\u0061tus":"started"'
+        ), patch.object(pulse, "run_open", side_effect=self.fake_host_receipt) as open_host:
+            with self.assertRaisesRegex(witness.GateError, "bad_receipt"):
+                self.run_selection()
+        open_host.assert_not_called()
+        record = json.loads((self.out / "host-selection.json").read_text(encoding="utf-8"))
+        self.assertIs(record["passed"], False)
+        self.assertIs(record["fallback"], False)
+        self.assertEqual(record["error"], "matlab_missing_or_bad_receipt")
+
+    def test_duplicate_build_or_clock_field_stops_before_host_lookup(self):
+        cases = (("fmu-build.json", '"code_commit":"another"'), ("fixture.json", '"ticks":20'))
+        for name, prefix in cases:
+            path = self.bundle / name
+            clean = path.read_text(encoding="utf-8")
+            path.write_text("{" + prefix + "," + clean[1:], encoding="utf-8")
+            with self.subTest(name=name), patch.object(witness, "resolve_matlab") as lookup, \
+                    patch.object(pulse, "run_open", side_effect=self.fake_host_receipt) as op:
+                with self.assertRaisesRegex(witness.GateError, "fixture_incompatible_or_invalid"):
+                    self.run_selection(out=self.root / name)
+                lookup.assert_not_called()
+                op.assert_not_called()
+            path.write_text(clean, encoding="utf-8")
 
     def test_unknown_or_wrong_invocation_receipts_do_not_fall_back(self):
         cases = (

@@ -32,6 +32,9 @@ def main():
     cli.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     cli.add_argument("--full", action="store_true", help="retain large substep NPZ files")
     cli.add_argument("--out", type=Path, default=Path("angle-run"))
+    cli.add_argument("--verify", action="store_true", help="re-score the supplied --out folder")
+    cli.add_argument("--expect", type=Path, help="compare against a saved review.json")
+    cli.add_argument("--portable", action="store_true", help="use declared cross-host checks")
     args = cli.parse_args()
     settings = {}
     if args.sweep:
@@ -48,7 +51,7 @@ def main():
     out = args.out.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for name in ("worker.py", "law.py", "contract.json"):
+        for name in ("worker.py", "law.py", "contract.json", "review_angle.py"):
             if app.suffix == ".zip":
                 with ZipFile(app) as kit:
                     data = kit.read(name)
@@ -88,18 +91,27 @@ def main():
                 cwd=root,
                 check=True,
             )
-        request = dict(settings=settings, jobs=args.jobs, full=args.full, clock_sha256=digest)
+        request = dict(
+            settings=settings,
+            jobs=args.jobs,
+            full=args.full,
+            clock_sha256=digest,
+            portable=args.portable,
+            expect=str(args.expect.resolve()) if args.expect else None,
+        )
         (root / "request.json").write_text(json.dumps(request))
-        out.mkdir(exist_ok=False)
-        if digest:
-            (out / "clock.csv").write_bytes(raw)
+        if not args.verify:
+            out.mkdir(exist_ok=False)
+            if digest:
+                (out / "clock.csv").write_bytes(raw)
         env = os.environ | {
             "OPENBLAS_NUM_THREADS": "1",
             "MKL_NUM_THREADS": "1",
             "OMP_NUM_THREADS": "1",
             "PYTHONPATH": str(root / "src"),
         }
-        subprocess.run([sys.executable, "-B", "worker.py", str(out)], env=env, cwd=root, check=True)
+        for step in ([] if args.verify else ["worker.py"]) + ["review_angle.py"]:
+            subprocess.run([sys.executable, "-B", step, str(out)], env=env, cwd=root, check=True)
 
 
 if __name__ == "__main__":

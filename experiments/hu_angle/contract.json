@@ -1,0 +1,130 @@
+{
+  "schema": "oeal.hu.angle.v1",
+  "evidence_level": "model_simulated",
+  "parent": "5b1f5eb4df468ae50decdaabb310db998ca3aeed",
+  "kit_sha256": "174611649a8d76079c9d8e56b27b8466ca8be9a3e4d91102dca545a448eb7353",
+  "clock_sha256": "004dc52dbae34d35314134223b97a443b84562fa2bb6cc20f6455c5067554175",
+  "question": "When only initial rotor position or the series drop curve changes, do the v78 speed and phase limits survive? Does the relative ranking of the two inner controllers transfer?",
+  "hypothesis": "At reference angle TI 4.5 V typical should increase conduction energy versus P6, and 8 V typical reduce it versus TI 4.5 V. Neither implies improvement of closed-loop speed RMS. Expect angle-dependent ripple and allow failures.",
+  "paper": {
+    "doi": "10.1109/TTE.2025.3619989",
+    "candidate": "hu_dual",
+    "baseline": "pi",
+    "scope": "Existing OEAL implementation of one-DOF Hu FSCD, K=0.4. Equal first nominal q -3 dB bandwidth within 0.1%, shared motulator PI outer loop. Application test under new conditions. No claim to reproduce the paper's original rig or recover arbitrary papers."
+  },
+  "part": {
+    "name": "TI CSD17313Q2",
+    "url": "https://www.ti.com/lit/ds/symlink/csd17313q2.pdf",
+    "pdf_sha256": "a833a4cc6cc5471d2aa2faaed97ab37414a66162131a496d4a33080ae818910f",
+    "revision": "SLPS260E, revised September 2015",
+    "table": "Page 3 §5.1, TA=25 deg C, ID=4 A. Values in mOhm. Use as R25. Gate drive is an input to R only.",
+    "vgs_v": [
+      3,
+      4.5,
+      8
+    ],
+    "typ_mohm": [
+      31,
+      26,
+      24
+    ],
+    "max_mohm": [
+      42,
+      32,
+      30
+    ],
+    "figure": "Page 6 Fig 8, normalized RDS(on) vs temperature, black 4.5 V and red 8 V read approximately to 0.01, unity at 25. No 3 V thermal curve here. Interpolate linearly inside the digitized interval only.",
+    "temperature_c": [
+      -25,
+      0,
+      25,
+      50,
+      75,
+      100,
+      125,
+      150
+    ],
+    "factor45": [
+      0.88,
+      0.94,
+      1,
+      1.11,
+      1.22,
+      1.32,
+      1.43,
+      1.55
+    ],
+    "factor80": [
+      0.86,
+      0.93,
+      1,
+      1.09,
+      1.17,
+      1.27,
+      1.37,
+      1.48
+    ]
+  },
+  "profiles": {
+    "p6": {
+      "r25_mohm": 20,
+      "curve": null
+    },
+    "typ45": {
+      "r25_mohm": 26,
+      "curve": "factor45"
+    },
+    "typ80": {
+      "r25_mohm": 24,
+      "curve": "factor80"
+    },
+    "max45": {
+      "r25_mohm": 32,
+      "curve": "factor45"
+    }
+  },
+  "model": "Use R[k]=0.001*R25_mohm*factor(Tj[k-1]) in v78 feedback at every conducted dwell. Tj[-1]=25 deg C. P6 control uses its original alpha. v78 shunt, equilibrated RC, controller, field, losses, load periods, limits and steps otherwise unchanged. max45 is only a sensitivity formed from the tabulated maximum at 25 and typical curve. Operation below 0.95 A differs from table ID=4 A. No calibration of switching energy, gate dynamics, intrinsic diode or board thermal network.",
+  "matrix": {
+    "reference_deg": 142.15,
+    "angles_deg": [
+      142.15,
+      0,
+      3.75,
+      7.5,
+      59.5,
+      359.25
+    ],
+    "directions": [
+      -1,
+      1
+    ],
+    "grids": [
+      1,
+      2
+    ],
+    "inner": [
+      "pi",
+      "hu_dual"
+    ],
+    "axis": "Run typ45 at every mechanical angle and p6,typ80,max45 only at reference. Same v78 C spacing 1.015, inertia 0.002, seed 40423, start speed ±9 rad/s, 40860 x 50 us, early timing. All 72 trajectories. 0,3.75,7.5 degree probes were not used for tuning. No full-circle guarantee. User angles or external clock are separate experiments."
+  },
+  "accept": {
+    "gates": "Both n must pass individually. All 40041 complete 200-point windows starting from tick 620 zero-based: speed RMS <=0.12 and peak absolute error <=0.20 rad/s. Signed travel >=1080 degrees from tick 620, correct speed sign at every edge, phase peak <0.95 A throughout, zero missed latches. No retuning, keep all failures.",
+    "channels": "All 93 raw v78 digests identical for each of 8 p6 anchors on reference. Recompute tick metrics, schedule, resistance, thermal and energy tests independently. Keep v78 edge audits. Portable replay checks parent tolerances, identical gates and clocks and reports any digest or direction drift.",
+    "negative": "Reject swapped angles and labels, unpaired grids, invalid or unbounded temperature, 3 V thermal attempts, frozen/wrong-tick R, forged gate or digest. Reference matched P6 control, independent slopes, curve knots and positive energy.",
+    "pairs": "Hu minus PI across 18 profile/angle/direction triples. At reference, typ45 minus p6, typ80 minus typ45 and max45 minus typ45 at fixed inner and direction. At typ45, every other angle minus reference at fixed inner and direction. Keep all 50 contrasts. Same strict sign on both grids and min absolute difference > sum of within-arm absolute spreads + 1e-10 SI. Preserve metric directions separately from gates."
+  },
+  "metrics": [
+    "worst_rms_rad_s",
+    "worst_peak_rad_s",
+    "current_rms_a",
+    "peak_phase_a",
+    "min_bus_v",
+    "peak_drop_v",
+    "conduction_j",
+    "switching_j",
+    "device_j",
+    "peak_junction_c",
+    "copper_energy_j"
+  ]
+}

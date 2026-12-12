@@ -179,8 +179,11 @@ class SelectionTests(unittest.TestCase):
             path = self.bundle / name
             clean = path.read_text(encoding="utf-8")
             path.write_text("{" + prefix + "," + clean[1:], encoding="utf-8")
-            with self.subTest(name=name), patch.object(witness, "resolve_matlab") as lookup, \
-                    patch.object(pulse, "run_open", side_effect=self.fake_host_receipt) as op:
+            with (
+                self.subTest(name=name),
+                patch.object(witness, "resolve_matlab", return_value=None) as lookup,
+                patch.object(pulse, "run_open", side_effect=self.fake_host_receipt) as op,
+            ):
                 with self.assertRaisesRegex(witness.GateError, "fixture_incompatible_or_invalid"):
                     self.run_selection(out=self.root / name)
                 lookup.assert_not_called()

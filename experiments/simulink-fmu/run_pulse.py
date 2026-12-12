@@ -1,7 +1,6 @@
 """Select a host only for the frozen OEAL joint pulse witness, never for arbitrary models."""
 
 import argparse
-import json
 import os
 import platform
 import subprocess
@@ -116,7 +115,7 @@ def attempt_matlab(executable, bundle, out, timeout):
 
 def interpret_matlab_receipt(out, token):
     try:
-        witness = json.loads((out / "matlab-attempt.json").read_text(encoding="utf-8"))
+        witness = pulse.read_json(out / "matlab-attempt.json")
     except (OSError, ValueError) as exc:
         raise GateError("matlab_missing_or_bad_receipt") from exc
     if (
@@ -176,7 +175,7 @@ def run(bundle, out, requested, expected_commit, *, matlab="matlab", timeout=300
             pulse.run_open(bundle, out)
         else:
             pulse.record_host(bundle, out, "simulink")
-        receipt = json.loads((out / f"{selected}-witness.json").read_text(encoding="utf-8"))
+        receipt = pulse.read_json(out / f"{selected}-witness.json")
         if receipt.get("passed") is not True or receipt.get("host") != selected or any(
             receipt[k] != record[k] for k in ("fmu_sha256", "code_commit", "fixture_sha256")
         ):

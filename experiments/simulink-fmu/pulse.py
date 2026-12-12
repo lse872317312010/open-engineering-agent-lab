@@ -30,6 +30,19 @@ def write_json(path, result):
     path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def read_json(path):
+    """Reject ambiguous evidence before comparing fields or selecting a host."""
+    def unique_object(pairs):
+        values = {}
+        for key, value in pairs:
+            if key in values:
+                raise ValueError("duplicate field in joint pulse evidence")
+            values[key] = value
+        return values
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
 def open_trace(model, delay):
     dt = FIXTURE["dt_s"]
     stop_tick = FIXTURE["ticks"]
@@ -90,10 +103,10 @@ def prepare(out):
 
 
 def verify(bundle, expected_commit=None):
-    provenance = json.loads((bundle / "fmu-build.json").read_text(encoding="utf-8"))
+    provenance = read_json(bundle / "fmu-build.json")
     if sha256(bundle / FMU_NAME) != provenance["fmu_sha256"]:
         raise ValueError("FMU SHA-256 changed across hosts")
-    if json.loads((bundle / "fixture.json").read_text(encoding="utf-8")) != FIXTURE:
+    if read_json(bundle / "fixture.json") != FIXTURE:
         raise ValueError("fixture differs from the frozen pulse and clock")
     if expected_commit is not None and provenance["code_commit"] != expected_commit:
         raise ValueError("FMU build belongs to another source checkout")
@@ -143,7 +156,7 @@ def host_evidence(bundle, out, host):
     runtime = None
     if host == "simulink":
         metadata = out / "simulink.json"
-        runtime = json.loads(metadata.read_text(encoding="utf-8"))
+        runtime = read_json(metadata)
         if runtime.get("arch") != "glnxa64" or runtime.get("release") != "2026a":
             raise ValueError(f"unexpected MATLAB runtime: {runtime}")
         warnings = runtime.get("simulation_warning_counts")
@@ -187,9 +200,7 @@ def compare(bundle, out, fmpy_dir=None, report_path=None):
     open_host, f = host_evidence(bundle, fmpy_dir, "fmpy")
     if split:
         for directory, host in ((out, matlab), (fmpy_dir, open_host)):
-            receipt = json.loads(
-                (directory / f"{host['host']}-witness.json").read_text(encoding="utf-8")
-            )
+            receipt = read_json(directory / f"{host['host']}-witness.json")
             if receipt.get("passed") is not True or receipt != host:
                 raise ValueError(f"host receipt differs from raw evidence: {host['host']}")
     errors = {"aligned": max_state_errors(f[0], m[0]),

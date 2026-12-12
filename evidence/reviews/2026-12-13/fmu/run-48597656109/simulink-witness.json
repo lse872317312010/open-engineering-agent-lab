@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "host": "simulink",
+  "fmu_sha256": "53fcb3150a2f9aa037b58a3db79b2169b142195271f318a33d14ab2d66a387e9",
+  "code_commit": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+  "fixture_sha256": "c86526064da60ea24f8bdefc7a97d69179544be505f4e6418eb04fcfc0da9273",
+  "payload_sha256": {
+    "simulink.csv": "15216d946eace5b7c4a476ed029d16b19c573136cf3c93de705465ec5b71235f",
+    "simulink-delayed.csv": "5abd96df63d5ae9940c8e38af60fdf334fbdd828f9c5abd1d6f703021c90daf5",
+    "simulink.json": "5689ca9d229a1900053f7642c7ffc6e1159cee11da5ef2b1d6154f47f6f38e9d"
+  },
+  "timing": {
+    "time_s": 0.0001,
+    "iq_a_aligned": 0.0618750676163786,
+    "iq_a_delayed": 0.0,
+    "delay_s": 5e-05,
+    "max_errors": {
+      "id_a": 3.3578504979428996e-05,
+      "iq_a": 0.0618750676163786,
+      "shaft_nm": 0.00117978828684543
+    }
+  },
+  "runtime": {
+    "arch": "glnxa64",
+    "release": "2026a",
+    "version": "26.1.0.3346908 (R2026a) Update 5",
+    "simulation_warning_counts": [
+      0,
+      0
+    ]
+  }
+}

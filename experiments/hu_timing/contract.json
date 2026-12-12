@@ -1,0 +1,24 @@
+{
+  "schema": "oeal.hu.timing.v1",
+  "evidence_level": "model_simulated",
+  "parent": "feea9bb700dc180adfa86b1004efda0cc0362967",
+  "parent_kit_sha256": "bf3605f5bf3bad1e2ddd81a714fc693bd8bd4c60698d18b592720ab7b4e37133",
+  "parent_report_sha256": "dcd5b12167b10540b92e547e5aca3ba8ba3aa03e281169aea197150e91f4df2d",
+  "question": "Can an apparent mechanical pass conceal missed PWM updates? Does advancing release while keeping the controller and sampled plant fixed recover the scheduled behavior?",
+  "hypothesis": "Aperture changes can change quantization before speed changes. Late computation should hold one old word even when low speed regulation stays in range. A causal ten microsecond head start should restore the jitter-only trajectory if both deadlines are met.",
+  "base": "Inherit 8 nominal-inertia three-turn C trajectories at 0.002 kg m^2, seed 40423, three packets, no feedforward, alpha_s=100 and alpha_i=200 rad/s, both directions, both matched current controllers, n=1,2. No gains retuned.",
+  "profiles": {
+    "fixed": [false,false,0],
+    "adc": [true,false,0],
+    "late": [false,true,0],
+    "joint": [true,true,0],
+    "early": [true,true,10000]
+  },
+  "profile_fields": ["adc_jitter", "slow_tasks", "release_advance_ns"],
+  "clock": {"period_ns":50000,"half_ns":25000,"conversion_ns":2500,"jitter_seed":37641,"jitter_unit_ns":1250,"fast_ns":12000,"speed_ns":[24000,25000,28000,32000],"burst_ns":32000},
+  "sensor": "k=0 is initialized as before. At k>0 the encoder samples at kT-25 us. Both measured phase currents and bus sample at kT-25 us+epsilon, with PCG64(seed) integers drawn over [-2,2] for all 40860 ticks, first replaced by 0, times 1.25 us. No shift for fixed or late. Solve the same partial dwell from its left state under the existing rails without perturbing the plant. Unobserved aperture jitter, controller uses nominal half-step predictor and physically latched counts.",
+  "compute": "Task starts at kT minus advance, except boot at zero. Normal cost 12 us. In slow profiles assign the four costs cyclically to k=20,40,60,80,..., overriding the first four control ticks after each load boundary 61,86,361,386 ms modulo 681 ms to 32 us. Strictly before 25 us is on time, ties miss. On a miss physically hold previous U2 through the U1 half and discard stale U1. U2 must always arrive before kT+50 us. State update is kept. Require ADC conversion and prior task complete by release.",
+  "accept": "Keep 1080 deg, no reversal, peak phase on every integration edge <0.95 A, every 200-tick window from index 620 (40041 windows) true speed RMS <=0.12 rad/s and absolute peak <=0.20. Timing additionally needs zero missed deadlines. Report separately, require both n. All failures retained. Compare fixed to adc, fixed to late, adc to joint, late to joint, joint to early, using the parent two-grid resolution rule. Require 8 fixed raw matches across all 73 original channels on the reference machine. Every early record must meet both gates and exactly reproduce the corresponding adc plant, controller, sensors and latches for recovery. Independently compare issued and applied words and their actual owner including equal-valued holds.",
+  "probe_audit": "Independently check clock and bracket, exact edge hits, floating finite values, Clarke/Park, field flux balance <=3e-10 Wb, momentum <=3e-7 rad/s, angular step <=2e-13 rad, bus charge <=3e-14 C, temperature step residual <=2e-11 K. Preserve all original raw audits. Archive tick records, controller, clock channels and hashes. Rebuild everything; require digest equality locally. For cross-host replay inherit parent portable envelopes and flags, require identical clocks and schedule counts, report all hash drifts.",
+  "limits": "Synthetic paired stress, one seed and one starting angle. Not measured ADC aperture, ISR timing or target WCET. No random task queue or asynchronous encoder. No thermal steady state or new 3D field model."
+}

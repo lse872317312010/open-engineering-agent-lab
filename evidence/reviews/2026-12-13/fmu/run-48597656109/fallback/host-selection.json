@@ -1,0 +1,11 @@
+{
+  "requested": "auto",
+  "selected": "fmpy",
+  "reason": "matlab_missing",
+  "passed": true,
+  "phase": "complete",
+  "fallback": true,
+  "fmu_sha256": "53fcb3150a2f9aa037b58a3db79b2169b142195271f318a33d14ab2d66a387e9",
+  "code_commit": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+  "fixture_sha256": "c86526064da60ea24f8bdefc7a97d69179544be505f4e6418eb04fcfc0da9273"
+}

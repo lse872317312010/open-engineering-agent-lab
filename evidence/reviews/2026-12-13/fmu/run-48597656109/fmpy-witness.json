@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "host": "fmpy",
+  "fmu_sha256": "53fcb3150a2f9aa037b58a3db79b2169b142195271f318a33d14ab2d66a387e9",
+  "code_commit": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+  "fixture_sha256": "c86526064da60ea24f8bdefc7a97d69179544be505f4e6418eb04fcfc0da9273",
+  "payload_sha256": {
+    "fmpy.csv": "f56823f5e47c8aa8a50bc27875a017bf5cb6d755e3ffac27fd902748b6159c53",
+    "fmpy-delayed.csv": "6bd72d3d7e985cae1c5f06fbf3d9df0338dc68f21f43dc3d37e9e2f9cd2820a8"
+  },
+  "timing": {
+    "time_s": 0.0001,
+    "iq_a_aligned": 0.06187506761637855,
+    "iq_a_delayed": 0.0,
+    "delay_s": 5e-05,
+    "max_errors": {
+      "id_a": 3.357850497942916e-05,
+      "iq_a": 0.06187506761637855,
+      "shaft_nm": 0.0011797882868454308
+    }
+  },
+  "runtime": null
+}

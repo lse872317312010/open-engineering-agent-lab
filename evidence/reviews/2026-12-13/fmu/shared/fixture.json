@@ -1,0 +1,7 @@
+{
+  "dt_s": 5e-06,
+  "ticks": 300,
+  "on_tick": 10,
+  "off_tick": 50,
+  "delay_ticks": 10
+}

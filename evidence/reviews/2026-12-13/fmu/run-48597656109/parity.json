@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "fmu_sha256": "53fcb3150a2f9aa037b58a3db79b2169b142195271f318a33d14ab2d66a387e9",
+  "git_sha": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+  "fixture": {
+    "dt_s": 5e-06,
+    "ticks": 300,
+    "on_tick": 10,
+    "off_tick": 50,
+    "delay_ticks": 10
+  },
+  "runtime": {
+    "arch": "glnxa64",
+    "release": "2026a",
+    "version": "26.1.0.3346908 (R2026a) Update 5",
+    "simulation_warning_counts": [
+      0,
+      0
+    ]
+  },
+  "max_errors": {
+    "aligned": {
+      "id_a": 4.87890977618477e-19,
+      "iq_a": 4.996003610813204e-16,
+      "shaft_nm": 4.85722573273506e-17
+    },
+    "-delayed": {
+      "id_a": 4.87890977618477e-19,
+      "iq_a": 4.996003610813204e-16,
+      "shaft_nm": 4.85722573273506e-17
+    }
+  },
+  "negative_control": {
+    "time_s": 0.0001,
+    "iq_a_aligned": 0.0618750676163786,
+    "iq_a_delayed": 0.0,
+    "delay_s": 5e-05,
+    "max_errors": {
+      "id_a": 3.3578504979428996e-05,
+      "iq_a": 0.0618750676163786,
+      "shaft_nm": 0.00117978828684543
+    }
+  },
+  "host_state_tolerance": 1e-08
+}

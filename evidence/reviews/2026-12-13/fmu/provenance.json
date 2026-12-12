@@ -1,0 +1,97 @@
+{
+  "runs": [
+    {
+      "run": 48509966690,
+      "sha": "798081a9ff85bcff8b4cc09282651f65987ec18a",
+      "artifacts": [
+        {
+          "id": 16387220699,
+          "name": "simulink-joint-pulse",
+          "size": 17469,
+          "digest": "sha256:74b969a126fb6891b09ec2460196505367c7d42712e35044ab0dacda88be1f44",
+          "expires_at": "2026-12-17T09:08:56Z"
+        },
+        {
+          "id": 16386630973,
+          "name": "joint-fmu-parity",
+          "size": 628,
+          "digest": "sha256:c4e188905d843ad2b4f8c6ce4c1ca1b98e4bc06bf93249f3c61fc8ffa1311eef",
+          "expires_at": "2026-12-17T09:09:25Z"
+        },
+        {
+          "id": 16385676163,
+          "name": "fmpy-joint-pulse",
+          "size": 19347,
+          "digest": "sha256:07159478daeed520f56c0f5540cab7e37f4e333012cb45ef8c99cf534c41afe4",
+          "expires_at": "2026-12-17T09:06:32Z"
+        },
+        {
+          "id": 16385602035,
+          "name": "joint-fmu-fixture",
+          "size": 16035,
+          "digest": "sha256:283c92a904fbde6ec7ee808088933a8086650b597f39b29e83c0c7b1ee1fd870",
+          "expires_at": "2026-12-17T09:03:48Z"
+        }
+      ],
+      "pull_request": 111,
+      "fmu_sha256": "10257e79a82dbe2c5186cb47c6c44a1c6c81363627587462874a13d2193118d9"
+    },
+    {
+      "run": 48597656109,
+      "sha": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+      "artifacts": [
+        {
+          "id": 16431240294,
+          "name": "simulink-joint-pulse",
+          "size": 17716,
+          "digest": "sha256:8726dd8d6f1457d0b9a48ae686699b922d869f74dd7c24332ee34baafe71a7e7",
+          "expires_at": "2026-12-17T16:55:33Z"
+        },
+        {
+          "id": 16429728595,
+          "name": "joint-fmu-fixture",
+          "size": 16033,
+          "digest": "sha256:3404b3aec004582197231c17a296517524c3d57060cc107c7fccbdc3c94fa193",
+          "expires_at": "2026-12-17T16:50:25Z"
+        },
+        {
+          "id": 16429522926,
+          "name": "joint-fmu-parity",
+          "size": 628,
+          "digest": "sha256:62c5021cdca983107f554e02c713335aecd11e305549d88fe9ec9799dc051988",
+          "expires_at": "2026-12-17T16:58:24Z"
+        },
+        {
+          "id": 16427504766,
+          "name": "fmpy-joint-pulse",
+          "size": 39134,
+          "digest": "sha256:d589936a6261b4dab19a778131b4c0d61708198cbb77c9132fd49b094a084bcf",
+          "expires_at": "2026-12-17T16:52:02Z"
+        }
+      ],
+      "pull_request": 116,
+      "fmu_sha256": "53fcb3150a2f9aa037b58a3db79b2169b142195271f318a33d14ab2d66a387e9",
+      "simulink_attempt_fields": {
+        "schema": 1,
+        "arch": "glnxa64",
+        "release": "2026a",
+        "status": "started",
+        "reason": "simulink_checked_out"
+      }
+    }
+  ],
+  "same_fmu_members_sha256": {
+    "binaries/linux64/oeal_joint.so": "4359d05cc9f395f25b204dfada7f90423f655882a047ecae59168903f893562b",
+    "modelDescription.xml": "6cb1fff471612b1a48b6915ed32a6995ed874c4bbd1caa1f203d64ba77da61e6",
+    "resources/LICENSE": "8e6766d141b5bdcfcaf553510fc00abdce62a6022f37679e6576bdec1f83333e",
+    "resources/THIRD_PARTY.txt": "218ffc61af5ce78406a34e87a344878b681b9ec1c1cbe0e5768f05f7f8e3eabb",
+    "resources/contract.md": "2953a48f82a66217dfd2f058fe426de4707f9029daac0a92a6346caa53ffea70",
+    "resources/joint.c": "722bd72853cf8a63422f6b0e51ebf525b472a5a8927813f0a6c362d17c2e813f"
+  },
+  "same_waveforms_sha256": {
+    "simulink.csv": "15216d946eace5b7c4a476ed029d16b19c573136cf3c93de705465ec5b71235f",
+    "simulink-delayed.csv": "5abd96df63d5ae9940c8e38af60fdf334fbdd828f9c5abd1d6f703021c90daf5",
+    "fmpy.csv": "f56823f5e47c8aa8a50bc27875a017bf5cb6d755e3ffac27fd902748b6159c53",
+    "fmpy-delayed.csv": "6bd72d3d7e985cae1c5f06fbf3d9df0338dc68f21f43dc3d37e9e2f9cd2820a8"
+  }
+}

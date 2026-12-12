@@ -33,7 +33,7 @@
 
 2026-12-11 的 T3.2 / T3.4 数值进展已接通论文电流环、双字 PWM、公开电机场表、有限母线、自由带载轴和绕组热反馈。32 条初始实验保留锁轴恢复优势在转动工况消失的结果。另行登记的 20 条实验检验因果电压偏差估计，其中两个新工况的采样恢复为 0.15 ms 与 0.30 ms。[实验契约和独立复算](../experiments/hu_motion/README.md) · [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-loaded-drive)
 
-2026-12-12 的 [速度与采样反馈实验](../experiments/hu_speed/README.md) 已接入 motulator 速度 PI、12 位 ADC、18 位编码器和半载波延迟。36 条预登记轨迹与后续 6 条补偿轨迹分开验收。半拍预测恢复了本组延迟脉冲的归零性能，速度跟踪仍未过关。9 次 xFEMM 同角度对照确认了局部反向转矩。下一项先核查零电流转矩的量纲、网格收敛性、周期性和虚功一致性，再评估当前限流与惯量下跨越转矩峰所需的能量。保留速度、归零、纹波和能量四组判据，补偿方案需在新工况上再验。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-speed-feedback)
+2026-12-12 的 [速度与采样反馈实验](../experiments/hu_speed/README.md) 已接入 motulator 速度 PI、12 位 ADC、18 位编码器和半载波延迟。36 条预登记轨迹与后续 6 条补偿轨迹分开验收。半拍预测恢复了本组延迟脉冲的归零性能，速度跟踪仍未过关。9 次 xFEMM 同角度对照确认了局部反向转矩。后续[首个齿槽周期的功与动能核查](../experiments/hu_speed/angle_work/README.md)复用 P7 双网格扫描，对齐叠长、角度、应力和虚功。连续场表且全程限流的假设下，仅正转起点可排除单向跨越。下一项收紧反转工况的相电流和母线约束，在新的可达工况单独验收速度环。保留速度、归零、纹波和能量四组判据，补偿方案需在新工况上再验。[交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-speed-feedback)
 
 ## T4 独立验证与执行固化（依赖 T0，可与 T3 并行）
 

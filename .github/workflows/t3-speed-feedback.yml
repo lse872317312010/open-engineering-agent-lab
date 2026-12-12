@@ -25,6 +25,11 @@ jobs:
       - run: python experiments/hu_speed/study.py check kit/expected --sources kit
       - run: python experiments/hu_speed/witness.py kit/expected kit/native --kit kit
       - run: python experiments/hu_speed/test_records.py kit/expected --sources kit --parent parent/expected
+      - name: Check first-pitch work against two historical meshes
+        working-directory: experiments/hu_speed/angle_work
+        run: |
+          python test_angle_work.py
+          python compare_work.py ../evidence/replay.zip cogging-audit.tar.xz --check report.json
       - name: Rebuild all 36 registered cases and 6 delayed-current follow-ups
         run: |
           python experiments/hu_speed/study.py run rebuilt --sources kit --jobs 3

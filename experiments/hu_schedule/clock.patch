@@ -1,0 +1,38 @@
+--- a/experiments/hu_timing/probe.cpp
++++ b/experiments/hu_timing/probe.cpp
+@@ -11 +11 @@
+-        const auto end=std::llround(e[0]/unit);
++        const auto end=std::llround(e[0]/unit)*125;
+@@ -20 +20 @@
+-        const auto left=std::llround(p[0]/unit);
++        const auto left=std::llround(p[0]/unit)*125;
+@@ -28 +28 @@
+-        int status=integrate(map,s,rails,load,(target-left)*unit,row,port,nullptr);
++        int status=integrate(map,s,rails,load,((target-left)/125.0)*unit,row,port,nullptr);
+--- a/experiments/hu_timing/timing_kernel.py
++++ b/experiments/hu_timing/timing_kernel.py
+@@ -14,0 +15,3 @@
++    if profile == 'external':
++        from clock_input import supplied
++        return supplied()
+@@ -73 +76 @@
+-        tick = (2 * k + 1) * 204800 + int(self.clock["jitter_ns"][idx]) // 1250 * 10240
++        tick = int(self.clock["adc_time_ns"][idx]) * 1024
+--- a/experiments/hu_timing/clock_check.py
++++ b/experiments/hu_timing/clock_check.py
+@@ -14,0 +15,3 @@
++    if profile == 'external':
++        from clock_input import independent
++        return independent()
+--- a/experiments/hu_timing/probe_check.py
++++ b/experiments/hu_timing/probe_check.py
+@@ -21,2 +21,2 @@
+-    end = np.rint(z["edge_end_s"] / unit).astype(np.int64)
+-    targets = stamp[1:] * 204800 // 25000
++    end = np.rint(z["edge_end_s"] / unit).astype(np.int64) * 125
++    targets = stamp[1:] * 1024
+@@ -46,2 +46,2 @@
+-    h = (targets[partial] - end[left]) * unit
+-    check(np.all(h > 0) and np.all(h < (end[mark] - end[left]) * unit), "noncausal aperture")
++    h = ((targets[partial] - end[left]) / 125) * unit
++    check(np.all(h > 0) and np.all(h < ((end[mark] - end[left]) / 125) * unit), "noncausal aperture")

@@ -1,0 +1,134 @@
+{
+  "files": {
+    "s40423-typ45-003750-f-pi-1.npz": {
+      "path": "hu_angle/evidence/typ45-003750-f-pi-1.npz",
+      "size": 5476826
+    },
+    "s40423-typ45-003750-f-pi-2.npz": {
+      "path": "hu_angle/evidence/typ45-003750-f-pi-2.npz",
+      "size": 5474912
+    },
+    "s40423-typ45-003750-f-pi-4.npz": {
+      "path": "hu_refinement/evidence/s40423-typ45-003750-f-pi-4.npz",
+      "size": 5474009
+    },
+    "s40423-typ45-003750-f-pi-8.npz": {
+      "path": "hu_refinement/evidence/s40423-typ45-003750-f-pi-8.npz",
+      "size": 5474924
+    },
+    "s40423-typ45-003750-f-hu_dual-1.npz": {
+      "path": "hu_angle/evidence/typ45-003750-f-hu_dual-1.npz",
+      "size": 5476324
+    },
+    "s40423-typ45-003750-f-hu_dual-2.npz": {
+      "path": "hu_angle/evidence/typ45-003750-f-hu_dual-2.npz",
+      "size": 5476052
+    },
+    "s40423-typ45-003750-f-hu_dual-4.npz": {
+      "path": "hu_refinement/evidence/s40423-typ45-003750-f-hu_dual-4.npz",
+      "size": 5475882
+    },
+    "s40423-typ45-003750-f-hu_dual-8.npz": {
+      "path": "hu_refinement/evidence/s40423-typ45-003750-f-hu_dual-8.npz",
+      "size": 5474644
+    },
+    "s67391-typ45-003750-f-pi-1.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-f-pi-1.npz",
+      "size": 5475961
+    },
+    "s67391-typ45-003750-f-pi-2.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-f-pi-2.npz",
+      "size": 5475935
+    },
+    "s67391-typ45-003750-f-pi-4.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-f-pi-4.npz",
+      "size": 5475755
+    },
+    "s67391-typ45-003750-f-pi-8.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-f-pi-8.npz",
+      "size": 5474870
+    },
+    "s67391-typ45-003750-f-hu_dual-1.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-f-hu_dual-1.npz",
+      "size": 5477078
+    },
+    "s67391-typ45-003750-f-hu_dual-2.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-f-hu_dual-2.npz",
+      "size": 5475170
+    },
+    "s67391-typ45-003750-f-hu_dual-4.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-f-hu_dual-4.npz",
+      "size": 5475919
+    },
+    "s67391-typ45-003750-f-hu_dual-8.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-f-hu_dual-8.npz",
+      "size": 5475343
+    },
+    "s91753-typ45-003750-f-pi-1.npz": {
+      "path": "hu_margin/evidence/s91753-typ45-003750-f-pi-1.npz",
+      "size": 5477342
+    },
+    "s91753-typ45-003750-f-pi-2.npz": {
+      "path": "hu_margin/evidence/s91753-typ45-003750-f-pi-2.npz",
+      "size": 5476866
+    },
+    "s91753-typ45-003750-f-pi-4.npz": {
+      "path": "hu_refinement/evidence/s91753-typ45-003750-f-pi-4.npz",
+      "size": 5476372
+    },
+    "s91753-typ45-003750-f-pi-8.npz": {
+      "path": "hu_refinement/evidence/s91753-typ45-003750-f-pi-8.npz",
+      "size": 5475936
+    },
+    "s91753-typ45-003750-f-hu_dual-1.npz": {
+      "path": "hu_margin/evidence/s91753-typ45-003750-f-hu_dual-1.npz",
+      "size": 5477275
+    },
+    "s91753-typ45-003750-f-hu_dual-2.npz": {
+      "path": "hu_margin/evidence/s91753-typ45-003750-f-hu_dual-2.npz",
+      "size": 5475607
+    },
+    "s91753-typ45-003750-f-hu_dual-4.npz": {
+      "path": "hu_refinement/evidence/s91753-typ45-003750-f-hu_dual-4.npz",
+      "size": 5475017
+    },
+    "s91753-typ45-003750-f-hu_dual-8.npz": {
+      "path": "hu_refinement/evidence/s91753-typ45-003750-f-hu_dual-8.npz",
+      "size": 5475565
+    },
+    "s67391-typ45-003750-r-pi-1.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-r-pi-1.npz",
+      "size": 5478854
+    },
+    "s67391-typ45-003750-r-pi-2.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-r-pi-2.npz",
+      "size": 5476992
+    },
+    "s67391-typ45-003750-r-pi-4.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-r-pi-4.npz",
+      "size": 5477489
+    },
+    "s67391-typ45-003750-r-pi-8.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-r-pi-8.npz",
+      "size": 5477458
+    },
+    "s67391-typ45-003750-r-hu_dual-1.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-r-hu_dual-1.npz",
+      "size": 5478829
+    },
+    "s67391-typ45-003750-r-hu_dual-2.npz": {
+      "path": "hu_margin/evidence/s67391-typ45-003750-r-hu_dual-2.npz",
+      "size": 5477735
+    },
+    "s67391-typ45-003750-r-hu_dual-4.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-r-hu_dual-4.npz",
+      "size": 5477272
+    },
+    "s67391-typ45-003750-r-hu_dual-8.npz": {
+      "path": "hu_refinement/evidence/s67391-typ45-003750-r-hu_dual-8.npz",
+      "size": 5477154
+    }
+  },
+  "app_sha256": "b7eac95d0e67342c7f6c87ab76e7757152d394199696fa47f76941175f12efd5",
+  "review_sha256": "8a7e3d090911feb0471e6025ba4ca0cd78a6d1b9bcdd51500a7a78728795648d"
+}

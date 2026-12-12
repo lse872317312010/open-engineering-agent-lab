@@ -1,0 +1,8 @@
+{
+  "schema":"oeal.hu.timing.margin.v1",
+  "source_contract":"e42321a",
+  "scope":"Analytic schedule only. Replay the joint clock with a user-selected constant release advance for k>=1, k=0 untouched. No physical waveform for unregistered schedules.",
+  "inputs":{"advance_ns":[0,25000],"increment_ns":1,"conversion_ns":2500,"strict_first_deadline_ns":25000,"period_ns":50000},
+  "feasible":"All first and second deadlines strictly met, ADC conversion complete by release, no overlap with previous computation. No extrapolation to real MCU. Compute the inclusive integer interval independently from the deadline and availability inequalities. Check both ends, adjacent infeasible values, and the launched early/fixed-release clock records.",
+  "metrics":["first_misses","second_misses","unready_adc","overlaps","minimum_slack_ns","minimum_adc_margin_ns"]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "oeal.hu.angle-work.v1",
+  "evidence_level": "model_simulated",
+  "question": "Is a full first cogging pitch in the requested direction energetically excluded by the plant map under the phase-current review cap?",
+  "hypothesis": "The forward fixture may run out of kinetic energy before one pitch. A large local opposing torque alone is not sufficient evidence. Check all three without changing any design or gate.",
+  "speed_revision": "2403eb10e1a945dafdba2f330e27c6767e5899d1",
+  "replay_sha256": "3d063320f885c1dd85eab2cc73687c3298ce763138eb67c6effa1410fd1ff1e0",
+  "scan_source": "https://oeal-engineering-workbench.lse87231731.chatgpt.site/assets/cogging-audit.tar.xz",
+  "scan_sha256": "654f7b43811da7d6cf90f24bd45c0b34e63ee0b926c47e276808150617a0a4d3",
+  "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+  "mesh_nodes": [19715, 42371, 74093],
+  "alignment": "Mechanical degrees relative to 22.5 degrees, 50 mm stack, zero current. Compare map torque at 31 half-degree points to both historical meshes. Re-extract P7 stress and gap torque and fourth-order centered negative derivative of total domain plus sliding-gap energy in radians at the 27 interior angles. Check RMS deviations of map vs each gap series, mesh pair, each stress vs gap, each energy derivative vs gap and periodicity across six 15-degree sectors vs the first. Record all checks. Diagnostic coherence target 0.05 Nm RMS for each.",
+  "rms_limit_nm": 0.05,
+  "intervals_per_degree": [20, 100],
+  "work": "Positive travel x in radians along s=sign(step). K(x)=J*w0^2/2 + integral s*(Te(theta0+s*x)-load) dx. Omit dissipative friction, allow instantaneous current. Reference diagnostic at d=0 q=s*0.88 A. Continuous upper bound relaxes all voltage and slew constraints, allows d in [-0.6,0.6] and q in +/-2*0.95/sqrt(3) by balanced phase currents. Use the extrema of bilinear patches and cubic Bernstein control values on each subinterval split at integer degrees. Integrate the per-interval upper bound, compare the minimum cumulative budget at the two resolutions. Only a deficit below -1e-6 J at both excludes strictly monotone transit in the continuous field map under this phase cap. Otherwise leave open. No claim about swing-up, different limits, or hardware.",
+  "threshold_j": -0.000001,
+  "trajectory": "For the refined codes speed trajectories, report first reversal or pitch crossing in 41 ms from true unwrapped angle and signed speed. Before either event independently integrate torque, friction and load against mechanical angle and compare to the change in kinetic energy. Maximum residual 1e-7 J. Keep the original speed acceptance separate."
+}

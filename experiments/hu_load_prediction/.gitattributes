@@ -1,0 +1,5 @@
+# Native solver files are hashed verbatim. Keep the template CRLF and solver query terminator.
+evidence/native/*/*.fem binary
+evidence/native/*/*.ans binary
+evidence/native/*/query.lua -text whitespace=-blank-at-eof
+evidence/native/*/last-solver.log -text

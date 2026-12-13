@@ -1,0 +1,43 @@
+open("motor.fem")
+mi_modifyboundprop("bc_ag2",10,82.951946483719524)
+mi_modifycircprop("Circs0",1,-0.036409927272846802)
+mi_modifycircprop("Circs1",1,0.034973100425202103)
+mi_modifycircprop("Circs2",1,0.0014368268476447031)
+mi_saveas("trial.fem")
+mi_analyze(1)
+mi_loadsolution()
+iA,vA,lA=mo_getcircuitproperties("Circs0")
+iB,vB,lB=mo_getcircuitproperties("Circs1")
+iC,vC,lC=mo_getcircuitproperties("Circs2")
+mo_groupselectblock(20)
+mo_groupselectblock(21)
+mo_groupselectblock(22)
+mo_groupselectblock(23)
+mo_groupselectblock(24)
+mo_groupselectblock(25)
+mo_groupselectblock(26)
+mo_groupselectblock(27)
+mo_groupselectblock(28)
+mo_groupselectblock(220)
+mo_groupselectblock(221)
+mo_groupselectblock(222)
+mo_groupselectblock(223)
+mo_groupselectblock(224)
+mo_groupselectblock(225)
+mo_groupselectblock(226)
+mo_groupselectblock(227)
+torque=mo_blockintegral(22)
+mo_clearblock()
+nh=mo_getgapharmonics("bc_ag2")
+assert(nh>0)
+br,bt=0,0
+for n=0,nh do
+    ac,as,brc,brs,btc,bts=mo_getgapharmonics("bc_ag2",n)
+    br=br+brc
+    bt=bt+btc
+end
+typ,freq,depth,units=mo_getprobleminfo()
+write(format("OEAL %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %d %d %.17g\n",
+             iA,iB,iC,lA,lB,lC,torque,br,bt,mo_numnodes(),mo_numelements(),depth))
+mo_close()
+

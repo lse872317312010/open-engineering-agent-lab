@@ -1,0 +1,37 @@
+{
+  "schema": "oeal.p9.user-field.v1",
+  "request": {
+    "angle_deg": 359.32617804428264,
+    "id_a": -0.006035286178361368,
+    "iq_a": 0.7992247084017093
+  },
+  "phase_currents_a": [
+    0.031556009219454666,
+    0.6758509299432564,
+    -0.707406939162711
+  ],
+  "native_flux_abc_wb": [
+    0.06478955660339861,
+    -0.034921032055140515,
+    -0.03138690126223869
+  ],
+  "native_torque_nm": -0.12926121393032092,
+  "table_torque_nm": -0.12905392648315459,
+  "native_gap_radial_tangential_t": [
+    -0.9108012042703897,
+    -0.0004619634706499688
+  ],
+  "table_flux_abc_wb": [
+    0.06478975609049628,
+    -0.034921087238090606,
+    -0.031387086887193744
+  ],
+  "flux_vector_difference_wb": 2.2616770721579455e-07,
+  "nodes": 19715,
+  "elements": 37930,
+  "stack_m": 0.05,
+  "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+  "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+  "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+  "solution_sha256": "17a3fc7885d95ed606b1d4a268c40dfd40b79fde0ba15366d9a66d134bb89772"
+}

@@ -1,0 +1,31 @@
+{
+  "original": "2f69a09e1b48ba301b2baf09f6ac9d0e527419f5",
+  "preflight": "evidence/preflight.json",
+  "initial": "DC shorted threshold failed with current excitation at the strictest options. The 1 mA injection and several switching decks ended at the first or third edge. A nonempty output file is insufficient. Fixed direct voltage sweep works with the original tighter tolerances. Use this sweep to locate the unique upward drain-current crossing at 250 uA and separately verify direct current injection at reltol 1e-5.",
+  "dc": "Retain reltol=1e-7 abstol=1e-12 vntol=1e-9 for DC sweeps and AC. At threshold short D and G with separate branch meter, 0..2 V in 0.5 mV steps. Confirm against 250 uA direct tied injection (a small leakage difference), require 0.5 mV agreement.",
+  "charge": "Use reltol=1e-5 abstol=1e-10 vntol=1e-7 for both transients, both grids. Keep the initial 1 Gohm bias return and report precharge voltage. At the 4.5 V gate crossing require at least 3.99 A, before switching require drain 15 V to 10 mV.",
+  "switching": "The 1e-5/1e-10/1e-7 option failed in 2 of 12 corner checks. Choose one common set by solver completion only, in the listed order starting with the stricter relative setting. Test ALL 96 runs with it; any rejection vetoes the set. Persist status and raw hashes. Do not inspect numerical scores for selection. Retain Gear order 2, both exact step ceilings, all source edges and the unmodified tolerances of contract.json.",
+  "candidates": [
+    [
+      "1e-5",
+      "1e-10",
+      "1e-6"
+    ],
+    [
+      "1e-4",
+      "1e-10",
+      "1e-6"
+    ],
+    [
+      "1e-4",
+      "1e-9",
+      "1e-6"
+    ],
+    [
+      "1e-3",
+      "1e-12",
+      "1e-6"
+    ]
+  ],
+  "numeric": "KCL external pin check 1 uA maximum residual. Require command matches the specified pulse to 1 uV. Confirm both per-edge signed integrals and pair excess with a separate piecewise linear area calculation. Always report endpoint mismatch and this gate at each resolution for both cycles, only cycle 2 enters the grid decision. Track both off-state windows and use the leading off window for the steady subtraction. Frozen original agreement limits are not relaxed. No substitute if all fail."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "oeal.hu.period-input.v1",
+  "grid": 0,
+  "start_deg": 0,
+  "end_deg": 15,
+  "step_deg": 0.5
+}

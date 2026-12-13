@@ -1,0 +1,122 @@
+{
+  "schema": "oeal.t3.hu-prediction.v1",
+  "parent": "185b7e5be5ba8ae0c5fc82d0f1600827f77c8f95",
+  "evidence_level": "model_simulated",
+  "sources": {
+    "experiments/hu_memory/frozen.py": "61b2345540aff86c86e979958e44ef8fe9346c9598027c79bc94656f56e14fb9",
+    "experiments/hu_memory/run_memory.py": "76286fea938e9aefb5226a5fe55fa182069172adf8bec5f1b5d9c3256f443a69",
+    "experiments/hu_memory/review_memory.py": "819d887d83a1e5cfe0a0c835d62433d718ec9ac3ae531cdfa457caf054145f6b",
+    "experiments/hu_memory/question.py": "2a6a0ff725ecd7c762e514f5cef8b37babbe61e76a46032c5aacb89e84667bcb",
+    "experiments/hu_memory/compare_memory.py": "839c84581af429f8c1280ae6b9c98ee4d68fc5ea8fcd65835359ad21a5242f15",
+    "experiments/hu_memory/joules.py": "fe27ef4a9ea59cb74f5257ef6346471a469b07e8bc6b02beb29d3cfacecb492e",
+    "experiments/hu_memory/pairs.py": "f61d9036f5557ec605f952499b01ecdd51621be63713aa668b9ae240b4c0f135",
+    "experiments/hu_memory/contract.json": "0392b2315ff4f3f29bcf94511c47d58ebc0ef92ed734d70b3010a412bf1234d9",
+    "experiments/hu_memory/evidence/manifest.json": "0deee91061581826e8a5859c2ead32bf3f558395f460ad2559d4cf65ab77c1f7",
+    "experiments/hu_memory/evidence/review.json": "545f610f096789db53e6a2274891f7447fbc41e004f6a3bf3172e169d88462d8",
+    "experiments/hu_memory/hu-memory.zip": "8c5f882469d0ad6721467c1a3b837e5e6c18dec1cb53087043a97602609b7e06",
+    "experiments/hu_release/OneStep.lean": "9b5644da818e6d008b8246326c61633b8a5eaac81e91f0059f8e2fbf8c7c3631",
+    "experiments/hu_release/certify.py": "c92bd2550b962b02a5891d534dbfcee82800a4a67dc08ba3fda92c5523e2c557",
+    "experiments/hu_release/axioms.txt": "97f9b78d982b3c0cfc798648575cadd7a9a97b264e25e1358c3bebfda8493565",
+    "formal/hu-fscd/lean-toolchain": "651c8accb402b0c071cd336e9d3dc0a55516b1bfb434ddc4801f14936785b1d2",
+    "formal/hu-fscd/lakefile.toml": "b210fb00d788cbdbec8a0583c5f6200201f7b10e59cebbf8678b52a673bfa409",
+    "formal/hu-fscd/lake-manifest.json": "1bbc9657a8a2ba8e6742cdc13d4754d428e734dbbaf2b4858dffbc19bba5403a",
+    "formal/hu-fscd/HuFSCD/Schur.lean": "aedda3ca57d093e45c114291b665133781003145dfe84a239e7b18fea5c73fda",
+    "research/licenses/SciPy-1.15.3.txt": "c29fb8e5936f33237a8b15256b4c6e93037f05bbf58c3d7b5755aede4c200173",
+    "research/licenses/Python-Flint-0.9.0.txt": "12dec38950f61ebf9cfc680379496874f4d9c8e80f80a4c868f8341a69715477"
+  },
+  "question": "Can one predeclared configuration, nominal propagation for every aged sample plus no projection back-calculation, retain earlier joint wins without increasing electrothermal costs? What does the latched one-step derivative say about age under inductance mismatch?",
+  "prior_knowledge": "The #140 inputs are exploratory. Grouping them by physical stimulus and comparing the existing projections suggested a partial fix for the 14 losses and the two mirror counterexamples. None of these outcomes, including the 24 reserve tasks, counts as prospective validation here.",
+  "arms": {
+    "raw_on": [
+      "raw",
+      "edge"
+    ],
+    "raw_off": [
+      "raw",
+      "off"
+    ],
+    "pred_on": [
+      "predicted",
+      "edge"
+    ],
+    "pred_off": [
+      "predicted",
+      "off"
+    ]
+  },
+  "target": "pred_off",
+  "baseline": "raw_on",
+  "model": "Reuse #140 source, gates and energy definitions. Prior nominal/calibrated bias groups separate. In the 52 present-tick inputs, both feedback choices use the existing now profile with age 0; one realization per gain, not a second observation. Each delayed input is one physical setup, two feedback choices and two gains. Only the predictor sees prior commands and the old sample; true L is unavailable. Comparison uses the same two half-tick voltage circle and latches.",
+  "parent_reuse": {
+    "observations": 268,
+    "at_tick": 52,
+    "delayed_pairs": 108,
+    "unadjusted_with_independent_age": 160,
+    "disjoint_from_new": true,
+    "columns_per_trace": 41
+  },
+  "blind": {
+    "group": "blind",
+    "hz": [
+      -1030,
+      -820,
+      820,
+      1030
+    ],
+    "scale": [
+      0.55,
+      0.85,
+      1.15,
+      1.25
+    ],
+    "target_a": [
+      -4.25,
+      -0.65,
+      0.65,
+      4.25
+    ],
+    "age_ns": [
+      8750,
+      21750
+    ],
+    "pulse_ticks": 67,
+    "bias": "nominal",
+    "recovery_ticks": 240
+  },
+  "one_step": {
+    "group": "boundary",
+    "scale": 0.4,
+    "hz": [
+      -1166.6666666666667,
+      -125,
+      125,
+      1166.6666666666667
+    ],
+    "target_a": [
+      -8,
+      8
+    ],
+    "pulse_ticks": 80,
+    "recovery_ticks": 240,
+    "bias": "nominal",
+    "one_step_only": "After activation, repeated feasible horizon=1, no further clipping, constant shared bias, no pending perturbation. Analyze instantaneous or nominally predicted sensing. Exclude raw aged sensing from theorem. Constant frequency, R and flux, common unit rotation. Determinant is a n² (x-y), trace a²−yn², x=(1−a)/(1−n), y=(1−d)/(1−n), d=a^(1−age/h)n^(age/h).",
+    "age_rule": "At L/L0=0.4 seek first strictly positive 1+trace+determinant and last strictly positive 1-determinant at integer ages [0,25000] ns by monotone interval bisection. Keep both adjacent integer pairs and floor of the midpoint between inner endpoints. If any ambiguous sign or no open interior interval, record the obstruction and do not select an alternative. No synthetic replacement. These probes never count as blind. No tuning of the candidate from probe outcomes.",
+    "formal": "Reuse #103 Schur and #139 attenuation theorem. Prove trace/determinant and real Jury margins for a>=n² and d between a and n. Prove strict disk bounds for scaled roots. Audit transitive axiom sets with no sorry/admit. Check physical coefficient mapping separately with 192-bit Arb intervals. Use SciPy exponential matrices and eigenspectrum plus centered finite differences of the pinned one-tick allocator; check classification and outputs.",
+    "tolerances": {
+      "jacobian_abs": 2e-7,
+      "coefficient_abs": 2e-10,
+      "eigenpair_abs": 3e-7,
+      "radius_abs": 3e-7,
+      "arb_bits": 192,
+      "export_den": 1000000000000,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "diagnostics": "Report gains, losses and unchanged for each comparator, signed tail q error, sustained return, joint acceptance, peak and integrated copper. For prediction and beta main effects and interaction on delayed pairs, report all four joint totals, difference in differences and counts whose decision changes. Compare against both gain choices under prediction. Preserve all old and new failures.",
+  "acceptance": "Targeted repair means passing every physically distinct stimulus underlying #140's 14 affected rows and two new joint regressions. No-loss additionally requires every retained (one or more comparator) joint pass in inherited AND blind inputs. Full blind requires all 128 joint passes, with no more peak or copper increases above #140 budgets relative to raw_on for cost dominance. Boundary data remain separate. No deployment claim, do not overwrite the controls or change the task grid.",
+  "traceability": "Replicate inherited scores from the same #139/#140 provenance and raw 41-column files, recomputing from pinned source in the portable kit. New NPZ files contain exactly all four arms. Single local run can import #140 raw pairs regardless of which sensor was selected, keeping the prior stimulus, nominal bias and age. Files checked before unpacking. Offline use without LLM or network after dependencies are installed."
+}

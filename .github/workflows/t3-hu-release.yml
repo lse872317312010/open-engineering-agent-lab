@@ -41,10 +41,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /formal/hu-fscd/
-            /experiments/hu_release/
-            /experiments/hu_finite/
-            /formal/hu-fscd/
-            /research/licenses/Python-Flint-0.9.0.txtOneStep.lean
+            /experiments/hu_release/OneStep.lean
             /experiments/hu_release/axioms.txt
       - uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596
         with:
@@ -86,6 +83,9 @@ jobs:
             /benchmarks/hu_recovery/
             /benchmarks/assets/t3-fscd-recovery/replay.zip
             /experiments/hu_release/
+            /experiments/hu_finite/
+            /formal/hu-fscd/
+            /research/licenses/Python-Flint-0.9.0.txt
             /experiments/hu_speed/feedback.py
             /experiments/hu_poles/*.json
             /experiments/hu_poles/inputs.py

@@ -75,3 +75,13 @@ class Limits(unittest.TestCase):
             self.assertEqual(m.back_calculation, 0.0)
             for k in ("A", "B", "local_A", "word_map", "v1", "v2", "next_mem"):
                 np.testing.assert_array_equal(getattr(m, k), getattr(n, k))
+
+    def test_original_strata_preserve_both_holdouts(self):
+        from frozen import base
+        from pairs import partitions
+
+        p = partitions(grid())
+        original = {k for k, t in base.b.grid().items() if t.group != "long"}
+        self.assertEqual(original, set(p["large"]) | set(p["small"]))
+        self.assertFalse(original & (set(p["fresh"]) | set(p["reserve"])))
+        self.assertEqual(set(p["all"]), original | set(p["fresh"]) | set(p["reserve"]))

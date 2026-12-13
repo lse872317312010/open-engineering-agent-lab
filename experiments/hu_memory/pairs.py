@@ -105,18 +105,19 @@ def compare(records, ids, label):
     return dict(**gains, costs=costs, any_increase=len(ups), dominates_cost=not ups)
 
 
-def summarize(records, cases):
+def partitions(cases):
     groups = {
         name: [k for k, t in cases.items() if t.group == name]
         for name in sorted({t.group for t in cases.values()})
     }
     if set(cases) != {"user"}:
         parent = [k for k, t in cases.items() if t.group != "reserve"]
+        original = [k for k in parent if cases[k].group != "fresh"]
         groups.update(
             parent=parent,
             affected=[k for k in parent if k in REGRESSION],
-            large=[k for k in parent if abs(cases[k].target_a) >= 5],
-            small=[k for k in parent if abs(cases[k].target_a) < 5],
+            large=[k for k in original if abs(cases[k].target_a) >= 5],
+            small=[k for k in original if abs(cases[k].target_a) < 5],
             all=list(cases),
         )
         require(
@@ -124,6 +125,11 @@ def summarize(records, cases):
             == [244, 14, 24, 138, 82],
             "wrong splits",
         )
+    return groups
+
+
+def summarize(records, cases):
+    groups = partitions(cases)
     out = {}
     for g, keys in groups.items():
         row = {

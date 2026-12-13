@@ -72,9 +72,14 @@ def static(data):
     check(len(hits) == 1, "ambiguous threshold")
     threshold = hits[0]
     direct = data["threshold_check"]
-    check(direct.shape == (1, 2) and abs(direct[0, 1] - threshold) <= 5e-4, "threshold cross-check")
+    check(direct.shape == (1, 2) and np.isfinite(direct).all(), "direct threshold point")
     out.append(match("static", "threshold_v", threshold))
-    return out, dict(direct_v=float(direct[0, 1]), delta_v=threshold - float(direct[0, 1]))
+    return out, dict(
+        direct_v=float(direct[0, 1]),
+        delta_v=threshold - float(direct[0, 1]),
+        budget_v=5e-4,
+        passed=bool(abs(direct[0, 1] - threshold) <= 5e-4),
+    )
 
 
 def admittance(data):

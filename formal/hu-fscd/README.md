@@ -1,11 +1,9 @@
 # Hu 1-DOF FSCD: Lean/Python 对照
 
-本实验只验证 [Hu 等的电流控制论文](https://ira.lib.polyu.edu.hk/handle/10397/116302)
-关于互补零点分配（式 11、16）在仓内 SPMSM 实现中的一条代数契约。
-数值复现见 [实验记录](../../docs/reproduce-hu-fscd.md)。不新建证明 Agent，也不改
-主电机模型、控制器或部署路径。
+该包沿用 [Hu 等论文](https://ira.lib.polyu.edu.hk/handle/10397/116302) 的 [#103 分子复现](https://github.com/lse872317312010/open-engineering-agent-lab/blob/3983d39bfdd1a55cc12dc948160798e97aacfc8e/docs/reproduce-hu-fscd.md)。
+在此基础上补充 [完整状态和固定采样年龄](../../experiments/hu_poles/PROTOCOL.md) 的证明。未改变原模型或部署路径。
 
-## 契约
+## 分子契约
 
 用二元组 `(a,b)` 表示实 dq 矩阵 `[[a,-b],[b,a]]`，共轭对应伴随矩阵。
 令 A=Φ₁、B=Φ₂、`t=z⁻¹`。第一路 `U=x·Ā+t·((1−x)·Ā+B̄)`，
@@ -25,22 +23,22 @@ DC 检查，但双指令的常数项从 `(26,0)` 变成 `(53,11)`。这里 `t=0`
 后者还会让式 (14) 算出的归一化分母从 50 变成 −26。这个对照只针对接受稿
 印刷公式的矩阵迹读法，不涉及作者实际代码或实验台架。
 
-## 分开验收
+## 证明范围和复算
 
-- **代数：** Lean 检查通用恒等式和精确整数样本。独立审计命令只允许 Lean
-  标准公理 `propext`、`Quot.sound`、`Classical.choice`，拒绝 `sorryAx`
-  和自定义公理。
-- **一致性：** Python 用固定系数作独立参考，调用实际 `paper_loop`，在四个
-  非 DC 点检查两路的整个 2×2 频响矩阵；不从被测函数生成期望结果。
-- **数值实验：** 原有实验分别检查带宽、串扰和独立积分。这个代数结论不证明
-  电机模型正确、闭环稳定、浮点鲁棒、抗饱和、IPMSM 适用或真机时序。
+| 文件 | 定理数 | 适用范围 |
+|---|---:|---|
+| [Numerator](HuFSCD/Numerator.lean) | 10 | 保留原分子代数与整数反例。此处 Φ₁、Φ₂ 在新契约中记作 H、J |
+| [Schur](HuFSCD/Schur.lean) | 6 | 实二次系数的单位圆内充分条件。反向判据要求给定根对 |
+| [Delay](HuFSCD/Delay.lean) | 9 | 当前电流、记忆、前一误差、上次 U₂ 四个复状态。独立 P、Q 的行列式与参数匹配时的因式分解。物理系数约束、严格内部根及隐藏不稳定反例 |
+| [Aperture](HuFSCD/Aperture.lean) | 5 | 新增取样电流，给出固定采样位置下五状态方程、完整行列式和两个端点。未把实二次判据推广到复杂系数情形 |
 
-该子包使用固定 Lean 和 Mathlib，不依赖 Docker 或 WSL。安装 elan 后，从仓库
-根目录执行：
+原分子证明处理静止电压保持的代数。新增证明以给定离散方程为前提，不证明连续场模型、非线性饱和、切换时钟、浮点实现或硬件性能。详见 [数值交叉验证](../../experiments/hu_poles/README.md)。
+
+安装 elan 后，从项目根目录执行以下命令。前一条仅读存档，后一条调用 Lean 内核并重新检查全部定理。首次构建需要网络或预备依赖。 `lake-manifest.json` 和工具链锁定在 #103 的版本。
 
 ```bash
-(cd formal/hu-fscd && lake exe cache get Mathlib.Tactic.Ring Mathlib.Tactic.NormNum && lake build)
-python formal/hu-fscd/audit_axioms.py
-python -m pip install -e '.[dev]'
-python -m unittest discover -s tests -p 'test_hu_fscd*.py' -v
+python experiments/hu_poles/proof.py
+python experiments/hu_poles/proof.py --fresh
 ```
+
+允许的传递依赖为 `propext`、`Quot.sound`、`Classical.choice`。审计拒绝缺失、重复、超出清单的报告，以及证明占位符。原始分子与本地扩展各自保留来源和边界。独立数学库建仓及迁移需要另行评审。

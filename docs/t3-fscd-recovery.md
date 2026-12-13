@@ -2,6 +2,8 @@
 
 本实验回答 T3.2 的两个问题。Hu 一自由度双指令电流环在零电流附近的采样极点是否稳定？给出大电流脉冲再撤回时，逆变器实际能送出多少电流，又要多久才能稳定归零？共 192 条闭环轨迹、119,760 个 25 µs 电压保持段、58 份局部状态矩阵。证据等级为 model_simulated。交互页面可叠图、选择工况、读游标、导出全部原始通道。[打开工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-current-recovery)
 
+[后续内部稳定性核查](../experiments/hu_poles/README.md) 复用八个 Hu 矩阵和程序。可在[取样年龄工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-hu-poles)对照延迟、增益与失配边界。
+
 ## 输入和复用
 
 | 量 | 值与用途 |

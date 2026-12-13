@@ -1,0 +1,118 @@
+name: T3 Hu loaded grid study
+on:
+  pull_request:
+    paths:
+      - 'LICENSE'
+      - 'src/oeal/**'
+      - 'benchmarks/hu_recovery/**'
+      - 'benchmarks/hu_field/**'
+      - 'experiments/hu_motion/common.py'
+      - 'experiments/hu_motion/audit.py'
+      - 'experiments/hu_motion/drive.py'
+      - 'experiments/hu_motion/inputs.json'
+      - 'experiments/hu_motion/contract.json'
+      - 'experiments/hu_motion/bias-contract.json'
+      - 'experiments/hu_speed/contract.json'
+      - 'experiments/hu_speed/feedback.py'
+      - 'experiments/hu_speed/inspect_speed.py'
+      - 'experiments/hu_speed/controller-files.json'
+      - 'experiments/hu_speed/protocol.py'
+      - 'experiments/hu_speed/followup.json'
+      - 'experiments/hu_speed/evidence/index.json'
+      - 'experiments/hu_refinement/refinement.zip'
+      - 'experiments/hu_prediction/contract.json'
+      - 'experiments/hu_prediction/evidence/manifest.json'
+      - 'experiments/hu_load_prediction/**'
+      - 'research/reviews/hu-load-prediction.md'
+      - 'research/licenses/SciPy-1.15.3.txt'
+      - 'experiments/hu_replay/isolates.py'
+      - 'experiments/hu_replay/replay_io.py'
+      - 'experiments/hu_loaded_steps/**'
+      - 'research/reviews/hu-loaded-steps.md'
+      - '.github/workflows/t3-loaded-steps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: experiments/hu_loaded_steps
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /LICENSE
+            /src/oeal/
+            /benchmarks/hu_recovery/
+            /benchmarks/hu_field/
+            /experiments/hu_motion/common.py
+            /experiments/hu_motion/audit.py
+            /experiments/hu_motion/drive.py
+            /experiments/hu_motion/inputs.json
+            /experiments/hu_motion/contract.json
+            /experiments/hu_motion/bias-contract.json
+            /experiments/hu_speed/contract.json
+            /experiments/hu_speed/feedback.py
+            /experiments/hu_speed/inspect_speed.py
+            /experiments/hu_speed/controller-files.json
+            /experiments/hu_speed/protocol.py
+            /experiments/hu_speed/followup.json
+            /experiments/hu_speed/evidence/index.json
+            /experiments/hu_refinement/refinement.zip
+            /experiments/hu_prediction/contract.json
+            /experiments/hu_prediction/evidence/manifest.json
+            /experiments/hu_load_prediction/
+            /research/reviews/hu-load-prediction.md
+            /research/licenses/SciPy-1.15.3.txt
+            /experiments/hu_replay/isolates.py
+            /experiments/hu_replay/replay_io.py
+            /experiments/hu_loaded_steps/
+            /research/reviews/hu-loaded-steps.md
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check all stored physical states, clocks and negative controls
+        run: |
+          python -m pip install -r ../../benchmarks/hu_recovery/requirements.txt
+          python -m unittest discover -v
+          python verify_steps.py --jobs 4
+      - name: Verify the allow-listed distribution
+        run: |
+          python kit_steps.py rebuilt.zip
+          python - <<'PYTHON'
+          from zipfile import ZipFile
+          with ZipFile("hu-loaded-steps.zip") as a, ZipFile("rebuilt.zip") as b:
+              assert a.namelist() == b.namelist()
+              assert all(a.read(k) == b.read(k) for k in a.namelist())
+          PYTHON
+      - name: Rebuild every grid and replay, then run a local request without a model service
+        run: |
+          unzip -q hu-loaded-steps.zip -d "$RUNNER_TEMP/kit"
+          cd "$RUNNER_TEMP/kit"
+          sha256sum -c SHA256SUMS
+          export PYTHONPATH="$PWD/src"
+          cd experiments/hu_loaded_steps
+          python refine_drive.py full --jobs 4
+          python verify_steps.py --replay full --jobs 4
+          cp ../hu_load_prediction/request.json request.json
+          python refine_drive.py trial --jobs 4 --input request.json
+          python step_review.py trial --jobs 4 --input request.json
+          python step_review.py trial --jobs 4 --input request.json --check
+          python export_steps.py trial view.json --jobs 4 --input request.json
+          python kit_steps.py no-user-files.zip
+          test -s view.json

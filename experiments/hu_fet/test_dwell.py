@@ -28,7 +28,7 @@ class Dwell(unittest.TestCase):
             t = np.linspace(0, 2 * h, 40 * h + 1)
             a = 25
 
-            def pulse(start, slew, top):
+            def pulse(start, slew, top, t=t, h=h):
                 return np.interp(
                     t, [start, start + slew, start + h, start + h + slew], [0, top, top, 0]
                 )

@@ -1,0 +1,6 @@
+{
+  "source_probe": "638eec5eaaa81d4e61f2a8d07f3edaa4c53eb2bf",
+  "first_attempt_log": "evidence/rejected.json",
+  "reason": "ngspice 41 ps rejects the four space-separated .PARAM assignments. Explicitly changing 7 to 8 before the ps pass triggers a second conversion to BSIM4. No output from those trials may be used. The first selector test used a dot where the reported hierarchy in diagnostic output uses a colon.",
+  "continuation": "Check the same unmodified probe, then use ONLY the four equals signs with the original 7 under ps (allow the official parser to choose). If necessary try removal of the automatic ps translation with the explicit 7-to-8 selector and the same 3.2 version, plus only the spelling fixes permitted in the original contract. Report all attempts. Read kernel and version using showmod on the instantiated transistor, confirm the device family on actual SPICE output. Continue only if the operating point completes with the right model and no ignored parameters. No changes to any coefficient or acceptance budget."
+}

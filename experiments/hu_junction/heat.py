@@ -216,3 +216,73 @@ def fit(rows):
     a = np.vstack((basis / z[:, None], np.full_like(tau, 1000.0)))
     w, _ = optimize.nnls(a, np.r_[np.ones(z.size), 1000.0])
     return Foster(tau, w / w.sum())
+
+
+def evaluate(rows, net):
+    validate_samples(rows)
+    table = []
+    for s in rows:
+        pct = s["duty_pct"]
+        prediction = float(net.z(s["t_s"], pct / 100))
+        rel = None if s["z"] is None else prediction / s["z"] - 1
+        limit = GATE["withheld_periodic_rel_max" if pct else "withheld_single_rel_max"]
+        decision = None if rel is None or s["set"] == "fit" else abs(rel) <= limit
+        table.append(dict(s, predicted_z=prediction, relative=rel, passed=decision))
+
+    def series(label, pct):
+        points = [
+            s
+            for s in table
+            if s["set"] == label and (pct is None or s["duty_pct"] == pct) and s["z"] is not None
+        ]
+        worst = max(points, key=lambda s: abs(s["relative"]), default=None)
+        return dict(
+            set=label,
+            duty_pct=pct,
+            n=len(points),
+            worst_s=worst["t_s"] if worst else None,
+            max_abs_relative=abs(worst["relative"]) if worst else None,
+            outliers=sum(s["passed"] is False for s in points),
+            static_max_abs_relative=max((abs(1 / s["z"] - 1) for s in points), default=None),
+        )
+
+    fit_set, single, periodic = series("fit", 0), series("single", 0), series("periodic", None)
+    duties = [series("periodic", int(d)) for d in READ["palette"] if int(d)]
+    step = net.z(np.geomspace(1e-5, 1, 501))
+    checks = dict(
+        coverage_single=fit_set["n"] + single["n"] == GATE["required_single"],
+        coverage_periodic=periodic["n"] >= GATE["min_periodic_total"]
+        and min(d["n"] for d in duties) >= GATE["min_periodic_each"],
+        single=bool(single["n"] and not single["outliers"]),
+        periodic=bool(periodic["n"] and not periodic["outliers"]),
+        passive=bool(
+            net.z(0) == 0
+            and (np.diff(step) >= -1e-12).all()
+            and step[-1] <= 1 + 1e-12
+            and abs(net.z(DT, 1) - 1) <= 1e-12
+        ),
+    )
+    return dict(
+        branches=net.branches(),
+        samples=table,
+        series=[fit_set, single, *duties],
+        periodic=periodic,
+        coordinate_factors={
+            axis: [
+                10 ** (-2.5 / READ[axis + "_per_decade"]),
+                10 ** (2.5 / READ[axis + "_per_decade"]),
+            ]
+            for axis in ("x", "y")
+        },
+        checks=checks,
+        passed=all(checks.values()),
+    )
+
+
+def audit_tail(net, power):
+    """Ancillary diagnostic. Continue only the last tiny RC tail, never replace the gate."""
+    x = power_array(power)
+    age = DT * np.arange(x.size)
+    # Continuous exponential integral over successive apertures.
+    kernel = np.exp(-age[:, None] / net.tau) @ (-net.w * RJC * np.expm1(-DT / net.tau))
+    return signal.fftconvolve(x, kernel)[: x.size]

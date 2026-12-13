@@ -1,0 +1,1408 @@
+{
+  "schema": "oeal.t3.hu-loaded-steps.raw.v1",
+  "registration": "519bca1bfd5b7b1ba341aa342751617323341aa4",
+  "contract": "5067470d304ac9be2e28b6ac7f07913a16c9473511bc0f287226011a338bfbf1",
+  "producer": {
+    "plan.py": "36793c32ff6fe0d6668eff559a9873ad7252d1b0a83e6315fe45b3f3570c3320",
+    "refine_drive.py": "633ee7ac90175aeefa269d931897744a58159b037d786c2ff537f800fc295151"
+  },
+  "python": "3.12.14",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "local": null,
+  "inherit": true,
+  "files": {
+    "forward-p0800-raw_off-n1": {
+      "trace": "forward-p0800-raw_off-n1.npz",
+      "sha256": "7ffdb912081016d5ef5557e2c8d3992539361be3d8dbdf4f214c73f905abf9ba",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "forward-p0800-raw_off-n2": {
+      "trace": "forward-p0800-raw_off-n2.npz",
+      "sha256": "9dbb785c57f20e9813cf62f99f7fffe36b404bfa60ccea8b0c6f40c12b949919",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "forward-p0800-raw_off-n4": {
+      "trace": "forward-p0800-raw_off-n4.npz",
+      "sha256": "bce70da9ea63d69cdff4cfc66256ec377894a6e8788606371b02ef51de3b3887",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "forward-p0800-raw_off-n8": {
+      "trace": "forward-p0800-raw_off-n8.npz",
+      "sha256": "0eed9aca8a445d63212cfb63c3f822f34017759ffcd3ca6bd74f65cedf7dda8a",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "forward-p0800-pred_off-n1": {
+      "trace": "forward-p0800-pred_off-n1.npz",
+      "sha256": "ac2bf5bf4b38c18e32c6e4a617ca43c4ae86425be07fc714ae14e83292cb847c",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "forward-p0800-pred_off-n2": {
+      "trace": "forward-p0800-pred_off-n2.npz",
+      "sha256": "0014f4b59b988bac1389aafc4fb0b0022814bd7fa1aa5b09d87b3d28075f3531",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "forward-p0800-pred_off-n4": {
+      "trace": "forward-p0800-pred_off-n4.npz",
+      "sha256": "640ca9884fdb581e2a5dbd8b4c33a01e0baa4ff6aa53f73e9f20c65f8c019df4",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "forward-p0800-pred_off-n8": {
+      "trace": "forward-p0800-pred_off-n8.npz",
+      "sha256": "d830dd99142099064db951b7d3c76a1384b6c9ee83de2f493984286c5f7cd3d8",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "reverse-m0800-raw_off-n1": {
+      "trace": "reverse-m0800-raw_off-n1.npz",
+      "sha256": "7762b5c59ca6af458250b10251e36c17f23b3250d0a47df48193b57355346e4c",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "reverse-m0800-raw_off-n2": {
+      "trace": "reverse-m0800-raw_off-n2.npz",
+      "sha256": "642bafc6e551cb7471efec2fd30febb6b667969a6651da0677e1a7d14a485887",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "reverse-m0800-raw_off-n4": {
+      "trace": "reverse-m0800-raw_off-n4.npz",
+      "sha256": "80b63e64749b8a1fbe505ca9c2ffbfc4fa294bbf939bb6cfea842b63c110af90",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "reverse-m0800-raw_off-n8": {
+      "trace": "reverse-m0800-raw_off-n8.npz",
+      "sha256": "97efaf9cef0b8f35cce539ee9fb92f4e30af7ef5343e9bbd404076cb43ffc1c0",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "reverse-m0800-pred_off-n1": {
+      "trace": "reverse-m0800-pred_off-n1.npz",
+      "sha256": "79fef75e2c67195e26b7f7de66b1cb1238f08a130eb5d0e1453e463e4f0cd319",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "reverse-m0800-pred_off-n2": {
+      "trace": "reverse-m0800-pred_off-n2.npz",
+      "sha256": "32507117c8a4cbe0b17fdcada8dc982e640a1fe0f30dc3e1796662a0cae367e2",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "reverse-m0800-pred_off-n4": {
+      "trace": "reverse-m0800-pred_off-n4.npz",
+      "sha256": "1f985d9c72df036ef37edbee58f15e1e986ff933761f06003edd2ddfd31cb61e",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "reverse-m0800-pred_off-n8": {
+      "trace": "reverse-m0800-pred_off-n8.npz",
+      "sha256": "69aad706e810a1968367e4a9650db075cbc7479ab175d35f0e54a6bbe13d5c8a",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "wrap-m0800-raw_off-n1": {
+      "trace": "wrap-m0800-raw_off-n1.npz",
+      "sha256": "b259250f414dea0ae68a39118d59c526c21335703f3b703d0e913adafa8d996e",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "wrap-m0800-raw_off-n2": {
+      "trace": "wrap-m0800-raw_off-n2.npz",
+      "sha256": "0cce590f36dd25c35dd7082d605b9f8b635dd2357c5b8def80307299e59f0eea",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "wrap-m0800-raw_off-n4": {
+      "trace": "wrap-m0800-raw_off-n4.npz",
+      "sha256": "febf7ac048f82c8270b351ffae589b7d51faa36f4999b58635f5e983fbcbbdfa",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "wrap-m0800-raw_off-n8": {
+      "trace": "wrap-m0800-raw_off-n8.npz",
+      "sha256": "dee3ac295c211b489d828d42ba2c80180af4fe6af9e080ce582ebeea41f2942e",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "wrap-m0800-pred_off-n1": {
+      "trace": "wrap-m0800-pred_off-n1.npz",
+      "sha256": "8b123317c79607f24b1021219037617d8dc4a860a6dc40bc50e358f0bfc49215",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "wrap-m0800-pred_off-n2": {
+      "trace": "wrap-m0800-pred_off-n2.npz",
+      "sha256": "4e8884e372996e47e325dce93c5910fc87635995ea0403ab2fdc070764e54a10",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "wrap-m0800-pred_off-n4": {
+      "trace": "wrap-m0800-pred_off-n4.npz",
+      "sha256": "bcb96883f85509fd7d659c5034182946e5e0c44dfaa5fcf71e9a125a9e76f269",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "wrap-m0800-pred_off-n8": {
+      "trace": "wrap-m0800-pred_off-n8.npz",
+      "sha256": "9206f63d1e17a84b08e13572fda7f98d6e635785d482b43d3eb4d7dc6cd46c03",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-m0800-raw_off-n1": {
+      "trace": "ember-m0800-raw_off-n1.npz",
+      "sha256": "03d00b091084789a5bd3b4a1075fd6144c5e6bc97c40a59b5eebe8ef12bd10ff",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-m0800-raw_off-n2": {
+      "trace": "ember-m0800-raw_off-n2.npz",
+      "sha256": "d5925930dd535740899e22e4bb76928297e237a219727fc74ba38cca6d55fb52",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-m0800-raw_off-n4": {
+      "trace": "ember-m0800-raw_off-n4.npz",
+      "sha256": "336e875a97bcaa3133fa34cf3da71d264ea676491f57e7bf2addfd69920facac",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-m0800-raw_off-n8": {
+      "trace": "ember-m0800-raw_off-n8.npz",
+      "sha256": "17a3238400f36273264597a8e73b69474fccc548e163f9ea6788137fe6cb5e0c",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-m0800-pred_off-n1": {
+      "trace": "ember-m0800-pred_off-n1.npz",
+      "sha256": "3e13c803572272b27e3bbbd32e7757665d325bc88a203b242ea1439d57d932ab",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-m0800-pred_off-n2": {
+      "trace": "ember-m0800-pred_off-n2.npz",
+      "sha256": "70e10c5993da2e3937db3fb958be9bbeb255ac5577aac924d906f31c73c4f45a",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-m0800-pred_off-n4": {
+      "trace": "ember-m0800-pred_off-n4.npz",
+      "sha256": "84f92a357a763ec9de8277e986fc4b598f8325b4a9e28e8f39b78e232758915f",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-m0800-pred_off-n8": {
+      "trace": "ember-m0800-pred_off-n8.npz",
+      "sha256": "aa21d21dc32c37c74a6d0e0407ffb543eb75ddd37f1474743e93c26d33c5a1ea",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-m0640-raw_off-n1": {
+      "trace": "ember-m0640-raw_off-n1.npz",
+      "sha256": "d4e1202c68b16c73bddcc55027b62b575a37acabed41c339a3ca09cfc3a5a05e",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-m0640-raw_off-n2": {
+      "trace": "ember-m0640-raw_off-n2.npz",
+      "sha256": "1861ab18baece8f7af6c55c334550b2ffc0a547f7ff4c968e96a1c26f91d1284",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-m0640-raw_off-n4": {
+      "trace": "ember-m0640-raw_off-n4.npz",
+      "sha256": "a546bec56ac52c571a49fc9efcff236c7e0f0a2afdd6132c202ba06264176fa0",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-m0640-raw_off-n8": {
+      "trace": "ember-m0640-raw_off-n8.npz",
+      "sha256": "3556066b87af36fe94e1a7cc1b58cba94c2efd5112516544c4ecb44252af788d",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-m0640-pred_off-n1": {
+      "trace": "ember-m0640-pred_off-n1.npz",
+      "sha256": "7abbb67f162124c57fdbb1653616ce89dfa0fef5c561b229b62c81aff8153aa7",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-m0640-pred_off-n2": {
+      "trace": "ember-m0640-pred_off-n2.npz",
+      "sha256": "688eed97f9bb5bbd66109f5e06d3c072bd686ce6ecea2c3e92fccdbf14aeb178",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-m0640-pred_off-n4": {
+      "trace": "ember-m0640-pred_off-n4.npz",
+      "sha256": "0d6f6bbd1129d2c8fb5f67493a6caf08661789f07b0ce273f09a1db103ea778f",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-m0640-pred_off-n8": {
+      "trace": "ember-m0640-pred_off-n8.npz",
+      "sha256": "59523c032b426dcf3f45a72df52cbb08c1dd03172dd0e60cb953a4af32d156a9",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-p0640-raw_off-n1": {
+      "trace": "ember-p0640-raw_off-n1.npz",
+      "sha256": "2d2146ef818e35f6e7775ddf76d6b5138a1fbeb9b6dcabaca972f7fc186d67d1",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-p0640-raw_off-n2": {
+      "trace": "ember-p0640-raw_off-n2.npz",
+      "sha256": "d4294fd904a8c828704033282bad227494b6faba15c38d8cbb91592e8d4e59cf",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-p0640-raw_off-n4": {
+      "trace": "ember-p0640-raw_off-n4.npz",
+      "sha256": "1b92c7af227630fcfc24a782b68c83c2d70677073f27ec37aa59420585588df3",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-p0640-raw_off-n8": {
+      "trace": "ember-p0640-raw_off-n8.npz",
+      "sha256": "eeb482b5b7d61c5b007e04bd6b04dd167b1040ce49abac976504f0b27977a875",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-p0640-pred_off-n1": {
+      "trace": "ember-p0640-pred_off-n1.npz",
+      "sha256": "f9eb11c580f6dd919e3d336f5a5d235a22e692ccd2c5c215f2740802ba24b29d",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-p0640-pred_off-n2": {
+      "trace": "ember-p0640-pred_off-n2.npz",
+      "sha256": "5f33a9858fc2371b3e9e4cb8777e813810b36d15eb574789f6c2249be053b314",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-p0640-pred_off-n4": {
+      "trace": "ember-p0640-pred_off-n4.npz",
+      "sha256": "10f2d67440899ab5d1d87dda90f4f30655b05b08c85514c99ec64d2ab110d436",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-p0640-pred_off-n8": {
+      "trace": "ember-p0640-pred_off-n8.npz",
+      "sha256": "f89c9541732ae466b774211a7a4367d87bf6090ab2d3607d5c7dfd221d0589d2",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-p0800-raw_off-n1": {
+      "trace": "ember-p0800-raw_off-n1.npz",
+      "sha256": "b566ff38e3968c11d339414e7f32fd13bdeba54294cf7d1706992fb0ebc4e2e0",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-p0800-raw_off-n2": {
+      "trace": "ember-p0800-raw_off-n2.npz",
+      "sha256": "487fcf842d5e8eef0932e1aad1084efb66daee108041792af51126d5861a9d69",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-p0800-raw_off-n4": {
+      "trace": "ember-p0800-raw_off-n4.npz",
+      "sha256": "01006c1dba2615892a1c36e3d3785b268161221bc48e9cd2611edaf26e94fd1b",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-p0800-raw_off-n8": {
+      "trace": "ember-p0800-raw_off-n8.npz",
+      "sha256": "ed824856c5dec8ab21ce56571506765f1eff2820ef12bed0df77a807338ae5d6",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-p0800-pred_off-n1": {
+      "trace": "ember-p0800-pred_off-n1.npz",
+      "sha256": "9a37ac7653318e428e8cde02bca1095567ceb79453980f725f6eb0b8e43f2457",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "ember-p0800-pred_off-n2": {
+      "trace": "ember-p0800-pred_off-n2.npz",
+      "sha256": "bc07e8ff4979fabc0e5e32f834c6ee3e5276442f3c6427b314fed07e13267968",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "ember-p0800-pred_off-n4": {
+      "trace": "ember-p0800-pred_off-n4.npz",
+      "sha256": "5a21b3c47bd792016b2c18889a4c85546455054843c5d5878a19c6cffcc332f4",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "ember-p0800-pred_off-n8": {
+      "trace": "ember-p0800-pred_off-n8.npz",
+      "sha256": "b73e55471a1c49b965b24d54fe0698c8d659e3f2a2c551015fc0748af9b6cc2b",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-m0800-raw_off-n1": {
+      "trace": "dusk-m0800-raw_off-n1.npz",
+      "sha256": "e7a43d4af6879367395677dd852ac39667ad3c0ff50a9e3a5d69089ef756f362",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-m0800-raw_off-n2": {
+      "trace": "dusk-m0800-raw_off-n2.npz",
+      "sha256": "934c07d192f3df8e67f4a687b24199706a2c4f8a149691509f42c54fe0206c1a",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-m0800-raw_off-n4": {
+      "trace": "dusk-m0800-raw_off-n4.npz",
+      "sha256": "763ab99207442eca32adb5c33ab60c0fd2bf1c14900255239e559f0def27055f",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-m0800-raw_off-n8": {
+      "trace": "dusk-m0800-raw_off-n8.npz",
+      "sha256": "51e7808027fa535d00a6fa111f13f5e0e799ac1b931b9f594e8d5d49976edc30",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-m0800-pred_off-n1": {
+      "trace": "dusk-m0800-pred_off-n1.npz",
+      "sha256": "1d18cee289920d0af9a25cb92dcd97d85eb30745939e63decace5cb6c7594e13",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-m0800-pred_off-n2": {
+      "trace": "dusk-m0800-pred_off-n2.npz",
+      "sha256": "d92adbdd42f8c7d62286697632d8e9e75beba08b55f888e292bd5033ee3c3175",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-m0800-pred_off-n4": {
+      "trace": "dusk-m0800-pred_off-n4.npz",
+      "sha256": "3a1a5898121b90bc51b786ea988b0a0c92d9ec551e3e924a07b196f3392b7a34",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-m0800-pred_off-n8": {
+      "trace": "dusk-m0800-pred_off-n8.npz",
+      "sha256": "bfeef48f5583cc023a32b24be801be7eae00c89d0f0b9188cd7465df0955add5",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-m0640-raw_off-n1": {
+      "trace": "dusk-m0640-raw_off-n1.npz",
+      "sha256": "8092d8d476d3b572396b1b2ab0ed4cd306171e870ed723c718d4ce44a45eee1d",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-m0640-raw_off-n2": {
+      "trace": "dusk-m0640-raw_off-n2.npz",
+      "sha256": "1db09bb49e04a3e3d8f584451e50a13e471565a61ea34e5164fd4be072d85c59",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-m0640-raw_off-n4": {
+      "trace": "dusk-m0640-raw_off-n4.npz",
+      "sha256": "1e76f79f47632751a39eafbbb9b8a1ca34d0ba03c7db1b687040a6b9abd79ce2",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-m0640-raw_off-n8": {
+      "trace": "dusk-m0640-raw_off-n8.npz",
+      "sha256": "3304b2c7a78ac51bb0ab5ad6842fe0c2307a16f94dd5427cf8d7ba21bf19d2b9",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-m0640-pred_off-n1": {
+      "trace": "dusk-m0640-pred_off-n1.npz",
+      "sha256": "0137c7e9da4b95413689ff0e8e13ad9532f4ca7475ab1a7f321c177a76a380d1",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-m0640-pred_off-n2": {
+      "trace": "dusk-m0640-pred_off-n2.npz",
+      "sha256": "b9d75886a696a6b3f45fc0caee05bc3eb34af8121847fc492a4bef93096c52da",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-m0640-pred_off-n4": {
+      "trace": "dusk-m0640-pred_off-n4.npz",
+      "sha256": "a6d819337b716e69924687634ee947495399b7453c6dc2f1b4e474582e065794",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-m0640-pred_off-n8": {
+      "trace": "dusk-m0640-pred_off-n8.npz",
+      "sha256": "df3692de75940439852a51b35ca582bf948f8689fd58b2d5527321c24ae4b12b",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-p0640-raw_off-n1": {
+      "trace": "dusk-p0640-raw_off-n1.npz",
+      "sha256": "9309ca071805019da20e7044a520f38f0d40287d538d490da575126f0502c509",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-p0640-raw_off-n2": {
+      "trace": "dusk-p0640-raw_off-n2.npz",
+      "sha256": "68f31d46d5f2441ce96383f389846b5cdf3ddab683ef9d077d2f2a26bd82060d",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-p0640-raw_off-n4": {
+      "trace": "dusk-p0640-raw_off-n4.npz",
+      "sha256": "fffc53ec6054cb900f8e2db8ad092db56b551b6a2ba4cdafc680884f2ed13db5",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-p0640-raw_off-n8": {
+      "trace": "dusk-p0640-raw_off-n8.npz",
+      "sha256": "9f869c13ac5099d5104f9ed51434f96ed8ae682f5cb178a1c9ddec60a5e7b7ce",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-p0640-pred_off-n1": {
+      "trace": "dusk-p0640-pred_off-n1.npz",
+      "sha256": "8dc199124cd9f3b208847a8f817b0cf992e628e5cf5ea1682ba487fe690209a7",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-p0640-pred_off-n2": {
+      "trace": "dusk-p0640-pred_off-n2.npz",
+      "sha256": "60d51b616768d8906dcacde01c9a2494292a34eb322772e6c9bf39d2279758cc",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-p0640-pred_off-n4": {
+      "trace": "dusk-p0640-pred_off-n4.npz",
+      "sha256": "25deea0b8296544a23516f44dfb9bc054216a074fa4ff63d59c5bd7500bde3c2",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-p0640-pred_off-n8": {
+      "trace": "dusk-p0640-pred_off-n8.npz",
+      "sha256": "6b79ec6cc63ce78127cdecc60a62fa1ce50abd06a983750b1fa0529a0b66513c",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-p0800-raw_off-n1": {
+      "trace": "dusk-p0800-raw_off-n1.npz",
+      "sha256": "0014b18883c7ab1fe5165c9ff252c4f2beea33f1a5279e0790baa4fefdd853d9",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-p0800-raw_off-n2": {
+      "trace": "dusk-p0800-raw_off-n2.npz",
+      "sha256": "e5c528500f4d5b52805b1ac9e9d63a1d388646443ff342e3eff74c2f4fe66438",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-p0800-raw_off-n4": {
+      "trace": "dusk-p0800-raw_off-n4.npz",
+      "sha256": "b6f7d300f47be5cb6c56222e8224370b71986fa0f458a5d217b0961ef08ce255",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-p0800-raw_off-n8": {
+      "trace": "dusk-p0800-raw_off-n8.npz",
+      "sha256": "f451412976af149ec23e4736f42df6cacf2409489117b4e54f3619e92948bd95",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "dusk-p0800-pred_off-n1": {
+      "trace": "dusk-p0800-pred_off-n1.npz",
+      "sha256": "db02a1dde0a2ce5a00563947e16c2ca1731a8b99a8e074828fc18be20556e304",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "dusk-p0800-pred_off-n2": {
+      "trace": "dusk-p0800-pred_off-n2.npz",
+      "sha256": "3576031307bdf7011533b5819e86f3c0c262944842737637825f39d0e2a544b4",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "dusk-p0800-pred_off-n4": {
+      "trace": "dusk-p0800-pred_off-n4.npz",
+      "sha256": "796fdc48ceee1c3766e31035750fc81ae5d7b7f488ee4106f9aec10033ec4d43",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "dusk-p0800-pred_off-n8": {
+      "trace": "dusk-p0800-pred_off-n8.npz",
+      "sha256": "450ecee281230fa3a1d1c26c5bbcc1c648b581ba60b7fbbe11cde76cc0f05fb8",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-m0800-raw_off-n1": {
+      "trace": "cross-m0800-raw_off-n1.npz",
+      "sha256": "fd9a4f06b84528445853dbcd9c7cf9893ac3a465357e9625fee0458d87f72f95",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-m0800-raw_off-n2": {
+      "trace": "cross-m0800-raw_off-n2.npz",
+      "sha256": "c5f726e6b89b5f60409510fe9e93f470365305423148a4d5904e3a766e5d5d8c",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-m0800-raw_off-n4": {
+      "trace": "cross-m0800-raw_off-n4.npz",
+      "sha256": "a4b48cbbb845d93432b1ff4fe19e93b339e7f43da3940a1b6a6fffe5a50b80ff",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-m0800-raw_off-n8": {
+      "trace": "cross-m0800-raw_off-n8.npz",
+      "sha256": "508e8fca1b4bda917a3d9821bff73e2bfb5b717885eee746959456e0a45ca7aa",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-m0800-pred_off-n1": {
+      "trace": "cross-m0800-pred_off-n1.npz",
+      "sha256": "03ce9278103a49f6036cae93514d99ba0ceb69a072dab89b1db26721207aec63",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-m0800-pred_off-n2": {
+      "trace": "cross-m0800-pred_off-n2.npz",
+      "sha256": "b13a961a62191aa9cea01f03afb25944e2e7eaa7afaa5c526b542d324fd3ea3f",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-m0800-pred_off-n4": {
+      "trace": "cross-m0800-pred_off-n4.npz",
+      "sha256": "a524ce9032d32e96dede02f9d9a6d89cdc863b3bc4b3b8dbe4817dcdc04d7338",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-m0800-pred_off-n8": {
+      "trace": "cross-m0800-pred_off-n8.npz",
+      "sha256": "f6b401739aecf14f4c615e50deb439e479b44d2e299ab5ada2270e95feb5eb97",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-m0640-raw_off-n1": {
+      "trace": "cross-m0640-raw_off-n1.npz",
+      "sha256": "c497b7d1fe1ab699c18be323b877745c328474a77fd72b36095ef7421cbe53c9",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-m0640-raw_off-n2": {
+      "trace": "cross-m0640-raw_off-n2.npz",
+      "sha256": "c7e4117fa400f756acd455f4c966c16a11247b40d823b9314aa4629324daaca1",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-m0640-raw_off-n4": {
+      "trace": "cross-m0640-raw_off-n4.npz",
+      "sha256": "6c0f5c6bf57d2ce9e554e32378ce908fe23f3c9803dfacdb087aac5939b9f2c6",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-m0640-raw_off-n8": {
+      "trace": "cross-m0640-raw_off-n8.npz",
+      "sha256": "9be57bf1436c6952e502652758a9e42a7ac5996772a787458d7f396b4cb114e0",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-m0640-pred_off-n1": {
+      "trace": "cross-m0640-pred_off-n1.npz",
+      "sha256": "e4afb29c116bbce54d2d6eaf4aa4666156407ab8cf05f65a51d4c088da5034e3",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-m0640-pred_off-n2": {
+      "trace": "cross-m0640-pred_off-n2.npz",
+      "sha256": "09c242af42e57a0be22077f0f2bff470b32ef7889c1ceedd78725801fa0d5310",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-m0640-pred_off-n4": {
+      "trace": "cross-m0640-pred_off-n4.npz",
+      "sha256": "26d3770d6af2411df8e7adf7bedc1c30bb13f9a1eaece445d774c969df9c8a17",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-m0640-pred_off-n8": {
+      "trace": "cross-m0640-pred_off-n8.npz",
+      "sha256": "fe68c20f33eca30e03c9d5a87a2ced35c6fd0ed5459df7c28e0cad7c27564595",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-p0640-raw_off-n1": {
+      "trace": "cross-p0640-raw_off-n1.npz",
+      "sha256": "93e223150f419d18c34d5ca68077b615437ccbf84a1c4223601cf17f3b27f3f2",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-p0640-raw_off-n2": {
+      "trace": "cross-p0640-raw_off-n2.npz",
+      "sha256": "c604a93e70fd274104f46d3f4f2c86c7179d5922ef1570f5443265475cf52d65",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-p0640-raw_off-n4": {
+      "trace": "cross-p0640-raw_off-n4.npz",
+      "sha256": "a3d0c48b8a51e7befca4676b32723a652f62dbc09a78eca963ed5e9187ca96ea",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-p0640-raw_off-n8": {
+      "trace": "cross-p0640-raw_off-n8.npz",
+      "sha256": "0cf6ce7a1fa7048c54d6b6296e704861e6b5192a04febecb2a3e9bbf7895a53a",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-p0640-pred_off-n1": {
+      "trace": "cross-p0640-pred_off-n1.npz",
+      "sha256": "e07c0a1ace0e7141f1f6c9194401c20298288139f949294fc0592f6cad6ca9cb",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-p0640-pred_off-n2": {
+      "trace": "cross-p0640-pred_off-n2.npz",
+      "sha256": "534e892f92f74150c39c285bfd6d83adca739fcd6f304ec715f08c5fcee0159b",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-p0640-pred_off-n4": {
+      "trace": "cross-p0640-pred_off-n4.npz",
+      "sha256": "6453050bfbcc75a3483e52c1fd955b8e0c37ec232a860e221e2c21716ca42cc9",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-p0640-pred_off-n8": {
+      "trace": "cross-p0640-pred_off-n8.npz",
+      "sha256": "aa8267173adcbf20e8d2ed821765e17f1babed5103f300a1c2e0ad2686707f05",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-p0800-raw_off-n1": {
+      "trace": "cross-p0800-raw_off-n1.npz",
+      "sha256": "7a5413fc596fbe17f635c9d51af64af94331412b35da1a0aabf27544a094f27c",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-p0800-raw_off-n2": {
+      "trace": "cross-p0800-raw_off-n2.npz",
+      "sha256": "f4b40eca44c5218cbe0bcc498245132525d5ea7f60bea779e20d664e5e5be802",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-p0800-raw_off-n4": {
+      "trace": "cross-p0800-raw_off-n4.npz",
+      "sha256": "7c5e4d1bdd3f573084c8edd4c9a5fe9883a9379031d9b6a82dbf5fd29234cde4",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-p0800-raw_off-n8": {
+      "trace": "cross-p0800-raw_off-n8.npz",
+      "sha256": "e36f962b8bd71f4902ed18a6603d8691b7730c5e942e48b8bf230a2a43b0fd92",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "cross-p0800-pred_off-n1": {
+      "trace": "cross-p0800-pred_off-n1.npz",
+      "sha256": "70b4636897e530714bd9b7665f6a93e5727458e71a5f2aec6104b36d94c30053",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 1
+    },
+    "cross-p0800-pred_off-n2": {
+      "trace": "cross-p0800-pred_off-n2.npz",
+      "sha256": "2876db959dca9484e7ec82f0ecd1ecd13bbb13af0275b97f6912745a2da8ea76",
+      "origin": "#142",
+      "donor": null,
+      "role": "natural",
+      "n": 2
+    },
+    "cross-p0800-pred_off-n4": {
+      "trace": "cross-p0800-pred_off-n4.npz",
+      "sha256": "6683cb978eef959e2fdb156507a88fe4eaa00c48e941c9e38b2a0424a91b385a",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 4
+    },
+    "cross-p0800-pred_off-n8": {
+      "trace": "cross-p0800-pred_off-n8.npz",
+      "sha256": "d5da17c4194fd2f41748cd21e194622d7cb4df8ea022baba7152be655d35ee18",
+      "origin": "local",
+      "donor": null,
+      "role": "natural",
+      "n": 8
+    },
+    "ember-m0800-pred_off-1to2-R": {
+      "trace": "ember-m0800-pred_off-1to2-R.npz",
+      "sha256": "fc55f6cac7b7b21dd5b9d8db5914d2b9ddb132785e039a136bb960a733d04a8c",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "ember-m0800-pred_off-1to2-B": {
+      "trace": "ember-m0800-pred_off-1to2-B.npz",
+      "sha256": "31aec2d40c1be7cbc5bcec98a45e9fa5c1348508914c78dcd105d214ad4b4f6f",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "ember-m0800-pred_off-1to2-C": {
+      "trace": "ember-m0800-pred_off-1to2-C.npz",
+      "sha256": "672db25e11f7cab7e8fff378f34e68c5b90ff8927352abd070870d6d18cd092b",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "ember-m0800-pred_off-2to4-R": {
+      "trace": "ember-m0800-pred_off-2to4-R.npz",
+      "sha256": "6a058a291506b86e0289abac00d6a1c25a2006175dfe4628771be99421c63db0",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "ember-m0800-pred_off-2to4-B": {
+      "trace": "ember-m0800-pred_off-2to4-B.npz",
+      "sha256": "f916fec6a6e7931a1292e66d7b48a8cee56b751a7bf74da960d181b448f9020e",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "ember-m0800-pred_off-2to4-C": {
+      "trace": "ember-m0800-pred_off-2to4-C.npz",
+      "sha256": "43dc9872822262d4214da21edaba39812b99611bb110a371775a49627296a565",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "ember-m0800-pred_off-4to8-R": {
+      "trace": "ember-m0800-pred_off-4to8-R.npz",
+      "sha256": "f5bcf1387797d109f6ef0aae7a7fe8b7f791db7a770a9c4712c6ebb2f0005d63",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "ember-m0800-pred_off-4to8-B": {
+      "trace": "ember-m0800-pred_off-4to8-B.npz",
+      "sha256": "5fc265093a22b27a93bdcb834d6d4d1a040885e71c2d45ac806668c07be69d3b",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "ember-m0800-pred_off-4to8-C": {
+      "trace": "ember-m0800-pred_off-4to8-C.npz",
+      "sha256": "3762d8bf569cca98af2ae39812aabf07e119366aa43a1d63886c96eee4f87ce3",
+      "origin": "local",
+      "donor": "ember-m0800-pred_off-n8",
+      "role": "C",
+      "n": 4
+    },
+    "ember-p0640-raw_off-1to2-R": {
+      "trace": "ember-p0640-raw_off-1to2-R.npz",
+      "sha256": "c1f0e101f80491add06054d1c9d7abcccf02845feca92b1b6f92dce8eaec3e2c",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "ember-p0640-raw_off-1to2-B": {
+      "trace": "ember-p0640-raw_off-1to2-B.npz",
+      "sha256": "04ff614fafc1e1437c647a3902c3452617f7d52fc2b2b841b1293e2e45938330",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "ember-p0640-raw_off-1to2-C": {
+      "trace": "ember-p0640-raw_off-1to2-C.npz",
+      "sha256": "7d16400dd2e91b00fb097ac69e55e2a40cfd2a63d8d2b7916d7d6d5fcbb97e0f",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "ember-p0640-raw_off-2to4-R": {
+      "trace": "ember-p0640-raw_off-2to4-R.npz",
+      "sha256": "77063ac4d437f804152a949154acde224681c85a940c8a6e083218894724de0d",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "ember-p0640-raw_off-2to4-B": {
+      "trace": "ember-p0640-raw_off-2to4-B.npz",
+      "sha256": "8711e85ef5374c3125fef4b94a4a05b08a23d43f83120d722ced663bd894b7a7",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "ember-p0640-raw_off-2to4-C": {
+      "trace": "ember-p0640-raw_off-2to4-C.npz",
+      "sha256": "d551bf53560799ad9c093336f5fdc050ab1677d4d7c5ad1ea73b6c758f3067bb",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "ember-p0640-raw_off-4to8-R": {
+      "trace": "ember-p0640-raw_off-4to8-R.npz",
+      "sha256": "b5f7e54cbec04006c159d21a32209e221eb650a432942623ec7d0ba0b367bd30",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "ember-p0640-raw_off-4to8-B": {
+      "trace": "ember-p0640-raw_off-4to8-B.npz",
+      "sha256": "590fd344585f8fc8dba1cb835e8cc33bfebcf0209272a15599bcac7ec3da3582",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "ember-p0640-raw_off-4to8-C": {
+      "trace": "ember-p0640-raw_off-4to8-C.npz",
+      "sha256": "cbfc6dbce2319cf07e8bc53ed0feb4905ccd58a419470d2d0122d810200ae576",
+      "origin": "local",
+      "donor": "ember-p0640-raw_off-n8",
+      "role": "C",
+      "n": 4
+    },
+    "dusk-m0800-pred_off-1to2-R": {
+      "trace": "dusk-m0800-pred_off-1to2-R.npz",
+      "sha256": "d438c4bd756b045a1ae71dcfe3d5a450597f444209dfc9fa3d437a16bb0ea8ca",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "dusk-m0800-pred_off-1to2-B": {
+      "trace": "dusk-m0800-pred_off-1to2-B.npz",
+      "sha256": "9d2be5e54d8c6c7a635055fefa23ff75d3db4e494ceb21b5c69eb20e860161ae",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "dusk-m0800-pred_off-1to2-C": {
+      "trace": "dusk-m0800-pred_off-1to2-C.npz",
+      "sha256": "9a72ee85321f253c47ff4b9fd5463aa8b44eaddc5664fc84f6223dcea423fd29",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "dusk-m0800-pred_off-2to4-R": {
+      "trace": "dusk-m0800-pred_off-2to4-R.npz",
+      "sha256": "d5fb9242a56fc291f1b2bbafb7353f801924d696d8003942cc6a6ca0c2f8850b",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "dusk-m0800-pred_off-2to4-B": {
+      "trace": "dusk-m0800-pred_off-2to4-B.npz",
+      "sha256": "8bc37416d9bd0cffb57862fe1623e79ac0994e55122b33079966dc1e6f273f1c",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "dusk-m0800-pred_off-2to4-C": {
+      "trace": "dusk-m0800-pred_off-2to4-C.npz",
+      "sha256": "2bc2eea1743fe1e6dc2cc0277b2ea02181092785f1a386b1c2bfb0e1af813aa6",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "dusk-m0800-pred_off-4to8-R": {
+      "trace": "dusk-m0800-pred_off-4to8-R.npz",
+      "sha256": "97de05dbf644b0796e2ee00fe430a8d06578ba4d4ef379cb78e37929f71553cf",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "dusk-m0800-pred_off-4to8-B": {
+      "trace": "dusk-m0800-pred_off-4to8-B.npz",
+      "sha256": "00292958854c88381b5eeffcbc9a589daf248d3ea7a4eb31cbcc26ce59f420ce",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "dusk-m0800-pred_off-4to8-C": {
+      "trace": "dusk-m0800-pred_off-4to8-C.npz",
+      "sha256": "d93b794648d1d7739c57374e0545df76bba78938d2246acae1b1b01184a2ec23",
+      "origin": "local",
+      "donor": "dusk-m0800-pred_off-n8",
+      "role": "C",
+      "n": 4
+    },
+    "dusk-p0800-raw_off-1to2-R": {
+      "trace": "dusk-p0800-raw_off-1to2-R.npz",
+      "sha256": "cdf189bde91653c2a96203628d003dc60cc0e4bf94bb821d7a7a021b501791dc",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "dusk-p0800-raw_off-1to2-B": {
+      "trace": "dusk-p0800-raw_off-1to2-B.npz",
+      "sha256": "797b77c6ce20325bf22e98d12e1db02f17a328718b91977b8c2cf385d955aa32",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "dusk-p0800-raw_off-1to2-C": {
+      "trace": "dusk-p0800-raw_off-1to2-C.npz",
+      "sha256": "6b311aa8b693063351c94bbd3dcfe9f9eb189230ce86be29a1bd5b350d29dd38",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "dusk-p0800-raw_off-2to4-R": {
+      "trace": "dusk-p0800-raw_off-2to4-R.npz",
+      "sha256": "4150e338c30b13140b99ea6472adb55268fc709d46f9da418617833a62e34683",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "dusk-p0800-raw_off-2to4-B": {
+      "trace": "dusk-p0800-raw_off-2to4-B.npz",
+      "sha256": "1e48ca4ddb0d0e74737f78ae8859d374d2d4050ca37768d34d861b430e2903b2",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "dusk-p0800-raw_off-2to4-C": {
+      "trace": "dusk-p0800-raw_off-2to4-C.npz",
+      "sha256": "6f1b9ebeb7807db8e669274d94205466a7f5a00add9c6f3776db1a63f324df2b",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "dusk-p0800-raw_off-4to8-R": {
+      "trace": "dusk-p0800-raw_off-4to8-R.npz",
+      "sha256": "a456ee7a8f6413b3e408f192ab5adcae577d34e6b6e018c52c071bd7daae688b",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "dusk-p0800-raw_off-4to8-B": {
+      "trace": "dusk-p0800-raw_off-4to8-B.npz",
+      "sha256": "c9a5f0570a61b817b2af50e4d9a82e8cdde54e40058bfbab0536e9a8d775c174",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "dusk-p0800-raw_off-4to8-C": {
+      "trace": "dusk-p0800-raw_off-4to8-C.npz",
+      "sha256": "64bf639314f1dcc07ac013cfc8edfeca79079780c8351d11618c2a9323210201",
+      "origin": "local",
+      "donor": "dusk-p0800-raw_off-n8",
+      "role": "C",
+      "n": 4
+    },
+    "cross-p0640-pred_off-1to2-R": {
+      "trace": "cross-p0640-pred_off-1to2-R.npz",
+      "sha256": "25bb4c0acf4ede0bf91574b73f56ca431d4651bb78a1621e3bf9e852a2a45144",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "cross-p0640-pred_off-1to2-B": {
+      "trace": "cross-p0640-pred_off-1to2-B.npz",
+      "sha256": "0737461e042202f3e116d3bf0069291d8a49b3b5d6b2f2046e7a801c9ad76304",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "cross-p0640-pred_off-1to2-C": {
+      "trace": "cross-p0640-pred_off-1to2-C.npz",
+      "sha256": "3f9fd09025a600c63933ae6ef7d30abf58ef20686b2c5fb7435c7431e4f7f877",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "cross-p0640-pred_off-2to4-R": {
+      "trace": "cross-p0640-pred_off-2to4-R.npz",
+      "sha256": "caa0af793c48de1210255b3bcac9cf87c22d1695a003371760da1bb8a9bb6898",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "cross-p0640-pred_off-2to4-B": {
+      "trace": "cross-p0640-pred_off-2to4-B.npz",
+      "sha256": "f39b0a0656f3aecdea8cd553bba980bc3d5893dfb1869fc78aadd40456f7d701",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "cross-p0640-pred_off-2to4-C": {
+      "trace": "cross-p0640-pred_off-2to4-C.npz",
+      "sha256": "8c8948f68297cb82de99e29d0d3ec6b3d9ddb11a058ae759906a4442233bf850",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "cross-p0640-pred_off-4to8-R": {
+      "trace": "cross-p0640-pred_off-4to8-R.npz",
+      "sha256": "526e633035ca954cdcd27c292bb220e9bd5987f48f0f0b5e068dcc49ed4ccdd2",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "cross-p0640-pred_off-4to8-B": {
+      "trace": "cross-p0640-pred_off-4to8-B.npz",
+      "sha256": "6c8404f049b2b075912865a55be0b7c85466b65ec4fc5a95ca1adb3ddfdf1d28",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "cross-p0640-pred_off-4to8-C": {
+      "trace": "cross-p0640-pred_off-4to8-C.npz",
+      "sha256": "ab20662d4692355d226b7bce0a112a2dac70ba6fb5c9c6ddb85128488cf9fdb3",
+      "origin": "local",
+      "donor": "cross-p0640-pred_off-n8",
+      "role": "C",
+      "n": 4
+    },
+    "cross-p0800-raw_off-1to2-R": {
+      "trace": "cross-p0800-raw_off-1to2-R.npz",
+      "sha256": "90431b61ce19d1edbb506cb720a762e9e0e8968af00a6509b14a0816efc172da",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n1",
+      "role": "R",
+      "n": 2
+    },
+    "cross-p0800-raw_off-1to2-B": {
+      "trace": "cross-p0800-raw_off-1to2-B.npz",
+      "sha256": "0eabb9e6f269a671a4a353897bc0626eb2f379379b7d12d155e124567344ca61",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n1",
+      "role": "B",
+      "n": 2
+    },
+    "cross-p0800-raw_off-1to2-C": {
+      "trace": "cross-p0800-raw_off-1to2-C.npz",
+      "sha256": "56720d71458585d6f172383e604646c9036ff0a78a99e2c34c6b9774cf291014",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n2",
+      "role": "C",
+      "n": 1
+    },
+    "cross-p0800-raw_off-2to4-R": {
+      "trace": "cross-p0800-raw_off-2to4-R.npz",
+      "sha256": "7f0e096e48ce7676832696f0882f1b51173e5e823400f76ccdd8dce5aae1a096",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n2",
+      "role": "R",
+      "n": 4
+    },
+    "cross-p0800-raw_off-2to4-B": {
+      "trace": "cross-p0800-raw_off-2to4-B.npz",
+      "sha256": "2b207b7c5c870bdd26a924be6bbe0a8f5d275d4572a897b091321fa121d56c39",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n2",
+      "role": "B",
+      "n": 4
+    },
+    "cross-p0800-raw_off-2to4-C": {
+      "trace": "cross-p0800-raw_off-2to4-C.npz",
+      "sha256": "daa43ce72e9e93e0bf17c8dd75b134e48664e7ac71cec7acbfb96bf9f0257eef",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n4",
+      "role": "C",
+      "n": 2
+    },
+    "cross-p0800-raw_off-4to8-R": {
+      "trace": "cross-p0800-raw_off-4to8-R.npz",
+      "sha256": "3345d7acf8eb28d69307072f0d87c558e50d0629683b89e479701f364707d421",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n4",
+      "role": "R",
+      "n": 8
+    },
+    "cross-p0800-raw_off-4to8-B": {
+      "trace": "cross-p0800-raw_off-4to8-B.npz",
+      "sha256": "6f5c9b9ff504a3f911c716799bd2be61339ad2826ce45a4fb27ccfadb7a8c70a",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n4",
+      "role": "B",
+      "n": 8
+    },
+    "cross-p0800-raw_off-4to8-C": {
+      "trace": "cross-p0800-raw_off-4to8-C.npz",
+      "sha256": "29c6c2add3ea30e931b352c4dc880876007a84e555262cb51abb4ba4acdaa978",
+      "origin": "local",
+      "donor": "cross-p0800-raw_off-n8",
+      "role": "C",
+      "n": 4
+    }
+  }
+}

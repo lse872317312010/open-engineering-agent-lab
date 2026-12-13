@@ -1,0 +1,93 @@
+{
+  "schema": "oeal.t3.hu-release.v1",
+  "evidence_level": "model_simulated",
+  "parent": "1202521293fad061d548317a6a78ce111f30e331",
+  "question": "Do frozen tracking and bounded-return policies actually recover the large pulses that failed #138? Does zero-time feasibility survive wrong L and causal feedback? Do any fixes trade away delivered pulses or prior successes?",
+  "hypotheses": [
+    "Projection can reduce winding-up but does not guarantee deadline compliance.",
+    "Receding-horizon nominal return may miss at strong inductance mismatch, although an oracle using true L can reach a single endpoint.",
+    "On trajectories with no reason to latch, the release policies must match tracking. All three use identical charged pulses."
+  ],
+  "sources": {
+    "experiments/hu_finite/binding.py": "25ed6346e93b70cf994d92355f992341f8d9e65cc9915af4cf11fd6e7dd2f55e",
+    "experiments/hu_finite/simulate.py": "a45d284659e9904479633daf334758d096cfe12c39724f72be019d5700ec6d94",
+    "experiments/hu_finite/reference.py": "46cdec8f45d16740893e5507635dacde85e42d7dcdc3928462d629383974e303",
+    "experiments/hu_finite/measure.py": "e561a50fa535c548212a73080c86c1cab2ea551d9e56dd47e4879b4a8a031eea",
+    "experiments/hu_finite/audit.py": "b8258e420ec26dc8afd2c5fb51774d90ab1110d534a45f9a314e699ff2d6a4b5",
+    "experiments/hu_finite/contract.json": "6478900731cfc74430cc0bd68b3653d0999b2b0d635caca5e35657305fe28c22",
+    "experiments/hu_finite/evidence/manifest.json": "d636e40b12edf9934e8eb0d01bc3a67db0922ed2366a5f4002c62d5e479647a8",
+    "experiments/hu_finite/evidence/review.json": "74d25e023e6d452d07689ce32f838e7cbecf7929c699a4ff5253127634ba071f",
+    "experiments/hu_finite/requirements.txt": "2b949125aa5e78b51818179b2f4d8c372eeedd43a2a1a36ec1a6116389251532",
+    "benchmarks/hu_recovery/edge-contract.json": "2461eae3283152e7a436fc1c7e8fc452ccb3d9016a04d066bfc017b80e75f00a"
+  },
+  "design": "Retain all 220 short inputs from the parent (including its calibrated-bias controls, previous holdout and sign mirror); no long records. Inherited nominal and calibrated branches stay separate. Add exactly 24 untouched holdout tasks. Do not reuse the new holdout for design.",
+  "fresh": {
+    "hz": -910,
+    "scale": [
+      0.6,
+      1.1
+    ],
+    "target_a": [
+      0.5,
+      -0.5,
+      4.5,
+      -4.5
+    ],
+    "pulse_ticks": 61,
+    "profiles": {
+      "now": [
+        0,
+        false
+      ],
+      "old": [
+        19600,
+        false
+      ],
+      "predicted": [
+        19600,
+        true
+      ]
+    },
+    "recovery_ticks": 240,
+    "bias": "nominal"
+  },
+  "policies": {
+    "dual": "hu_dual",
+    "track": "hu_tracking",
+    "bounded": "hu_return",
+    "edge": "hu_return_edge"
+  },
+  "tuning": "Use #117 calibrate for each signed electrical frequency, unchanged Hu G=0.4, tracking beta=1-exp(-PI tune*T), same #117 cap 40. Reference and producer nominal q bandwidth must agree within 0.5% as in #117. No outcome-based tuning. True L is not an input to any controller. The prior calibrated group is allowed its recorded constant bias.",
+  "gates": "Inherit #138 signed tail and true tick 50 mA by 2 ms through 12 ms. Unit of analysis is an identical input paired by policy. Report both gains and regressions in delivery, recovery and joint. Every rejection is retained. Separate groups, pulse magnitudes, old/current/predicted and trigger classes. No deployment approval.",
+  "success": "A full repair on a group means passing both checks on every previously failing trial of that group while preserving both outcomes on all previous successes. A useful partial rescue requires >=1 joint gain and zero joint regressions on that group. Test fresh separately and report all negative cases.",
+  "comparison": [
+    [
+      "track",
+      "dual"
+    ],
+    [
+      "bounded",
+      "track"
+    ],
+    [
+      "edge",
+      "bounded"
+    ],
+    [
+      "edge",
+      "dual"
+    ]
+  ],
+  "numeric": {
+    "same_pulse_a": 2e-06,
+    "pretrigger_a": 2e-06,
+    "parent_a": 2e-06,
+    "initial_v": 2e-07,
+    "reproduction_rel": 1e-09,
+    "local_jacobian_abs": 2e-07,
+    "local_radius_abs": 2e-06
+  },
+  "diagnostic": "Once a return policy is latched, if the next nominal single-tick action is feasible, test the on-time current-sample derivative in [i,queued] by original centered differences and #117 local_A exponential. Record this restricted radius by speed and scale. Never extrapolate it to delayed, unlatched, or clipped multistep behavior.",
+  "outputs": "Per case save 38 #138 numeric wave channels, commanded-pulse clipping memory, trigger code, horizon for each of four policies. Record first active tick, reason, peak horizon, number of one-tick plans, last actual band exit, peak voltage, paired deltas, true-L endpoint witnesses and all frozen gates. Verify latch history, word origins, raw data, prediction and terminal U2.",
+  "custom": "Allow the same bounded custom inputs as #138, one requested measurement profile, with all four policies evaluated on the same chosen profile, never promoted to evidence."
+}

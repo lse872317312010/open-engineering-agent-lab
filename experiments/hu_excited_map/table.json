@@ -1,0 +1,6 @@
+{
+  "schema": "oeal.hu.excited-input.v1",
+  "kind": "table",
+  "step_deg": 1,
+  "holdout": true
+}

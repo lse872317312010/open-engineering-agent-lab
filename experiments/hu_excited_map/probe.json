@@ -1,0 +1,7 @@
+{
+  "schema": "oeal.hu.excited-input.v1",
+  "kind": "probe",
+  "angle_deg": 7.5,
+  "id_a": 0,
+  "iq_a": 1.5
+}

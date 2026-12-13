@@ -1,12 +1,12 @@
 """Audit raw trajectories, exposure, preconditions and signed comparator moves."""
 
 import argparse
+import importlib
 import io
 import json
 from pathlib import Path
 
 import numpy as np
-from evidence import describe, full_compare, load
 from frozen import FROZEN, ORDER, PARENT, PARENT_RAW, PARENT_REVIEW, b, grid, require
 from independent import FLAGS, command, physics
 from joules import measure
@@ -15,6 +15,11 @@ from pairs import onset, paired, summarize
 from policy import calibration
 from run_memory import execute, sources
 from simulate import OUTPUT
+
+# Resolve only after frozen has checked and activated the pinned parent inputs.
+prior = importlib.import_module("evidence")
+require(Path(prior.__file__).resolve() == PARENT.parent / "evidence.py", "wrong parent evidence")
+describe, full_compare, load = prior.describe, prior.full_compare, prior.load
 
 
 def load_memory(folder, key, t, rec, src, tuning, reference=PARENT):

@@ -79,3 +79,14 @@ class Pair(unittest.TestCase):
     def test_reset_is_not_automatic(self):
         with self.assertRaises(FileExistsError):
             produce(self.root, self.cases)
+
+    def test_clean_command_import(self):
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "-c", "import review_memory"],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)

@@ -18,7 +18,7 @@ def decks(value):
     check(np.isfinite(value) and 0 < value < 2, "diagnostic point")
     for name, mode in [
         ("base", "dc vcommon 0 2 .0005"),
-        ("fine", "dc vcommon 0 2 .00005"),
+        ("fine", "dc vcommon 0 2.00000001 .00005"),
         ("reverse", "op"),
     ]:
         source = value if name == "reverse" else 0.0

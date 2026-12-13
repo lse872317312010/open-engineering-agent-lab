@@ -1,0 +1,45 @@
+{
+  "schema": "oeal.t3.nominal-return.bound.v1",
+  "trigger": "a6a4677e7e0c6a4d4fa0f50808c2744462066d38",
+  "prior": "d1911d52b0a933b11cd6ec9fed9fd3fa979119ed4c9817f27fbdd48296cdfd98",
+  "prior_review": "3e04c8747e9c0deb24d6946abd4d32d2e50d62ffb5d18208b097fea0efeb88d1",
+  "scope": "Derivative only. On-time measurement, already latched return, both current words in the one-tick affine interior, constant equilibrium bias. Pending perturbation vanishes after one full tick. No statement about pre-trigger dynamics, saturation, delayed measurements, fixed-point displacement or nonlinear convergence.",
+  "claim": [
+    "Check the exact complex two-hold identity and reduction for an unbounded feasible nominal one-tick action. Deduce squared modulus using unit phase.",
+    "For n,a in (0,1), x=(1-a)/(1-n), prove the real factor (1-x)(a+n-an), strict contraction for a>=n^2, and expansion when n>=0.98 and x>=2.4. Prove strict monotonicity in x on the physical range.",
+    "Use Arb to certify the actual registered coefficients against the reported numerical Jacobians and to isolate a change of sign in factor+1 across adjacent 1e-9 inductance ratios. Separate analytic assumptions from numeric enclosures."
+  ],
+  "tools": {
+    "lean": "4.29.0",
+    "mathlib": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+    "python_flint": "0.9.0",
+    "flint": "3.6.0",
+    "bits": 192,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "assumptions": "R*h/L0=3/320. n=exp(-3/320), a=exp(-3/(320*s)), x*(1-n)=1-a. g=a*u; gn=n*u with normSq(u)=1; b=x*bn at equal resistance and speed. Lean treats these as hypotheses, not an exponential library or formal proof of the Python code.",
+  "numeric": {
+    "ratio_lo": 400000000,
+    "ratio_hi": 500000000,
+    "ratio_den": 1000000000,
+    "export_den": 1000000000000,
+    "max_width_units": 2,
+    "max_jacobian_rho": 0.000002,
+    "applied_scales": [
+      0.4,
+      0.6,
+      0.7,
+      1,
+      1.1,
+      1.3
+    ],
+    "include": [
+      0.5
+    ]
+  },
+  "checks": "Require proof kernel success and explicit transitive axiom reports for all theorems without placeholders. Require strict Arb signs at both endpoints and an outward integer enclosure even for almost-zero factors. Never use the crossing alone to reject a measured run. Preserve every result above."
+}

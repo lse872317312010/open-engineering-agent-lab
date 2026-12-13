@@ -1,0 +1,33 @@
+FEASolver::LoadProblemFile
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(0) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(1) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(2) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(3) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(4) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(5) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(6) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(7) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(8) Relax=1
+Matrix Construction
+Conjugate Gradient Solver
+Newton Iteration(9) Relax=1
+Conjugate Gradient Solver
+OEAL -0.84506996012888402 0.41610511754428892 0.42896484258459511 -0.030774324716568571 1.1466258198901356 -1.1163573814237941 5.0434773082371809 0.00061858206150593067 0.0038090144534839955 19715 37930 1

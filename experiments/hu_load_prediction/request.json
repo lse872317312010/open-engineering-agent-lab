@@ -1,0 +1,9 @@
+{
+  "schema": "oeal.hu.loaded-input.v1",
+  "angle_deg": 12.75,
+  "initial_rad_s": 10,
+  "load_nm": 0.025,
+  "winding_c": 58,
+  "deadtime_ns": 610,
+  "target_a": 0.72
+}

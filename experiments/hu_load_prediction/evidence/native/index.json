@@ -1,0 +1,482 @@
+{
+  "schema": "oeal.hu.loaded-native.v1",
+  "contract": "388f1dc7a705c7079d349573cf030cc5cb40019cd27b7d16d6f992107fa3bbd3",
+  "manifest": "ff3396c24cdff777d44f926a345d0e05753db7c0e1e8490019fa327095832332",
+  "incomplete": [],
+  "points": [
+    {
+      "key": "ember-phase",
+      "criterion": "phase",
+      "fixture": "ember",
+      "trace": "ember-p0800-pred_off-n2.npz",
+      "trace_sha256": "bc07e8ff4979fabc0e5e32f834c6ee3e5276442f3c6427b314fed07e13267968",
+      "index": 495,
+      "t_s": 0.00089443359375,
+      "peak_a": 0.8450699601288841,
+      "request": {
+        "angle_deg": 22.608062910037834,
+        "id_a": -0.0010507586040416229,
+        "iq_a": 0.8451019214240535
+      },
+      "phase_a": [
+        -0.8450699601288841,
+        0.41610511754428897,
+        0.42896484258459516
+      ],
+      "flux_ab_wb": [
+        -0.0015360399668924464,
+        0.0653223306987267
+      ],
+      "torque_nm": 0.253772664281817,
+      "gap_t": [
+        0.058018517176242033,
+        0.3784863171855189
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 22.608062910037834,
+          "id_a": -0.0010507586040416229,
+          "iq_a": 0.8451019214240535
+        },
+        "phase_currents_a": [
+          -0.845069960128884,
+          0.4161051175442889,
+          0.4289648425845951
+        ],
+        "native_flux_abc_wb": [
+          -0.0015387162358284287,
+          0.05733129099450678,
+          -0.05581786907118971
+        ],
+        "native_torque_nm": 0.25217386541185904,
+        "table_torque_nm": 0.25377266428181694,
+        "native_gap_radial_tangential_t": [
+          0.061858206150593065,
+          0.38090144534839954
+        ],
+        "table_flux_abc_wb": [
+          -0.0015444136405884056,
+          0.057330444129255684,
+          -0.05581115150975516
+        ],
+        "flux_vector_difference_wb": 7.224644093059142e-06,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "ce1e4459c5ad3c89c48a897571a4077f6fbf28131865ffe538f1187196c7f6db"
+      },
+      "delta_torque_nm": -0.0015987988699578959,
+      "delta_gap_t": [
+        0.0038396889743510312,
+        0.002415128162880642
+      ],
+      "hashes": {
+        "field-point.json": "96eb983a7c6cfd5fde1c0bfc3b2a1aba687087de92a6069401b53229d7fb5a35",
+        "last-solver.log": "614facc1f407f53b7597fca98063d59c19a149a57f930edd03a6f2b8fdd8e31c",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "e3144ea2be0bebb2e360f321f0b180a7e230192fdeb78b5cc35fdc1a23abb6e9",
+        "trial.ans": "ce1e4459c5ad3c89c48a897571a4077f6fbf28131865ffe538f1187196c7f6db",
+        "trial.fem": "0987deac344158ecf87c53b1e1095f0d489741e7a28be5a754809ce1e06f5c77"
+      }
+    },
+    {
+      "key": "ember-late",
+      "criterion": "late",
+      "fixture": "ember",
+      "trace": "ember-m0800-pred_off-n2.npz",
+      "trace_sha256": "70e10c5993da2e3937db3fb958be9bbeb255ac5577aac924d906f31c73c4f45a",
+      "index": 6841,
+      "t_s": 0.012216949462890625,
+      "peak_a": 0.041117151463509014,
+      "request": {
+        "angle_deg": 29.77873926908496,
+        "id_a": -0.000581692394798293,
+        "iq_a": 0.041113036599489644
+      },
+      "phase_a": [
+        -0.035635220321687665,
+        5.350554441466843e-05,
+        0.035581714777272996
+      ],
+      "flux_ab_wb": [
+        -0.031817572770655764,
+        0.05708003717892026
+      ],
+      "torque_nm": -0.13733721612723535,
+      "gap_t": [
+        0.7637779008704898,
+        0.028479042682449055
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 29.77873926908496,
+          "id_a": -0.000581692394798293,
+          "iq_a": 0.041113036599489644
+        },
+        "phase_currents_a": [
+          -0.035635220321687665,
+          5.350554441466843e-05,
+          0.035581714777272996
+        ],
+        "native_flux_abc_wb": [
+          -0.03232708300545369,
+          0.0648322274626482,
+          -0.03403336564937191
+        ],
+        "native_torque_nm": -0.13573662096559502,
+        "table_torque_nm": -0.13733721612723535,
+        "native_gap_radial_tangential_t": [
+          0.7636244577148004,
+          0.028496066473773216
+        ],
+        "table_flux_abc_wb": [
+          -0.032326981218566295,
+          0.06483214018332253,
+          -0.03403338430848783
+        ],
+        "flux_vector_difference_wb": 1.1051596749878989e-07,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "f91d7a453a520ce59ab76cb6a80148724c329b4113209e7b175356a891e345bf"
+      },
+      "delta_torque_nm": 0.0016005951616403225,
+      "delta_gap_t": [
+        -0.00015344315568943667,
+        1.7023791324160403e-05
+      ],
+      "hashes": {
+        "field-point.json": "952d8d89613d614c81015af3c695cb21dc3adaa3e6acad91406d40aec848ac51",
+        "last-solver.log": "727f742b2f83a2b0ef3149815fe904c6795c588843ff596ef26cc3f2d76d91bc",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "09109da0e05b4f5a95e213b5ddce23550e1da62d6d4ff3d07d7f4f3701bc07c2",
+        "trial.ans": "f91d7a453a520ce59ab76cb6a80148724c329b4113209e7b175356a891e345bf",
+        "trial.fem": "dc2880918c26f28f6e4264161e8e5b92cf27158445e249367767b0d4a308abc6"
+      }
+    },
+    {
+      "key": "dusk-phase",
+      "criterion": "phase",
+      "fixture": "dusk",
+      "trace": "dusk-m0800-pred_off-n2.npz",
+      "trace_sha256": "d92adbdd42f8c7d62286697632d8e9e75beba08b55f888e292bd5033ee3c3175",
+      "index": 485,
+      "t_s": 0.000869647216796875,
+      "peak_a": 0.8373636227815487,
+      "request": {
+        "angle_deg": 67.4495890569496,
+        "id_a": -0.0032201497573625406,
+        "iq_a": -0.8373801540400959
+      },
+      "phase_a": [
+        -0.8373636227815487,
+        0.4240242116122138,
+        0.4133394111693349
+      ],
+      "flux_ab_wb": [
+        -0.0013088709325363458,
+        -0.06532275327992451
+      ],
+      "torque_nm": -0.2908135284378182,
+      "gap_t": [
+        0.03313397801526225,
+        -0.37638085246381753
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 67.4495890569496,
+          "id_a": -0.0032201497573625406,
+          "iq_a": -0.8373801540400959
+        },
+        "phase_currents_a": [
+          -0.8373636227815489,
+          0.4240242116122139,
+          0.413339411169335
+        ],
+        "native_flux_abc_wb": [
+          -0.0013114086796506984,
+          -0.05593119253517123,
+          0.057217501475817924
+        ],
+        "native_torque_nm": -0.2893532348540865,
+        "table_torque_nm": -0.29081352843781827,
+        "native_gap_radial_tangential_t": [
+          0.03036332438151445,
+          -0.3843274017350907
+        ],
+        "table_flux_abc_wb": [
+          -0.0013172152679640898,
+          -0.055925072654717446,
+          0.05721725491639832
+        ],
+        "flux_vector_difference_wb": 6.890994690587393e-06,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "8633aa056ac1fa3d8d5b3a630db8fb6143b692fb539e19e97635b2324b4d4fb4"
+      },
+      "delta_torque_nm": 0.0014602935837317865,
+      "delta_gap_t": [
+        -0.002770653633747802,
+        -0.007946549271273196
+      ],
+      "hashes": {
+        "field-point.json": "c698b45f8944eb00df6c0275d043d92af8c1f9e25b31de34fd5535b9b32a52a8",
+        "last-solver.log": "260df5345a328f2cd4b2c57f3f196bda02ee28965f1694dc6bf30b91906affa4",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "aa852096a729922a5c747bd19c4859438714dcc40d09f690fb868b6de963e58a",
+        "trial.ans": "8633aa056ac1fa3d8d5b3a630db8fb6143b692fb539e19e97635b2324b4d4fb4",
+        "trial.fem": "383e84d4ec9f2f9e0d63de2239826fd0c24332d7405689ffa53066d5ffb58d6f"
+      }
+    },
+    {
+      "key": "dusk-late",
+      "criterion": "late",
+      "fixture": "dusk",
+      "trace": "dusk-p0800-pred_off-n2.npz",
+      "trace_sha256": "3576031307bdf7011533b5819e86f3c0c262944842737637825f39d0e2a544b4",
+      "index": 7233,
+      "t_s": 0.012916436767578124,
+      "peak_a": 0.04123804900618989,
+      "request": {
+        "angle_deg": 60.45194648371953,
+        "id_a": 0.00013606665331986068,
+        "iq_a": -0.041237824526795454
+      },
+      "phase_a": [
+        -0.0364099272728468,
+        0.034973100425202096,
+        0.0014368268476447066
+      ],
+      "flux_ab_wb": [
+        -0.030912068507157085,
+        -0.05758409440203943
+      ],
+      "torque_nm": 0.2848894637891889,
+      "gap_t": [
+        0.7612153098603717,
+        -0.03035949895574402
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 60.45194648371953,
+          "id_a": 0.00013606665331986068,
+          "iq_a": -0.041237824526795454
+        },
+        "phase_currents_a": [
+          -0.0364099272728468,
+          0.0349731004252021,
+          0.0014368268476447031
+        ],
+        "native_flux_abc_wb": [
+          -0.03142363829481586,
+          -0.034924586748411986,
+          0.06481435059519634
+        ],
+        "native_torque_nm": 0.28450091644256814,
+        "table_torque_nm": 0.2848894637891889,
+        "native_gap_radial_tangential_t": [
+          0.7602554798201477,
+          -0.030328460464584463
+        ],
+        "table_flux_abc_wb": [
+          -0.03142334713673862,
+          -0.03492453298209042,
+          0.06481404423008444
+        ],
+        "flux_vector_difference_wb": 3.473977728484542e-07,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "f14c21ad278df677db0ecabf7e8a7bd30edd8c22acc3bb5887d8b319b62005b6"
+      },
+      "delta_torque_nm": -0.00038854734662074897,
+      "delta_gap_t": [
+        -0.0009598300402239301,
+        3.103849115955806e-05
+      ],
+      "hashes": {
+        "field-point.json": "62c6c1cea84e91735da275b126b4ef64b9c57afa180a7ba851bf16e7166a0c3c",
+        "last-solver.log": "e06843b60c86f638a14f8e201946138c2654eac29cf26638f4a1d6e144ebc346",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "80281b12baf25e69e059c684a9a5e5b8ccdec11bdd8c90d41e5914cf8bbeb6f8",
+        "trial.ans": "f14c21ad278df677db0ecabf7e8a7bd30edd8c22acc3bb5887d8b319b62005b6",
+        "trial.fem": "327a5054f8fade3babdbe5307a685faf62094fa6a8c240fcdd3a4f05172515ce"
+      }
+    },
+    {
+      "key": "cross-phase",
+      "criterion": "phase",
+      "fixture": "cross",
+      "trace": "cross-p0800-pred_off-n2.npz",
+      "trace_sha256": "2876db959dca9484e7ec82f0ecd1ecd13bbb13af0275b97f6912745a2da8ea76",
+      "index": 1249,
+      "t_s": 0.0022599365234375005,
+      "peak_a": 0.7074069391627109,
+      "request": {
+        "angle_deg": 359.32617804428264,
+        "id_a": -0.006035286178361368,
+        "iq_a": 0.7992247084017093
+      },
+      "phase_a": [
+        0.031556009219454666,
+        0.6758509299432562,
+        -0.7074069391627109
+      ],
+      "flux_ab_wb": [
+        0.06529589543542565,
+        -0.0020403560539065395
+      ],
+      "torque_nm": -0.12905392648317307,
+      "gap_t": [
+        -0.9106018662504124,
+        -0.0004893588892261062
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 359.32617804428264,
+          "id_a": -0.006035286178361368,
+          "iq_a": 0.7992247084017093
+        },
+        "phase_currents_a": [
+          0.031556009219454666,
+          0.6758509299432564,
+          -0.707406939162711
+        ],
+        "native_flux_abc_wb": [
+          0.06478955660339861,
+          -0.034921032055140515,
+          -0.03138690126223869
+        ],
+        "native_torque_nm": -0.12926121393032092,
+        "table_torque_nm": -0.12905392648315459,
+        "native_gap_radial_tangential_t": [
+          -0.9108012042703897,
+          -0.0004619634706499688
+        ],
+        "table_flux_abc_wb": [
+          0.06478975609049628,
+          -0.034921087238090606,
+          -0.031387086887193744
+        ],
+        "flux_vector_difference_wb": 2.2616770721579455e-07,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "17a3fc7885d95ed606b1d4a268c40dfd40b79fde0ba15366d9a66d134bb89772"
+      },
+      "delta_torque_nm": -0.00020728744716633218,
+      "delta_gap_t": [
+        -0.00019933801997729095,
+        2.7395418576137446e-05
+      ],
+      "hashes": {
+        "field-point.json": "3704935f2a1c886547e5e454afda5e6d078668dc3f5f589f93839726f4f75f08",
+        "last-solver.log": "9123333707c2137055082e3ab53ebac1060a362fdda52c916ee03eebaf663782",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "4080b345fe243c02f8bf5292d00591d706b5d2ebba73f6e4803786a52143a5f3",
+        "trial.ans": "17a3fc7885d95ed606b1d4a268c40dfd40b79fde0ba15366d9a66d134bb89772",
+        "trial.fem": "89aebe8ed9f2ed5200764d4515cd3746a21f3147b5386cc74db19e0318cb1763"
+      }
+    },
+    {
+      "key": "cross-late",
+      "criterion": "late",
+      "fixture": "cross",
+      "trace": "cross-m0800-pred_off-n2.npz",
+      "trace_sha256": "b13a961a62191aa9cea01f03afb25944e2e7eaa7afaa5c526b542d324fd3ea3f",
+      "index": 6507,
+      "t_s": 0.011732135009765625,
+      "peak_a": 0.04388880137380133,
+      "request": {
+        "angle_deg": 353.7128222221742,
+        "id_a": 0.0012070359482439716,
+        "iq_a": 0.04387220019840163
+      },
+      "phase_a": [
+        0.019737030654526366,
+        0.024080083763545458,
+        -0.043817114418071824
+      ],
+      "flux_ab_wb": [
+        0.05903917929445395,
+        -0.027889787539845952
+      ],
+      "torque_nm": -0.6319203859166381,
+      "gap_t": [
+        -0.8759010075972998,
+        -0.004004344223681297
+      ],
+      "result": {
+        "schema": "oeal.p9.user-field.v1",
+        "request": {
+          "angle_deg": 353.7128222221742,
+          "id_a": 0.0012070359482439716,
+          "iq_a": 0.04387220019840163
+        },
+        "phase_currents_a": [
+          0.019737030654526453,
+          0.024080083763545382,
+          -0.04381711441807183
+        ],
+        "native_flux_abc_wb": [
+          0.05891494071968391,
+          -0.053798150661066746,
+          -0.00548763111245457
+        ],
+        "native_torque_nm": -0.6323603512565286,
+        "table_torque_nm": -0.631920385916631,
+        "native_gap_radial_tangential_t": [
+          -0.8762078921873768,
+          -0.004036000439370153
+        ],
+        "table_flux_abc_wb": [
+          0.05891552852422425,
+          -0.05379650493311401,
+          -0.005489975901799181
+        ],
+        "flux_vector_difference_wb": 2.387166481228673e-06,
+        "nodes": 19715,
+        "elements": 37930,
+        "stack_m": 0.05,
+        "model_sha256": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+        "table_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+        "solution_sha256": "c7a5c6b2ba6bb9497f773b2983553ebcf15ddee41c1ff9445e53eacd20e6ba2c"
+      },
+      "delta_torque_nm": -0.00043996533989754116,
+      "delta_gap_t": [
+        -0.00030688459007699453,
+        -3.165621568885536e-05
+      ],
+      "hashes": {
+        "field-point.json": "63f29d12735a31f3adefed5507a7b0dd15c7556f3757e4197e1f898a7488ad91",
+        "last-solver.log": "a889afbaadf4557a35a16ae9d13319590f18a952bbefbf546cb676778a768b79",
+        "motor.fem": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+        "query.lua": "3eeb172cfee7af475befadabcf1515320a7cd60b08b4b69fcccf688af5d89495",
+        "trial.ans": "c7a5c6b2ba6bb9497f773b2983553ebcf15ddee41c1ff9445e53eacd20e6ba2c",
+        "trial.fem": "7f927551fd9838edddcfb8485cc7433b43ff897cc43660ac88c1ac28b0d8affa"
+      }
+    }
+  ]
+}

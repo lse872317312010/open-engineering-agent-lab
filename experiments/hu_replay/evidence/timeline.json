@@ -1,0 +1,1735 @@
+{
+  "schema": "oeal.hu.replay.events.v1",
+  "half_units": 819200,
+  "half_ns": 25000,
+  "by_pwm": {
+    "s40423-typ45-003750-f-pi-2-p1": {
+      "issue": {
+        "start_ns": 2090000,
+        "ready_ns": 2102000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 69632000,
+        "owner": 42,
+        "slot": 1,
+        "left": [
+          1420,
+          3035,
+          1061
+        ],
+        "right": [
+          1426,
+          3037,
+          1059
+        ]
+      },
+      "fixed_coarse": {
+        "units": 535312888,
+        "left": 2,
+        "right": 3,
+        "stop_units": 535325176,
+        "command": 2,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 492651888,
+        "left": 2,
+        "right": 3,
+        "stop_units": 492664176,
+        "command": 2,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 69843800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 69843800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 69868376,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 69843800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 69843800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 69868376,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s40423-typ45-003750-f-hu_dual-2-p1": {
+      "issue": {
+        "start_ns": 1040000,
+        "ready_ns": 1052000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 35225600,
+        "owner": 21,
+        "slot": 1,
+        "left": [
+          1009,
+          4006,
+          90
+        ],
+        "right": [
+          1001,
+          4005,
+          91
+        ]
+      },
+      "fixed_coarse": {
+        "units": 33045088,
+        "left": 2,
+        "right": 0,
+        "stop_units": 33057376,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 33045088,
+        "left": 2,
+        "right": 0,
+        "stop_units": 33057376,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 35243600,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 35243600,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 35268176,
+          "left": 6,
+          "right": 7
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 35243600,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 35243600,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 35268176,
+          "left": 6,
+          "right": 7
+        }
+      }
+    },
+    "s40423-typ45-003750-f-pi-4-p2": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1714,
+          2746,
+          1350
+        ],
+        "right": [
+          1709,
+          2748,
+          1348
+        ]
+      },
+      "fixed_coarse": {
+        "units": 10115632,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10121776,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 10115632,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10121776,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s40423-typ45-003750-f-hu_dual-4-p2": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1715,
+          2746,
+          1350
+        ],
+        "right": [
+          1709,
+          2748,
+          1348
+        ]
+      },
+      "fixed_coarse": {
+        "units": 10115632,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10121776,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 10115632,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10121776,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s40423-typ45-003750-f-pi-8-p4": {
+      "issue": {
+        "start_ns": 690000,
+        "ready_ns": 702000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 23756800,
+        "owner": 14,
+        "slot": 1,
+        "left": [
+          1682,
+          2745,
+          1351
+        ],
+        "right": [
+          1688,
+          2747,
+          1349
+        ]
+      },
+      "fixed_coarse": {
+        "units": 8477704,
+        "left": 2,
+        "right": 0,
+        "stop_units": 8480776,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 8477704,
+        "left": 2,
+        "right": 0,
+        "stop_units": 8480776,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 24026600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 24026600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 24026600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 24026600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 24026600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 24026600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s40423-typ45-003750-f-hu_dual-8-p4": {
+      "issue": {
+        "start_ns": 290000,
+        "ready_ns": 302000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 10649600,
+        "owner": 6,
+        "slot": 1,
+        "left": [
+          1711,
+          2761,
+          1335
+        ],
+        "right": [
+          1711,
+          2765,
+          1331
+        ]
+      },
+      "fixed_coarse": {
+        "units": 8477704,
+        "left": 2,
+        "right": 0,
+        "stop_units": 8480776,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 8477704,
+        "left": 2,
+        "right": 0,
+        "stop_units": 8480776,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 10915800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 10915800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 10915800,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 10915800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 10915800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 10915800,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-f-pi-2-p1": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1704,
+          2743,
+          1353
+        ],
+        "right": [
+          1716,
+          2751,
+          1345
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9291088,
+        "left": 6,
+        "right": 7,
+        "stop_units": 9303376,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 9291088,
+        "left": 6,
+        "right": 7,
+        "stop_units": 9303376,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 12557000,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557000,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557000,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12557000,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557000,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557000,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-f-hu_dual-2-p1": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1707,
+          2743,
+          1353
+        ],
+        "right": [
+          1713,
+          2749,
+          1347
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9291088,
+        "left": 6,
+        "right": 7,
+        "stop_units": 9303376,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 9291088,
+        "left": 6,
+        "right": 7,
+        "stop_units": 9303376,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 12557400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557400,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12557400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557400,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-f-pi-4-p2": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          1707,
+          2779,
+          1317
+        ],
+        "right": [
+          1707,
+          2783,
+          1313
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5199032,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5205176,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 5199032,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5205176,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7635400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7635400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-f-hu_dual-4-p2": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          1707,
+          2779,
+          1317
+        ],
+        "right": [
+          1707,
+          2783,
+          1313
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5199032,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5205176,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 5199032,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5205176,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7635400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7635400,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7635400,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-f-pi-8-p4": {
+      "issue": {
+        "start_ns": 290000,
+        "ready_ns": 302000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 10649600,
+        "owner": 6,
+        "slot": 1,
+        "left": [
+          1695,
+          2759,
+          1337
+        ],
+        "right": [
+          1701,
+          2757,
+          1339
+        ]
+      },
+      "fixed_coarse": {
+        "units": 4382904,
+        "left": 6,
+        "right": 7,
+        "stop_units": 4385976,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 4382904,
+        "left": 6,
+        "right": 7,
+        "stop_units": 4385976,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 10917000,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 10917000,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        }
+      }
+    },
+    "s67391-typ45-003750-f-hu_dual-8-p4": {
+      "issue": {
+        "start_ns": 290000,
+        "ready_ns": 302000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 10649600,
+        "owner": 6,
+        "slot": 1,
+        "left": [
+          1695,
+          2759,
+          1337
+        ],
+        "right": [
+          1701,
+          2757,
+          1339
+        ]
+      },
+      "fixed_coarse": {
+        "units": 4382904,
+        "left": 6,
+        "right": 7,
+        "stop_units": 4385976,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 4382904,
+        "left": 6,
+        "right": 7,
+        "stop_units": 4385976,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 10917000,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        },
+        "blank": {
+          "units": 10917000,
+          "left": 1,
+          "right": 0
+        },
+        "rails": {
+          "units": 10917000,
+          "left": 6,
+          "right": 7
+        }
+      }
+    },
+    "s91753-typ45-003750-f-pi-2-p1": {
+      "issue": {
+        "start_ns": 1040000,
+        "ready_ns": 1052000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 35225600,
+        "owner": 21,
+        "slot": 1,
+        "left": [
+          1001,
+          4005,
+          91
+        ],
+        "right": [
+          1008,
+          4006,
+          90
+        ]
+      },
+      "fixed_coarse": {
+        "units": 32228488,
+        "left": 6,
+        "right": 7,
+        "stop_units": 32240776,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 32228488,
+        "left": 6,
+        "right": 7,
+        "stop_units": 32240776,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 35243600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 35243600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 35268176,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 35243600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 35243600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 35268176,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s91753-typ45-003750-f-hu_dual-2-p1": {
+      "issue": {
+        "start_ns": 1040000,
+        "ready_ns": 1052000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 35225600,
+        "owner": 21,
+        "slot": 1,
+        "left": [
+          997,
+          4004,
+          92
+        ],
+        "right": [
+          1004,
+          4005,
+          91
+        ]
+      },
+      "fixed_coarse": {
+        "units": 32228688,
+        "left": 6,
+        "right": 7,
+        "stop_units": 32240976,
+        "command": 6,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 32228688,
+        "left": 6,
+        "right": 7,
+        "stop_units": 32240976,
+        "command": 6,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 35243800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 35243800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 35268376,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 35243800,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 35243800,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 35268376,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s91753-typ45-003750-f-pi-4-p2": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          1708,
+          2775,
+          1321
+        ],
+        "right": [
+          1702,
+          2777,
+          1319
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5198832,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5204976,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 5198832,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5204976,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7636600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7636600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s91753-typ45-003750-f-hu_dual-4-p2": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          1708,
+          2775,
+          1321
+        ],
+        "right": [
+          1702,
+          2777,
+          1319
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5198832,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5204976,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 5198832,
+        "left": 2,
+        "right": 0,
+        "stop_units": 5204976,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7636600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 7636600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 7636600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s91753-typ45-003750-f-pi-8-p4": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1708,
+          2744,
+          1352
+        ],
+        "right": [
+          1708,
+          2748,
+          1348
+        ]
+      },
+      "fixed_coarse": {
+        "units": 10117504,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10120576,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 10117504,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10120576,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12557600,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12557600,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s91753-typ45-003750-f-hu_dual-8-p4": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          1708,
+          2744,
+          1352
+        ],
+        "right": [
+          1702,
+          2746,
+          1350
+        ]
+      },
+      "fixed_coarse": {
+        "units": 10117504,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10120576,
+        "command": 2,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 10117504,
+        "left": 2,
+        "right": 0,
+        "stop_units": 10120576,
+        "command": 2,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12558000,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12558000,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12558000,
+          "left": 7,
+          "right": 6
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12558000,
+          "left": 7,
+          "right": 6
+        },
+        "blank": {
+          "units": 12558000,
+          "left": 0,
+          "right": 1
+        },
+        "rails": {
+          "units": 12558000,
+          "left": 7,
+          "right": 6
+        }
+      }
+    },
+    "s67391-typ45-003750-r-pi-2-p1": {
+      "issue": {
+        "start_ns": 240000,
+        "ready_ns": 252000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 9011200,
+        "owner": 5,
+        "slot": 1,
+        "left": [
+          2359,
+          1324,
+          2772
+        ],
+        "right": [
+          2353,
+          1322,
+          2774
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9288288,
+        "left": 5,
+        "right": 7,
+        "stop_units": 9300576,
+        "command": 5,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 9287888,
+        "left": 5,
+        "right": 7,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 9275600,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 9275600,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 9275600,
+          "left": 7,
+          "right": 5
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 9275600,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 9275600,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 9275600,
+          "left": 7,
+          "right": 5
+        }
+      }
+    },
+    "s67391-typ45-003750-r-hu_dual-2-p1": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          2342,
+          1347,
+          2749
+        ],
+        "right": [
+          2348,
+          1341,
+          2755
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9287888,
+        "left": 5,
+        "right": 7,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 9287888,
+        "left": 5,
+        "right": 7,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12556200,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 12556200,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 12556200,
+          "left": 7,
+          "right": 5
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12556200,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 12556200,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 12556200,
+          "left": 7,
+          "right": 5
+        }
+      }
+    },
+    "s67391-typ45-003750-r-pi-4-p2": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          2347,
+          1340,
+          2756
+        ],
+        "right": [
+          2341,
+          1342,
+          2754
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9294032,
+        "left": 7,
+        "right": 5,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 9294032,
+        "left": 7,
+        "right": 5,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12556000,
+          "left": 5,
+          "right": 7
+        },
+        "blank": {
+          "units": 12556000,
+          "left": 2,
+          "right": 0
+        },
+        "rails": {
+          "units": 12556000,
+          "left": 5,
+          "right": 7
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12556000,
+          "left": 5,
+          "right": 7
+        },
+        "blank": {
+          "units": 12556000,
+          "left": 2,
+          "right": 0
+        },
+        "rails": {
+          "units": 12556000,
+          "left": 5,
+          "right": 7
+        }
+      }
+    },
+    "s67391-typ45-003750-r-hu_dual-4-p2": {
+      "issue": {
+        "start_ns": 340000,
+        "ready_ns": 352000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 12288000,
+        "owner": 7,
+        "slot": 1,
+        "left": [
+          2348,
+          1341,
+          2755
+        ],
+        "right": [
+          2342,
+          1343,
+          2753
+        ]
+      },
+      "fixed_coarse": {
+        "units": 9294032,
+        "left": 7,
+        "right": 5,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fixed_fine": {
+        "units": 9294032,
+        "left": 7,
+        "right": 5,
+        "stop_units": 9300176,
+        "command": 5,
+        "blank": 2
+      },
+      "fine_response": {
+        "command": {
+          "units": 12556200,
+          "left": 5,
+          "right": 7
+        },
+        "blank": {
+          "units": 12556200,
+          "left": 2,
+          "right": 0
+        },
+        "rails": {
+          "units": 12556200,
+          "left": 5,
+          "right": 7
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 12556200,
+          "left": 5,
+          "right": 7
+        },
+        "blank": {
+          "units": 12556200,
+          "left": 2,
+          "right": 0
+        },
+        "rails": {
+          "units": 12556200,
+          "left": 5,
+          "right": 7
+        }
+      }
+    },
+    "s67391-typ45-003750-r-pi-8-p4": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          2376,
+          1313,
+          2783
+        ],
+        "right": [
+          2370,
+          1311,
+          2785
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5202304,
+        "left": 1,
+        "right": 0,
+        "stop_units": 5205376,
+        "command": 1,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 5202304,
+        "left": 1,
+        "right": 0,
+        "stop_units": 5205376,
+        "command": 1,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 7635000,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 7635000,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        }
+      }
+    },
+    "s67391-typ45-003750-r-hu_dual-8-p4": {
+      "issue": {
+        "start_ns": 190000,
+        "ready_ns": 202000,
+        "slack_ns": 23000
+      },
+      "latched": {
+        "units": 7372800,
+        "owner": 4,
+        "slot": 1,
+        "left": [
+          2377,
+          1313,
+          2783
+        ],
+        "right": [
+          2371,
+          1311,
+          2785
+        ]
+      },
+      "fixed_coarse": {
+        "units": 5202304,
+        "left": 1,
+        "right": 0,
+        "stop_units": 5205376,
+        "command": 1,
+        "blank": 1
+      },
+      "fixed_fine": {
+        "units": 5202304,
+        "left": 1,
+        "right": 0,
+        "stop_units": 5205376,
+        "command": 1,
+        "blank": 1
+      },
+      "fine_response": {
+        "command": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 7635000,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        }
+      },
+      "coarse_response": {
+        "command": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        },
+        "blank": {
+          "units": 7635000,
+          "left": 0,
+          "right": 2
+        },
+        "rails": {
+          "units": 7635000,
+          "left": 7,
+          "right": 5
+        }
+      }
+    }
+  }
+}

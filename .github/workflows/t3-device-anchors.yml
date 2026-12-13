@@ -1,0 +1,88 @@
+name: T3 isolated device transfer audit
+on:
+  pull_request:
+    paths:
+      - 'experiments/hu_fet/**'
+      - 'experiments/hu_junction/contract.json'
+      - 'experiments/hu_junction/heat.py'
+      - 'experiments/hu_junction/spice.py'
+      - 'experiments/hu_junction/backend.py'
+      - 'experiments/hu_junction/README.md'
+      - 'experiments/hu_replay/fetch_waves.py'
+      - 'research/reviews/device-anchors.md'
+      - 'research/reviews/junction-thermal.md'
+      - '.github/workflows/t3-device-anchors.yml'
+  workflow_dispatch:
+    inputs:
+      local_ti_evaluation:
+        description: "Run the extra pinned TI device evaluation after checking supplier terms"
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+defaults:
+  run:
+    working-directory: experiments/hu_fet
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /experiments/hu_fet/
+            /experiments/hu_junction/contract.json
+            /experiments/hu_junction/spice.py
+            /experiments/hu_junction/heat.py
+            /experiments/hu_junction/backend.py
+            /experiments/hu_junction/README.md
+            /experiments/hu_replay/fetch_waves.py
+            /research/reviews/device-anchors.md
+            /research/reviews/junction-thermal.md
+            /research/licenses/SciPy-1.15.3.txt
+            /LICENSE
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Reconstruct original and extended studies from every recorded row
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
+          python fet_study.py --expect evidence/review.json --csv check.csv
+          cmp check.csv evidence/cells.csv
+          python dwell_review.py --expect evidence/hold.json --csv-prefix check-
+          for h in 400 800
+          do
+            cmp "check-$h.csv" "evidence/hold-$h.csv"
+          done
+          code=0
+          python fet_study.py --expect evidence/review.json --require-applicable || code=$?
+          test "$code" = 2
+      - name: Run a portable pair in an isolated folder without network or vendor files
+        run: |
+          python kit.py
+          unzip -q terminal-pair.zip -d "$RUNNER_TEMP/pair"
+          cd "$RUNNER_TEMP/pair"
+          sha256sum --quiet -c SHA256SUMS
+          sh starter.sh
+      - name: Optional complete external simulator replay
+        if: github.event_name == 'workflow_dispatch' && inputs.local_ti_evaluation
+        run: |
+          command -v zstd
+          python ../hu_junction/backend.py --out engine
+          python solve.py --out fresh/native --ngspice engine/bin/ngspice
+          for check in partition sweep
+          do
+            python "$check.py" --out "fresh/$check" --direct fresh/native/anchors/threshold_check.npz --ngspice engine/bin/ngspice
+          done
+          python dwell.py --out fresh/dwell --ngspice engine/bin/ngspice
+          python fet_study.py --base fresh --expect evidence/review.json
+          python dwell_review.py --raw fresh/dwell --expect evidence/hold.json

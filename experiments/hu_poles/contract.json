@@ -1,0 +1,192 @@
+{
+  "schema": "oeal.t3.hu-poles.v1",
+  "evidence_level": "model_simulated",
+  "parent_commit": "d46499eba7079dfb62464d08929246819af7e8cb",
+  "question": "Is the full internal Hu loop locally Schur, including the pending word and cancelled electrical pole? Which claims survive a wrong L, a half-tick-old current, or a held U2?",
+  "hypothesis": "For an unsaturated matched SPMSM with the registered dual schedule, the 4-complex-state determinant factors exactly and the paper gain passes a strict local test. A DC identity alone cannot certify that loop. Inductance error, off-clock sampling and missed U1 need separate evidence.",
+  "doi": "10.1109/TTE.2025.3619989",
+  "sources": {
+    "hu_commit": "3983d39bfdd1a55cc12dc948160798e97aacfc8e",
+    "mathlib": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+    "lean": "4.29.0",
+    "sha256": {
+      "benchmarks/hu_recovery/run.py": "ed44be2162e45d0d564b2a9f0b979926f9afac64f5bf19ea39ce52dcbb945638",
+      "benchmarks/hu_recovery/verify.py": "c044c9a983b0b86e823f32b9339c985a58ef1e5d682102e5e5b84f20a066ea2d",
+      "benchmarks/hu_recovery/fixture.py": "61da178fdaea71aebb29b7be4acb0e6859e2e189af09b17d231610de470da9e1",
+      "benchmarks/hu_recovery/contract.json": "d80e7d788d29f2db97f0815db0dd0aa048e34ba5189ae4fd1fcbe878366ca15a",
+      "benchmarks/assets/t3-fscd-recovery/replay.zip": "c1f268e9c2bd2364d270c10e41b1a76940a13413b753ba9b9ffd71f8b4a8608b",
+      "experiments/hu_timing/clock_check.py": "a08dbbe276639d652b40d865f8463020c2db3de89acd0c3ebf69691ed3fdb479",
+      "experiments/hu_timing/evidence/fixed/replay.zip": "104fac1b9b585cbba11359b1305e0f542cd82be038b251f93cc1e2d9cd6fd5f6",
+      "experiments/hu_timing/evidence/late/replay.zip": "1e4ba70f99899ec9666284ba176e2a8f38c77417c9a88ae962b2d1e5c6963acb"
+    }
+  },
+  "lean": {
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "require": [
+      "the original ten #103 reports",
+      "full delayed-state determinant, arbitrary actual and nominal pole",
+      "matched scalar factorization, no cancellation",
+      "coefficient identity for two physical holds",
+      "strict interior for every complex root under positive Jury margins and a strictly stable electrical pole",
+      "unit boundary and retained electrical mode sentinels"
+    ],
+    "rejection": "No placeholders or extra axioms. Require a named report for every theorem. Keep the #103 lake manifest and toolchain intact."
+  },
+  "spectra": {
+    "mode": "hu_dual",
+    "electrical_hz": [
+      -1166.6666666666667,
+      -125,
+      0,
+      125,
+      1166.6666666666667
+    ],
+    "inductance_scale": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.85,
+      1,
+      1.15,
+      1.3,
+      1.5,
+      2
+    ],
+    "paper_gain": [
+      0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2,
+      2.1,
+      2.2,
+      2.3,
+      2.4
+    ],
+    "extra_matched_gain_factors": [
+      0.9999,
+      1,
+      1.0001
+    ],
+    "determinant_probes_re_im": [
+      [
+        0.21,
+        -0.37
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1.2,
+        0.4
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "reference": "compare original centered differences of #117 local_step to #117 independent SciPy expm real-block A and det(zI-A) to the degree-four expression times its coefficient-conjugate",
+    "accept": {
+      "jacobian_abs": 2e-7,
+      "spectral_radius_abs": 0.000002,
+      "det_scaled": 2e-7,
+      "coefficient_abs": 5e-12,
+      "unit_band": 1e-8
+    },
+    "sentinels": [
+      "G=0 preserves unit root",
+      "G*=min positive finite upper Jury limit brackets the disk edge in all five matched cases",
+      "every matched G=0.4 is inside",
+      "at least one of the two inherited L=0.1 positive-frequency stress cases is outside",
+      "off-DC checks reject dropping a queue even in a DC-equivalent example"
+    ]
+  },
+  "clocks": {
+    "profiles": [
+      "fixed",
+      "late"
+    ],
+    "wave_member": "expected/timing/{profile}-j2000-Cf40423-3ph-i200-2.npz",
+    "ticks": 40860,
+    "tick_ns": 50000,
+    "half_ns": 25000,
+    "sample_age_ns": [
+      0,
+      25000
+    ],
+    "startup_age_ns": 0,
+    "electrical_hz": [
+      -1166.6666666666667,
+      -125,
+      0,
+      125,
+      1166.6666666666667
+    ],
+    "inductance_scale": [
+      0.1,
+      0.4,
+      0.7,
+      1,
+      1.3
+    ],
+    "paper_gain": [
+      0.4,
+      0.8,
+      1.2,
+      1.6
+    ],
+    "norm_units": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "horizon_ticks": [
+      1,
+      20,
+      80,
+      320,
+      1220,
+      1224,
+      13620,
+      27240,
+      40860
+    ],
+    "reference": "source owner, compare and clock audit; two factorizations of the normalized transition product using centered holds and independently evolved exponential real blocks. Use all missed slots and same k=0 sample in each comparison.",
+    "accept": {
+      "jacobian_abs": 2e-7,
+      "log10_norm_per_tick_abs": 0.000002
+    },
+    "exclusions": "No jitter reconstruction, dead time, voltage clipping, feedback quantization, field saliency, speed dynamics, temperature evolution or disturbance drift in this linear calculation. The clocks alone are borrowed from P7. A finite product is neither an asymptotic certificate nor a prediction of a particular current trajectory."
+  }
+}

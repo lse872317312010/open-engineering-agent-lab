@@ -1,0 +1,11 @@
+651c8accb402b0c071cd336e9d3dc0a55516b1bfb434ddc4801f14936785b1d2  ../../formal/hu-fscd/lean-toolchain
+b210fb00d788cbdbec8a0583c5f6200201f7b10e59cebbf8678b52a673bfa409  ../../formal/hu-fscd/lakefile.toml
+1bbc9657a8a2ba8e6742cdc13d4754d428e734dbbaf2b4858dffbc19bba5403a  ../../formal/hu-fscd/lake-manifest.json
+6cec0a3d6e524498af1eeac37bf50d1bf564a877e9fe4e0f83fdbfa29b82bc94  ../../formal/hu-fscd/HuFSCD/Numerator.lean
+cc95e0e04ac2141f6bf1482125450a793e37403f199fd0edd8243058e644b145  ../../formal/hu-fscd/audit_axioms.py
+aaa8138f97149f6cd01c1f0015d51127945b3828cff0bba675bf8c3ec3b904e0  ../../formal/hu-fscd/HuFSCD.lean
+e5d0483ddf16a06d934131325e4707fcc1122648ff3500abb06370123040a899  ../../formal/hu-fscd/Audit.lean
+aedda3ca57d093e45c114291b665133781003145dfe84a239e7b18fea5c73fda  ../../formal/hu-fscd/HuFSCD/Schur.lean
+4f8e2263e55c4c86c26c53be7a8db5ad8da83133eb40d4e7c8ecaa13c7a6160c  ../../formal/hu-fscd/HuFSCD/Delay.lean
+6a264267af66f14205e6f563451be2c81c771b682e5356150a5066a3a1b2defb  ../../formal/hu-fscd/HuFSCD/Aperture.lean
+8d0984bcbccfc53a894fb509a1f951dab9b6a25ae27cb92434f4fad2f2cb56a2  evidence/axioms.txt

@@ -1,0 +1,70 @@
+{
+  "schema": "oeal.t3.hu-sample-query.v1",
+  "evidence_level": "local_model_simulated",
+  "contract": "461e7a91948f61c136d96e1511e42a8123585d49e07cb78deb83cb8b0296b60f",
+  "source": "f11c93f110d20e6142da2a2e0bd15aa38eea9539",
+  "limits": {
+    "hz": [
+      -1166.6666666666667,
+      1166.6666666666667
+    ],
+    "scale": [
+      0.1,
+      2
+    ],
+    "gain": [
+      0.1,
+      2.4
+    ],
+    "age_ns": [
+      0,
+      25000
+    ]
+  },
+  "sample": "on-time stationary holds, constant sampling age after startup, zero reference, q positive at +j",
+  "custom": "Finite decimal UI and CLI values as parsed; when equal to the published high-rate endpoint use ±3500/3 Hz. Integer ns only. Separate from the registered grid.",
+  "required": "Reapply every non-parent aperture threshold. Refuse unresolved input or root isolation failure. Include all five mode enclosures. A local JSON is not evidence of origin. Browser must reconstruct the monic polynomial independently, check the bounds and reject changed coordinates. Python verification repeats the case.",
+  "expected": [
+    {
+      "hz": 1166.6666666666667,
+      "scale": 0.4,
+      "gain": 0.4,
+      "age_ns": 23316,
+      "status": "inside"
+    },
+    {
+      "hz": 1166.6666666666667,
+      "scale": 0.4,
+      "gain": 0.4,
+      "age_ns": 23317,
+      "status": "outside"
+    }
+  ],
+  "browser": {
+    "max_bytes": 32768,
+    "max_scaled_residual": 2e-7,
+    "degree": 4,
+    "probes_re_im": [
+      [
+        0.21,
+        -0.37
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1.2,
+        0.4
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  }
+}

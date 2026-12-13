@@ -1,0 +1,19 @@
+{
+  "benchmarks/assets/t3-fscd-recovery/replay.zip": {
+    "hu-source/benchmarks/reproduce_hu_fscd.py": "a5be5559e6d775a6c410f502aa2676bf74f54c92a3a255593dff831f9a4ab148",
+    "expected/tick-jacobians.json": "8b96ce434f8b0503c344cd161a313489559514002d3b4d305335661f5cc7adf3",
+    "src/oeal/__init__.py": "c919376461f083fe3128151bba96e468fd115a842f08b2740a824dcb54d148ed",
+    "src/oeal/transforms.py": "2200ae16d249f61928be4ab471d24d10a01e60d900bc72f2744061f5164e47b0",
+    "src/oeal/current_control.py": "a8c89170cd9243892352890c0420cf34aaf6b621a5280b63f0079293ccbc9ff2",
+    "src/oeal/foc.py": "3d1ff566dc0b28de8d2bcf9b5f8b841d92135c65bbf5e2fbb41cb2b984c8056a",
+    "src/oeal/models/__init__.py": "e2b59295bde93e12b922876d581058f3fa578d72234d1a7ee72aa74938fbe57d",
+    "src/oeal/models/pmsm.py": "494ca5dd0bfeb062340ed3f2d67f814ad6afdd3f65e3fa44fcf35eb05e0e404f",
+    "src/oeal/multiphysics.py": "093bd7a0374a262343661903f5908a4833d64a8906ba0d7c24ae35df684cbcae"
+  },
+  "experiments/hu_timing/evidence/fixed/replay.zip": {
+    "expected/timing/fixed-j2000-Cf40423-3ph-i200-2.npz": "45d5ab1228caafd37bad93441852a48c9e241ad2c6e5fe6430df957c1569237b"
+  },
+  "experiments/hu_timing/evidence/late/replay.zip": {
+    "expected/timing/late-j2000-Cf40423-3ph-i200-2.npz": "4b7dfaff5a2c4692ca52236de625858976ccd4d7384f171e6db172934c08a388"
+  }
+}

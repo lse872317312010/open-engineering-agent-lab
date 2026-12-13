@@ -1,0 +1,115 @@
+{
+  "spectra": {
+    "total": 1640,
+    "matched": 140,
+    "original": 8,
+    "by_class": {
+      "boundary": 70,
+      "inside": 945,
+      "outside": 625
+    },
+    "paper_by_class": {
+      "outside": 5,
+      "inside": 60
+    },
+    "max_matrix_error": 1.7633894344726286e-11,
+    "max_det_rescore": 5.310676834892378e-10,
+    "max_radius_error": 1.539897098723486e-10,
+    "max_original_error": 0,
+    "brackets": [
+      {
+        "hz": -1166.6666666666667,
+        "upper": 2.0364925053544067,
+        "electrical_radius": 0.9814246877477771
+      },
+      {
+        "hz": -125,
+        "upper": 2.0191704002235786,
+        "electrical_radius": 0.981424687747777
+      },
+      {
+        "hz": 0,
+        "upper": 2.018972086207402,
+        "electrical_radius": 0.9814246877477771
+      },
+      {
+        "hz": 125,
+        "upper": 2.0191704002235786,
+        "electrical_radius": 0.981424687747777
+      },
+      {
+        "hz": 1166.6666666666667,
+        "upper": 2.0364925053544067,
+        "electrical_radius": 0.9814246877477771
+      }
+    ]
+  },
+  "clocks": {
+    "total": 400,
+    "horizons": 9,
+    "groups": [
+      {
+        "age_ns": 0,
+        "profile": "fixed",
+        "count": 100,
+        "positive": 35,
+        "paper_count": 25,
+        "paper_positive": 5
+      },
+      {
+        "age_ns": 0,
+        "profile": "late",
+        "count": 100,
+        "positive": 40,
+        "paper_count": 25,
+        "paper_positive": 5
+      },
+      {
+        "age_ns": 25000,
+        "profile": "fixed",
+        "count": 100,
+        "positive": 67,
+        "paper_count": 25,
+        "paper_positive": 7
+      },
+      {
+        "age_ns": 25000,
+        "profile": "late",
+        "count": 100,
+        "positive": 67,
+        "paper_count": 25,
+        "paper_positive": 7
+      }
+    ],
+    "max_matrix_error": 1.7128520823916915e-11,
+    "max_gap_per_tick": 2.4741630966218507e-11,
+    "max_prefix_rescore_per_tick": 4.558602910501608e-14,
+    "sign_changes": {
+      "now_to_previous": 32,
+      "now_to_held": 5,
+      "previous_to_held": 0
+    }
+  },
+  "schedules": {
+    "fixed": {
+      "ticks": 40860,
+      "held": 0,
+      "changed": 0,
+      "tied": 0,
+      "first_hold": null,
+      "held_sha256": "2064195d12f08edc1f7d972559b06b3592b928569d74095025dd92b799e89085",
+      "first_age_ns": 0,
+      "regular_age_ns": 25000
+    },
+    "late": {
+      "ticks": 40860,
+      "held": 1569,
+      "changed": 1569,
+      "tied": 507,
+      "first_hold": 40,
+      "held_sha256": "250bf6207df47072408ef53845b7e8be1381b8a99d292f99cd91a73d285840d9",
+      "first_age_ns": 0,
+      "regular_age_ns": 25000
+    }
+  }
+}

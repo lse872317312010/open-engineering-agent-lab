@@ -166,7 +166,8 @@ def probe_decks():
         ),
         (
             "full_guesses",
-            ".nodeset v(g)=4.5 v(xuut.5)=4.5 v(xuut.11)=4.5 v(d)=0 v(xuut.10)=0 v(xuut.7)=0 v(xuut.8)=0 v(xuut.12)=0 v(xuut.13)=0 v(xuut.14)=0 v(xuut.20)=0",
+            ".nodeset v(g)=4.5 v(xuut.5)=4.5 v(xuut.11)=4.5 v(d)=0 v(xuut.10)=0 "
+            "v(xuut.7)=0 v(xuut.8)=0 v(xuut.12)=0 v(xuut.13)=0 v(xuut.14)=0 v(xuut.20)=0",
         ),
         ("direct", DIRECT + "\n" + gate_hint(4.5)),
     ):

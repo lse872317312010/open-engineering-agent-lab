@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 from acquisition import (
-    ROOT,
     PLAN,
+    ROOT,
     acquire,
     check,
     dialect,
@@ -125,7 +125,9 @@ def solve(out, binary, local, jobs):
             folder = out / name
             folder.mkdir()
             batch = anchors() if rung < 0 else grid(rung)
-            entries = list(pool.map(lambda item: save_one(folder, engine, model, item), batch))
+            entries = list(
+                pool.map(lambda item, place=folder: save_one(place, engine, model, item), batch)
+            )
             rejected = [r["key"] for r in entries if not r["accepted"]]
             print(name, len(entries), "refused", len(rejected), rejected[:8], flush=True)
             groups[name] = dict(entries=entries, refused=rejected)

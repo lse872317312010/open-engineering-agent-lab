@@ -2,16 +2,17 @@
 
 import itertools
 import json
+
 from acquisition import (
     BASE,
     CONTROL,
     DIRECT,
     FINISH,
     PLAN,
+    ROOT,
     SELECTOR,
     check,
     gate_hint,
-    ROOT,
     verified,
 )
 

@@ -1,0 +1,84 @@
+{
+  "schema": "oeal.hu.replay.v1",
+  "evidence_level": "model_simulated",
+  "parent": "253534e18bf3eb31652064cb74aa32c550709144",
+  "parent_app_sha256": "b7eac95d0e67342c7f6c87ab76e7757152d394199696fa47f76941175f12efd5",
+  "parent_review_sha256": "8a7e3d090911feb0471e6025ba4ca0cd78a6d1b9bcdd51500a7a78728795648d",
+  "question": "Why did the Hu minus PI ranking change under dwell refinement? How much comes from subdividing identical applied intervals, re-evaluating dead-time diode states, or closing the quantized control loop?",
+  "hypothesis": "In this sampled model equal PWM schedules need not imply equal applied rails. Small measurement changes can cross an ADC/encoder threshold and subsequently alter the PWM. Observe both input-swap directions. A sign change alone is not evidence that either controller is preferable.",
+  "reuse": "Run v81's pinned motor, motulator carrier and speed PI, OEAL PI or Hu one-DOF FSCD (K=0.4, DOI 10.1109/TTE.2025.3619989). Keep the P7 map, P6 loss/thermal terms, TI typ45 curve, load and controller parameters. Only bind the sampled inputs and optional recorded rails. MATLAB not detected. No new solver or control law.",
+  "matrix": {
+    "angle_mdeg": 3750,
+    "blocks": [
+      [
+        40423,
+        1
+      ],
+      [
+        67391,
+        1
+      ],
+      [
+        91753,
+        1
+      ],
+      [
+        67391,
+        -1
+      ]
+    ],
+    "inner": [
+      "pi",
+      "hu_dual"
+    ],
+    "adjacent": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        8
+      ]
+    ],
+    "roles": {
+      "A": "Natural coarse n",
+      "D": "Natural fine m=2n",
+      "B": "Solve at m with n's complete sampled history",
+      "C": "Solve at n with m's complete sampled history",
+      "R": "Solve at m with n's sampled history and n's applied rail mask duplicated twice per coarse substep. Nonphysical diagnostic only."
+    },
+    "coverage": "32 closed anchors plus 48 bidirectional fixed PWM replays plus 24 fixed rail diagnostics. Scope is all four blocks. Optional subsetting by adjacent pair or block is never reported as full coverage. Single user-defined settings are exploratory."
+  },
+  "inputs": {
+    "timing": "40860 control ticks of 50 us. 25 us half carrier, 4096 counts, 750 ns dead time. Early release. 819200 units per half. 1 kHz outer loop. Same PCG64 input errors by block. No retuning.",
+    "observations": "Donor replaces only physical ia, ib, bus at the jittered ADC aperture and unwrapped shaft angle at nominal half carrier before adding the same noise. Keep the target trajectory, bus, losses, load and all field/thermal state live. First sample is shared. Require donor's q reference, six PWM words, latch, ownership, ADC and encoder codes at every tick. Independently verify the unpinned analog observations and both clocks.",
+    "rails": "Decode each donor mask in A B C bit order from high to low. Override only in the blanked legs. R must match the repeated donor rails exactly. Nonblanked states, carrier, controller, thermal/energy/field checks remain mandatory. Count how many substeps disagree with the natural sign rule. B and C use unmodified sign selection on the current at the beginning of each substep."
+  },
+  "metrics": [
+    "worst_rms_rad_s",
+    "worst_peak_rad_s",
+    "current_rms_a",
+    "peak_phase_a",
+    "min_bus_v",
+    "peak_drop_v",
+    "conduction_j",
+    "switching_j",
+    "device_j",
+    "peak_junction_c",
+    "copper_energy_j"
+  ],
+  "primary": "worst_rms_rad_s",
+  "score": {
+    "physical": "Same v81 gates for every completed record. RMS <= 0.12 rad/s, absolute peak <= 0.20 rad/s, absolute phase current < 0.95 A, monotone travel >= 1080 degrees, no missed latches. 40041 complete 200-tick windows from zero-based tick 620. A replay can fail and must be retained. Only natural A,D can rank controllers by v81's existing rule. Replays do not establish feasibility or stability.",
+    "decomposition": "Score each trajectory at its own worst window. For each controller and for the difference Hu minus PI compute total D-A = (R-A) + (B-R) + (D-B). Name these fixed-rail integration, diode selection and word-sequence terms. Also report the reverse order via C, symmetric fixed-word term ((B-A)+(D-C))/2, symmetric sequence term ((C-A)+(D-B))/2 and interaction D-B-C+A. Require both telescoping identities to <=1e-11 times max(1,largest absolute input) in SI. Algebraic, path-dependent contrasts, no percentages of causation.",
+    "screen": "Call a change word-sensitive only when both sequence terms C-A and D-B have the sign of D-A and both magnitudes exceed both fixed-word changes |B-A| and |D-C| by >1e-10 SI. Use the mirrored rule for fixed-word sensitivity. Otherwise mixed/unresolved. Report eligibility separately, never vote on missing rows. Report every contrast for the primary and secondary metrics.",
+    "events": "First physical ADC/encoder code difference, first issued and actually applied compare difference, first affected phases and tick, including U2 of the previous tick. Verify the first distinct word is not earlier than a distinct input code. Use the first real threshold crossing with shared noise. With identical realized words the same-grid trajectories must agree before the differing half. Compare actual B rails to repeated A, and C rails to D at a common resolution. Report differing substeps and duration. Earlier timing is descriptive."
+  },
+  "verify": "Source executable and v81 review pinned by SHA-256. Same host: closed source 93-channel signatures and physical traces must reproduce v81. Portable: retain v81 numerical comparison, exact clocks, noise, identities, primary decisions, log differing raw signatures. Require internally exact digital replays and lattice checks on each host. Recompute all windows, event counts and contrasts from persisted records. CI uses no archived input waveforms. Never edit v81 or suppress a domain exit, failed gate, invalid input, stale decision, missing cell, shifted latch or unmatched rail. Stop with machine-readable diagnostics on an out-of-map or solver failure.",
+  "scope": "The recorded drive experiment is offline. Switch energy is still a P6 surrogate. R intentionally bypasses the diode sign law only on blanked legs. Neither its residual nor a sensitivity label verifies a transistor model, physical calibration, convergence order, or actual hardware."
+}

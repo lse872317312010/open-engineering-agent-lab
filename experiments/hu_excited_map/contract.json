@@ -1,0 +1,122 @@
+{
+  "schema": "oeal.hu.excited-map-study.v1",
+  "question": "Can an open-circuit torque diagnostic be transferred to the excited public motor at the magnetic interface to the sampled drive? Does changing the extraction alone remove the work defect, and do finer angle grids predict independent points between current and angle knots?",
+  "known": "The P9 map of 819 values (flux, weighted stress, local B) and prior open-circuit work are known. Original ANS, logs, FEM and queries for all 819 exist. New on-load gap torque, energies, intermediate angles and off-grid tests are evaluated only after registration. No new experimental hardware or commercial-solver data.",
+  "pins": {
+    "experiments/hu_period_work/period_scope.py": "11908408a59af0393e81c53a37f9f6ddeaad4c93dbe119ce967f02ddd7dee139",
+    "experiments/hu_period_work/period_records.py": "87116e137025d89c8c5ce077ad6ec18c669d32ad691e3ee5387c3a6befd1d853",
+    "experiments/hu_period_work/inventory_model.py": "200351da31acf51139212c9a96f0421cbe8c4643ae0f9abb86429cdd76a9ecb6",
+    "experiments/hu_period_work/build_solver.py": "3fa2e76942504563f15f41ea27a6bdf70aab677971b32758f076c7f8e397c2c9",
+    "experiments/hu_period_work/contract.json": "0d6c58fa43a94e988b77639c3f0bd4424b8babcbc94dbe329d9ff6893f5a7517",
+    "experiments/hu_period_work/PROTOCOL.md": "0d4693b5dce53e9597312e9e6734d1b66ad56cb9bdcfe275ff6ffb80c97453c8",
+    "experiments/hu_period_work/models.zip": "0b0716f0051b8d9ca5eacbdf3a38fe5c414e8ed79f8f0ed8f855db403e238b37",
+    "experiments/hu_period_work/scan_period.py": "e5373b4f4396147fb0324dd4230be34596d172abef1da81c150ecac9d8180c4f",
+    "src/oeal/transforms.py": "2200ae16d249f61928be4ab471d24d10a01e60d900bc72f2744061f5164e47b0",
+    "src/oeal/__init__.py": "c919376461f083fe3128151bba96e468fd115a842f08b2740a824dcb54d148ed",
+    "experiments/hu_period_work/native_store.py": "f130dd603b4214621cb7151c4a6f2f1dd343052dde4c9f70730f1184d2425b42",
+    "experiments/hu_period_work/evidence/curves.csv": "4aa3bc934fc67b9dc147eb3d166a1a2f48223a7bab39269fa2090d7e6c49354f",
+    "experiments/hu_excited_map/original.json": "d6e8fc50c89c1b699bb4b1d5ffd076a1f8eb9678b2a1a1206bca4fea1314ae93",
+    "experiments/hu_excited_map/p9-query.lua": "c094b51734f01f6f75ab1172778f210c08bab71e189cc77cbe2833a53fa95d27"
+  },
+  "program": {
+    "backend": "xFEMM | SlottedXFEMM.solve | P9 CyclePlant | SciPy periodic spline",
+    "input": "grid0-open/Femm/SPMSM_001_model.fem",
+    "zero_rad": -0.0000020501567061060593,
+    "pole_pairs": 4,
+    "stack_m": 0.05,
+    "depth_m": 1,
+    "grid": 0,
+    "nodes": 19715,
+    "elements": 37930,
+    "calibrated_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+    "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10"
+  },
+  "design": {
+    "interval_deg": [
+      0,
+      90
+    ],
+    "steps_deg": [
+      1,
+      0.5,
+      0.25
+    ],
+    "d_a": [
+      -0.6,
+      0,
+      0.6
+    ],
+    "q_a": [
+      -1.5,
+      0,
+      1.5
+    ],
+    "nodes": 3249,
+    "retained_deg": [
+      0,
+      7.5,
+      90
+    ],
+    "retained_dq_a": [
+      [
+        -0.6,
+        -1.5
+      ],
+      [
+        0,
+        1.5
+      ],
+      [
+        0.6,
+        1.5
+      ]
+    ],
+    "test_deg": [
+      0.125,
+      2.875,
+      4.375,
+      7.625,
+      11.625,
+      14.875,
+      28.125,
+      43.125,
+      60.125,
+      71.375,
+      81.875,
+      89.875
+    ],
+    "test_d_a": [
+      -0.3,
+      0,
+      0.3
+    ],
+    "test_q_a": [
+      -0.75,
+      0,
+      0.75
+    ],
+    "test_count": 108,
+    "solve": "Cold solve all 3249 knots and 108 independent checks from the pinned FEM. For every angle keep the original P9 Lua, log, solution SHA-256 and FEM plus a separate Lua and log from re-opening the same solution without re-solving. Compare the old 819 values and available historical solution identities. Preserve nine full answers and allow explicit retention of more locally. Never fill a missing sample by interpolation.",
+    "split": "Do not use any of the 108 checks when building the tables. Also withhold all nonknots of the quarter-degree lattice for the 1 and 0.5 degree splines. Use identical rotation, bilinear d,q interpolation and endpoint averaging in both torque arms. Keep both independent native endpoints in work calculations."
+  },
+  "limits": {
+    "prefix_j": 0.0007225,
+    "rms_nm": 0.05,
+    "seam_flux_wb": 0.00015,
+    "seam_torque_nm": 0.008,
+    "flux_relative": 0.002,
+    "torque_nm": 0.005,
+    "gap_field_t": 0.005,
+    "reference_flux_wb": 1e-10,
+    "reference_torque_nm": 2e-9,
+    "reference_gap_t": 1e-9,
+    "reference_energy_j": 1e-9
+  },
+  "protocol": {
+    "power": "At fixed d,q the electrical flux work is 1.5 times [d*Delta(lambda_d)+q*Delta(lambda_q)+p*integral(q*lambda_d-d*lambda_q)dtheta] from the start, with trapezoids in mechanical radians. This excludes winding resistance. Use U=domain+band, W=integral(T dtheta). Report signed W+Delta U minus electrical work at the end and at all prefixes. Separately report the direct abc polygon and its difference from dq work. Never apply a zero-net-work condition when currents are nonzero.",
+    "screen": "The 0.7225 mJ diagnostic scale from the open-circuit protocol applies to the maximum absolute prefix defect on each of the 9 current paths (includes the endpoint). Require RMS torque vs a centered five-point differential of the same balance <=0.05 Nm. No wrap for derivatives. Compare all 3 spacings and both extractions. Support transfer at a spacing only if all 9 fixed-current paths satisfy both. Preserve raw intervals and local extremes. Separately report adjacent signed work changes.",
+    "independence": "Seams follow P9. For each of 6 transfer tables compare the maximum absolute torque error, the norm of the phase-flux error divided by the native vector norm, and the maximum component error of the gap field to the 108 fresh off-grid native checks, using the old local cross-check scales. Keep the two angular interpolation tests separate. One miss fails that group. No curve fitting, optimized thresholds or extrapolation. Do not use the gates as evidence of hardware accuracy.",
+    "transfer": "The full path-to-drive comparison will be registered separately. Keep the P9 weighted stress table and controller unchanged. Report mechanical work at nonzero current separately from closed work defects. A candidate may be used diagnostically even when a screen fails, with its status visible. No silent default change."
+  },
+  "parent": "f0a6f3fd719cc4b531ab489ad88205ba5d0ea3b4"
+}

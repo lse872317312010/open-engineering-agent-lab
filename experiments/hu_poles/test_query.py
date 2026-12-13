@@ -30,3 +30,21 @@ class LocalCase(unittest.TestCase):
         for age in (1.5, False):
             with self.assertRaises(ValueError):
                 run(self.src, 0, 1, 0.4, age)
+
+    def test_transport_last_digit_and_resealed_box(self):
+        import copy
+        from query import checksum
+
+        report = run(self.src, -710, 0.52, 0.53, 16555)
+        self.assertEqual(report["sha256"], checksum(report))
+        broken = copy.deepcopy(report)
+        broken["boxes"][1][4] -= 1
+        self.assertNotEqual(checksum(broken), report["sha256"])
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            recompute(self.src, broken)
+        broken["sha256"] = checksum(broken)
+        with self.assertRaisesRegex(ValueError, "inconsistent boxes"):
+            recompute(self.src, broken)
+        previous = report.copy()
+        previous.pop("sha256")
+        self.assertEqual(recompute(self.src, previous), report)

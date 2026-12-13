@@ -1,8 +1,10 @@
 """Run one unregistered sampling-age case or recompute an exported case, offline."""
 
 import argparse
+import hashlib
 import json
 import math
+import struct
 from pathlib import Path
 
 from aperture import comparisons, measured, reference
@@ -18,6 +20,24 @@ def sources():
     cfg = config()
     members = HERE / "members"
     return Sources(cfg, read_inputs(cfg, members if members.is_dir() else None))
+
+
+def checksum(record):
+    """Canonical numeric transport between Python and the browser (PROTOCOL.md)."""
+    fields = ("schema", "evidence_level", "contract", "status")
+    header = "".join(record[k] + "\n" for k in fields).encode("utf-8")
+    rows = record["boxes"]
+    require(len(rows) == 5 and all(len(r) == 6 for r in rows), "invalid enclosures")
+    endpoints = [q for row in rows for q in row]
+    require(all(type(q) is int and abs(q) < 2**53 for q in endpoints), "unsafe box endpoint")
+    values = [record["request"][k] for k in ("hz", "scale", "gain", "age_ns")]
+    values += [record["export_scale"], *endpoints]
+    values += [
+        record["errors"][k]
+        for k in ("jacobian_abs", "matched_root_abs", "radius_abs", "det_scaled")
+    ]
+    require(all(type(v) in (int, float) and math.isfinite(v) for v in values), "invalid number")
+    return hashlib.sha256(header + struct.pack(">39d", *(v or 0 for v in values))).hexdigest()
 
 
 def run(src, hz, scale, gain, age_ns):
@@ -37,7 +57,7 @@ def run(src, hz, scale, gain, age_ns):
     checks = comparisons(src, approx, independent, boxes)
     for k, value in checks.items():
         require(0 <= value <= PLAN["accept"][k], "cannot audit: " + k)
-    return dict(
+    record = dict(
         schema=QUERY["schema"],
         evidence_level=QUERY["evidence_level"],
         contract=HASH,
@@ -47,13 +67,18 @@ def run(src, hz, scale, gain, age_ns):
         status=status,
         errors=checks,
     )
+    record["sha256"] = checksum(record)
+    return record
 
 
 def recompute(src, submitted):
+    digest = checksum(submitted)
+    if "sha256" in submitted:
+        require(submitted["sha256"] == digest, "checksum mismatch")
     original = run(src, **submitted["request"])
-    require(set(original) == set(submitted), "unexpected fields")
+    require(set(original) == set(submitted) | {"sha256"}, "unexpected fields")
     for k, v in original.items():
-        if k != "errors":
+        if k not in ("errors", "sha256"):
             require(submitted[k] == v, "inconsistent " + k)
     require(set(submitted["errors"]) == set(original["errors"]), "wrong check list")
     for k, err in submitted["errors"].items():

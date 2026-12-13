@@ -18,6 +18,8 @@ python query.py --hz -710 --scale 0.52 --gain 0.53 --age-ns 16555 --output my-ca
 python query.py --check my-case.json
 ```
 
+每个新文件都带 SHA-256 摘要，用于检查意外改动，不认证来源。旧版文件可用 `python query.py --check old.json --output checked.json` 完整复算后重新导出。Python 会对照新计算的区间逐项比对，即使改动者自行更新了摘要也会检查。
+
 全量重跑并比较原始矩阵、时序、根区间与判定。两个输出目录必须是新目录。
 
 ```bash

@@ -33,6 +33,7 @@ class LocalCase(unittest.TestCase):
 
     def test_transport_last_digit_and_resealed_box(self):
         import copy
+
         from query import checksum
 
         report = run(self.src, -710, 0.52, 0.53, 16555)

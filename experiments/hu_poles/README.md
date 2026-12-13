@@ -35,9 +35,9 @@ python audit_aperture.py repeat-age
 python compare.py repeat repeat-age
 python query.py --hz -710 --scale 0.52 --gain 0.53 --age-ns 16555 --output my-case.json
 python query.py --check my-case.json
-python package.py hu-poles.zip
+python package.py new-kit.zip
 ```
 
-[自选参数](query.json) 单独记录，界面只导入本地 JSON。每个查询都会重新调用原保持段和独立指数模型，复核 Acb 根区间。命令行拒绝非法参数、已有输出、不能分离的根和漂移。浏览器检查度数、复频探点和数值一致性，无法鉴定文件来源。重算以 Python 为准。
+[自选参数](query.json) 单独记录，界面只导入本地 JSON。每个查询都会重新调用原保持段和独立指数模型，复核 Acb 根区间。命令行拒绝非法参数、已有输出、不能分离的根和漂移。浏览器检查度数、复频探点、数值一致性与 SHA-256 摘要，无法鉴定文件来源。旧版无摘要文件可用 `python query.py --check old.json --output checked.json` 重新导出。重算以 Python 为准。
 
 使用已安装的 elan 在同一目录执行 `python proof.py --fresh`。可选地先在 `formal/hu-fscd` 运行 `lake exe cache get Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Data.Complex.Basic Mathlib.LinearAlgebra.Matrix.Determinant.Basic`。该命令只加快依赖获取，未获取缓存时仍能从源码编译。原输入的版本和散列见 [contract.json](contract.json) 与 [members.json](members.json)。首轮冻结 `915cd37`、生产器 `8116a3c`、原始输出 `73224d4`。追加试验冻结 `7f545b9`、生产器 `45caf29`、输出 `f11c93f`。两轮结果分别见 [首轮复核](evidence/review.json) 与 [追加复核](evidence/aperture/review.json)。

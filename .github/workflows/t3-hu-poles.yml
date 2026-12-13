@@ -90,3 +90,13 @@ jobs:
           python aperture.py --output repeat-age
           python audit_aperture.py repeat-age
           python compare.py repeat repeat-age
+      - name: Compare all portable kit members with authenticated inputs
+        run: |
+          python package.py rebuilt.zip
+          python - <<'PYTHON'
+          from zipfile import ZipFile
+          with ZipFile("hu-poles.zip") as saved, ZipFile("rebuilt.zip") as fresh:
+              assert saved.namelist() == fresh.namelist()
+              for name in fresh.namelist():
+                  assert saved.read(name) == fresh.read(name), name
+          PYTHON

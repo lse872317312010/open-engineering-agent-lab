@@ -1,0 +1,14 @@
+{
+  "source": "f8fa6c9",
+  "first_review_sha256": "bdfc0729c2c21f72bb9670556d6fffa188efa56529f174ba3f6a14b6bbe879d2",
+  "problem": "Five original missing falls and two signed negative excess results all involve a 50 mA load. Can insufficient dwell explain them?",
+  "hypothesis": "A longer off interval should permit recovery of the drain in the resistive cell. The full signed work is comparatively insensitive to a choice of subtraction. The measured time and excess need not match the short test. No claims of bridge switching equivalence.",
+  "selection": "All eight 50 mA cells and exactly two 4 A / 15 V controls (2 ohm 1 ns, 10 ohm 5 ns). Identical deck topology, two cycles in new runs from DC. Change only half-period H, originally 100 ns, now 400 ns and 800 ns (40 extra transients). Same two step settings, solver controls, operating temperature, measurement signs and source slew. No compensation, fitting or clipping.",
+  "half_ns": [
+    400,
+    800
+  ],
+  "design": "Start source rise at 25 ns and fall at 25+H ns. Period 2H. For each cycle compare command from the known pulse and measure [5,20], [H+5,H+20], [2H-15,2H] ns by time-weighted means. Keep 60 ns energy windows starting with the command edges and report full signed pin work, H times the two baseline powers and their difference. Preserve the original crossing convention, polarity and deadline at 2H. Retain all startup readings. Regression: H=100 must reproduce every registered numeric record exactly.",
+  "accept": "Use existing grid checks and 1 mV max window ripple, also |leading off drain mean minus supply| <= 1 mV in both grids. Require all second-cycle crossings, all cell grid checks and nonnegative excess for both grids to call a dwell resolved. Compare 400 and 800 ns fine readings, using the original 0.15 ns absolute timing gate and 0.15 nJ + 2% of |800 ns fine excess| for excess. Report the first complete dwell if any and separately whether the long pair agrees. Preserve all flags and the original failed gate, even when additional diagnostics pass. Do not promote a repaired crossing into physical validation.",
+  "ceiling": "Unchanged. If a solver run stops, preserve hashes, rows, flags, and reject its dwell pair. Do not change tolerances."
+}

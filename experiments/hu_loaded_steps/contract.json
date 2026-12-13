@@ -1,0 +1,62 @@
+{
+  "schema": "oeal.t3.hu-loaded-steps.v1",
+  "parent": "e1c0fcdcac9739a5895ab0a4c06f4702ce0f3c88",
+  "evidence_level": "model_simulated",
+  "purpose": "Identify which current differences survive a change of dwell integration resolution under a fixed digital history, and whether the two-profile transfer and cost decisions persist. This revisits known input points. It is not a blind transfer claim.",
+  "hypothesis": "The largest differences at 1→2 with old samples come mainly from distinct switching histories after a code boundary. The predictor should reduce this difference. All previous pulse gates may agree even where a trajectory does not pass the numerical screen.",
+  "pins": {
+    "experiments/hu_load_prediction/hu-load-prediction.zip": "efd45dd7b26a9948514728189dfc1036694c65846e061d9c09425a7538158ee7",
+    "experiments/hu_load_prediction/contract.json": "388f1dc7a705c7079d349573cf030cc5cb40019cd27b7d16d6f992107fa3bbd3",
+    "experiments/hu_load_prediction/evidence/raw/manifest.json": "ff3396c24cdff777d44f926a345d0e05753db7c0e1e8490019fa327095832332",
+    "experiments/hu_load_prediction/evidence/raw/report.json": "c1b64265631358ca162a9fb64e7159b421fd5a99a7bcf3825504fb399d04a897",
+    "experiments/hu_replay/isolates.py": "bfac4eebdc3c4c153fcb2113101a0dd7fd0bd726a7bdbc447d5a84f1bbd9c9f7",
+    "experiments/hu_replay/replay_io.py": "0b0bc36032bef8149692dd677286b724d6f536b0f5a03f8a1d3b12ccd88cafa5"
+  },
+  "profiles": [
+    "raw_off",
+    "pred_off"
+  ],
+  "levels": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "inputs": 15,
+  "history": 60,
+  "natural": 120,
+  "additional_replay": 54,
+  "analyses": 90,
+  "diagnostic_pairs": 18,
+  "select": "For each new initial fixture and each of the two profiles pick its worst peak_tick_delta_a in the previous n=1 versus 2 report. First in frozen input order breaks a tie. Replay all three adjacent pairs on that profile only. Never use trigger timing alone to attribute changes.",
+  "diagnostic": {
+    "raw_off": [
+      "ember-p0640",
+      "dusk-p0800",
+      "cross-p0800"
+    ],
+    "pred_off": [
+      "ember-m0800",
+      "dusk-m0800",
+      "cross-p0640"
+    ]
+  },
+  "reuse": "Original #142 machine, voltages, load, ideal rail model with its original blanking, sensing, activation, bounded return, matched tune, 819 point map, feedback, mechanics and two-node heat. No new physical law. Consume prior n1,n2 verified NPZ when available, independently regenerate in kit and compare. Hold tracking_beta at zero for both profiles and keep the voltage observer. Use #134 replay capture, rail mask and signed split, diagnostics and aperture thresholds. Use the same half-latch sequence and 12-bit and 18-bit quantization. Keep both physical voltages and analogue measurements separate from the donor.",
+  "roles": {
+    "A": "Natural closed loop n",
+    "D": "Natural closed loop 2n",
+    "B": "2n with A's sensor aperture and natural receiving diodes",
+    "C": "n with D's sensor aperture and natural receiving diodes",
+    "R": "2n with A's sensor aperture and each of A's applied rail masks twice, for integration-only diagnosis. Only blanked legs may differ from natural direction. Not a feasible policy."
+  },
+  "clock": "Nominal 50 us, old midpoint samples aged 25 us, 4096 intervals per half. Process the donor's actual unquantized inputs at the original sample times. Never copy controls directly. Verify both generated and applied words, sampled values, memory, clipped pulses and bias against the donor. Each physical pass advances its own field, motor, bus and heat states.",
+  "decisions": {
+    "transfer": "Three historical and twelve original holdout inputs reported separately. Preserve the same pulse delivery, 2 ms settled band to 12 ms and endpoint/phase checks as #142 at all four levels, plus no losses to raw_off. Require all 15 pred_off cases at all four levels for the combined strict screen. Reapply the cost screen at each level on the 12 original holdout cases. A solver domain stop or unavailable pair cannot pass.",
+    "cost": "Compared to raw_off on the same initial condition, target and refinement. Existing 2 µA phase and 1 nJ copper increase tolerances. No substitution of a failed or stopped trajectory for acceptance. Report signed differences even on failed controls.",
+    "resolution": "Separately require the maximum norm of the d,q difference over 286 common current endpoints (including the terminal state) between 4 and 8 to be ≤5 mA and identical six physical decisions. 5 mA is 10% of the registered recovery band, an engineering screening threshold. Require all 15 inputs per profile, disclose 1→2,2→4,4→8 and non-monotonic changes. Do not infer an asymptotic error, continuous-time bound or physical accuracy.",
+    "resolution_a": 0.005,
+    "attribution": "At the first maximum of |D−A| on the common 286 endpoints, resolve each path's current on the unit vector (D−A)/|D−A|. If exactly zero, report no contrast. Use the signed identities D−A = (R−A)+(B−R)+(D−B) = (C−A)+(D−C). Keep interaction and the two orderings. Apply #134 isolates.split's dominance rule. Report the maximum |B−A| and |D−C| over the entire trace and any changed diode intervals. Classify each order separately in the data. The history-dominance hypothesis on 1→2 raw_off requires all three selected raw inputs classified words. The predictor contrast screen compares 4→8 peak differences on matched inputs for each of the 12 new inputs and requires a strict reduction for each.",
+    "verification": "Apply original independent switched plant, gate and energy checks including heat and DC ≤1e−8 J. On R separately derive natural rails, require exact repeated masks and no change on any nonblanked bit, then independently audit all physical equations on the actual masks. Verify controller using donor samples without confusing them with physical measurements. On each same-resolution pair require the physical prefix before any changed applied count to match. Preserve any stop and require replay of the same details. Never change model, criteria or cut failed cases."
+  },
+  "exchange": "Store every n4,n8 and intervention raw NPZ, hashes, original source contract and script identifiers. Retain every historical NPZ by immutable reference. Publish an offline allow-list replay kit, independent audit, and interactive plots. Do not extrapolate to hardware or all shaft conditions."
+}

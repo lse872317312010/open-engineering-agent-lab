@@ -25,7 +25,12 @@ def compare(root):
     matching = sum(
         entry["sha256"] == records["records"][k]["sha256"] for k, entry in local["records"].items()
     )
-    print("Verified", check["ticks"], "ticks and all matched feedback choices. Identical NPZ:", matching)
+    print(
+        "Verified",
+        check["ticks"],
+        "ticks and all matched feedback choices. Identical NPZ:",
+        matching,
+    )
     return matching
 
 

@@ -1,0 +1,41 @@
+name: SPMSM dual-sample voltage evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/he-dual-sample-voltage.yml'
+      - 'benchmarks/*he_dual_sample_voltage.py'
+      - 'docs/he-dual-sample-voltage-witness.md'
+      - 'src/oeal/transforms.py'
+permissions:
+  contents: read
+env:
+  MPLBACKEND: Agg
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  voltage-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed numerical and switching dependencies
+        run: |
+          python -m pip install -e . numpy==2.3.5 scipy==1.17.0 matplotlib==3.10.8 tqdm==4.67.1 \
+            'motulator @ git+https://github.com/Aalto-Electric-Drives/motulator.git@2ffbf1ae52d5fadcdffd85d10c80dd15fd2e39fa'
+      - name: Replay all switching windows
+        run: python benchmarks/validate_he_dual_sample_voltage.py --output outputs/he-dual-voltage
+      - name: Independently audit the captured rows and store environment
+        run: |
+          python benchmarks/audit_he_dual_sample_voltage.py outputs/he-dual-voltage
+          python -m pip freeze > outputs/he-dual-voltage/environment.txt
+          git rev-parse HEAD > outputs/he-dual-voltage/git-head.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: he-dual-voltage-evidence
+          path: outputs/he-dual-voltage/
+          if-no-files-found: error

@@ -1,0 +1,85 @@
+{
+  "schema": "oeal.t3.hu-aperture.v1",
+  "evidence_level": "model_simulated",
+  "trigger": "Registered after observing the fixed-age sign changes in the parent. The previous derivative and finite-product gates stand. Test whether these examples have an outside mode when sampling age is constant and no latch is missed.",
+  "parent": "73224d44fb44fc2c99798e441f1d44c75d1c72a5",
+  "contract": "a0dda89f8e7d291b6b152b819d280843c3a0c067f799985dfca13e3ec6af6b8f",
+  "anchors": {
+    "poles.json": "22decd197d612df0962ed62191fa9774f343aa335e04711628481d5702fa75e5",
+    "matrices.npz": "cef029d4e523d7485243e33f36435a56b874802c60b0b190fdc16c42cc6cb69e",
+    "clocks.json": "735c4c18e88ae5d89285edd8e0f5fc9bf80a64cd366295ff2aef9243d7e04750"
+  },
+  "grid": {
+    "electrical_hz": [
+      -1166.6666666666667,
+      -125,
+      0,
+      125,
+      1166.6666666666667
+    ],
+    "inductance_scale": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.85,
+      1,
+      1.15,
+      1.3,
+      1.5,
+      2
+    ],
+    "paper_gain": [
+      0.4,
+      0.8,
+      1.2,
+      1.6
+    ],
+    "age_ns": [
+      0,
+      1250,
+      2500,
+      3750,
+      5000,
+      6250,
+      7500,
+      8750,
+      10000,
+      11250,
+      12500,
+      13750,
+      15000,
+      16250,
+      17500,
+      18750,
+      20000,
+      21250,
+      22500,
+      23750,
+      25000
+    ]
+  },
+  "interpretation": "Post-startup constant map using current sampled τ ns before the controller tick. Keep on-time issuance and original half-tick actuation unchanged. τ=0 and 25000 ns coincide with fixed-profile maps in the parent. No ADC quantization, jitter, clipping or compensation. Grid points only.",
+  "reference": "Exact design rationals, high frequency ±3500/3 Hz, remaining decimal inputs interpreted exactly. Use python-flint 0.9.0 with FLINT 3.6.0 Acb polynomial root isolation on independent analytic coefficients. Include the structural zero. Compare with #117 centered original holds, SciPy expm on both intervals and the archived anchors.",
+  "flint": {
+    "precision_bits": 192,
+    "max_precision_bits": 512,
+    "root_tolerance": 1e-32,
+    "export_scale": 1000000000000
+  },
+  "accept": {
+    "jacobian_abs": 2e-7,
+    "matched_root_abs": 0.00002,
+    "radius_abs": 0.000002,
+    "det_scaled": 2e-7,
+    "parent_map_abs": 2e-12,
+    "max_export_width_units": 4,
+    "transition_bracket_ns": 1
+  },
+  "crossings": "Every adjacent sampled sign change gets a separate bracket. Use SciPy brentq on the continuous exponential reference to locate a candidate, then confirm opposite outward Acb verdicts at adjacent integer nanoseconds. Mark unresolved or exact-boundary cases and keep them in the record. No assumption about other crossings between grid points or continuous monotonicity.",
+  "rejection": "Keep every grid cell and bracket, reject nonfinite inputs, unisolated roots or inconsistent verdicts. Never infer long-term stability from the earlier prefixes. Do not transfer these algebraic certificates to switching P7, saturation, changing schedules or field accuracy.",
+  "formal": "Prove the determinant including memory, pending voltage and aperture sample with independent electrical and controller poles. Show both endpoint identities. Certify the conditional matched on-time result separately."
+}

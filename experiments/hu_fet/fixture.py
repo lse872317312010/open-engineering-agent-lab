@@ -1,7 +1,28 @@
 """Deterministic one-device test fixtures for the pinned TI model and ngspice 41."""
 
 import itertools
-from acquisition import BASE, CONTROL, DIRECT, FINISH, PLAN, SELECTOR, check, gate_hint
+import json
+from acquisition import (
+    BASE,
+    CONTROL,
+    DIRECT,
+    FINISH,
+    PLAN,
+    SELECTOR,
+    check,
+    gate_hint,
+    ROOT,
+    verified,
+)
+
+LADDER = json.loads(
+    verified(
+        (ROOT / "conditioning.json").read_bytes(),
+        "ccd0684ef84a7a822daf5163edc2936fc431f7ddaf3fd350f0aa86579997d890",
+        "convergence settings",
+    )
+)["candidates"]
+CHARGE = ["1e-5", "1e-10", "1e-7"]
 
 SW = PLAN["switch"]
 STEPS = SW["max_steps_ps"]
@@ -31,9 +52,15 @@ def cases():
     ]
 
 
-def circuit(lines, instruction, outputs):
+def circuit(lines, instruction, outputs, tolerances=None):
+    opts = BASE
+    if tolerances:
+        rt, ab, vn = tolerances
+        opts = opts.replace(
+            "reltol=1e-7 abstol=1e-12 vntol=1e-9", f"reltol={rt} abstol={ab} vntol={vn}"
+        )
     return (
-        BASE
+        opts
         + "\n".join(lines)
         + "\n"
         + CONTROL
@@ -52,7 +79,8 @@ def tran(ps, stop_ns):
     return f"tran {ps}p {stop_ns}n 0 {ps}p"
 
 
-def netlist(cell, ps):
+def netlist(cell, ps, rung=0):
+    check(type(rung) is int and 0 <= rung < len(LADDER), "unregistered SPICE settings")
     check(cell in cases(), "unknown switch fixture")
     rg, bus, load = cell["gate_ohm"], cell["supply_v"], cell["load_ohm"]
     edge, gate = cell["edge_ns"], cell["gate_v"]
@@ -66,6 +94,7 @@ def netlist(cell, ps):
         ],
         tran(ps, 400),
         "v(d) v(g) v(cmd) i(vbus) i(vcmd)",
+        LADDER[rung],
     )
 
 
@@ -89,6 +118,14 @@ def anchors():
     yield (
         "threshold_v",
         circuit(
+            [DIRECT, "Vg bus 0 0", "Vdr bus d 0", "Xuut d bus 0 CSD17313Q2"],
+            "dc vg 0 2 .0005",
+            "i(vdr) v(d) v(bus)",
+        ),
+    )
+    yield (
+        "threshold_check",
+        circuit(
             [
                 DIRECT,
                 ".nodeset v(d)=1.2 v(xuut.11)=1.2 v(xuut.10)=1.2",
@@ -97,6 +134,7 @@ def anchors():
             ],
             "op",
             "v(d)",
+            CHARGE,
         ),
     )
     for high in ("drain", "gate"):
@@ -119,6 +157,7 @@ def anchors():
                 ["Vd d 0 PWL(0 0 10n 0 1010n 13.5 1020n 13.5)", "Vg g 0 0", DUT],
                 tran(ps, 1020),
                 "v(d) v(g) i(vd) i(vg)",
+                CHARGE,
             ),
         )
         yield (
@@ -133,5 +172,6 @@ def anchors():
                 ],
                 tran(ps, 3000),
                 "v(d) v(g) i(vmeter)",
+                CHARGE,
             ),
         )

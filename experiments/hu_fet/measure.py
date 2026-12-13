@@ -66,15 +66,20 @@ def kcl(c, q):
     )
 
 
-def signals(c, ps, data):
+def signals(c, ps, data, half=100):
+    check(half in (100, 400, 800), "unregistered half interval")
     check(data.ndim == 2 and data.shape[1] == 6 and np.isfinite(data).all(), "switch trace")
     q = dict(zip(CHANNELS, data.T, strict=True))
     t = q["time_ns"] = q["time_ns"] * 1e9
-    validate_grid(t, ps)
+    validate_grid(t, ps, 4 * half)
     for name in ("drain_a", "gate_a"):
         q[name] = -q[name]  # currents through voltage sources are positive into the source
     edge = c["edge_ns"]
-    expected = np.interp(t % 200, [0, 25, 25 + edge, 125, 125 + edge, 200], [0, 0, 4.5, 4.5, 0, 0])
+    expected = np.interp(
+        t % (2 * half),
+        [0, 25, 25 + edge, half + 25, half + 25 + edge, 2 * half],
+        [0, 0, 4.5, 4.5, 0, 0],
+    )
     err = float(abs(expected - q["command_v"]).max())
     check(err <= 1e-6, "shifted or wrong excitation")
     k = kcl(c, q)
@@ -84,9 +89,15 @@ def signals(c, ps, data):
     )
 
 
-def windows(t, q):
+def holds(half):
+    if half == 100:
+        return SW["steady_windows_ns"]
+    return [[5, 20], [half + 5, half + 20], [2 * half - 15, 2 * half]]
+
+
+def windows(t, q, half):
     out = {}
-    for name, (a, b) in zip(("off", "on", "tail"), SW["steady_windows_ns"], strict=True):
+    for name, (a, b) in zip(("off", "on", "tail"), holds(half), strict=True):
         row = {}
         for key in ("drain_v", "gate_v", "command_v", "drain_a", "gate_a"):
             x, y = interval(t, q[key], a, b)
@@ -96,7 +107,7 @@ def windows(t, q):
     return out
 
 
-def timings(t, q, w):
+def timings(t, q, w, half):
     events, levels = {}, {}
     for key, label in (("drain_v", "d"), ("gate_v", "g"), ("command_v", "cmd")):
         old, new = w["off"][key], w["on"][key]
@@ -105,7 +116,10 @@ def timings(t, q, w):
         for percentage in (10, 90):
             level = min(old, new) + abs(new - old) * percentage / 100
             levels[f"{label}{percentage}"] = level
-            for side, direction, a, b in (("on", sign, 25, 125), ("off", -sign, 125, 200)):
+            for side, direction, a, b in (
+                ("on", sign, 25, half + 25),
+                ("off", -sign, half + 25, 2 * half),
+            ):
                 events[f"{side}_{label}{percentage}"] = crossings(t, q[key], level, direction, a, b)
 
     def elapsed(end, start):
@@ -127,7 +141,7 @@ def timings(t, q, w):
     )
 
 
-def areas(t, q, c):
+def areas(t, q, c, half):
     vd, vg, cmd, i, g = (q[k] for k in CHANNELS[1:])
     pd, pg = vd * i, vg * g
     power = pd + pg
@@ -154,13 +168,13 @@ def areas(t, q, c):
         row["spline_nj"] = float(piecewise.integrate(a, b))
         return row
 
-    cycle = work(0, 200)
-    turn_on, turn_off = (work(*ab) for ab in SW["edge_windows_ns"])
+    cycle = work(0, 2 * half)
+    turn_on, turn_off = work(25, 85), work(25 + half, 85 + half)
     ref = 0.0
     ref_alt = 0.0
-    for a, b in SW["steady_windows_ns"][:2]:
-        ref += 100 * energy(t, power, a, b) / (b - a)
-        ref_alt += 100 * float(piecewise.integrate(a, b)) / (b - a)
+    for a, b in holds(half)[:2]:
+        ref += half * energy(t, power, a, b) / (b - a)
+        ref_alt += half * float(piecewise.integrate(a, b)) / (b - a)
     excess = cycle["pin_nj"] - ref
     alt = cycle["spline_nj"] - ref_alt
     rows = (cycle, turn_on, turn_off)
@@ -177,12 +191,13 @@ def areas(t, q, c):
     )
 
 
-def analyze_cycle(c, q, index):
+def analyze_cycle(c, q, index, half=100):
+    check(half in (100, 400, 800), "unregistered half interval")
     check(index in (0, 1), "bad cycle index")
-    t = q["time_ns"] - 200 * index
-    w = windows(t, q)
+    t = q["time_ns"] - 2 * half * index
+    w = windows(t, q, half)
     volts = ("drain_v", "gate_v")
-    ends = {k: np.interp([0.0, 200.0], t, q[k]).tolist() for k in volts}
+    ends = {k: np.interp([0.0, 2 * half], t, q[k]).tolist() for k in volts}
     drift = max(row[key + "_pp"] for key in volts for row in w.values())
     return dict(
         index=index,
@@ -193,14 +208,16 @@ def analyze_cycle(c, q, index):
         off_gap_v=c["supply_v"] - w["off"]["drain_v"],
         window_pp_v=drift,
         window_warning=drift > GATES["settled_cycle_v"],
-        **timings(t, q, w),
-        **areas(t, q, c),
+        **timings(t, q, w, half),
+        **areas(t, q, c, half),
     )
 
 
-def analyze(c, ps, data):
-    q, stats = signals(c, ps, data)
-    return dict(ps=ps, startup=analyze_cycle(c, q, 0), second=analyze_cycle(c, q, 1), **stats)
+def analyze(c, ps, data, half=100):
+    q, stats = signals(c, ps, data, half)
+    return dict(
+        ps=ps, startup=analyze_cycle(c, q, 0, half), second=analyze_cycle(c, q, 1, half), **stats
+    )
 
 
 def compare(c, coarse, fine):

@@ -14,9 +14,10 @@ class Enclosures(unittest.TestCase):
         on = pencil4(*args, acb(0.5), acb(1))
         mid = pencil4(*args, acb(1), acb(0))
         other = pencil4(*args, acb(0.75), acb(0.5))
-        self.assertEqual(on, z * (z - 0.25) ** 3)
-        self.assertEqual(mid, (z - 0.25) * (z**3 - z**2 + 0.625 * z - 0.0625))
-        self.assertEqual(2 * other, on + mid)
+        # acb_poly equality is identity-based. Compare exact Acb coefficients.
+        self.assertEqual(list(on), list(z * (z - 0.25) ** 3))
+        self.assertEqual(list(mid), list((z - 0.25) * (z**3 - z**2 + 0.625 * z - 0.0625)))
+        self.assertEqual(list(2 * other), list(on + mid))
 
     def test_roots_need_a_strict_margin(self):
         roots = isolate(acb_poly([-1, 0, 1]))

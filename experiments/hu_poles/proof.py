@@ -88,6 +88,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     rows = attest(args.fresh)
-    print(
-        f"{len(rows)} {'rechecked by Lean' if args.fresh else 'archived reports checked, Lean not rerun'}"
-    )
+    print(f"{len(rows)} {'rechecked by Lean' if args.fresh else 'archived only, Lean not rerun'}")

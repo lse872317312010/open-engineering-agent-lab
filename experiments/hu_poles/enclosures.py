@@ -79,7 +79,7 @@ def polynomial(hz, scale, gain, age_ns):
     # Contract interpretation: ±3500/3 Hz, all other decimal inputs exact.
     rate = arb(3500 if hz > 0 else -3500) / 3 if abs(hz) == 3500 / 3 else rational(hz)
     t = arb(1) / 20000
-    l = arb(1) / 1250
+    nominal = arb(1) / 1250
     r = arb(3) / 10
     omega = 2 * arb.pi() * rate
 
@@ -88,13 +88,13 @@ def polynomial(hz, scale, gain, age_ns):
         decay = (-length * r / inductance).exp()
         return phase * decay, phase * ((1 - decay) / r)
 
-    gn, an = hold(t / 2, l)
-    actual = l * rational(scale)
+    gn, an = hold(t / 2, nominal)
+    actual = nominal * rational(scale)
     g, a = hold(t / 2, actual)
     f, b = hold(t / 2 - arb(age_ns) / 10**9, actual)
-    h = an * l
+    h = an * nominal
     j = h * gn
-    k = t * rational(gain) * l / abs(h + j) ** 2
+    k = t * rational(gain) * nominal / abs(h + j) ** 2
     c = 2 * h.conjugate() / t
     d = (j - h).conjugate() / t
     e = (h + j).conjugate() / t

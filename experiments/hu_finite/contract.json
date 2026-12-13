@@ -1,0 +1,213 @@
+{
+  "schema": "oeal.t3.hu-finite.v1",
+  "evidence_level": "model_simulated",
+  "parent": "d9df7823427a99f4afa4a1ef25fce50b26c49d68",
+  "doi": "10.1109/TTE.2025.3619989",
+  "question": "At the registered sampling-age sign change, how do finite bus voltage, excitation, observation duration and a causal nominal propagation affect delivered current and return?",
+  "hypotheses": [
+    "At matched inductance all three causal projections reproduce present-current feedback, also when the previous U1 has clipped.",
+    "A one-nanosecond change in a small-signal verdict need not flip the finite pulse gate. An excited free linear mode should follow the prior enclosure over a long horizon.",
+    "Lag at 25 us and L=0.4 pu can leave a growing or clipped recovery; nominal propagation is not assumed to fix a wrong L or make every pulse attainable."
+  ],
+  "source_sha256": {
+    "experiments/hu_poles/inputs.py": "cd98bc9bd3895c3632602e74e636d041debe4a6bd6b39de05bbc5d46bf0bced3",
+    "experiments/hu_poles/contract.json": "a0dda89f8e7d291b6b152b819d280843c3a0c067f799985dfca13e3ec6af6b8f",
+    "experiments/hu_poles/members.json": "4e64c4f3f91306321cc778135debc7491ba818e859e1a076b0f4106c8244659e",
+    "experiments/hu_poles/evidence/aperture/changes.json": "96bc4210904a1ddf6dfa5d7bd1d7ca0a4c637370c045b67ab75a1df3cad5503e",
+    "experiments/hu_speed/feedback.py": "bb982de5d25c004e7756cd027176fd1183440d999bee1dd310018baccc8bc58e",
+    "benchmarks/hu_recovery/tracking-contract.json": "63d50b9daccfd0b7671fb96e45f3b8cb4053a6bb099478c851d78352503e35a2",
+    "benchmarks/hu_recovery/return-contract.json": "e3b29810ec88ddffeb6afca93683fa35a4c198efe89cbd63cc3e3ed0aa0c41b4",
+    "benchmarks/hu_recovery/requirements.txt": "3e7d923b7bbcf3e41e34e33672ff179ef2fa3bddea9d50adf211a44ee5f8a681"
+  },
+  "config": "Inherit #117 hu_dual. Exact stiff 48 V circular average SVPWM, 0.3 ohm, flux 3 mWb, L_nom=0.8 mH, T=50 us, two 25 us holds, G=0.4. Positive q is +j. Constant signed electrical speed imposed. t=0 is fresh. No missing latch. No switching, speed loop, thermal feedback, quantization or observer noise.",
+  "profiles": {
+    "now": [
+      0,
+      false
+    ],
+    "before": [
+      23316,
+      false
+    ],
+    "after": [
+      23317,
+      false
+    ],
+    "half": [
+      25000,
+      false
+    ],
+    "p_before": [
+      23316,
+      true
+    ],
+    "p_after": [
+      23317,
+      true
+    ],
+    "p_half": [
+      25000,
+      true
+    ]
+  },
+  "design": [
+    {
+      "name": "core",
+      "hz": [
+        125,
+        1166.6666666666667
+      ],
+      "scale": [
+        0.4,
+        1
+      ],
+      "target_a": [
+        0.25,
+        -0.25,
+        8,
+        -8
+      ],
+      "pulse_ticks": 80,
+      "profiles": "all",
+      "bias": "nominal"
+    },
+    {
+      "name": "bias",
+      "hz": [
+        125,
+        1166.6666666666667
+      ],
+      "scale": [
+        0.4
+      ],
+      "target_a": [
+        0.25,
+        -0.25,
+        8,
+        -8
+      ],
+      "pulse_ticks": 80,
+      "profiles": [
+        "now",
+        "half",
+        "p_half"
+      ],
+      "bias": "calibrated"
+    },
+    {
+      "name": "mirror",
+      "hz": [
+        -1166.6666666666667
+      ],
+      "scale": [
+        0.4
+      ],
+      "target_a": [
+        0.25,
+        -0.25,
+        8,
+        -8
+      ],
+      "pulse_ticks": 80,
+      "profiles": "all",
+      "bias": "nominal"
+    },
+    {
+      "name": "holdout",
+      "hz": [
+        -700
+      ],
+      "scale": [
+        0.7,
+        1.3
+      ],
+      "target_a": [
+        5,
+        -5,
+        8,
+        -8
+      ],
+      "pulse_ticks": 37,
+      "profiles": "all",
+      "bias": "nominal"
+    },
+    {
+      "name": "long",
+      "hz": [
+        1166.6666666666667
+      ],
+      "scale": [
+        0.4
+      ],
+      "target_a": [
+        0.25
+      ],
+      "pulse_ticks": 80,
+      "profiles": [
+        "before",
+        "after"
+      ],
+      "bias": "nominal",
+      "recovery_ticks": 40000
+    }
+  ],
+  "totals": {
+    "core": 112,
+    "bias": 24,
+    "mirror": 28,
+    "holdout": 56,
+    "long": 2
+  },
+  "primary": "The 220 short cases use the #117 tracking contract on actual tick currents including the final endpoint. Mean q over the last ceil(pulse/4) endpoints within 10% of signed target AND magnitude <=0.05 A by 2 ms and through 12 ms. Never replace actual current by an old or predicted sample. Report delivery, recovery and joint separately; retain every failed case.",
+  "report": [
+    "initial dq state and memory, previous U1, queued U2, duty/word origins, reference, raw and seen currents, commands, applied voltages, controller memory, midpoint and endpoint currents",
+    "time to settle, release current, post-deadline peak, final norm, first and total clipped halves, pulse tail, largest command, delivered voltage and feedback mismatch",
+    "Independent #117 Reachability.witness at release with actual plant and fixed first voltage. Entire disk available to that offline single-endpoint witness. Never feed its output to control.",
+    "Per profile contrasts against now, and predicted minus raw with same inputs. Conjugate mirror with opposite q. Do not pool different designs. Both long cases retain short score and extended recovery separately."
+  ],
+  "reference": "Use #117 Reference.issued, scipy.linalg.expm for plant and both subintervals, independent disk clip, duty reconstruction and per-step memory check. Check q signs, word owners, clocks, startup and final U2. Cross-check #117 calibrated-now pulse; conjugate mirror and matched compensated paths. Validate the uncorrected free mode from the saved slope intervals. No finite recovery/stability implication between the screens.",
+  "checks": {
+    "hold_current_a": 2e-08,
+    "command_v": 2e-07,
+    "duty_abs": 2e-10,
+    "time_s": 1e-14,
+    "clip_epsilon_v": 1e-10,
+    "mirror_and_match_a": 2e-06,
+    "prefix_a": 2e-08,
+    "pole_abs": 2e-10,
+    "modal_min_a_or_v": 1e-08,
+    "modal_ratio_rel": 2e-06,
+    "modal_log_per_tick": 2e-10,
+    "exact_zero_witness_a": 2e-08
+  },
+  "custom": {
+    "hz": [
+      -1166.6666666666667,
+      1166.6666666666667
+    ],
+    "scale": [
+      0.4,
+      1.3
+    ],
+    "target_abs_a": [
+      0.05,
+      8
+    ],
+    "age_ns": [
+      0,
+      25000
+    ],
+    "pulse_ticks": [
+      5,
+      100
+    ],
+    "recovery_ticks": 240,
+    "paired": [
+      "now",
+      "raw",
+      "predicted"
+    ],
+    "bias": "nominal",
+    "message": "Keep experiments outside the frozen cases. All three share the exact same inputs and checks. No evidence promotion."
+  }
+}

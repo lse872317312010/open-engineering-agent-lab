@@ -1,0 +1,129 @@
+{
+  "schema": "oeal.t3.hu-load-prediction.v1",
+  "level": "model_simulated",
+  "parent": "225a144e7c9595f87fe94f7e1af50a319a8a573b",
+  "pins": {
+    "LICENSE": "8e6766d141b5bdcfcaf553510fc00abdce62a6022f37679e6576bdec1f83333e",
+    "experiments/hu_refinement/refinement.zip": "b7eac95d0e67342c7f6c87ab76e7757152d394199696fa47f76941175f12efd5",
+    "experiments/hu_speed/evidence/index.json": "f8c0c0d9f3f66994c526085be7c26367c8f5f17512952c7938a339318a9b05ff",
+    "experiments/hu_motion/common.py": "200da1a829b75a6fefbf254bf4c3718734576d8e46b11090425c469813499473",
+    "experiments/hu_motion/audit.py": "a2f1830e75a5c034e637d64c8fdcf93e9ce46d73021aac96c18c6d5e3ba13955",
+    "experiments/hu_motion/drive.py": "3c23a122ff9216bc7daef81cfc255df18263253602206561e1102e45b92cd92a",
+    "experiments/hu_motion/inputs.json": "64e7749b8c213695f9392400de6e9ead1df47165b01f1e96186b2b3ddae06b38",
+    "experiments/hu_motion/contract.json": "b906a2d06b58830501f47758ec0097fb51fe40a87ce6d435cff8cf9b6490a11a",
+    "experiments/hu_motion/bias-contract.json": "7681e77e843266e353a7cdbf6227809cb4696cdf337b2c5b6b5faf16d56a482a",
+    "experiments/hu_speed/contract.json": "d91e87e2580609e28f99e8f053f14d70bff19102030dd648be04c302a0a6438a",
+    "experiments/hu_speed/controller-files.json": "74bb75da45743750912a790878a1dfae1713e7b7e395195045bd0fc36b1a7583",
+    "experiments/hu_speed/followup.json": "6e69243fa15087f662af63e662d20e90a2233a65e4e438ef293af49a7d3ac263",
+    "experiments/hu_speed/feedback.py": "bb982de5d25c004e7756cd027176fd1183440d999bee1dd310018baccc8bc58e",
+    "experiments/hu_speed/protocol.py": "5e8773e9394986e031c66e19ad820c0d0fcab1003a5cad4f9ca2f998163947e1",
+    "experiments/hu_speed/inspect_speed.py": "6e9f12a1b50dfdea9e4bd895d41ade12976750b4e6c1af5354f0d7d27af8c97e",
+    "benchmarks/hu_recovery/fixture.py": "61da178fdaea71aebb29b7be4acb0e6859e2e189af09b17d231610de470da9e1",
+    "benchmarks/hu_recovery/contract.json": "d80e7d788d29f2db97f0815db0dd0aa048e34ba5189ae4fd1fcbe878366ca15a",
+    "benchmarks/hu_recovery/run.py": "ed44be2162e45d0d564b2a9f0b979926f9afac64f5bf19ea39ce52dcbb945638",
+    "benchmarks/hu_recovery/verify.py": "c044c9a983b0b86e823f32b9339c985a58ef1e5d682102e5e5b84f20a066ea2d",
+    "benchmarks/hu_recovery/requirements.txt": "3e7d923b7bbcf3e41e34e33672ff179ef2fa3bddea9d50adf211a44ee5f8a681",
+    "benchmarks/hu_field/simulate.py": "2c95b6bde6bf6fa620fb8b623470ea2e1316941b2347d78cbe64e91b349335e7",
+    "benchmarks/hu_field/contract.json": "5b067e9f7755a91203cd858b03cb4a2d7354fa76a5b4921b3a153918af2c16b3",
+    "benchmarks/hu_field/p9-files.json": "226fdce5f18185b6e548f9530f418d321ad862f3a3e565da98d3d8b9bdac750e",
+    "benchmarks/hu_field/point.py": "fb265fb311a7d8cf415e6c0a128a0a300fb53a2cde740fbfbb41ceb3a0c72ad2",
+    "benchmarks/hu_field/audit_field.py": "8b2b0f245c943f400fb327dddcd223b84727af681dea2877ee4f90b1eac60280",
+    "benchmarks/hu_field/PYLEECAN-LICENSE": "5d16b73fe9bd7161d4817affcc430de065044220ab3981100baf3269f9c8e266",
+    "src/oeal/__init__.py": "c919376461f083fe3128151bba96e468fd115a842f08b2740a824dcb54d148ed",
+    "src/oeal/transforms.py": "2200ae16d249f61928be4ab471d24d10a01e60d900bc72f2744061f5164e47b0",
+    "src/oeal/foc.py": "3d1ff566dc0b28de8d2bcf9b5f8b841d92135c65bbf5e2fbb41cb2b984c8056a",
+    "src/oeal/current_control.py": "a8c89170cd9243892352890c0420cf34aaf6b621a5280b63f0079293ccbc9ff2",
+    "src/oeal/multiphysics.py": "093bd7a0374a262343661903f5908a4833d64a8906ba0d7c24ae35df684cbcae",
+    "src/oeal/models/__init__.py": "e2b59295bde93e12b922876d581058f3fa578d72234d1a7ee72aa74938fbe57d",
+    "src/oeal/models/pmsm.py": "494ca5dd0bfeb062340ed3f2d67f814ad6afdd3f65e3fa44fcf35eb05e0e404f",
+    "experiments/hu_prediction/contract.json": "60667b745ddcf500da5ce40aad2ed6fae0bc8b511102b7b9785fc66526f54ad1",
+    "experiments/hu_prediction/evidence/manifest.json": "35ff9f496401cfc5252dddfcadf89a292d8d5f43d0c64047a64130c0d50cea0f"
+  },
+  "question": "Does the measured pulse advantage of half-carrier prediction survive when the observer, moving public field, PWM counts, diode intervals, DC rail, thermal feedback and measurement quantization are held fixed, and what effect does the existing projection back-calculation have?",
+  "reuse": "Pyleecan SPMSM_001 on the pinned OEAL xFEMM 819 point table. #117 Hu dual-word with edge-triggered bounded return. All arms reuse hu_motion.VoltageBias and hu_speed.Feedback. Bypass the speed PI. Original sensor and physical checks are not changed. Paper core DOI 10.1109/TTE.2025.3619989. No controller, physical law, gate, clock, integrator or machine edits. No sensor noise or new friction law added.",
+  "hypothesis": "The moving plant with the existing bias estimate and beta=0 benefited from nominal half-step propagation in three old pulse fixtures. Test the same gain and predictor on the new fixtures. Strict endpoint ripple, adverse phase current, ADC rounding and additional copper are separate risks even when all control samples recover.",
+  "history": "The hu_speed pulse fixtures and all synthetic pulses are known. Reproduce the twelve registered historical lag/predict, beta=0 records, including complete metrics and original decisions, at both integration settings. Counterfactual beta-on runs use the same inputs. Do not count the old scenarios as blind.",
+  "known": [
+    "forward",
+    "reverse",
+    "wrap"
+  ],
+  "fresh": {
+    "ember": {
+      "angle_deg": 21.875,
+      "initial_rad_s": 14.25,
+      "load_nm": 0.034,
+      "winding_c": 72,
+      "deadtime_ns": 500
+    },
+    "dusk": {
+      "angle_deg": 68.125,
+      "initial_rad_s": -13.5,
+      "load_nm": -0.041,
+      "winding_c": 48,
+      "deadtime_ns": 750
+    },
+    "cross": {
+      "angle_deg": 0.25,
+      "initial_rad_s": -7.25,
+      "load_nm": -0.022,
+      "winding_c": 34,
+      "deadtime_ns": 625
+    }
+  },
+  "target_a": [
+    -0.8,
+    -0.64,
+    0.64,
+    0.8
+  ],
+  "arms": {
+    "raw_on": [
+      "lag",
+      true
+    ],
+    "raw_off": [
+      "lag",
+      false
+    ],
+    "pred_on": [
+      "predict",
+      true
+    ],
+    "pred_off": [
+      "predict",
+      false
+    ]
+  },
+  "candidate": "pred_off",
+  "baseline": "raw_off",
+  "refinements": [
+    1,
+    2
+  ],
+  "new_inputs": 12,
+  "all_inputs": 15,
+  "traces": 120,
+  "sensing": "25 us old using 12-bit signed A and B from ±2 A, unsigned DC 16 V, mechanical encoder 18 bits. Read midpoint after first half of previous tick. Initial sample at t=0. Prediction uses prior c1 counts, measured bus and nominal half-step only; angle extrapolates using the last 20 ticks of sensor history. Winding starts per fixture, case and ambient at 25 C.",
+  "switch": "Use the unmodified observer and original zero-gain setting for off. On the other two paths restore the standard Loop.tracking_beta before the first observe call and retain it thereafter. Verify against independent Reference.issued using the matching frequency's tune. Compare first activation, voltage words, pre-release saturation and unmodified prefixes by measurement mode.",
+  "criteria": {
+    "band_a": 0.05,
+    "deadline_s": 0.002,
+    "observation_s": 0.012,
+    "pulse_s": 0.002,
+    "tail_relative": 0.1,
+    "phase_strict_a": 0.95,
+    "ordinary": "Same pulse_metrics as hu_motion. Delivery and sampled recovery at BOTH refinement levels required for a physical input. A solver domain stop is failure and must be replayed. Keep ripple, temperature, and phase review separate. Primary transfer passes only if pred_off is jointly successful on all 12 new inputs, retains every raw_off sampled joint pass at either resolution and preserves all 3 historical pred_off joint passes. Separately report paired advantages and losses against each arm for both resolutions and physical inputs.",
+    "edge": "Starting at release (including its initial endpoint), all integrated endpoints must stay at or below the band from some endpoint no later than 2 ms through the 12 ms end. Full switching criterion on one trace requires sampled joint, edge recovery and the original strict phase-peak review. Require both refinements per input. No interpolation between endpoints. Retain all disagreements.",
+    "costs": "Over the entire original run compare phase peak, copper energy, peak rotor torque, final winding temperature and rail minimum. Report every peak or copper increase (over 2 microampere or 1 nanojoule) vs raw_off at each resolution, including if only one differs. No benefit from a failed or stopped trajectory. The cost criterion requires every new pair to be complete without either increase.",
+    "delta_phase_a": 0.000002,
+    "delta_copper_j": 1e-9,
+    "conservation": "Apply existing independent phase, clock, torque, bridge, resistance, rotor, flux and energy checks at every endpoint. Preserve original 1e-8 J heat and DC budgets. Use existing checked tolerance on all prior fields. No post-hoc changes or dropping failed traces."
+  },
+  "native": {
+    "select": "For each new initial fixture, across all four targets of pred_off and n=2, pick the maximum absolute physical phase current and the maximum post-deadline dq magnitude from integrated endpoints. Ties use frozen target order then first time. If stopped, flag that selected-input group incomplete, never substitute an unregistered configuration. Record both selection labels if coincident.",
+    "solver": "Reuse benchmarks/hu_field/point.py on the exact archived geometry with the actual angle modulo one turn, id and iq of each selection. Check native log independently against the request and the raw record. Report differences for torque and flux. These are local magnetostatic witnesses only. No threshold promotion.",
+    "executable_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10"
+  },
+  "exchange": "Retain full NPZ files with 285 control ticks, 570 half slots, all switching endpoints, raw sensor codes and observer state. Physical input held fixed across four configurations and two refinements. No external simulator or LLM required to replay the coupled table. Local custom inputs remain separate. No extrapolation to the 48 V instantaneous derivative, actual devices, speed control or hardware."
+}

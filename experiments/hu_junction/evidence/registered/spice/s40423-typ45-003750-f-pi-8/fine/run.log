@@ -1,0 +1,14 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: oeal csd17313q2 zthjc - passive thermal analogy only - k and w
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using transient initial conditions
+ Reference value :  2.03523e-02
+ Reference value :  3.62005e-02
+ Reference value :  4.81205e-02
+No. of Data Rows : 140110
+ngspice-41 done

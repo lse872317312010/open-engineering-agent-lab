@@ -64,6 +64,11 @@ def acquire(path):
 
 def dialect(original, mode):
     verified(original, SOURCE["member_sha256"], "local model input")
+    if mode == "ps_equals":
+        # The pinned ps reader itself maps LEVEL=7 to BSIM3. No manual level change.
+        data, n = re.subn(rb"(?im)^(\.PARAM\s+\w+)([ \t]+)", rb"\1=\2", original)
+        check(n == 4, "parameter assignment count")
+        return data
     if mode == "original":
         return original
     check(
@@ -131,10 +136,17 @@ def execute(engine, folder, deck, model):
     return result.returncode, result.stdout, path.read_bytes() if path.exists() else None
 
 
-def probe(original, binary, debug=False):
-    engine = executable(binary)
-    verified(engine.read_bytes(), PLAN["dialect"]["engine_sha256"], "SPICE")
-    attempts = []
+SELECTOR = "showmod m.xuut.m1 : version"
+DIRECT = ".options gminsteps=0 srcsteps=0 itl1=500 itl2=200"
+
+
+def gate_hint(vg):
+    # Newton starting guesses, not ICs. No internal node is driven in the solution.
+    return f".nodeset v(xuut.11)={vg} v(xuut.10)=0"
+
+
+def probe_decks():
+    # Keep the historical refusals replayable, including their original query.
     for mode in (
         "original",
         "bsim",
@@ -142,26 +154,43 @@ def probe(original, binary, debug=False):
         "bsim_parameters_res",
         "bsim_parameters_res_npeak",
     ):
+        yield mode, mode, PROBE
+    corrected = PROBE.replace("showmod #xuut.nmos : version", SELECTOR)
+    yield "original_recheck", "original", corrected
+    for label, extra in (
+        ("auto", ""),
+        ("source_ramp", ".options gminsteps=0 srcsteps=200 itl1=500 itl2=150"),
+        (
+            "five_guesses",
+            ".nodeset v(xuut.5)=4.5 v(xuut.11)=4.5 v(xuut.13)=0 v(xuut.12)=0 v(xuut.10)=0",
+        ),
+        (
+            "full_guesses",
+            ".nodeset v(g)=4.5 v(xuut.5)=4.5 v(xuut.11)=4.5 v(d)=0 v(xuut.10)=0 v(xuut.7)=0 v(xuut.8)=0 v(xuut.12)=0 v(xuut.13)=0 v(xuut.14)=0 v(xuut.20)=0",
+        ),
+        ("direct", DIRECT + "\n" + gate_hint(4.5)),
+    ):
+        yield f"ps_equals/{label}", "ps_equals", corrected.replace("Vgg g", extra + "\nVgg g")
+
+
+def probe(original, binary):
+    engine = executable(binary)
+    verified(engine.read_bytes(), PLAN["dialect"]["engine_sha256"], "SPICE")
+    attempts = []
+    for label, mode, statement in probe_decks():
         model = dialect(original, mode)
         with tempfile.TemporaryDirectory() as tmp:
-            code, log, raw = execute(engine, Path(tmp), PROBE, model)
-        text = log.decode("utf-8", "replace")
-        if debug:
-            print(mode, code, flush=True)
-            for line in text.splitlines():
-                if re.search(
-                    r"warning|error|ignored|unknown|unrecognized|bsim3|version|abort|compatibility|failed",
-                    line,
-                    re.I,
-                ):
-                    print(line[:128])
-        result = probe_check(code, text, bool(raw))
-        attempts.append(dict(mode=mode, derived_sha256=sha(model), **result))
-        if result["accepted"]:
+            code, log, raw = execute(engine, Path(tmp), statement, model)
+        result = probe_check(code, log.decode("utf-8", "replace"), bool(raw))
+        row = dict(mode=label, derived_sha256=sha(model), **result)
+        attempts.append(row)
+        if raw:
             value = float(np.loadtxt(io.BytesIO(raw)).ravel()[-1])
             check(np.isfinite(value), "nonfinite DC observation")
-            attempts[-1].update(observation_v=value)
-            return dict(backend="ngspice-41", selected=mode, attempts=attempts, passed=True)
+            row["observation_v"] = value
+        if result["accepted"]:
+            check(mode == "ps_equals", "unexpected change of accepted dialect")
+            return dict(backend="ngspice-41", selected=label, attempts=attempts, passed=True)
     return dict(backend="ngspice-41", selected=None, attempts=attempts, passed=False)
 
 

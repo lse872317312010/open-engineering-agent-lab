@@ -25,6 +25,8 @@ for rel, digest in STUDY["sources"].items():
     verify_source(ROOT / rel, digest)
 sys.path.insert(0, str(PARENT))
 b = importlib.import_module("binding")
+prior = importlib.import_module("audit")
+b.require(Path(prior.__file__).resolve() == PARENT / "audit.py", "wrong parent auditor")
 
 b.require(Path(b.__file__).resolve() == PARENT / "binding.py", "wrong parent")
 EDGE = json.loads((b.RECOVERY / "edge-contract.json").read_bytes())

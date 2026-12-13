@@ -70,7 +70,10 @@ python "$src/run_case.py" sweep --solver "$exe" --input sweep.json --jobs 2
 ```sh
 python "$src/restore_evidence.py" --download
 python "$src/verify_period.py"
+python "$src/offline_fields.py" complete.html
 python "$src/compare_backend.py" trial/raw --input request.json --solver "$exe" --save comparison.json
 ```
+
+生成的 complete.html 内嵌全部九份 ANS。即使断网，也可以切换三档网格与三个保留角度、探测单元、导出图表和保存原生解。
 
 compare_backend 会重开 9 份历史场解，并对比 trial 的每个自选点，分别报告答案文件是否逐字节一致和 SI 差值。判断公差与适用边界见 experiments/hu_period_work/README.md。请保留未通过的项目。软件仅供离线仿真，不连接驱动器。

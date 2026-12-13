@@ -1,0 +1,57 @@
+{
+  "adapter": "fc9b8ac97b55796cb286505c568b52119ba6d97e60e7c8f00fe24154b330c575",
+  "entries": [
+    {
+      "accepted": true,
+      "archive_sha256": "04cadbf6c3cb54b36a5c772da13f42a5d12a9ead6d76f17e5c31e8bed85fbe17",
+      "bsim3v32": true,
+      "cols": 7,
+      "complete": true,
+      "deck_sha256": "15912ea5151495af42eb23e171d2207ea8c376799fc66cc98d5caec3670ff76f",
+      "exit_code": 0,
+      "f64le_sha256": "6cc3fef0e147f11b27b65be9f387a3cc162173e6d964da3974559a33bfee3a9e",
+      "flags": [],
+      "key": "base",
+      "last_scale": 1.9999999999998352,
+      "produced": true,
+      "rows": 4001,
+      "version_3_2": true,
+      "wrdata_sha256": "fc91f0c575c5309c2a77183c1e1f153c6d0ef94d86fa281c6c7fabb99ae70805"
+    },
+    {
+      "accepted": true,
+      "archive_sha256": "913431a586598ff5c1daa3b357462265508961e8820ff9daa114502604f0b061",
+      "bsim3v32": true,
+      "cols": 7,
+      "complete": true,
+      "deck_sha256": "4e5ec86fb986658d95ca4d919094f436de65428e2768ecc7c2d31c12948b90ca",
+      "exit_code": 0,
+      "f64le_sha256": "b45ea622fc7e004b94350e80b433a32ccb467a759a845d378d94e087b50bfbe7",
+      "flags": [],
+      "key": "fine",
+      "last_scale": 2.000000000002008,
+      "produced": true,
+      "rows": 40001,
+      "version_3_2": true,
+      "wrdata_sha256": "a9e102a7fcfa6837866042b7a0bc0423e5b3a8e1df75c05eda39487e7c7196f3"
+    },
+    {
+      "accepted": true,
+      "archive_sha256": "d0a4673a8f718fd3fa1088bbc0c25c02b9460a385b5788aa5bd0be89a7fabd54",
+      "bsim3v32": true,
+      "cols": 7,
+      "complete": true,
+      "deck_sha256": "4a3bb5c575307aa0763721bf438319aff8b06626920c1abb62e22861027e8434",
+      "exit_code": 0,
+      "f64le_sha256": "d05e386ca99483c4ace73f9bec66022e267ca2ffab7fa415b13fda86edfd0f4b",
+      "flags": [],
+      "key": "reverse",
+      "last_scale": 1.2518604124706623,
+      "produced": true,
+      "rows": 1,
+      "version_3_2": true,
+      "wrdata_sha256": "a159626c693626ff619abbbad678092e49017dd8c4ddb10779d2ff6f6330d42a"
+    }
+  ],
+  "plan": "62dffe93dd7eebe16dd6279a1c8eb6c4390227421297e4136c2af149fbfab223"
+}

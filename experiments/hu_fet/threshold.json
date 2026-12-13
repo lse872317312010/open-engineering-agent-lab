@@ -1,0 +1,7 @@
+{
+  "context": "At frozen 0fb1158 on the two archived threshold decks, 1.2513099726798274 V (individual ID sweep) and 1.2518604124706624 V (total IG+ID injection) disagree by 0.550439790835 mV. The original 0.5 mV cross-check is FAILED, do not erase or promote it. Continue the other scores and investigate this failure separately.",
+  "issue": "Is the difference explained by current partition, finite resolution of the 0.5 mV sweep, or by residual error of the direct operating point? A gate and drain short at the package does not exempt KCL.",
+  "tests": "Repeat the 0..2 V sweep twice, with external zero-volt branch meters for D and G at tied potential. Retrieve all three currents, including the source return. Use original strict DC settings at 0.5 and 0.05 mV. Compute first upward crossing of ID=250 uA and of ID+IG=250 uA in each. Then evaluate the direct operating-point voltage as a forced voltage (no tuning) and read ID and IG. Retain all refusals.",
+  "criteria": "Require zero-meter terminal ties to 1e-8 V and current balance to 1e-9 A. Call partition sufficient only if both crossings change by at most 5 uV with refinement, gate partition reproduces the original discrepancy to 10 uV, and the reverse check on total injection is within 50 nA. Otherwise leave unresolved. Numerical diagnostics cannot substitute for original agreement or identify a measured device.",
+  "authority": "Supplemental diagnostics only. Preserve the original gate even if explained. Do not infer an exact PSpice match."
+}

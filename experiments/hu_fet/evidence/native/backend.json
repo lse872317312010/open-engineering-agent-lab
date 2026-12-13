@@ -1,0 +1,152 @@
+{
+  "attempts": [
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "4a6af3c0b29c4fc5e4459b21fe31360a8ad3e83b2c64ea2d0b31dd79c608e4b1",
+      "exit_code": 1,
+      "flags": [
+        "invalid",
+        "parser"
+      ],
+      "mode": "original",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "071af7570d47211a7f292f97664c85ead293d4729072f71692d05108ecb4c0cd",
+      "exit_code": 1,
+      "flags": [
+        "invalid",
+        "parser"
+      ],
+      "mode": "bsim",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "2579b84c2df68e3ce26dd2aa1d9389a3a17d47b027cf0b4eed36518a613a8b20",
+      "exit_code": 0,
+      "flags": [
+        "unrecognized",
+        "warning",
+        "invalid"
+      ],
+      "mode": "bsim_parameters",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "ccc19785f1ce129d4308ea5895a7de761806237dbe195f39ebf0c7e5c95e7d48",
+      "exit_code": 0,
+      "flags": [
+        "unrecognized",
+        "warning",
+        "invalid"
+      ],
+      "mode": "bsim_parameters_res",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "1a5048e3466d39b39acfedef4bc928a7c924c4caae1a4bf63b82161dfe13c5af",
+      "exit_code": 0,
+      "flags": [
+        "unrecognized",
+        "warning",
+        "invalid"
+      ],
+      "mode": "bsim_parameters_res_npeak",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": false,
+      "derived_sha256": "4a6af3c0b29c4fc5e4459b21fe31360a8ad3e83b2c64ea2d0b31dd79c608e4b1",
+      "exit_code": 1,
+      "flags": [
+        "invalid",
+        "parser"
+      ],
+      "mode": "original_recheck",
+      "produced": false,
+      "version_3_2": false
+    },
+    {
+      "accepted": false,
+      "bsim3v32": true,
+      "derived_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+      "exit_code": 0,
+      "flags": [
+        "warning",
+        "invalid"
+      ],
+      "mode": "ps_equals/auto",
+      "observation_v": 0.1032956739952144,
+      "produced": true,
+      "version_3_2": true
+    },
+    {
+      "accepted": false,
+      "bsim3v32": true,
+      "derived_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+      "exit_code": 0,
+      "flags": [
+        "warning",
+        "invalid"
+      ],
+      "mode": "ps_equals/source_ramp",
+      "produced": false,
+      "version_3_2": true
+    },
+    {
+      "accepted": false,
+      "bsim3v32": true,
+      "derived_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+      "exit_code": 0,
+      "flags": [
+        "warning",
+        "invalid"
+      ],
+      "mode": "ps_equals/five_guesses",
+      "produced": false,
+      "version_3_2": true
+    },
+    {
+      "accepted": false,
+      "bsim3v32": true,
+      "derived_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+      "exit_code": 0,
+      "flags": [
+        "warning",
+        "invalid"
+      ],
+      "mode": "ps_equals/full_guesses",
+      "produced": false,
+      "version_3_2": true
+    },
+    {
+      "accepted": true,
+      "bsim3v32": true,
+      "derived_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+      "exit_code": 0,
+      "flags": [],
+      "mode": "ps_equals/direct",
+      "observation_v": 0.10329567371599761,
+      "produced": true,
+      "version_3_2": true
+    }
+  ],
+  "backend": "ngspice-41",
+  "passed": true,
+  "selected": "ps_equals/direct"
+}

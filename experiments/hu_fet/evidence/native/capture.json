@@ -1,0 +1,25 @@
+{
+  "backend_sha256": "4bff0d8f284c504473a171778e3e58b70674d37ef3c6ae433cdeab3eeee153a1",
+  "engine": "e2133d4de15ef869bff834740afd4a6167b792441278875048c7258423533759",
+  "groups": {
+    "anchors": "f05c8e6cea86210a61b481eeb43c4d0c4cb62b520f49fcdd4ecd6f27a822111d",
+    "r0": "943107bfc33e723ee2d4400675882f3a2994163bf403130584517550337353aa"
+  },
+  "model_sha256": "713b30e5c1d73a27b98c1e94bd993dc3e53bc7295f8f5b3213c329122d7662af",
+  "recorded": {
+    "../hu_junction/contract.json": "cb4f57dbadb463073dacd7857677d8aef7364d6caabdcd41e797588449fa8ba5",
+    "../hu_junction/heat.py": "4e2a620c928b338f8bd6588ae0930c458cd4af777d10114b2de030ac7b20c1e2",
+    "../hu_junction/spice.py": "75f2ac28a3e9e26c72d5e2b27654b2c7b7bf4f534e94ea4c6b1c88fc6c618afc",
+    "acquisition.py": "11adb99efa85452d76372cec15ea2ee11b24054ac6037dce7ecce42a0550c919",
+    "conditioning.json": "ccd0684ef84a7a822daf5163edc2936fc431f7ddaf3fd350f0aa86579997d890",
+    "contract.json": "d7ba5ecc332a0ea428b659d2663ef57b5ffa9006d80cbc6077a6bf7017878636",
+    "dialect.json": "a2302d1a50a979a0a20c49cbf072b672e9cd6adf67289c369c0bb55f640c0f47",
+    "evidence/preflight.json": "fbefbe22d03b9e2c6e471f0ebe9efe8d3ab18e3fdc2a78a6452108ba28266053",
+    "evidence/probes.json": "4bff0d8f284c504473a171778e3e58b70674d37ef3c6ae433cdeab3eeee153a1",
+    "evidence/rejected.json": "8968f6ad1728ac5df89582a9dfa6602642f1e0c17102684805682d705747aa4a",
+    "fixture.py": "44cd3ea5d86f171137474c7ab26992bb4b21c653d27134db5d539354ebb760c2",
+    "solve.py": "069ba4b9abbd6def60fb9b51a535afc743c60f8bb2ec42f0b704c62aa2a28bb7"
+  },
+  "schema": "oeal.hu.fet.capture.v1",
+  "selected": 0
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "oeal.hu.fet.pair.v1",
+  "scope": "An external two-grid trace on an existing resistive fixture, not an arbitrary logged bridge. A user file can never satisfy the separate transfer decision. No execution, no model text, no uploads. A Python reader generates and can independently re-read the user report. Browser import is a local read-only view.",
+  "controls": "Use one exact registered key from the 48 or the selected ten long-dwell keys. Two complete periods, gate 4.5 V, rise starts at 25 ns, fall starts 25+H ns. H=100, 400, 800 ns. Both 50 and 12.5 ps ceilings required. Same original thresholds, sign conventions, timing, KCL, check all rows and reject incomplete traces, nonfinite values, wrong excitation, shifted clocks, swapped channels or mismatched reports. Include time 0 and 4H. UTF-8 decimal CSV, period decimal, no metadata, strict header, 64 MiB per grid maximum.",
+  "columns": [
+    "time_ns",
+    "drain_v",
+    "gate_v",
+    "command_v",
+    "drain_a",
+    "gate_a"
+  ],
+  "currents": "Positive into the DUT at the external pins. Source is reference. Voltages in V, currents in A and time in ns. The original ngspice wrdata format uses seconds and currents into the supply sources, signs reversed. The CSV format is already converted.",
+  "presentation": "For each grid and cycle, show samples near edges, selected scalar extrema and crossings and an overview. Decimation retains native times, not uniformly resampled values. Only the full time series is scored. Raw CSV export is distinct from chart export. Signed areas must not be sign-clipped. Browser must not promote uploaded values into an authoritative transfer or compliance claim.",
+  "native_revision": "4d1b8f5f464b02665d0fc0d3d696ff15ae72dc84",
+  "review_sha256": "6982dafcb42ccd42f9a07bdd933b62d1923fbd5f9aab4988fd5bfc5282c85cf4",
+  "hold_sha256": "62cdfe0488f0a3aa08397bda3cacf84ebf43c5b2c2ef4cd6695447483bbae0dd"
+}

@@ -8,7 +8,6 @@ import math
 import sys
 import tarfile
 from pathlib import Path
-from unittest.mock import patch
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -100,18 +99,22 @@ def prepare(folder):
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b)
-    with patch.dict(sys.modules):
-        for script in scripts:
-            sys.modules.pop(script[:-3], None)
-        sys.path.insert(0, str(folder))
-        try:
-            import p7_cogging_scan as scan
+    names = [script[:-3] for script in scripts]
+    prior = {k: sys.modules[k] for k in names if k in sys.modules}
+    for name in names:
+        sys.modules.pop(name, None)
+    sys.path.insert(0, str(folder))
+    try:
+        import p7_cogging_scan as scan
 
-            for name, raw in scripts.items():
-                module = sys.modules[name[:-3]]
-                pinned(Path(module.__file__), digest(raw))
-        finally:
-            sys.path.pop(0)
+        for name, raw in scripts.items():
+            module = sys.modules[name[:-3]]
+            pinned(Path(module.__file__), digest(raw))
+    finally:
+        sys.path.pop(0)
+        for name in names:
+            sys.modules.pop(name, None)
+        sys.modules.update(prior)
     return scan
 
 

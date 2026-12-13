@@ -1,0 +1,26 @@
+{
+  "total": 5460,
+  "classes": {
+    "outside": 2664,
+    "inside": 2796
+  },
+  "paper_classes": {
+    "outside": 254,
+    "inside": 1111
+  },
+  "parent_maps": 200,
+  "outward_cells": 27300,
+  "transitions": 82,
+  "confirmed": 82,
+  "unresolved_edges": 0,
+  "maximum": {
+    "jacobian_abs": 1.7128520823916915e-11,
+    "matched_root_abs": 1.1527972449712439e-10,
+    "radius_abs": 4.589573165958427e-11,
+    "det_scaled": 1.749193128775345e-10,
+    "parent_rho_abs": 6.292744103575387e-13,
+    "parent_map_abs": 0
+  },
+  "max_rescored_root_gap": 1.1527972449712439e-10,
+  "max_rescored_det_gap": 1.749193128775345e-10
+}

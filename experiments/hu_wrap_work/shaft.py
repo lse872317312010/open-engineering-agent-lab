@@ -124,7 +124,7 @@ def evaluate(z, point, table):
         ).items()
     }
     return dict(
-        k0_j=J * speed[0] ** 2 / 2,
+        k0_j=float(J * speed[0] ** 2 / 2),
         windows=windows,
         errors_j=e,
         quadrature_peak_j=float(quant[idx]),
@@ -143,7 +143,7 @@ def shaft_pair(x, y, k0):
     deltas = {k: maxgap(y[k] - x[k]) for k in x}
     angle = deltas["angle"]["peak"] / LSB
     w = deltas["electromagnetic"]["peak"]
-    limit = RULE["max_energy_fraction"] * k0
+    limit = RULE["max_energy_fraction"] * float(k0)
     return dict(
         gaps=deltas,
         angle_counts=angle,

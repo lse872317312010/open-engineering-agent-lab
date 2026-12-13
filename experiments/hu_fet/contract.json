@@ -1,0 +1,83 @@
+{
+  "schema": "oeal.hu.fet.contract.v1",
+  "problem": "More than 99.75 percent of parent bridge loss energy comes from an uncalibrated P6 switching term. Is the published single CSD17313Q2 model, as accepted by an available simulator, credible enough to supply independent constraints near the sub-ampere use case?",
+  "hypothesis": "The vendor model may track static landmarks. A nominal test at the same voltage, current and gate resistance may still miss switching times. Loss in a low-side resistive test cell should not be transferred blindly to a commutating motor bridge.",
+  "scope": "Offline standalone one-transistor characterization only. No inverter topology, change to the motor, firmware, control, P6 power law, thermal or field feedback. No drive parameters are tuned. Never claim simulator equivalence, measured switching loss, hardware validation or protection ratings.",
+  "parent": "f6b5d91b44c8bf9661635e022bb37af7a383b39b",
+  "source": {
+    "part": "Texas Instruments CSD17313Q2",
+    "datasheet": "SLPS260E p.3 sec.5.1. TA=25 degC. Typical values are descriptive, not an acceptance specification for individual parts.",
+    "pdf": "https://www.ti.com/lit/ds/symlink/csd17313q2.pdf",
+    "pdf_sha256": "a833a4cc6cc5471d2aa2faaed97ab37414a66162131a496d4a33080ae818910f",
+    "library_url": "https://www.ti.com/lit/zip/SLLM105",
+    "release": "SLLM105B, TI NexFET PSpice v1.7.5 TRANSIENT, 2010-12-08, D G S, refers to SLPS260B",
+    "zip_sha256": "e8b75cd32e378ed9ca856256104758611284f0184d9c5dac8d9b6b6f37c7c96f",
+    "member": "CSD17313Q2.lib",
+    "member_sha256": "4a6af3c0b29c4fc5e4459b21fe31360a8ad3e83b2c64ea2d0b31dd79c608e4b1",
+    "old_mirror": "https://hkjdwchip.com/image/files/texasinstruments-csd17313q2-datasheets-1913.pdf",
+    "old_sha256": "2fa9222b5d04a9bbdd406ffc019e2d6abc671728ef2511bcfbbbd32da027aa17",
+    "versions": "SLPS260B p.2 mirror for historical comparison only. The visible threshold condition is 250 microampere, despite the text layer. Use the official revision E for all numbers. B is not used for its thermal figure.",
+    "definition": "TI SSZTCH1, Fig. 2, switching times and measurement dependence",
+    "timing_pdf": "https://www.ti.com/lit/pdf/ssztch1",
+    "timing_sha256": "ad5df6170dc59701a0dd3541ec371ba4b6529404c2e36c7249e5a6c6bb55a34d",
+    "rights": "Only local use as an aid in the evaluation of a TI part. No third-party PDF, model text, derived model, binary, image or OLB in distributed code, logs or archives. Retain numerical records and content hashes. Never parse an unpinned library or execute supplied directives."
+  },
+  "dialect": {
+    "engine": "Pinned ngspice 41 from hu_junction, standard built-in devices only, no .spiceinit. CSD17313Q2 via .include with ngbehavior=ps. Probe an on-state point at 4 A and 4.5 V, 25 degC. Observe reported BSIM type/version and reject missing, ignored, defaulted or unsupported parameters and abnormal completion even if a table is produced.",
+    "engine_sha256": "e2133d4de15ef869bff834740afd4a6167b792441278875048c7258423533759",
+    "recovery": "Use the original vendor bytes first. If parsing or kernel selection fails, retain the failure and test a separately labeled dialect port in a temporary directory. Only permit a checked PSpice LEVEL=7 BSIM3 to ngspice LEVEL=8 selection with VERSION=3.2 retained, NCH-to-NPEAK spelling where documented, equals signs on .PARAM, and RES-to-R type spelling if necessary. No parameter deletion, numerical fitting or version upgrade. Abort if not supportable. Never describe a port as vendor-simulator output.",
+    "reference": "ngspice manual secs. 7 and 12.11, ngbehavior=ps for libraries. SIMetrix 9.1 BSIM3 MOSFETs documentation distinguishes PSpice LEVEL 7 and Berkeley LEVEL 8. These references alone do not prove equivalence.",
+    "decision": "First candidate with an unambiguous 3.2 kernel and no unsupported parameters. Do not choose by numeric agreement. Preserve all probe attempts."
+  },
+  "temperature_c": 25,
+  "anchors": {
+    "static": {
+      "r3_mohm": [31,42], "r45_mohm": [26,32], "r8_mohm": [24,30],
+      "vsd_v": [0.85,1.0], "threshold_v": [1.3,1.8], "threshold_min_v": 0.9,
+      "id_a": 4, "threshold_a": 0.00025,
+      "fixture": "Fixed DC gate at 3/4.5/8 V with current into drain swept 0..4 A in 0.01 A steps. Also -4 A into drain at zero gate and shorted D,G at +250 uA. Use external terminal voltages. Compare 4 A only to manufacturer anchors."
+    },
+    "dynamic": {
+      "cap_v": 15, "frequency_hz": 1000000,
+      "ciss_pf": [260,340], "coss_pf": [140,180], "crss_pf": [13,17],
+      "qg_nc": [2.1,2.7], "qoss_nc": [3.8,null],
+      "fixture": "Grounded source at 0 V gate DC and 15 V drain DC. Excite one port at a time, other AC shorted. C = Im(Y)/omega for the two diagonals and -Im(Y)/omega for both off-diagonals. Crss from drain excitation. For Qoss integrate current during a 0..13.5 V 1 us drain ramp, gate grounded. For Qg inject 1 mA into gate and integrate to 4.5 V, use a native behavioral current-limited supply, min(4 A,(15 V - Vd)/1 milliohm). Use zero-current initialization with a 1 ns gate-current ramp. These fixtures are approximations. Include the 4 A and 15 V operating check during gate charge. No de-embedding."
+    },
+    "timing": {
+      "td_on_ns": 2.8, "rise_ns": 3.9, "td_off_ns": 4.2, "fall_ns": 1.3,
+      "fixture": "Resistive low-side cell with Rload=15 V/4 A, no added wiring inductance, 4.5 V gate source, 2 ohm external resistance, 1 ns linear source edges, 25 degC. Report actual on current. Fit nothing. Compare external DUT pin VGS and VDS 10/90 crossings of settled swings. td_on is VGS rising 10 to VDS falling 90. tr is VDS falling 90 to 10. td_off is VGS falling 90 to VDS rising 10. tf is VDS rising 10 to 90. First crossings in each half, record recrossings and negative times rather than clamping. Compare controller-side voltage definition separately.",
+      "limitation": "The actual TI lab fixture, slew and parasitics are not specified. A miss is a failed transfer check, not a verdict on the product."
+    }
+  },
+  "switch": {
+    "gate_v": 4.5,
+    "cycle_ns": 200,
+    "start_ns": [25,125],
+    "steady_windows_ns": [[5,20],[105,120],[185,200]],
+    "edge_windows_ns": [[25,85],[125,185]],
+    "max_steps_ps": [50,12.5],
+    "sensitivity": {
+      "id_target_a": [0.05,0.1,0.2,0.4,0.7,4.0],
+      "vdd_v": [10.8,15],
+      "external_rg_ohm": [2,10],
+      "source_edge_ns": [1,5]
+    },
+    "excitation": "Full factorial of 48 cells, each at both step limits. Two complete cycles. Evaluate the second, check the first as startup diagnostic. Gate goes high starting at 25 ns, low starting at 125 ns. Each series resistor is Vdd divided by target current. The fixture changes load line, not a constant-current switching test.",
+    "metrics": "Measure pin power VDS*ID + VGS*IG with current positive into device. Preserve signed 60 ns edge integrals and absolute terminal contributions. Also report the signed cycle integral less 100 ns times the sum of settled on- and off-state mean powers as excess per on/off pair. Keep negative terms. No substitution for Eon/Eoff of an inductive bridge. Compare only scales with the parent 20 microjoule/ampere per equivalent event times target ampere, labeling the event-count mismatch.",
+    "energy": "For each full cycle, integrate source power minus two external resistor losses and terminal input on the same grid. Cross-check trapezoid boundary-clipped area with integrated piecewise linear signals or simulator measurements, and fine vs coarse. Report end-state mismatch and recrossings separately. No gate energy double counting."
+  },
+  "acceptance": {
+    "static_typ_relative": 0.15,
+    "charge_cap_typ_relative": 0.25,
+    "timing_typ_relative": 0.30,
+    "static_dynamic_limits": "Also test the stated min/max when provided. Separate typical agreement from published limits.",
+    "grid_time_abs_ns": 0.15,
+    "grid_excess_abs_nj": 0.15,
+    "grid_excess_relative": 0.02,
+    "abs_energy_residual_nj": 0.005,
+    "abs_area_check_nj": 0.005,
+    "settled_cycle_v": 0.001,
+    "gates": "Separate backend, DC, C and Q, 4 A timing, grid numerics and applicability. Both step limits must be recorded. Grid excess tolerance is abs budget + relative times absolute fine value. Record each numerical failure. Validity requires data-sheet anchor checks and numerical checks, plus an independent matching sub-ampere commutation source, which is currently missing. The project can pass archive integrity even when suitability fails.",
+    "controls": "Malformed or changed model, stale results, incorrect sign, unit error, shifted or incomplete trace, wrong gate reference, absent crossing, loose endpoint fill, missing case, ignored model parameter and backend mismatch must not be accepted."
+  }
+}

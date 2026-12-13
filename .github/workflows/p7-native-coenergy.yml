@@ -37,8 +37,8 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
     steps:
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
       - run: New-Item -ItemType Directory -Force outputs/p7-pyleecan | Out-Null
@@ -77,19 +77,19 @@ jobs:
           }
           & $env:FEMM_EXE /regserver
           (Get-Item $env:FEMM_EXE).VersionInfo | Format-List | Out-File outputs/p7-pyleecan/executable-version.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: deep-angle-${{ matrix.shard }}
           path: outputs/native/deep3
           run-id: 42002680105
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: deep-angle-${{ matrix.upper }}
           path: outputs/native/deep4
           run-id: 42002680105
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: second-angle-${{ matrix.shard }}
           path: outputs/native/second
@@ -98,7 +98,7 @@ jobs:
       - run: ruff check .
       - run: python -m pytest
       - run: python benchmarks/p7_native_coenergy.py ${{ matrix.shard }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
           name: native-coenergy-${{ matrix.shard }}

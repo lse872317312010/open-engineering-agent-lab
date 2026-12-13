@@ -20,16 +20,16 @@ jobs:
       MPLBACKEND: Agg
       OPENBLAS_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: fields
         with:
           path: outputs/p7-femm/
           key: femm-fields-v1-${{ hashFiles('benchmarks/p7_femm_motor.py', 'benchmarks/p7_femm_probe.py', 'benchmarks/p7_femm_reference.py', 'benchmarks/p7_femm_sampling.py', 'benchmarks/p7_femm_reuse.py', 'benchmarks/p7_femm_rejected.json', 'src/**/*.py', '.github/workflows/p7-femm-motor.yml') }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: steps.fields.outputs.cache-hit != 'true'
         continue-on-error: true
         with:
@@ -83,7 +83,7 @@ jobs:
       - name: Verify accepted fields and immutable parameters
         run: |
           python -c "import hashlib,json; from pathlib import Path; p=Path('outputs/p7-femm'); d=json.loads((p/'validation.json').read_text()); assert d['passed']; assert json.loads((p/'probe-validation.json').read_text())['passed']; assert hashlib.sha256((p/'parameters.json').read_bytes()).hexdigest()==d['parameter_sha256']"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: steps.fields.outputs.cache-hit != 'true'
         with:
           path: outputs/p7-femm/
@@ -108,13 +108,13 @@ jobs:
         if: always()
         run: |
           python -c "import hashlib,json; from pathlib import Path; root=Path('outputs'); files={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for name in ('p7-femm','p7-femm-report') for p in (root/name).rglob('*') if p.is_file()}; (root/'p7-femm/manifest.json').write_text(json.dumps(files,indent=2))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: p7-femm-report
           path: outputs/p7-femm-report/
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: p7-femm-raw-evidence

@@ -236,9 +236,11 @@ def solution_bytes(path, record):
     return body
 
 
-def reprocess(solver, i, fem, answer, expected):
+def reprocess(solver, i, fem, answer, expected, *, comparison_sha=None):
     """Only use the pinned query tail after loading an existing field solution."""
-    require(sha(solver) == ENGINE["solver_sha256"], "unregistered postprocessor")
+    require(
+        sha(solver) == (comparison_sha or ENGINE["solver_sha256"]), "unregistered postprocessor"
+    )
     suffix = query(i).split(b"mi_loadsolution()", 1)[1]
     task = b'open("trial.fem")\nmi_loadsolution()' + suffix
     require(b"mi_analyze" not in task, "unexpected new solution")
@@ -317,6 +319,8 @@ def manifest(folder, local=None):
 
 def parse_all(folder, local=None, solver=None, post_folder=None):
     h = manifest(folder, local)
+    if solver is not None:
+        pinned(solver, ENGINE["solver_sha256"])
     tasks = plan(local)
     result = []
     groups = sorted({g for g, i in tasks})
@@ -346,6 +350,9 @@ def parse_all(folder, local=None, solver=None, post_folder=None):
                             (post_folder / (x["key"] + ".lua")).write_bytes(query_bytes)
                             (post_folder / (x["key"] + ".log")).write_bytes(log)
                 result.append(x)
+    for g in groups:
+        counts = {r["elements"] for r in result if r["grid"] == g}
+        require(len(counts) == 1, "triangle count changed with angle")
     return result, h["solver_sha256"]
 
 

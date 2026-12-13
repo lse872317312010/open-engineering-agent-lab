@@ -1,0 +1,82 @@
+name: T3 Hu finite recovery
+on:
+  pull_request:
+    paths:
+      - 'experiments/hu_finite/**'
+      - 'experiments/hu_speed/feedback.py'
+      - 'experiments/hu_timing/clock_check.py'
+      - 'experiments/hu_poles/inputs.py'
+      - 'experiments/hu_poles/*.json'
+      - 'experiments/hu_poles/evidence/aperture/changes.json'
+      - 'benchmarks/hu_recovery/**'
+      - 'benchmarks/assets/t3-fscd-recovery/replay.zip'
+      - 'research/reviews/hu-finite.md'
+      - 'research/licenses/SciPy-1.15.3.txt'
+      - 'LICENSE'
+      - 'src/oeal/**'
+      - '.github/workflows/t3-hu-finite.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/hu_finite
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /LICENSE
+            /src/oeal/
+            /benchmarks/hu_recovery/
+            /benchmarks/assets/t3-fscd-recovery/replay.zip
+            /experiments/hu_finite/
+            /experiments/hu_speed/feedback.py
+            /experiments/hu_poles/*.json
+            /experiments/hu_poles/inputs.py
+            /experiments/hu_poles/evidence/aperture/changes.json
+            /experiments/hu_timing/clock_check.py
+            /research/reviews/hu-finite.md
+            /research/licenses/SciPy-1.15.3.txt
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check every saved transition, finite score and long mode
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
+          python compare.py evidence
+      - name: Compare the portable kit with the checked-out sources
+        run: |
+          python kit_finite.py rebuilt.zip
+          python - <<'PYTHON'
+          from zipfile import ZipFile
+          with ZipFile('hu-finite.zip') as a, ZipFile('rebuilt.zip') as b:
+              assert a.namelist() == b.namelist()
+              assert all(a.read(name) == b.read(name) for name in a.namelist())
+          PYTHON
+      - name: Rebuild from the isolated kit and exercise a local file
+        run: |
+          unzip -q hu-finite.zip -d "$RUNNER_TEMP/kit"
+          cd "$RUNNER_TEMP/kit"
+          sha256sum -c SHA256SUMS
+          cd experiments/hu_finite
+          python simulate.py --output repeat
+          python audit.py repeat --save
+          python compare.py repeat
+          python local.py run --hz -710 --scale 0.52 --target-a -0.7 --age-ns 16555 --pulse-ticks 42 --output case
+          python local.py check case

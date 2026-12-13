@@ -1,0 +1,82 @@
+{
+  "schema": "oeal.hu.period-work.v1",
+  "parent": "bb1c74c922552124d116068a50013cc9a0defc7c",
+  "evidence": "model_simulated",
+  "question": "Does the nonzero zero-current period integral arise from periodic interpolation, angular sampling, torque extraction or mesh sensitivity? Preserve every measured offset.",
+  "known": "The P9 table, the #144 value and 62 P7 stress, gap and energy logs for a single pitch are known. The re-solves and all new offsets are a diagnostic, not a blind accuracy test.",
+  "hypotheses": [
+    "A uniform periodic cubic interpolant has the same integral as the uniform cyclic mean of its knots including the averaged seam. This contribution to #144 will be below 1e-12 J.",
+    "The 1-degree weighted stress knots re-solved on grid0 reproduce the P9 zero-current column within the existing field tolerance. The full period discrepancy is still material after twice halving the angular step.",
+    "At 0.25 degrees on the finest mesh, air gap torque has smaller absolute complete-period work than weighted stress and meets the selected closed-path and energy screens. This hypothesis is tested without selecting a torque channel for the controller."
+  ],
+  "pins": {
+    "experiments/hu_period_work/models.zip": "0b0716f0051b8d9ca5eacbdf3a38fe5c414e8ed79f8f0ed8f855db403e238b37",
+    "experiments/hu_wrap_work/contract.json": "129c916ead3f0b4f81f34591cf729625ff66367224378b9aa3b7f476107afa59",
+    "experiments/hu_wrap_work/evidence/report.json": "1cca4520e3a7bb4362f70f42db623e8242e7a72a7b246d92305cb39f055fb61c",
+    "experiments/hu_speed/angle_work/contract.json": "60376746177b464a0ba3388c9aed368f1d03d68e269bda885114ccd0ed2ee76d",
+    "experiments/hu_speed/angle_work/cogging-audit.tar.xz": "654f7b43811da7d6cf90f24bd45c0b34e63ee0b926c47e276808150617a0a4d3",
+    "experiments/hu_speed/angle_work/compare_work.py": "28feefca4cbd0d2f5ee2857738316b3fcf6c6e03496860fb2a12ecab87686fad",
+    "experiments/hu_refinement/refinement.zip": "b7eac95d0e67342c7f6c87ab76e7757152d394199696fa47f76941175f12efd5",
+    "benchmarks/hu_field/p9-files.json": "226fdce5f18185b6e548f9530f418d321ad862f3a3e565da98d3d8b9bdac750e",
+    "benchmarks/hu_field/PYLEECAN-LICENSE": "5d16b73fe9bd7161d4817affcc430de065044220ab3981100baf3269f9c8e266"
+  },
+  "backend": {
+    "name": "xFEMM femmcli",
+    "commit": "1dba5a3133ad1619d6c767edd7f6aa52a6d7a085",
+    "solver_sha256": "cb99d77c71d70b3ebac0e25cea03bfc27accb6d374ac3363fad4d78c3fe64d10",
+    "scan_sha256": "3608c3ec3ef6e3e49893c88abec1c3569935e4d8307721a62a50fc5d2eb90bda",
+    "plant_sha256": "12d7ca8b0b27bba017a6e02e4bb0bad0ffe0c7d48253f1d727b2ba8958af43b6",
+    "grids": [
+      "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+      "f343ef7c3f881555c29aa7216d50711685e69dafb5ef5a57d150328f57633d29",
+      "fc1d6ecd52820dc7d00f53af2505590ebfd5a8a0af773f8f1d97affbf284eb2f"
+    ],
+    "nodes": [
+      19715,
+      42371,
+      74093
+    ],
+    "origin_deg": 22.5,
+    "stack_m": 0.05,
+    "depth_m": 1,
+    "phase_a": [
+      0,
+      0,
+      0
+    ],
+    "slots": 12,
+    "poles": 8
+  },
+  "plan": {
+    "step_deg": 0.25,
+    "end_deg": 90,
+    "points_per_grid": 361,
+    "pitch_deg": 15,
+    "subsets_deg": [
+      1,
+      0.5,
+      0.25
+    ],
+    "anchors_deg": [
+      0,
+      7.5,
+      90
+    ],
+    "count": 1083,
+    "archive": "Record all generated Lua files, FEM inputs, complete stdout/stderr, SHA-256 of every ANS, node and element counts. Retain full ANS at angles 0, 7.5 and 90 degrees for each grid. Users may retain all ANS in a separate folder. P7 scan.solve and SlottedXFEMM reused, including the same grid0 driver with its template selected explicitly.",
+    "local": "One contiguous interval per local request, mechanical 0 through 90 degrees, grid 0, 1 or 2, 1 / 0.5 / 0.25 degrees, bounds on the quarter-degree lattice with at least one interval. A partial path is not closed."
+  },
+  "checks": {
+    "spline_j": 1e-12,
+    "stress_knot_nm": 2e-9,
+    "prior_torque_nm": 2e-9,
+    "prior_energy_j": 1e-9,
+    "mechanical_fraction": 0.01,
+    "path_key": "wrap-m0800-pred_off-n4",
+    "torque_rms_nm": 0.05,
+    "work": "Let U be domain plus sliding-band energy. Each angle is solved independently. Scale stress torque, gap torque, both energies by stack/depth once. Use signed composite trapezoids in mechanical radians for W. No averaging the endpoints for native path work. Compute -delta U and max |W+delta U| over all prefixes independently for both torques. Check the original P7 0.5 deg centered fourth-order derivative and the corresponding 0.25 and 1 deg estimators at their interior points without wrapping. Preserve per-pitch increments, endpoint mismatch and six-sector spread.",
+    "screen": "Budget is the same 1 percent of initial kinetic energy as #144, fixed by the selected path, applied separately to |W| over 90 deg, |delta U|, max prefix defect, and each adjacent angular quadrature and mesh work change. Compare the two independent extraction paths per grid. Require all first three and RMS torque vs negative energy derivative <= 0.05 Nm per grid and step for consistency. A pointwise RMS pass is not a closed-cycle pass. Record the errors without gating publication on support. No mesh extrapolation, mean subtraction or control change.",
+    "attribution": "Decompose P9 signed period work as interpolation minus raw trapezoid, P9 raw minus fresh grid0 1 degree stress, stress quadrature change to 0.25, mesh change to grid2, extraction change to grid2 gap, gap prefix defect at 90 deg, and negative field energy change. Also report order with extraction before mesh and their interaction. Both sums must close to 1e-12 J. Only call a term dominant if its signed contribution toward the P9 result is larger than the sum of all other absolute terms in both orders. Do not infer independence or measurement accuracy."
+  },
+  "failure": "Any missing, duplicate, mistimed or non-finite signal, invalid hash, input mismatch, backend error or timeout fails technical verification. Keep diagnostic failures separate and report all. Do not silently replace missing tools, interpolate missing solves or retune."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "oeal.hu.junction.contract.v1",
+  "problem": "P6 uses the entire bridge temperature to update a lumped linear resistance. What can one public single-device transient impedance constrain at 50 us? Test a passive approximation on withheld data before considering any feedback change.",
+  "hypothesis": "A nonnegative Foster network fitted to alternating single-pulse points approximates withheld points better than a static Rth. Periodic curves may disagree, especially where the figure is schematic. Keep misses as evidence. An unknown split of total loss prevents a unique junction prediction.",
+  "scope": "Detached numerical audit. No new inverter nonlinearity, controller, board or drive model, no substitution for the P6 aggregated case/board/sink, no improvement or protection claim. No new device calibration is fed back. No real-time or hardware evidence.",
+  "source": {
+    "part": "Texas Instruments CSD17313Q2",
+    "revision": "SLPS260E",
+    "url": "https://www.ti.com/lit/ds/symlink/csd17313q2.pdf",
+    "pdf_sha256": "a833a4cc6cc5471d2aa2faaed97ab37414a66162131a496d4a33080ae818910f",
+    "location": "p.3 sec.5.2, p.4 Fig.1 normalized ZthJC vs tp, design RthJC max. 1 in^2 2 oz Cu on 1.5 x 1.5 x 0.06 in FR4. Not RthJA, no die/board identity or uncertainty distribution.",
+    "r_jc_k_w": 7.4,
+    "object": 170,
+    "size_px": [1812, 881],
+    "rgb_sha256": "329ef42bc32d957277517d5573bea5b77b1545c9155e0fc5c4d7d3c8c6b16e06",
+    "rights": "Read a local pinned PDF using pypdf. Keep only sparse numerical readings and provenance. Do not distribute the PDF, graph image or vendor model."
+  },
+  "sampling": {
+    "x_at_10us": 122.3,
+    "x_per_decade": 336.48,
+    "y_at_unity": 273.6,
+    "y_per_decade": 260.2,
+    "coordinates": "Zero-based pixel indices. Round nearest x, clamp to [128,1799], invert center x for actual duration. Use a band x +/-2, y from 240 through 680 inclusive, upper index 354 if x>1440. Select pixels within 22 per RGB channel. Gray 10% must also have G>R=B to reject neutral grid. At least 5 matching pixels in at least 3 columns. Reject spans over 8 px. Retain a row and reason even when obscured. Median y across matches. Report +/-2.5 px coordinate sensitivity as a reading aid, not a confidence interval.",
+    "palette": {
+      "0": [97,29,88], "1": [151,45,45], "2": [30,100,65], "5": [26,81,108],
+      "10": [181,182,181], "30": [255,0,0], "50": [0,0,0]
+    },
+    "single_mantissas": [1,1.25,1.6,2,2.5,3.15,4,5,6.3,8],
+    "single_exponents": [-5,-4,-3,-2,-1],
+    "split": "Add 1 s. Single-pulse even indices from zero fit, odd withheld. All 6 periodic series are held out. No training on, refitting to or pruning of withheld residuals.",
+    "periodic_us": [20,50,100,200,500,1000,2000,5000]
+  },
+  "fit": {
+    "equation": "z(tp,d)=sum_i w_i*(1-exp(-tp/tau_i))/(1-exp(-tp/(d*tau_i))). Single pulse d=0 takes denominator one. R_i=7.4*w_i K/W, C_i=tau_i/R_i J/K for positive weights. z is dimensionless, Kelvin rise for constant pulse power P is P*7.4*z.",
+    "solver": "scipy.optimize.nnls on relative residuals against single pulse even readings plus a row of 1000 per weight with target 1000. Normalize by the sum, keep all positive weights. No branch selection based on the evaluation.",
+    "tau_s_logspace": [-6,-1,16],
+    "limits": "Nonnegative, normalized to 1 within 1e-12. Zero power and causal limit. Monotone single step. Repeated duty d=1 gives 1. No under-10 us pulse interpretation, no nonzero-pulse predictions beyond 1 s."
+  },
+  "drive": {
+    "parent": "924c08866c7ff503729791ac289428dfa9d52c72",
+    "review_sha256": "2f730c1d4a88234758265cda1b6a2a3297e7ac9bb818e6ea79a6404ecd69fa25",
+    "index_sha256": "134b7b1723a87dd5dc8d0b7c5aa848ad7defdf3b2f219a833a97928791e98efa",
+    "subset": "All 32 natural records from hu_replay, excluding every forced-control and rail replay. Validate raw NPZ hashes, exact clocks, count and energy against the signed-off parent. Inputs are P6 loss proxies, not semiconductor measurements.",
+    "tick_s": 0.00005,
+    "ticks": 40860,
+    "devices": 6,
+    "input": "Hold the nonnegative series_w+switch_w sum on [k*Ts,(k+1)*Ts). Evaluation at right endpoint k+1. Initially cold relative to common, constant case. Six identical independent passive networks. Report P6 aggregate junction_c separately as context, never add it or RthJA.",
+    "transfer": "scipy.signal.lfilter for sampled ZOH branches, independently check scipy.signal.fftconvolve of input with increments of the analytic step response. Carry steady plateau for ages above 1 s. For any nonnegative time-varying allocation summing to total power, max rise among six is at least filtered total/6 and at most filtered total at every endpoint. These two extrema are attainable. Compare series and switch contributions. No within-tick peak, no board, no device sharing law, no effect on the original run."
+  },
+  "spice": {
+    "tool": "ngspice 41, passive RC analog, 1 A = 1 W, 1 V = 1 K. Zero initial capacitors, positive current into the string of R parallel C sections. Independent time-domain check, not independent physics.",
+    "archive_url": "https://conda.anaconda.org/conda-forge/linux-64/ngspice-exe-41-hb224a76_0.conda",
+    "archive_sha256": "3c2044bb24aa0da66b22d2555945c81458090b5802dcd217d8504200e531c941",
+    "executable_sha256": "e2133d4de15ef869bff834740afd4a6167b792441278875048c7258423533759",
+    "check": "Unit step through 0.1 s sampled at all 50 us endpoints. First 1024 ticks of both PI and Hu n=8, 40423 forward, plus 67391 reverse. At each boundary ramp to next power over 1 ns. Compare endpoint temperatures on two max steps 2 us then 0.5 us. Retain both and the fine-grid miss. Abort explicitly if unavailable or unexpected build."
+  },
+  "acceptance": {
+    "required_single": 51,
+    "min_periodic_each": 3,
+    "min_periodic_total": 30,
+    "withheld_single_rel_max": 0.08,
+    "withheld_periodic_rel_max": 0.12,
+    "energy_abs_j": 2e-9,
+    "fft_abs_k": 2e-10,
+    "superposition_abs_k": 2e-10,
+    "spice_fine_abs_k": 0.002,
+    "controls": "Reject changed PDF/hash, wrong group, duplicate/shifted/missing records, nonfinite or negative watts, wrong time or duty units, nonpassive network, missing/mismatched engine, corrupt results, bad split, interpolating outside actual transient. Retain failed curve points, budget violations and solver failures. Report reading and fit, time-domain consistency, and drive transfer separately. Failed fit never qualifies the surrogate, even if SPICE agrees."
+  }
+}

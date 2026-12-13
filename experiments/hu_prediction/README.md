@@ -1,4 +1,4 @@
-# T3.3 · 预测反馈能修复哪些回算退化
+# T3.2 · 预测反馈能修复哪些回算退化
 
 [交互工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/t3-feedback-prediction) · [设计与方程](PROTOCOL.md) · [冻结输入](contract.json) · [复算](START.md) · [工具复用](../../research/reviews/hu-prediction.md) · [审查记录](evidence/review.json)
 

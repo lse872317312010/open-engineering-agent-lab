@@ -1,0 +1,85 @@
+{
+  "schema": "oeal.t3.hu-memory.v1",
+  "parent": "7bf31cb568fb6d1b256c50331cd8820e0b30263c",
+  "level": "model_simulated",
+  "sources": {
+    "experiments/hu_release/basis.py": "5d14e4b7b2dbaebd91d5c510bb7199566644205c6d7b8ba571fa4d0f621149aa",
+    "experiments/hu_release/policy.py": "687081f8c4f24e84b237dd92275dfa97379b85360871d2fecb8c370f6fcd6f0b",
+    "experiments/hu_release/evidence.py": "9fab5831eccaaf8de3d1177068c80f8a1051c22d4f09e9e88c7392059d77b226",
+    "experiments/hu_release/independent.py": "3ff7aa257068d900c95de74fc1e882c08922feb39f5d6b33711e59466919b4cd",
+    "experiments/hu_release/run_release.py": "b5b8b10361f1c222bb5afdc280bdb124654eb2c62c648f81d493f2357e10329f",
+    "experiments/hu_release/trial.py": "2c47ff1054f2f5b4cb6d8d1f068607a230f14c3538ff2cd02545d187ff2ad5d5",
+    "experiments/hu_release/compare_release.py": "d58f3734fbf09abfb1a24f826b97924cceda24e793386d76b6457e4505b9b4b3",
+    "experiments/hu_release/contract.json": "d1911d52b0a933b11cd6ec9fed9fd3fa979119ed4c9817f27fbdd48296cdfd98",
+    "experiments/hu_release/evidence/manifest.json": "c6bc231dc88788cdbe0d35ff22e245d7e0d23b8960aa0456ff2080c44dc84c18",
+    "experiments/hu_release/evidence/review.json": "3e04c8747e9c0deb24d6946abd4d32d2e50d62ffb5d18208b097fea0efeb88d1",
+    "experiments/hu_release/hu-release.zip": "09bf5e01d304b637f8f2c45a3a7a654bb0dde84cb9d7bf0ab258ed3176ce3c02",
+    "experiments/hu_motion/drive.py": "3c23a122ff9216bc7daef81cfc255df18263253602206561e1102e45b92cd92a"
+  },
+  "question": "Did the back-calculation term cause the delivery regressions? With zero memory correction and the unchanged two-trigger release, can every formerly delivered pulse stay delivered, without losing joint passes or increasing peak current and Joule energy?",
+  "isolation": "Original #117 dual, original #117 hu_return_edge with matched beta, and the same hu_return_edge with tracking_beta=0 as in hu_motion/drive.py. No voltage observer or new controller. Disable the correction from initialization, preserve clipping, measurement, precharge flag, any edge activation and both scheduled latches. No post-hoc switch.",
+  "policies": [
+    "dual",
+    "edge",
+    "off"
+  ],
+  "parent_cases": 244,
+  "clock": "#139 schedule, each task including its original bias, sensor age, command and release window. Same period 50 us, average two-word inverter, stationary holds at 25 us. No postselection. No plant parameters to the controller beyond the prior calibrated-bias exception.",
+  "fresh": {
+    "group": "reserve",
+    "hz": [
+      -615,
+      615
+    ],
+    "scale": [
+      0.65,
+      1.2
+    ],
+    "target_a": [
+      -4.75,
+      4.75
+    ],
+    "profiles": {
+      "now": [
+        0,
+        false
+      ],
+      "old": [
+        14750,
+        false
+      ],
+      "predicted": [
+        14750,
+        true
+      ]
+    },
+    "pulse_ticks": 53,
+    "recovery_ticks": 240,
+    "bias": "nominal"
+  },
+  "gates": "Exactly the #138 gates retained in #139. No modification to signed 10% q-pulse tail, 50 mA continuous sequence of actual tick endpoints by 2 ms to 12 ms, or joint AND. Edge-off minus edge-on and edge-off minus dual paired on every task. Retain regressions. Report previous groups, original large, original small, 14 affected, reserve and totals separately.",
+  "primary": "A complete targeted repair requires off to pass delivery and return on every one of the 14 earlier delivery regressions. No joint regression may occur in either 244 parent or 24 untouched reserve pairs relative to edge-on or dual. Complete large-pulse repair additionally requires all 138 originally large to pass both gates. Disclose gains, losses and unchanged. No outcome-driven retuning.",
+  "secondary": "Engineering cost dominance requires no increase above budgets in either total copper energy or peak sampled dq over the same input, separately from the control gates. Count trades and retain worst cases. Include both peak and energy on the pulse and release windows. No phase-current or thermal certification.",
+  "transport": "For all original cases, read #139 dual and edge from pinned 164-channel records and store the new 41-channel off trajectory. A portable replay may regenerate controls through the frozen adapter and must match #139 metrics. New reserve tasks and local inputs store all 123 channels. No reclassification of auxiliary cases as registered.",
+  "checks": "Require all 41 timestamps, charges, controller, planner, physical holds, and raw duties via #139. Independently set #117 verifier back_calculation=0 via its Hu-only tune input. Dual and off must match exactly on every pulse and pre-pulse column and through the first pending half after release. If no latch, both must match across every channel. Compare on vs off before the first clipped request. Verify the time of first correction, command and physical divergence.",
+  "energy": {
+    "method": "Gauss-Legendre 4 and 8 nodes per hold, independently reconstruct with #117 SciPy matrix exponential and the actual held voltage. Use order 8. Real dq amplitude convention. Exclude five pre-ticks. Pulse up to release and recovery to end. Check signed energy balance per half and per window. Report half-boundary sampled dq peak. No interpolated peak claim.",
+    "coefficient": 1.5,
+    "orders": [
+      4,
+      8
+    ],
+    "half_balance_j": 1e-10,
+    "window_balance_j": 2e-9,
+    "quadrature_j": 2e-11,
+    "comparison_j": 1e-9,
+    "comparison_peak_a": 0.000002
+  },
+  "precision": {
+    "input_source_v": 2e-7,
+    "pretrigger_a": 0.000002,
+    "events": 1e-9,
+    "reproduction_rel": 1e-9
+  },
+  "evidence": "Pre-register, then analytic matched-limit and negative-control checks, implementation and raw NPZ, independent review, cost ledger, offline replay and local import. Use portable #139 again. Do not assume the P7 plant, thermal model, quantized PWM or hardware."
+}

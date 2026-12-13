@@ -151,7 +151,8 @@ if __name__ == "__main__":
         export_csv(args.csv, report)
     if args.expect:
         check(
-            json.loads(args.expect.read_bytes()) == report,
+            json.dumps(json.loads(args.expect.read_bytes()), sort_keys=True, allow_nan=False)
+            == json.dumps(report, sort_keys=True, allow_nan=False),
             "review differs from current reconstruction",
         )
     print(json.dumps({k: report[k] for k in ("rows", "summary", "decision")}, indent=2))

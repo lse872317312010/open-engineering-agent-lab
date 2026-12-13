@@ -7,11 +7,11 @@ from pathlib import Path
 from acquisition import ROOT, check, sha, write_json
 from archive import batch, read
 from dwell import LENGTHS, PIN, jobs, key, selected
+from fet_study import export_csv, summary
 from fixture import STEPS
 from measure import ALL_TIMES, GATES, analyze, compare
-from fet_study import export_csv, summary
 
-REVIEW = "75695934421bbb2dcb181343603a2c03ab276d6d7c3d36f28ba3976e3752e0b8"
+REVIEW = "6982dafcb42ccd42f9a07bdd933b62d1923fbd5f9aab4988fd5bfc5282c85cf4"
 MANIFEST = "deaa1deb0c1906d6bb84780b163ba5f5e3ba76f8906bae96862188017416de55"
 
 
@@ -107,7 +107,11 @@ if __name__ == "__main__":
     if args.out:
         write_json(args.out, report)
     if args.expect:
-        check(json.loads(args.expect.read_bytes()) == report, "stale dwell rescore")
+        check(
+            json.dumps(json.loads(args.expect.read_bytes()), sort_keys=True, allow_nan=False)
+            == json.dumps(report, sort_keys=True, allow_nan=False),
+            "stale dwell rescore",
+        )
     if args.csv_prefix:
         for h, cells in report["levels"].items():
             export_csv(Path(str(args.csv_prefix) + h + ".csv"), dict(cases=cells))

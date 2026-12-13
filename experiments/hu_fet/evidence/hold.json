@@ -1,5 +1,5 @@
 {
-  "adapter": "5b78050e67546ed1fa901ab6a9fbf3e8f47d476c7b46af97b1784138465da806",
+  "adapter": "e0652108ac06494678fe71ba15859ea93aa0340d9cc71c22301a574a607cf893",
   "agreeing": 10,
   "checks": [
     {
@@ -13395,7 +13395,7 @@
       "timing": false
     }
   },
-  "primary_sha256": "75695934421bbb2dcb181343603a2c03ab276d6d7c3d36f28ba3976e3752e0b8",
+  "primary_sha256": "6982dafcb42ccd42f9a07bdd933b62d1923fbd5f9aab4988fd5bfc5282c85cf4",
   "schema": "oeal.hu.fet.hold.v1",
   "summary": {
     "400": {

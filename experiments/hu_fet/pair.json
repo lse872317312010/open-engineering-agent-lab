@@ -13,6 +13,6 @@
   "currents": "Positive into the DUT at the external pins. Source is reference. Voltages in V, currents in A and time in ns. The original ngspice wrdata format uses seconds and currents into the supply sources, signs reversed. The CSV format is already converted.",
   "presentation": "For each grid and cycle, show samples near edges, selected scalar extrema and crossings and an overview. Decimation retains native times, not uniformly resampled values. Only the full time series is scored. Raw CSV export is distinct from chart export. Signed areas must not be sign-clipped. Browser must not promote uploaded values into an authoritative transfer or compliance claim.",
   "native_revision": "4d1b8f5f464b02665d0fc0d3d696ff15ae72dc84",
-  "review_sha256": "75695934421bbb2dcb181343603a2c03ab276d6d7c3d36f28ba3976e3752e0b8",
-  "hold_sha256": "b6ccf1ceb007b252dc09724e75002d6700a341f1322fceb68e12905d1b8505c0"
+  "review_sha256": "6982dafcb42ccd42f9a07bdd933b62d1923fbd5f9aab4988fd5bfc5282c85cf4",
+  "hold_sha256": "62cdfe0488f0a3aa08397bda3cacf84ebf43c5b2c2ef4cd6695447483bbae0dd"
 }

@@ -56,6 +56,8 @@ def static(data):
             and np.max(abs(gate - vg)) < 1e-6,
             "DC test bias",
         )
+        check(abs(vd[0]) <= 1e-6, "DC origin offset exceeds 1 microvolt")
+        check(np.all(np.diff(vd) * (1 if vg else -1) > 0), "DC sweep direction")
         value = 1e3 * vd[-1] / i[-1] if vg else -vd[-1]
         check(value > 0, "wrong DC polarity")
         out.append(match("static", key, float(value)))

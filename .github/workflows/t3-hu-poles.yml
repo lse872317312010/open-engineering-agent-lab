@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'formal/hu-fscd/**'
+      - 'LICENSE'
+      - 'research/reviews/hu-poles.md'
+      - 'research/licenses/Python-Flint-0.9.0.txt'
+      - 'research/licenses/SciPy-1.15.3.txt'
       - 'experiments/hu_poles/**'
       - 'benchmarks/hu_recovery/**'
       - 'benchmarks/assets/t3-fscd-recovery/replay.zip'
@@ -67,6 +71,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /formal/hu-fscd/
+            /LICENSE
+            /research/reviews/hu-poles.md
+            /research/licenses/Python-Flint-0.9.0.txt
+            /research/licenses/SciPy-1.15.3.txt
             /src/oeal/
             /experiments/hu_poles/
             /experiments/hu_timing/clock_check.py

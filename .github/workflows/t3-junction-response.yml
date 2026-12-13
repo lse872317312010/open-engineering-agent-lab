@@ -1,0 +1,64 @@
+name: T3 case-referenced junction audit
+on:
+  pull_request:
+    paths:
+      - 'experiments/hu_junction/**'
+      - 'experiments/hu_replay/evidence/index.json'
+      - 'experiments/hu_replay/evidence/review.json'
+      - 'experiments/hu_replay/fetch_waves.py'
+      - 'experiments/hu_margin/evidence/s*-typ45-003750-*.npz'
+      - 'experiments/hu_refinement/evidence/s*-typ45-003750-*.npz'
+      - 'experiments/hu_angle/evidence/typ45-003750-f-*.npz'
+      - '.github/workflows/t3-junction-response.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+defaults:
+  run:
+    working-directory: experiments/hu_junction
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /experiments/hu_junction/
+            /experiments/hu_replay/evidence/index.json
+            /experiments/hu_replay/evidence/review.json
+            /experiments/hu_replay/fetch_waves.py
+            /experiments/hu_angle/evidence/typ45-003750-f-*.npz
+            /experiments/hu_margin/evidence/s*-typ45-003750-*.npz
+            /experiments/hu_refinement/evidence/s*-typ45-003750-*.npz
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Reject altered observations, clocks, excitations and reports
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest -v test_heat test_audit
+          python study.py verify --out evidence/registered
+      - name: Refit with held-out duties and run both independent SPICE resolutions
+        run: |
+          command -v zstd
+          python backend.py --out engine
+          python study.py run --ngspice engine/bin/ngspice --out fresh
+          python study.py verify --out fresh --expect evidence/registered/review.json
+          python study.py csv --out fresh --key s40423-typ45-003750-f-hu_dual-8 --file trace.csv
+          test "$(wc -l < trace.csv)" = 40861
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: junction-response
+          path: |
+            experiments/hu_junction/fresh/*.json
+            experiments/hu_junction/fresh/spice/**/run.log
+            experiments/hu_junction/trace.csv
+          if-no-files-found: warn

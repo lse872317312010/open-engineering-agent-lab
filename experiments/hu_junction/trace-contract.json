@@ -1,0 +1,22 @@
+{
+  "schema": "oeal.junction.trace.contract.v1",
+  "question": "Can a user supply aggregate or actual per-device period means and recover the same endpoint bounds and hottest-device identity without fabricating an allocation?",
+  "parent": "303c45d59454cd409a5b45ce608d3bdc7c5525cb",
+  "registered_review_sha256": "b5974bbe92382aca3501fa73047508900a55c5a9c0d10e214b4122d68f5d17a9",
+  "scope": "Only the detached 50 us sampled Foster model, fixed common case and zero initial rise. A user file can never set the source grade, qualify hardware, change the original experiment, or provide within-tick results.",
+  "input": {
+    "required": ["tick","endpoint_s","series_w","switch_w"],
+    "optional_together": ["device_1_w","device_2_w","device_3_w","device_4_w","device_5_w","device_6_w"],
+    "semantics": "UTF-8 CSV in exactly this order. Each row gives the interval mean in W. Optional nonnegative numbers allocate the same total across all six devices, not six additional sources. No missing tick, implicit resampling, negative, nonfinite or partial channel. Start at tick 0. Endpoint in seconds is (tick+1)*50 us. One through 40860 contiguous records. File <=16 MiB.",
+    "tick_s": 0.00005,
+    "time_abs_s": 1e-12,
+    "allocation_abs_w": 1e-10
+  },
+  "test": {
+    "allocation_abs_k": 1e-9,
+    "closed_form_abs_k": 1e-8,
+    "source": "Export the 40423 forward Hu n=8 source as an input. Require rise agreement at all 40860 endpoints within 1e-10 K. Distinguish A equal sharing, B all in one, and C switching between devices. For C take the maximum across filtered histories, never filter the instantaneous maximum. Check both exact analytic and malformed examples. Include a second interface that can only read and inspect results, and a standalone raw file verifier.",
+    "prediction": "Equal allocation and a permanent single source attain the two extrema. Alternating the source is generally cooler than a permanent single source at the same bridge total. A missing split cannot select a specific device.",
+    "output": "A single local JSON transports only a normalized numeric NPZ plus explicit assumptions, ticks, input hash and diagnostics. With the split preserve the six original powers and six rises. Omit hottest-device identification entirely if absent. Include a fresh hash of the binary payload. Reject shifted or incomplete waves, nonfinite values and stale labels. Python recomputes all columns against the separate CSV. Browser checks are supplementary."
+  }
+}

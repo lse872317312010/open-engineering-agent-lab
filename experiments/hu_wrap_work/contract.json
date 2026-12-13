@@ -1,0 +1,95 @@
+{
+  "schema": "oeal.hu.wrap-work.v1",
+  "parent": "3d50c61dc40cee1c7f14bbbd614bbac8845e08c9",
+  "evidence": "model_simulated",
+  "pins": {
+    "hu-loaded-steps.zip": "1ffe6a68fd7b944aa3df2a42dbf63d2e279bcac2f5da805e074094ea11eec666",
+    "evidence/manifest.json": "fbb242edcae09e87a7090c43a8ec45701cd07cff5c6c3dc1ff7968db0cfb1cc4",
+    "evidence/report.json": "bdb7a3ce92b36b97839d2029130f108ffdc0fe1fc9fde61562043cd4a637575a",
+    "contract.json": "5067470d304ac9be2e28b6ac7f07913a16c9473511bc0f287226011a338bfbf1"
+  },
+  "question": "What is the mechanism of the prior 5 mA exception under finer subdivision? Do torque and shaft work agree when the pulse decisions agree?",
+  "status": "Target chosen after #143. All 15 starting conditions are known. Preserve the original 4→8 negative. Report short pulse motion only, neither convergence nor hardware accuracy.",
+  "hypotheses": [
+    "Holding the entire sampling history has more impact than fixed-history subdivision at the first maximum for wrap-m0800 pred_off 4→8. Swapping just the first differing phase-A sample in both directions may not reproduce this effect.",
+    "The prediction profile may fall below 5 mA at 16→32 while the old sensor state remains sensitive to refinement. Apply unchanged pulse gates and comparison costs separately to both new levels.",
+    "Even with a small dq difference, the zero-current torque contribution can exceed the current-dependent contribution on parts of the stroke. Retain the unchanged map's signed average and period integral rather than forcing zero mean."
+  ],
+  "target": "wrap-m0800",
+  "profiles": [
+    "raw_off",
+    "pred_off"
+  ],
+  "levels": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "grid": {
+    "source": "Use the four #143 n4 and n8 files. Append both n16 and n32 natural loops for each profile. For each of the six adjacent comparisons repeat A, R, B, C, D as in #143. Use the unchanged 285 ticks and same phase feedback and masks, 4096 levels, 50 us, beta=0. Controller and physics parameters remain frozen.",
+    "count": 26,
+    "additional": 22
+  },
+  "one_sample": {
+    "arm": "pred_off",
+    "n": 4,
+    "m": 8,
+    "k": 18,
+    "channel": "adc_a",
+    "stamp_ns": 875000,
+    "peak_tick": 179,
+    "arms": {
+      "X": "n4 natural except the n8 analogue phase-A reading at the single midpoint that feeds tick 18.",
+      "Y": "n8 natural except the n4 analogue phase-A reading at that same single midpoint. Both paths use their own samples thereafter."
+    },
+    "checks": "Recalculate all ADC values, delay, estimator and words. The control and physical history through the first unequal applied word must match the original recipient up to but excluding the altered half. Verify the first changed code is the other count. Disclose the first subsequent code change and signed projection onto (D−A) at the known tick 179, plus whole-trace distances. One-sample sufficiency requires both residuals |D−X|, |Y−A| at 179 ≤ half |D−A|. Do not add those effects or extrapolate a Shapley value."
+  },
+  "work": {
+    "inputs": 15,
+    "inherited_natural": 120,
+    "additional_natural": 4,
+    "points": 286,
+    "scope": "Reaudit every parent natural path and each new or intervened path. Never pool the diagnostic paths into natural acceptance. Use the exact physical signed load and unwrapped continuous mechanical position at each integrated endpoint. Retain prefix, pulse, return and full intervals. At each whole tick export cumulative work, speed, torque and angular displacement.",
+    "model": "P9 public 819-point table, periodic angular cubic, piecewise bilinear currents, pole pairs=4, initial currents zero. J=0.002 kg m², b=0.00001 N m s/rad. T denotes field torque. T0 is the zero-current torque at the same position. T−T0 is a same-position residual, not a separate simulation or a unique causal torque.",
+    "inertia_kg_m2": 0.002,
+    "damping_nm_s": 0.00001,
+    "identity": "Use the arithmetic endpoint torque and speed. Wm=sum Tmid Δθ, Wload=sum load Δθ, Wdrag=sum b ωmid Δθ, W0=sum T0mid Δθ, Wi=sum (T−T0)mid Δθ, ΔK=J(ω²−ω0²)/2. Independently compare Wm with sum Tmid ωmid Δt, Wload with load(θ−θ0), Wdrag with sum b ωmid² Δt. Require Wm−Wload−Wdrag=ΔK and W0+Wi=Wm on every prefix within the existing 1e−8 J budget. No torque filtering, modulus on angle increments or mean subtraction. Report the same-position zero-current integral from a periodic SciPy spline antiderivative including winding count. Treat its quadrature discrepancy as a separate diagnostic without retuning.",
+    "residual_j": 1e-8,
+    "windows_ticks": [
+      [
+        0,
+        5
+      ],
+      [
+        5,
+        45
+      ],
+      [
+        45,
+        285
+      ],
+      [
+        0,
+        285
+      ]
+    ],
+    "shaft_screen": "On the 286 common endpoints compare unwrapped angular displacement and cumulative Wm. Prespecified engineering screen for each adjacent pair is max angle gap ≤ one 18 bit count and max work gap ≤ 1 percent of initial K. For zero speed require exact equality of work. Not an accuracy guarantee. Report separately the peak difference in electromagnetic torque, load work, speed, W0 and Wi. Report at 4→8 for all inputs and at both finer pairs for wrap. Do not hide older failures.",
+    "max_encoder_counts": 1,
+    "max_energy_fraction": 0.01
+  },
+  "decisions": {
+    "resolution_a": 0.005,
+    "profiles": "The last two pairs are reported separately, requiring |dq| peak ≤ 5 mA and six physical gates agreeing per pair. No new evidence revises the earlier failed 4→8 screen. Report whether both finer comparisons pass. Prediction transfer requires all four natural paths at n4,n8,n16,n32 and the same cost tolerances at all four levels. Held-history dominance follows the #143 two-order rule. All stops and unavailable cases must be reported and cannot pass."
+  },
+  "reuse": "Do not change the solver. Reuse the #143 allow-listed kit, plan, Trial, execute, independent path and rail audit, projection and digital event clocks. Use the same NPZ channel types with explicit higher subdivision memory guard. Reuse SciPy BSpline, no added torque fit. One-sample intervention applies only to the preselected wrap profile. An optional independent local request runs the two profiles and all three adjacent replays from cold without this selected intervention.",
+  "sizes": {
+    "inherited": 120,
+    "new_registered": 24,
+    "natural": 124,
+    "replays": 18,
+    "single": 2,
+    "registered": 144,
+    "local": 26
+  }
+}

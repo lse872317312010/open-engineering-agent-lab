@@ -31461,8 +31461,8 @@
     "archive.py": "20e8b8cab8b42c6864a6ee62c6b791187eb99765fb474e5278869a9634bad368",
     "bias.py": "ea3a0037575a662942f6e97cdc3d94ca9de062765a2dfc4499c3f848dcd29abb",
     "characteristics.py": "b3f166cdf81859e9201f0d935e7086f841fb1403e880997a8fd4fd6e93b43ce4",
-    "measure.py": "25710fd75a9687a6cbf7f0ac89922181f5f609fa20e714530d38a5cdeccbd761",
-    "study.py": "c0ad954e55991a55a36478d2eb0149834603bd6dc9dfde90baa6da591f3d6119"
+    "fet_study.py": "ef99ec43db2100c3819cc28817c20a7a113888271b9e22c0ddf2309debbfbe08",
+    "measure.py": "25710fd75a9687a6cbf7f0ac89922181f5f609fa20e714530d38a5cdeccbd761"
   },
   "settings": [
     "1e-5",

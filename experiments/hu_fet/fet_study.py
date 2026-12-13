@@ -15,7 +15,7 @@ from fixture import LADDER, STEPS, cases
 from measure import ALL_TIMES, READOUT, analyze, compare
 
 VERSION = "oeal.hu.fet.review.v1"
-SOURCE_FILES = ("measure.py", "characteristics.py", "archive.py", "bias.py", "study.py")
+SOURCE_FILES = ("measure.py", "characteristics.py", "archive.py", "bias.py", "fet_study.py")
 
 
 def decisions(landmarks, cells):

@@ -28,6 +28,7 @@ def load(path):
 
 
 actions = load(LAB / "action_assets.py")
+snapshot = load(LAB / "site_snapshot.py")
 site = load(LAB / "site/build.py")
 
 
@@ -143,7 +144,12 @@ class AssetRecovery(unittest.TestCase):
         for event, flag in [("push", "true"), ("push", "false"), ("workflow_dispatch", "false")]:
             with (
                 self.subTest(event=event, flag=flag),
-                patch.dict(os.environ, GITHUB_EVENT_NAME=event, RECOMPUTE=flag),
+                patch.dict(
+                    os.environ,
+                    GITHUB_EVENT_NAME=event,
+                    RECOMPUTE=flag,
+                    RESTORE_VERIFIED_SITE="false",
+                ),
                 patch.object(actions, "native_key", return_value="registered"),
                 patch.object(actions, "previous", return_value=None),
                 self.assertRaisesRegex(SystemExit, "No solver was started"),
@@ -160,6 +166,54 @@ class AssetRecovery(unittest.TestCase):
             actions.native()
         lookup.assert_not_called()
         self.assertIn("hit=false", (self.root / "output").read_text())
+
+    def test_site_recovery_checks_recipe_model_and_clock_before_network(self):
+        motor = b"motor"
+        ref = {"recipe_sha256": "original", "model": snapshot.sha(motor)}
+        spec = {"model": ref["model"], "runs": [{"points": range(285)}] * 52}
+        snapshot.check_sources(ref, "original", spec, motor)
+        with patch.object(snapshot, "block") as fetch:
+            for recipe, inputs, model in [
+                ("other", spec, motor),
+                ("original", spec, b"other"),
+                ("original", dict(spec, runs=[]), motor),
+            ]:
+                with self.assertRaises(ValueError):
+                    snapshot.restore(ref, recipe, inputs, model)
+        fetch.assert_not_called()
+
+    def test_site_recovery_rejects_modified_download(self):
+        content = b"wrong"
+        meta = {"sha": snapshot.sha(b"right"), "size": len(content)}
+        with patch.object(snapshot.urllib.request, "urlopen", return_value=io.BytesIO(content)):
+            with self.assertRaisesRegex(ValueError, "failed SHA-256"):
+                snapshot.block(meta)
+
+    def test_missing_artifact_reuses_validated_site_without_solving(self):
+        destination = self.root / "data/replay-magnetic.json"
+        proof = self.root / "proof"
+        proof.mkdir()
+        (proof / destination.name).write_bytes(self.payload)
+        with (
+            patch.dict(
+                os.environ,
+                GITHUB_EVENT_NAME="push",
+                RECOMPUTE="false",
+                RESTORE_VERIFIED_SITE="true",
+            ),
+            patch.object(actions, "native_key", return_value="registered"),
+            patch.object(actions, "PROOF", proof),
+            patch.object(actions, "SOLUTIONS", destination),
+            patch.object(actions, "previous", return_value=None),
+            patch.object(actions, "HERE", LAB),
+            patch.object(actions, "recover_site") as restore,
+            patch.object(actions, "audit") as audit,
+        ):
+            actions.native()
+        restore.assert_called_once()
+        audit.assert_called_once()
+        self.assertEqual(destination.read_bytes(), self.payload)
+        self.assertIn("hit=true", (self.root / "output").read_text())
 
     def test_warm_build_restores_solution_into_clean_checkout(self):
         destination = self.root / "data/replay-magnetic.json"

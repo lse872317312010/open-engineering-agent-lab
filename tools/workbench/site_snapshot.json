@@ -1,0 +1,31 @@
+{
+  "version": 94,
+  "site_revision": "db9615141946ff8514d4979f7f9996ce21243fe5",
+  "recipe_sha256": "b48b5a2bac4ab04c77b172c292f6b1bb19cdfc27ece374061b042e91658fe0b5",
+  "manifest": {
+    "sha": "f741ec187ae8b8e7249a6e8fca40062743302c2dd121ce35272e35c9f5a6faeb",
+    "size": 1021024
+  },
+  "sha256": "1560664d63376627984ad476774dd4100db4d9e7fb93d5ef02a497899ba0a16d",
+  "bytes": 44666117,
+  "model": "7cd5ec4d0306fe3781cfa0bcf10382ad3afcc931134f1b2dddcf1b3118cf8a05",
+  "solver": "98e5fef13cf9ea5d23277a144914dd6c6fb7ccc5db0a729b85ca5cf5cd0ea669",
+  "native_audit": {
+    "runs": 52,
+    "frames": 14820,
+    "elements": 562130310,
+    "meshes": 2,
+    "peak_rise_error_k": 5.235811784132238e-19,
+    "temperature_extrema_error_k": 2.2637891561316792e-11,
+    "max_table_discrepancy": {
+      "torque_nm": 0.0017115262125269037,
+      "radial_t": 0.0006985019609614396,
+      "tangential_t": 2.6465653805916346e-05
+    },
+    "distinct_inputs": 13657,
+    "max_excitation_error_a": 5.551115123125783e-16,
+    "max_mechanical_angle_error_rad": 1.1102230246251565e-16,
+    "max_vector_error_t": 9.999935359817868e-05,
+    "rms_vector_error_t": 4.3472830779838705e-06
+  }
+}

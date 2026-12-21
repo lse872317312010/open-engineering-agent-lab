@@ -13,6 +13,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from catalog import CACHE, HERE, REPO, ROOT, restore, verify
+from site_snapshot import recover_site
 
 BUILD = "d3c5f8ff10a6bdbf576d7f0373120751bd2f9e9e"
 WORK = ROOT / "outputs/workbench-analysis/replay"
@@ -167,7 +168,7 @@ def build_solver():
     output("solver", target / "xfemm/cfemm/bin/femmcli")
 
 
-def native_key():
+def recipe():
     digest = hashlib.sha256(BUILD.encode())
     for file in (
         HERE / "prepare_motor.py",
@@ -180,9 +181,14 @@ def native_key():
         HERE / "requirements.txt",
         HERE / "sources.json",
         ROOT / "src/oeal/transforms.py",
-        WORK / "requests.json",
-        WORK / "motor.fem",
     ):
+        digest.update(hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).digest())
+    return digest
+
+
+def native_key():
+    digest = recipe()
+    for file in (WORK / "requests.json", WORK / "motor.fem"):
         digest.update(hashlib.sha256(file.read_bytes()).digest())
     return "OEAL-workbench-native-" + digest.hexdigest()
 
@@ -207,18 +213,21 @@ def native():
         and os.environ.get("RECOMPUTE") == "true"
     )
     item = None if approved else previous(key)
-    if not item and not approved:
-        raise SystemExit(
-            "::error::No certified magnetic solution for these inputs. No solver was started. "
-            "Use Run workflow with recompute enabled only after budgeting 1–3 hours."
-        )
-    if item:
-        recover(item, {name: PROOF / name for name in NATIVE_FILES})
+    if not approved:
+        if item:
+            recover(item, {name: PROOF / name for name in NATIVE_FILES})
+        elif os.environ.get("RESTORE_VERIFIED_SITE") == "true":
+            recover_site(PROOF, WORK, recipe().hexdigest(), key)
+        else:
+            raise SystemExit(
+                "::error::No certified magnetic solution for these inputs. No solver was started. "
+                "Only use manual recompute after reserving a full build window."
+            )
         audit()
         SOLUTIONS.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PROOF / SOLUTIONS.name, SOLUTIONS)
     output("name", key)
-    output("hit", str(bool(item)).lower())
+    output("hit", str(not approved).lower())
 
 
 def certify():
@@ -242,7 +251,11 @@ def summary():
     origin = json.loads((PROOF / "origin.json").read_bytes())
     release = json.loads((HERE / "input_release.json").read_bytes())
     reuse = "复用已校验场解" if os.environ["NATIVE_HIT"] == "true" else "重新求解"
-    source = f"https://github.com/{REPO}/actions/runs/{origin['run']}"
+    if "site_version" in origin:
+        reuse = f"复用 Site 第 {origin['site_version']} 版的已验收场解"
+        source = origin["url"]
+    else:
+        source = f"https://github.com/{REPO}/actions/runs/{origin['run']}"
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as stream:
         print("## OEAL 工作台资产验收\n", file=stream)
         print(

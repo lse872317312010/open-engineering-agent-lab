@@ -139,6 +139,48 @@ class AssetRecovery(unittest.TestCase):
             with patch.object(actions, "api", side_effect=[{"artifacts": [item]}, run | changes]):
                 self.assertIsNone(actions.previous("bundle"))
 
+    def test_cache_miss_cannot_start_an_implicit_rebuild(self):
+        for event, flag in [("push", "true"), ("push", "false"), ("workflow_dispatch", "false")]:
+            with (
+                self.subTest(event=event, flag=flag),
+                patch.dict(os.environ, GITHUB_EVENT_NAME=event, RECOMPUTE=flag),
+                patch.object(actions, "native_key", return_value="registered"),
+                patch.object(actions, "previous", return_value=None),
+                self.assertRaisesRegex(SystemExit, "No solver was started"),
+            ):
+                actions.native()
+        self.assertFalse((self.root / "output").exists())
+
+    def test_only_explicit_manual_dispatch_requests_recompute(self):
+        with (
+            patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch", RECOMPUTE="true"),
+            patch.object(actions, "native_key", return_value="registered"),
+            patch.object(actions, "previous") as lookup,
+        ):
+            actions.native()
+        lookup.assert_not_called()
+        self.assertIn("hit=false", (self.root / "output").read_text())
+
+    def test_warm_build_restores_solution_into_clean_checkout(self):
+        destination = self.root / "data/replay-magnetic.json"
+        proof = self.root / "proof"
+        proof.mkdir()
+        (proof / destination.name).write_bytes(self.payload)
+        with (
+            patch.dict(os.environ, GITHUB_EVENT_NAME="push", RECOMPUTE="false"),
+            patch.object(actions, "native_key", return_value="registered"),
+            patch.object(actions, "PROOF", proof),
+            patch.object(actions, "SOLUTIONS", destination),
+            patch.object(actions, "previous", return_value={"id": 17}),
+            patch.object(actions, "recover") as recover,
+            patch.object(actions, "audit") as audit,
+        ):
+            actions.native()
+        recover.assert_called_once()
+        audit.assert_called_once()
+        self.assertEqual(destination.read_bytes(), self.payload)
+        self.assertIn("hit=true", (self.root / "output").read_text())
+
     def test_native_proof_must_cover_every_frame_and_match_the_solution(self):
         metrics = {
             "runs": 52,

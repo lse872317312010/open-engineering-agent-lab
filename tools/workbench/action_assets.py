@@ -202,10 +202,20 @@ def audit():
 
 def native():
     key = native_key()
-    item = None if os.environ.get("RECOMPUTE") == "true" else previous(key)
+    approved = (
+        os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        and os.environ.get("RECOMPUTE") == "true"
+    )
+    item = None if approved else previous(key)
+    if not item and not approved:
+        raise SystemExit(
+            "::error::No certified magnetic solution for these inputs. No solver was started. "
+            "Use Run workflow with recompute enabled only after budgeting 1–3 hours."
+        )
     if item:
         recover(item, {name: PROOF / name for name in NATIVE_FILES})
         audit()
+        SOLUTIONS.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PROOF / SOLUTIONS.name, SOLUTIONS)
     output("name", key)
     output("hit", str(bool(item)).lower())

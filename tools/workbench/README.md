@@ -14,7 +14,9 @@
 | `OEAL-workbench-inputs-…` | 保存 50 份可能过期的源 ZIP，另两份按固定 Release ID 恢复。首次生成或剩余不到 30 天时重新保存。 | 90 天 |
 | `OEAL-workbench-native-…` | 经过两组原生场解和全部 14,820 帧验证的压缩磁场及误差报告。模型、采样、求解、压缩、重建校验或锁定的依赖变化时重新求解。 | 90 天 |
 
-工作流仅响应 `feature/oeal-workbench` 或 `main` 的相关推送。工作流进入默认分支后，还可以通过 Run workflow 选择强制重算和是否导出视频。复用时检查来源仓库、分支、事件、工作流、归档摘要和内部文件摘要。若已过期的输入既没有副本也不能从原始编号恢复，构建会停止。工件有保留期限，超过 90 天不运行存在原始证据失效的风险。实际截止日期见各次运行记录。工作流只打包，不发布 Site。
+工作流响应 `feature/oeal-workbench` 或 `main` 的相关推送。工作流进入默认分支后，可以在 Run workflow 中选择强制重算、导出视频和验证 Release 恢复。复用时检查来源仓库、分支、事件、工作流、归档摘要和内部文件摘要。工作台工作流只读仓库和 Actions 工件。发布归档时使用的单次任务保留在归档标签上。
+
+**长期输入归档**　当 Actions 备份不存在或已过期，工作流会从 [2026-12-21 实验源包](https://github.com/lse872317312010/open-engineering-agent-lab/releases/tag/workbench-inputs-2026-12-21) 恢复与当前清单同名、同摘要的 50 份原始 ZIP。恢复时验证 Release 中的清单和整个压缩包，再逐个核对 ZIP 的 SHA-256。新加入或变更的输入只接受其固定编号与摘要。缺件、校验失败、网格或采样不一致会中止本次构建。其余两个输入继续使用原有 Release。若压缩磁场也已过期，工作流重新求解。更新 [归档编号和摘要](input_release.json) 会触发完整的恢复检查。工作流不会覆盖线上 Site。
 
 在无资产的源码检出中，数值内核与工作流测试仍可运行。包含快照的测试在 Actions 中执行。要用选定运行记录重建独立 HTML，可在对应提交的干净检出中运行以下命令，将 RUN_ID 替换为该次运行的数字编号。
 
@@ -107,7 +109,7 @@ python tools/workbench/prepare_traces.py
 python tools/build_workbench.py
 ```
 
-数值测试使用 NumPy 和 Node.js。浏览器检查使用 Playwright Python 包，Windows 默认使用 Edge，Actions 使用 Chrome。`--portable` 在临时目录中隔离验证独立 HTML。完整测试还遍历所有场记录和归档时序表。
+数值测试使用 NumPy 和 Node.js。浏览器检查使用 Playwright Python 包，Windows 默认使用 Edge，Actions 使用 Chrome。`--portable` 在临时目录中隔离验证独立 HTML。完整测试还遍历所有场记录和归档时序表。站点包生成后，Node.js 使用工作台的实际加载代码解压，并逐字节对照压缩前的数组、原始表与绘图数据。
 
 ```sh
 python -m pytest tests/test_workbench_analysis.py tests/test_workbench_replay.py -q
@@ -145,7 +147,7 @@ python tools/build_workbench.py
 
 41 份仓库 HTML 是构建模板。结果库关联已发布的完整报告，并补充 13 组记录。每个条目显示工件与分支、提交或固定归档来源。不同实验来自不同时间与分支，不能据此判断当前 main 是否通过该专项。P7 的 dq 完整报告使用工件 13295853792，后续工件 13296455589 只保留坐标记录，单独列出。
 
-浏览时请保留 `reports/workbench.html` 与 `outputs/workbench-results/` 的相对路径。约 3.7 GB 的展开结果及约 1.4 GB 的 ZIP 缓存在 Git 忽略的 outputs 目录，单独复制工作台 HTML 无法携带全部实验。默认由 Actions 在临时环境中下载和解压。需要时可将输入副本解压到 `outputs/workbench/` 后从固定 Release 补齐。源清单见 [sources.json](sources.json)，文件及列信息见 [catalog.json](catalog.json)。
+浏览时请保留 `reports/workbench.html` 与 `outputs/workbench-results/` 的相对路径。约 3.7 GB 的展开结果及约 1.4 GB 的 ZIP 缓存在 Git 忽略的 outputs 目录，单独复制工作台 HTML 无法携带全部实验。默认由 Actions 在临时环境中下载和解压。需要离线复现时，可下载上述长期归档，将其解压到 `outputs/workbench/` 后从原有 Release 补齐另外两项。源清单见 [sources.json](sources.json)，文件及列信息见 [catalog.json](catalog.json)。
 
 在仓库根目录重建时使用以下命令。已有 ZIP 的环境可省略 --download。首次下载需要已登录且具有工件读取权限的 GitHub CLI。脚本按固定工件编号获取，核对 SHA-256 后再展开。缺件或摘要不符时停止，不自动换用其他版本。
 

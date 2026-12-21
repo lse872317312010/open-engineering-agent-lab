@@ -206,6 +206,15 @@ def main():
         "--check", action="store_true", help="Check the offline build without writing"
     )
     args = parser.parse_args()
+    required = ("control", "fields", "embedded", "motor", "traces", "replay", "replay-magnetic")
+    missing = [name for name in required if not (HERE / "data" / (name + ".json")).is_file()]
+    if missing:
+        raise SystemExit(
+            "Missing workbench data: "
+            + ", ".join(missing)
+            + ". Download OEAL-workbench-data from a verified workbench-assets run "
+            "and extract it at the repository root. See tools/workbench/README.md."
+        )
     source = HERE / "snapshot.json"
     if args.refresh:
         run("git", "fetch", "--no-tags", "origin")

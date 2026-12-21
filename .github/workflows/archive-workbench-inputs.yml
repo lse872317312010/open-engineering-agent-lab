@@ -1,0 +1,68 @@
+name: Archive the 2026-12-21 workbench evidence
+
+on:
+  push:
+    tags: ['workbench-inputs-2026-12-21']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  archive:
+    if: github.repository == 'lse872317312010/open-engineering-agent-lab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PACKAGE: OEAL-workbench-inputs-2026-12-21.zip
+      DIGEST: eda5837795e845b95130564e99ff4bbe27b3971cff7ee0ce3362567964fdbb61
+      RUN: '50741886039'
+      ARTIFACT: '17412981639'
+      COMMIT: bc93721c9bf2cb0411a458b427879e5fc0d5f1b4
+    steps:
+      - name: Download the registered archive and original manifest from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" > metadata.json
+          jq -e --arg sha "$COMMIT" --arg run "$RUN" --arg sum "sha256:$DIGEST" \
+            '.workflow_run.head_sha == $sha and (.workflow_run.id|tostring) == $run and .digest == $sum' metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/contents/tools/workbench/sources.json?ref=$COMMIT" \
+            -H 'Accept: application/vnd.github.raw+json' > sources.json
+          echo 'e1a4b083045a6b1c0276129b6226cb717657691b566356115e6ad5a57ce24041  sources.json' | sha256sum --check
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$PACKAGE"
+          echo "$DIGEST  $PACKAGE" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Verify the exact set of 50 original ZIPs and every individual digest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          all_sources = json.loads(Path('sources.json').read_bytes())
+          expected = {k + '.zip':v for k,v in all_sources.items() if v['api'].startswith('actions/')}
+          assert len(expected) == 50
+          with zipfile.ZipFile(os.environ['PACKAGE']) as z:
+              assert sorted(z.namelist()) == sorted(expected), z.namelist()
+              for name, src in sorted(expected.items()):
+                  with z.open(name) as f:
+                      digest = hashlib.file_digest(f, 'sha256').hexdigest()
+                  assert digest == src['sha256'], name
+                  print(name, digest)
+          PY
+          sha256sum sources.json >> SHA256SUMS
+      - name: Publish the evidence snapshot without marking it latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'END'
+          该归档保存 OEAL 统一可视化工作台依赖的 50 份原始 GitHub Actions ZIP。每一份均已按固定编号和 SHA-256 校验。压缩包内保留原文件名和字节内容，便于原工件过期后重建。
+
+          - 下载 OEAL-workbench-inputs-2026-12-21.zip、sources.json 和 SHA256SUMS 后，可运行 sha256sum --check SHA256SUMS 校验。
+          - sources.json 包含工作台全部 52 个输入的来源与哈希。另两项继续使用原有 [P7 仿真证据](https://github.com/lse872317312010/open-engineering-agent-lab/releases/tag/p7-simulation-milestone-2026-11-09) 和 [工程报告](https://github.com/lse872317312010/open-engineering-agent-lab/releases/tag/snapshot-2026-11-05)。
+          - [原始构建记录](https://github.com/lse872317312010/open-engineering-agent-lab/actions/runs/50741886039) · [固定清单](https://github.com/lse872317312010/open-engineering-agent-lab/blob/bc93721c9bf2cb0411a458b427879e5fc0d5f1b4/tools/workbench/sources.json)
+
+          本归档用于重建仿真和分析结果。各项目的许可证、适用范围与原始证据约束保持不变。
+          END
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title 'OEAL 工作台实验源包 · 2026-12-21' --notes-file notes.md \
+            --prerelease --latest=false "$PACKAGE" sources.json SHA256SUMS

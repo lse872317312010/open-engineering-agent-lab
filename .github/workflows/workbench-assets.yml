@@ -1,0 +1,181 @@
+name: OEAL workbench assets
+
+on:
+  push:
+    branches: [main, feature/oeal-workbench]
+    paths:
+      - '.github/workflows/workbench-assets.yml'
+      - 'tools/workbench/**'
+      - 'tools/build_workbench.py'
+      - 'tests/test_workbench*.py'
+      - 'reports/*.html'
+      - 'src/oeal/transforms.py'
+      - 'evidence/reviews/2026-12-13/fmu/**'
+  workflow_dispatch:
+    inputs:
+      recompute:
+        description: Recompute every xFEMM solution even if certified data exists
+        type: boolean
+        default: false
+      videos:
+        description: Include the two full MP4 comparisons in the illustrated bundle
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: workbench-assets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'lse872317312010/open-engineering-agent-lab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      PYTHONPATH: '${{ github.workspace }}/src'
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '3'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OEAL_BROWSER_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Check out registered experiment revisions
+        run: |
+          python -m pip install -r tools/workbench/requirements.txt
+          python tools/workbench/action_assets.py fetch
+      - name: Verify all 52 evidence archives
+        id: inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/workbench/action_assets.py inputs
+      - name: Preserve expiring originals after digest checks
+        if: steps.inputs.outputs.renew == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.inputs.outputs.name }}
+          path: |
+            outputs/workbench/*.zip
+            !outputs/workbench/p7-simulation-evidence.zip
+            !outputs/workbench/open-engineering-report.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+      - name: Build the report catalog, signal traces, motor and thermal models
+        run: |
+          python tools/workbench/catalog.py
+          python tools/workbench/prepare_control.py
+          python tools/workbench/prepare_motor.py
+          python tools/workbench/prepare_fields.py
+          python tools/workbench/prepare_traces.py
+          python tools/workbench/replay_inputs.py
+          python tools/workbench/prepare_replay.py
+          df -h .
+      - name: Look up a verified solution for the exact model and inputs
+        id: native
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOMPUTE: ${{ inputs.recompute }}
+        run: python tools/workbench/action_assets.py native
+      - name: Build xFEMM and Triangle from pinned sources
+        id: build
+        if: steps.native.outputs.hit == 'false'
+        run: python tools/workbench/action_assets.py solver
+      - name: Verify both witnesses and solve all 14,820 frames
+        if: steps.native.outputs.hit == 'false'
+        env:
+          FEMMCLI: ${{ steps.build.outputs.solver }}
+        run: |
+          python tools/workbench/solve_replay.py --solver "$FEMMCLI" \
+            --scratch "$RUNNER_TEMP/frames" --data outputs/workbench-analysis/replay --jobs 4
+          df -h .
+      - name: Compress and compare every reconstructed field element to the solver
+        if: steps.native.outputs.hit == 'false'
+        run: |
+          python tools/workbench/compress_replay.py
+          node tools/workbench/verify_replay_data.cjs --native
+          python tools/workbench/action_assets.py certify
+      - name: Save the solution with its full numerical audit
+        if: steps.native.outputs.hit == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.native.outputs.name }}
+          path: outputs/workbench-native/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Test the offline workbench and verify all seven datasets
+        run: |
+          node tools/workbench/verify_replay_data.cjs
+          python tools/build_workbench.py
+          python tools/build_workbench.py --check
+          python -m unittest discover -s tests -p 'test_workbench*.py' -v
+          sha256sum reports/workbench.html tools/workbench/data/*.json
+      - name: Save verified datasets for offline rebuilds
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OEAL-workbench-data
+          path: |
+            tools/workbench/catalog.json
+            tools/workbench/data/*.json
+            outputs/workbench-native/*.json
+            !outputs/workbench-native/replay-magnetic.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Build the Site update package and validate all content hashes
+        run: |
+          python tools/workbench/site/build.py
+          cd outputs/workbench-site
+          sha256sum --check --quiet SHA256SUMS
+          node --check assets/linked-analysis.js
+      - name: Save Site assets without publishing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OEAL-workbench-site
+          path: outputs/workbench-site/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Prepare headless Chrome with MP4 support, CJK fonts and FFmpeg
+        run: |
+          python -m pip install playwright==1.55.0
+          google-chrome --version || python -m playwright install --with-deps chrome
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk ffmpeg
+      - name: Exercise reports, analysis, linked playback and exports
+        run: |
+          python tools/workbench/verify.py
+          python tools/workbench/verify_analysis.py --portable
+          python tools/workbench/verify_analysis.py
+          python tools/workbench/verify_replay.py
+      - name: Export figures, data and optional comparison videos
+        env:
+          VIDEOS: ${{ github.event_name == 'push' || inputs.videos }}
+        run: |
+          if [[ "$VIDEOS" == true ]]; then
+            python tools/workbench/export_replay_video.py
+            python tools/workbench/export_examples.py --videos
+          else
+            python tools/workbench/export_examples.py
+          fi
+          cd outputs/workbench-analysis/examples
+          sha256sum --check --quiet SHA256SUMS
+      - name: Save the illustrated offline workbench
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OEAL-workbench
+          path: outputs/workbench-analysis/examples/
+          if-no-files-found: error
+          retention-days: 30

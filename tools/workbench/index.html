@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OEAL · 工程工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#152d40;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102b3c;color:white}header>div,main{max-width:1480px;margin:auto;padding:0 4%}
+header>div,.row,nav,.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}header>div{min-height:72px}
+.logo{font:bold 23px monospace;letter-spacing:2px;color:#6fe4cd}.logo small{font:14px "Microsoft YaHei";color:white;letter-spacing:1px}
+button,select,input,.button{font:inherit;border:1px solid #cad6de;background:white;border-radius:6px;padding:7px 13px;color:inherit;cursor:pointer}
+button:hover,.button:hover{border-color:#078579;color:#05776b}nav button{background:none;color:#c4d2dc;border:0;border-bottom:3px solid transparent;border-radius:0;padding:23px 10px 20px}nav button.active,nav button:hover{color:white;border-color:#64e1cc}
+main{padding-bottom:48px}h1{font-size:27px;margin:0}h2{font-size:18px;margin:0}h3{margin:0 0 7px;font-size:16px}
+small,.muted{color:#536b7d;font-size:13px}header small{color:#c6d4db}p{margin:6px 0}a{color:#00766d;text-decoration:none}a:hover{text-decoration:underline}
+.intro{padding:27px 0 19px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card,article{background:white;border:1px solid #dae3e9;border-radius:10px;padding:18px;min-width:0}
+article{margin-top:16px;padding:22px}.num{font:bold 30px/1.5 Consolas,monospace;display:block}
+.card{text-align:left;position:relative}.card b{font-size:15px}.flow{margin-top:14px}.flow button{min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.flow button.selected{border-color:#008575;box-shadow:inset 4px 0 #008575;background:#f6fffc}
+.tag{display:inline-block;border-radius:5px;padding:2px 8px;font-size:12px;background:#e6eef8;color:#295886;white-space:nowrap}
+.green{background:#dff5ee;color:#076858}.red{background:#fce6e4;color:#aa342e}.gold{background:#fff1d6;color:#884d02}
+.detail{margin-top:12px;background:#eff5f7;padding:13px 18px;border-radius:6px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}td,th{padding:12px 10px;border-bottom:1px solid #e2e9ee;vertical-align:top}th{color:#526b7e;background:#f4f7fa;white-space:nowrap}td{overflow-wrap:anywhere}td:first-child{white-space:nowrap}tr:hover{background:#f4faf9}
+code{font:13px Consolas,monospace}details{margin:14px 0}summary{cursor:pointer;font-weight:600}.controls{margin:14px 0;gap:9px}
+#plot{width:100%;height:auto;display:block;min-width:710px;touch-action:pan-y}#readout{font-family:Consolas,"Microsoft YaHei",monospace;padding:10px;background:#102b3c;color:white;border-radius:6px}
+footer{margin-top:20px;color:#536b7d}.links a{margin-right:12px}.nowrap{white-space:nowrap}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}header>div{padding-top:14px;gap:5px}nav{gap:2px}nav button{padding:10px 6px}article,.card{padding:12px}h1{font-size:22px}.intro{padding:16px 0}td{min-width:100px}td:nth-child(2){min-width:220px}}
+@media print{nav,.controls,header small{display:none}.scroll{overflow:visible}#plot{min-width:0}article{break-inside:avoid}body{background:white}}
+#expPlot{width:100%;min-width:850px;height:auto;display:block}
+#values{background:#102b3c;color:white;border-radius:6px;padding:12px 16px;overflow-wrap:anywhere}
+#explorer select,#explorer label{max-width:100%}
+.result-link{display:inline-block;background:white;margin:4px 5px 4px 0}
+.flow button{cursor:pointer}.flow button:hover{background:#f2fcf9}
+@media print{#expPlot{min-width:0}#values{color:black;background:white}}
+/*ANALYSIS_CSS*/
+</style>
+<header><div><div class="logo">∿ OEAL <small>工程工作台</small></div><nav></nav><small id="version"></small></div></header>
+<main><div class="intro row"><div><h1 id="heading"></h1><div class="muted" id="subtitle"></div></div><button id="guideOpen" aria-haspopup="dialog">数据说明</button></div>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+ <div class="row"><h2 id="guideTitle">读图与数据说明</h2><form method="dialog"><button autofocus>关闭</button></form></div>
+ <h3>如何对照两个实验</h3>
+ <p>在「实验结果」选择数据表和纵轴，点击「加入对比栏」。再选一个同单位的信号，进入叠加对比。也可以在「对比分析」选择内置组合，或导入本地 CSV。曲线 A 为基准，差值面板仅比较时间轴匹配的曲线。</p>
+ <h3>如何读图</h3>
+ <p>时域区间输入秒，主图按量级显示 s、ms 或 µs。FFT 使用原始等间隔样本，显示单边峰值。Bode 的频率轴为对数刻度，dB 的参考量和传递定义随图标注。相干扫频各点独立，点间连线仅辅助阅读。</p>
+ <p>场图采用毫米坐标，并排共用色标。场差为 A − B，要求同网格、同一时刻。定子温升相对 25 °C 环境，温度差使用 K。三维磁图可拖动旋转，截面使用原始点，磁图差值按相同电流坐标配对。</p>
+ <h3>离线范围</h3>
+ <p>此文件内含对比预设、控制实验、公开电机、稳态场、定子示例末帧和磁图。研究分支的模型结果仅对应固定源版本，不能替代硬件测量。其余时序数据、报告附件和时间帧从仓库的本地缓存读取。</p>
+ <details><summary>恢复完整缓存与更新页面</summary>
+ <p>请将页面放在仓库的 <code>reports/</code> 目录。在仓库根目录使用 Python 运行以下命令。下载工件需要已登录并可访问仓库的 GitHub CLI。若已有 ZIP 缓存，可去掉 <code>--download</code>。旧工件可能过期，缺失时请使用对应的原始备份。</p>
+ <pre>python tools/workbench/catalog.py --download
+python tools/workbench/prepare_fields.py
+python tools/workbench/prepare_traces.py
+python tools/build_workbench.py</pre>
+ <p>如需更新 PR 快照，请在最后一条命令后加 <code>--refresh</code>。页面不自动访问网络。</p></details>
+ <button id="guideSave">下载完整数据说明 · Markdown</button>
+</dialog>
+<section id="content"></section><footer>OEAL · 离线快照　|　模块进度为人工评估，检查按 PR 头提交统计。刷新方法见数据说明。</footer></main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const repo='https://github.com/lse872317312010/open-engineering-agent-lab/', prs=D.prs, roots=prs.filter(p=>p.base==='main')
+const tag=(t,c='')=>'<span class="tag '+c+'">'+esc(t)+'</span>', link=n=>'<a href="'+repo+'pull/'+n+'" target="_blank" rel="noopener">#'+n+'</a>'
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const titles=['工程总览','合入评审','远端分支','波形分析','实验结果','对比分析'], pages=['overview','pulls','branches','signals','results','analysis']
+const modules=[
+['需求与约束','痛点索引','试点','电流环延迟、带宽和热限制','主线已有验收边界。#110 将固定 PI 延迟、Hu 复现与证明串联，需核对固定来源。','docs/acceptance-scope.md',[110,101]],
+['电机与负载','PMSM · 关节 · 磁图','部分验证','P1 / P6 / P7 / P8','基础模型、关节和受保护磁图已有仿真。目标电机独立留出及完整损耗数据待补。','docs/p8-motor-progress-2026-11-18.md',[74,117,118,120,121,122]],
+['控制算法','FOC · PI · FSCD','部分验证','P1 / T3','主线已有 PI 和平均 SVPWM。Hu、FCL、DOB 与角度预测仍属研究分支。','docs/foc-contract.md',[102,103,108,109,113,114,115,119]],
+['工程后端','FMI · Simulink','试点','T1 · 同一 FMU 跨宿主','主线保留两次脉冲试验。宿主选择、独立作业和回执校验依次依赖上游。','evidence/reviews/2026-12-13/fmu/README.md',[104,111,116,133]],
+['自动实验','IR · CLI · Skill','已有基线','P2 / P3 / T2','受保护实验会话支持候选增益复核、重放和比较。共享电流环 Skill 已归档使用证据。','docs/agent-tool-contract.md',[110,128]],
+['独立验收','基准 · 留出 · CI','部分验证','T4 · 证据链','独立重放与负例已存在。证据装配与发布待端到端复核，#74 保留瞬态失败。','docs/t0-toolkit-audit-2026-12-10.md',[100,74,133,144]],
+['方案比较','电热 · 时序 · 鲁棒性','研究中','P7 / T3','主线已记录 20 kHz 电驱与 400 Hz 热更新。带载、开关、热反馈和 Hu 对比在堆叠分支中。','docs/milestone-p7-2026-11-09.md',[112,124,127,135,141,143,144]],
+['实现与交付','C · Float32 · SIL','已有基线','P4 / P5','C PI 内核有 SIL / QEMU 专项。完整 FOC 固件、板端时延与实机性能未在此验收。','docs/p5-deployment-contract.md',[]]]
+const hints={74:'瞬态门槛失败，保留反例，修复文档冲突',100:'101 个文件，单独核对 CI 策略、工件装配与发布',101:'复核有符号阶跃指标和默认零延迟兼容性',102:'优先复核 12 个无饱和工况，限定论文适用域',103:'随 #102 复核 Lean 公理，代数结果不覆盖稳定性',104:'先核对同一 FMU、时钟与两宿主告警',108:'核对 PWM 装载边沿，先于 #115',109:'核对角度采样时间和因果性',110:'检查 #101–103 固定提交和重放可用性',112:'区分跟踪与返回比，核对测量定义',113:'Windows 复测失败，检查复数精确比较',114:'区分估计器结构和转矩时序',117:'解决 README 冲突，并按实验拆分评审',119:'核对双采样时序与电压误差的独立验收'}
+const priority=[102,101,108,109,112,114,119]
+const reviewed={"74":"46d58b15320f20afee8e815ae78d602f87bdb18b","100":"573d86a01b27835140b96097ceabd6e907a83b1e","101":"9d5c4e6e6255b0445e214102a52ba0f5f42af8e0","102":"efdba38bba9c462304f4f2969c6c83f326613100","103":"3983d39bfdd1a55cc12dc948160798e97aacfc8e","104":"c34fda33ea7bb7e62d8b2784911f188dd5dc4f87","108":"2fc4a0a7550a6ff94af0736471a8703847f3262b","109":"4c081cb781448d5f35ac9eac95cf71c135d6fb97","110":"abc418eb3ec5bf704afddcb06fbb18c97577dcf6","111":"798081a9ff85bcff8b4cc09282651f65987ec18a","112":"5992408d2a708f6d0cf3c4adfebb961840c42129","113":"01064459bd6c0382fe22d2161f168dbdda1c9753","114":"6ba95fc697845f42ae195adec618768180e640e3","115":"692f94df1a3e584bd1b8050d7e7b7cef3d6617a7","116":"951d971b517cf8ba55c7c9b966a09a493d5da195","117":"1af36461bdf8845fa663a2803f7b1324455a7ea4","118":"328bb082d02153bd6e6d460191e624ae0bd8dd36","119":"34a956aa817c81d56afd12150accc5a5b06e69f4","120":"974e3c27e1b5bca5eb181ca6778ce639ff92f394","121":"6b163c36488ef16eb5de402303ed46352590cf7f","122":"abb4ab9af6e8fe3f193c3e63cffd9ef7706c5603","124":"a403f3340d8f248dfc15ab70594ae812fb5a3cef","125":"feea9bb700dc180adfa86b1004efda0cc0362967","126":"6c61dbc44cce312a71d511a3f402f5f9c4f1f14d","127":"6528416b42f0438adb2c300f38497e6d49a40458","128":"5b1f5eb4df468ae50decdaabb310db998ca3aeed","129":"ad0bd52261d7c456fc087fe7318122e2ff41905f","131":"725cb6548954f49b2e70b2c9145542d61ed22175","132":"253534e18bf3eb31652064cb74aa32c550709144","133":"a4d58de53b5e8624d04dd2d776674be117d6a8a1","134":"924c08866c7ff503729791ac289428dfa9d52c72","135":"f6b5d91b44c8bf9661635e022bb37af7a383b39b","136":"d46499eba7079dfb62464d08929246819af7e8cb","137":"d9df7823427a99f4afa4a1ef25fce50b26c49d68","138":"1202521293fad061d548317a6a78ce111f30e331","139":"7bf31cb568fb6d1b256c50331cd8820e0b30263c","140":"185b7e5be5ba8ae0c5fc82d0f1600827f77c8f95","141":"225a144e7c9595f87fe94f7e1af50a319a8a573b","142":"e1c0fcdcac9739a5895ab0a4c06f4702ce0f3c88","143":"3d50c61dc40cee1c7f14bbbd614bbac8845e08c9","144":"bb1c74c922552124d116068a50013cc9a0defc7c"}
+const current=p=>reviewed[p.n]===p.sha&&D.main==="0fa22bb490a06822de37bea952bf38402dd369fd"
+function status(p){
+ if(!current(p))return p.conflicts.length||p.other.length?["暂缓","red"]:["待核查","gold"]
+ if(p.conflicts.length||p.other.length||p.n===113)return ['暂缓','red']
+ if(!p.ok)return ['待核查','gold']
+ if(p.base!=='main')return ['依赖上游','']
+ return priority.includes(p.n)?['优先评审','green']:['专项复核','gold']
+}
+function overview(){
+ $('content').innerHTML='<div class="grid">'+[
+ ['开放 PR',prs.length,prs.filter(p=>p.draft).length+' 个草稿','pulls'],
+ ['直接面向 main',roots.length,(prs.length-roots.length)+' 个依赖其他分支','pulls'],
+ ['存在合并冲突',prs.filter(p=>p.conflicts.length).length,'按目标分支最新提交试合并','pulls'],
+ ['远端分支',D.branches.length+prs.length+1,D.branches.length+' 个非主线分支无开放 PR','branches']
+ ].map(([l,n,t,page])=>'<button class="card" onclick="location.hash=\''+page+'\'">'+l+'<strong class="num">'+n+'</strong><small>'+t+' ↗</small></button>').join('')+'</div>'+
+ '<article><div class="row"><h2>工程流程</h2><small>选择环节查看主线能力、限制与相关 PR</small></div><div class="grid flow">'+modules.map(([name,desc,state,phase],i)=>'<button class="card" onclick="stage('+i+')"><small>0'+(i+1)+'　'+phase+'</small><b>'+name+'</b><span>'+desc+'</span>'+tag(state,state==='已有基线'?'green':state==='试点'?'gold':'')+'</button>').join('')+'</div><div id="detail" class="detail"></div></article>'+
+ '<article><div class="row"><h2>需要处理的事项</h2><a href="#pulls">全部评审 →</a></div><div id="issues"></div></article><article id="chart"></article>'
+ document.querySelector('.grid').insertAdjacentHTML('afterend',Lab.modeLinks('','<b>实验对比</b>'))
+ stage(1);$('issues').innerHTML=table(['PR','原因','处理建议'],prs.filter(p=>status(p)[0]==='暂缓').map(p=>[link(p.n),esc([...p.conflicts,...p.other].join(' · ')||'本地数值断言失败'),current(p)&&hints[p.n]||'复核最新提交']))
+ chart()
+}
+function stage(i){
+ document.querySelectorAll('.flow button').forEach((b,j)=>b.classList.toggle('selected',i===j))
+ const m=modules[i];$('detail').innerHTML='<b>'+m[0]+'</b>　'+m[4]+'<p class="links"><a href="../'+m[5]+'">依据 ↗</a>'+m[6].filter(n=>prs.some(p=>p.n===n)).map(link).join('')+'</p>'
+ const list=related(i)
+ $('detail').innerHTML+=Lab.stageLinks(i)
+ const highlights=['current-loop','p6-dashboard','p7-locked','host-pulses','p1-evidence','p7-current-holdout','p7-simulation-evidence','qemu-arm-processor-evidence']
+ list.sort((a,b)=>Number(b.key===highlights[i])-Number(a.key===highlights[i]))
+ $('detail').innerHTML+='<div class="row"><b>关联实验 · '+list.length+'</b><a href="#results/'+(i+1)+'">查看该环节全部结果 →</a></div>'+list.slice(0,4).map(buttonFor).join('')
+}
+function pulls(){
+ const children=p=>prs.filter(q=>q.parent===p.n)
+ const chain=p=>link(p.n)+children(p).map(q=>' → '+chain(q)).join(' / ')
+ $('content').innerHTML='<article><h2>本地组合回归 · 0fa22bb</h2><p>7 个候选 #101、#102、#108、#109、#112、#114、#119　·　442 通过 / 67 跳过 / 0 失败</p><p>加入 #113 后　·　445 通过 / 67 跳过 / 1 失败（Windows 复数精确断言）</p></article><article><h2>依赖顺序 · 从左向右评审</h2>'+roots.filter(p=>children(p).length).map(p=>'<p>'+chain(p)+'</p>').join('')+'<small>下游无冲突仅表示可合入直接上游。根分支变动后需要重新验证。所有建议均需作者确认、解除草稿和复审。</small></article><article><div class="controls"><input id="search" placeholder="搜索编号、分支、功能"><select id="filter"><option>全部</option><option>直接面向 main</option><option>优先评审</option><option>专项复核</option><option>暂缓</option><option>待核查</option><option>依赖上游</option></select><b id="count"></b></div><div id="list"></div></article><article><details><summary>历史关闭未合并 · '+D.closed.length+' 项</summary>'+D.closed.map(([n,t])=>'<p>'+link(n)+' '+esc(t)+'</p>').join('')+'</details></article>'
+ function update(){
+ const filter=$('filter').value,items=prs.filter(p=>(filter==='全部'||filter===status(p)[0]||filter==='直接面向 main'&&p.base==='main')&&[p.n,p.title,p.branch,p.base].join(' ').toLowerCase().includes($('search').value.toLowerCase().replace(/^#/,'')))
+ $('count').textContent=items.length+' 项'
+ $('list').innerHTML=table(['PR','功能 / 分支 / 头提交','目标','文件 / 行数','检查结果','建议与限制'],items.map(p=>[link(p.n)+(p.draft?'<br>草稿':''),'<b>'+esc(p.title)+'</b><br><small>'+esc(p.branch)+' · '+p.sha.slice(0,7)+'<br>'+esc(p.updated)+'</small>'+Lab.revisionLinks(p),p.parent?link(p.parent):esc(p.base),p.files+'<br><code>+'+p.plus+' / −'+p.minus+'</code>',p.ok+' 成功<br>'+p.skip+' 跳过<br>'+esc(p.other.join(', ')),tag(...status(p))+'<br>'+esc(current(p)?hints[p.n]||'上游变更后重跑增量与联合基准':'提交已变化，重新评审')+'<br>'+esc(p.conflicts.join(', '))]))
+ }
+ $('filter').onchange=$('search').oninput=update;update()
+}
+function branches(){
+ const extras={'codex/p9-resistance-deadtime':'P9 · 驱动轨迹与原生场验证，按功能拆分','codex/publish-snapshot-20261105':'历史研究快照，核对归档价值','codex/t3-airgap-work':'xFEMM 场实验、离线报告和分发，核查授权及体积','codex/t3-excited-map':'包含 airgap 分支，新增励磁场图与结果复核'}
+ $('content').innerHTML='<article><h2>未关联开放 PR 的分支 · '+D.branches.length+'</h2><p>另有 main 和 <a href="#pulls">'+prs.length+' 个 PR 源分支</a>。领先和落后按提交祖先关系计算，压缩合并后仍可能显示领先。</p><div class="controls"><input id="query" placeholder="查找分支或提交"><select id="kind"><option>全部</option><option>头提交未匹配</option><option>历史已合并</option><option>历史关闭</option></select></div><div id="branchlist"></div></article>'
+ function update(){
+ const bs=D.branches.map(b=>({...b,kind:b.history.some(h=>h[2]&&h[1])?'历史已合并':b.history.some(h=>h[2])?'历史关闭':'头提交未匹配'})).filter(b=>($('kind').value==='全部'||$('kind').value===b.kind)&&[b.name,b.title,b.sha].join(' ').toLowerCase().includes($('query').value.toLowerCase())).sort((a,b)=>a.history.length-b.history.length)
+ $('branchlist').innerHTML=table(['状态','分支与最新提交','领先 / 落后','历史 PR'],bs.map(b=>[tag(b.kind,b.kind==='头提交未匹配'?'gold':''),'<a href="'+repo+'tree/'+b.sha+'">'+esc(b.name)+'</a> · '+b.sha.slice(0,7)+'<br>'+esc(b.title)+'<br><b>'+esc(extras[b.name]||'')+'</b>',b.ahead+' / '+b.behind,b.history.map(([n,m,s])=>link(n)+(m?' 已合并':' 关闭')+(s?'':' · 旧提交')).join('<br>')||'—']))
+ }
+ $('kind').onchange=$('query').oninput=update;update()
+}
+function chart(){
+ $('chart').innerHTML='<div class="row"><h2>跨宿主脉冲响应</h2>'+tag('同一 FMU · 模型仿真','green')+'</div><p class="muted">#111 / #116 共享归档 · 301 个采样点 · Δt = 5 µs · 脉宽 200 µs · 无平滑、无降采样</p><div class="controls"><select aria-label="观测量" id="channel"><option value="3">q 轴电流</option><option value="2">d 轴电流</option><option value="4">轴转矩</option><option value="1">q 轴电压</option></select><select aria-label="比较模式" id="mode"><option>同相 · 两宿主</option><option>延迟 · 两宿主</option><option>同相与延迟 · FMPy</option><option>同相 · 宿主差值</option><option>延迟 · 宿主差值</option></select><select aria-label="时间范围" id="range"><option>全程 0–1500 µs</option><option>脉冲 0–350 µs</option><option>恢复 300–1500 µs</option></select><button id="svg">导出 SVG</button><button id="csv">导出 CSV</button></div><div class="scroll"><svg id="plot" width="1060" height="450" viewBox="0 0 1060 450" xmlns="http://www.w3.org/2000/svg" role="img"></svg></div><div id="readout"></div><p id="stats"></p><p class="muted">移动指针或聚焦图表后按 ← → 逐点读取。虚线与实线可能重合。差值按 FMPy − Simulink 计算，时移对照不代表宿主误差。<a href="../evidence/reviews/2026-12-13/fmu/README.md">原始记录 ↗</a></p>'
+ const plot=$('plot');plot.setAttribute('tabindex','0')
+ function draw(){
+ const c=+$('channel').value,m=$('mode').selectedIndex,[lo,hi,dx]=[[0,300,30],[0,70,10],[60,300,24]][$('range').selectedIndex]
+ const [label,unit]=[null,['q 轴电压 v_q','V'],['d 轴电流 i_d','A'],['q 轴电流 i_q','A'],['轴转矩 T_shaft','N·m']][c]
+ const suffix=m===1||m===4?'-delayed':'',a='fmpy'+suffix,b=m===2?'fmpy-delayed':'simulink'+suffix
+ const rows=D.waves[a].slice(lo,hi+1).map((r,i)=>[5*(i+lo),r[c],D.waves[b][i+lo][c],r[c]-D.waves[b][i+lo][c]])
+ const vals=rows.flatMap(r=>m>=3?[r[3]]:r.slice(1,3)),min=Math.min(0,...vals),max=Math.max(0,...vals)
+ const raw=(max-min||1)/6,k=10**Math.floor(Math.log10(raw)),dy=[1,2,2.5,5,10].find(n=>n*k>=raw)*k
+ const low=min===max?-1:Math.floor(min/dy),high=min===max?1:Math.ceil(max/dy)
+ const x=i=>120+900*i/(hi-lo),y=v=>360-270*(v/dy-low)/(high-low)
+ const tick=v=>v===0?'0':Math.abs(v)<0.001?v.toExponential(2):String(+v.toPrecision(6))
+ const num=v=>v===0?'0':v.toPrecision(8)
+ const txt=(u,v,t,align='middle',size=14)=>'<text x="'+u+'" y="'+v+'" text-anchor="'+align+'" font-size="'+size+'">'+esc(t)+'</text>'
+ const line=(u,v,w,z,color='#d9e4e9',dash='')=>'<line x1="'+u+'" y1="'+v+'" x2="'+w+'" y2="'+z+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'
+ const title=(m>=3?'Δ ':'')+label+' / '+unit, mode=$('mode').value
+ plot.setAttribute('aria-label',title+'，'+mode+'，横轴时间，微秒')
+ let s='<rect width="1060" height="450" fill="white"/><g font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#233f53">'+txt(20,25,title,'start',17)+txt(1020,25,mode,'end',16)
+ const colors=['#007c76','#ce5826']
+ const names=m>=3?['FMPy − Simulink']:m===2?['FMPy · 同相','FMPy · 延迟 50 µs']:['FMPy','Simulink']
+ names.forEach((v,j)=>{let u=120+j*210;s+=line(u,55,u+40,55,colors[j],j?'7 4':'')+txt(u+48,60,v,'start')})
+ s+=txt(1020,60,'Δt = 5 µs   ·   N = '+rows.length+'   ·   '+(c===1?'零阶保持':'样点直线连接'),'end')
+ for(let j=low;j<=high;j++)s+=line(120,y(j*dy),1020,y(j*dy),j?'#d9e4e9':'#7894a1')+txt(110,y(j*dy)+5,tick(j*dy),'end')
+ for(let i=0;i<=hi-lo;i+=dx)s+=line(x(i),90,x(i),360)+txt(x(i),382,(lo+i)*5)
+ s+=line(120,90,120,360,'#526b7d')+line(120,360,1020,360,'#526b7d')+txt(570,410,'时间 t / µs','middle',16)+txt(20,437,'OEAL   ·   FMU 53fcb315   ·   2026-12-13 / shared / '+a+'.csv + '+b+'.csv','start',13)
+ names.forEach((_,j)=>{
+ const col=m>=3?3:j+1
+ const path=rows.map((r,i)=>!i?'M120 '+y(r[col]):c===1?'H'+x(i)+'V'+y(r[col]):'L'+x(i)+' '+y(r[col])).join(' ')
+ s+='<path d="'+path+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(j?2:3)+'" stroke-dasharray="'+(j?'8 5':'none')+'"/>'
+ })
+ plot.innerHTML=s+'</g><g id="cursor"></g>'
+ let idx=Math.max(0,20-lo)
+ function read(i){
+ idx=Math.min(hi-lo,Math.max(0,i));const r=rows[idx]
+ $('cursor').innerHTML=line(x(idx),90,x(idx),360,'#24364a','4 3')+names.map((_,j)=>'<circle cx="'+x(idx)+'" cy="'+y(r[m>=3?3:j+1])+'" r="4" fill="'+colors[j]+'"/>').join('')
+ $('readout').textContent='t = '+r[0]+' µs　 '+a+' = '+num(r[1])+' '+unit+'　 '+b+' = '+num(r[2])+' '+unit+'　 Δ = '+num(r[3])+' '+unit
+ }
+ read(idx)
+ plot.onpointermove=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());read(Math.round((p.x-120)*(hi-lo)/900))}
+ plot.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();read(idx+(e.key==='ArrowLeft'?-1:1))}}
+ const peak=rows.reduce((p,r)=>Math.abs(r[3])>Math.abs(p[3])?r:p)
+ $('stats').textContent='窗口内最小值 '+num(Math.min(...vals))+' '+unit+'　最大值 '+num(Math.max(...vals))+' '+unit+'　最大绝对差 '+num(Math.abs(peak[3]))+' '+unit+'（首次出现在 '+peak[0]+' µs）'
+ function save(ext,body,mime){
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([body],{type:mime}));el.download='oeal-'+['t','vq','id','iq','shaft'][c]+'-'+m+'-'+lo*5+'-'+hi*5+'us.'+ext;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1500)
+ }
+ $('svg').onclick=()=>{const copy=plot.cloneNode(true);copy.querySelector('#cursor').remove();save('svg',new XMLSerializer().serializeToString(copy),'image/svg+xml')}
+ $('csv').onclick=()=>{const field=['','vq_v','id_a','iq_a','shaft_nm'][c];save('csv',['time_us,'+a+'_'+field+','+b+'_'+field+',delta_'+field,...rows.map(r=>r.join(','))].join('\r\n'),'text/csv')}
+ }
+ $('channel').onchange=$('mode').onchange=$('range').onchange=draw;draw()
+}
+/*EXPERIMENTS*/
+/*ANALYSIS*/
+function route(){
+ Lab.stopReplay()
+ const [page,id,target]=location.hash.slice(1).split('/')
+ const i=Math.max(0,pages.indexOf(page))
+ document.querySelector('nav').innerHTML=titles.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="location.hash=\''+pages[j]+'\'">'+t+'</button>').join('')
+ $('heading').textContent=titles[i];$('version').textContent='main / '+D.main.slice(0,7)
+ $('subtitle').textContent='GitHub 快照　'+D.time.replace('T',' ')+'　·　工程状态基线 0fa22bb'
+ ;[overview,pulls,branches,()=>{$('content').innerHTML='<article id="chart"></article>';chart()},()=>{
+  $('subtitle').textContent='41 份专题报告 · '+(experiments.length-41)+' 组补充实验 · 数据按归档版本展示'
+  reportLibrary(id)
+ },()=>Lab.open(id,target)][i]()
+ if(i===0)document.querySelectorAll('.flow button').forEach((b,j)=>{
+  const a=document.createElement('a')
+  a.href='#results/'+(j+1);a.textContent=related(j).length+' 项结果 →';a.onclick=ev=>ev.stopPropagation();b.append(a)
+ })
+ scrollTo(0,0)
+}
+$('guideOpen').onclick=()=>$('guideDialog').showModal()
+$('guideSave').onclick=()=>downloadText('OEAL-workbench.md',D.guide,'text/markdown;charset=utf-8')
+window.onhashchange=route;route()
+</script></html>

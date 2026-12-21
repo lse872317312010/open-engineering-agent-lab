@@ -1,0 +1,364 @@
+{
+  "cyclic-mismatch-report": {
+    "api": "actions/artifacts/16631966791/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631966791",
+    "sha256": "d1aaca936299b231e8c1e09418531da382ab4092e8874a15404a095974d722aa"
+  },
+  "fmi-host-report": {
+    "api": "actions/artifacts/16631167195/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631167195",
+    "sha256": "a86dd117d9b9238dce62cdd4111ca331738baa5cf2e7c5f7e8e3b0b5970e7723"
+  },
+  "fmi-servo-report": {
+    "api": "actions/artifacts/16631445798/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631445798",
+    "sha256": "7127aeb90e60cea85bced05d6ac4e89c6bcb81788bef95d453882050ecc75308"
+  },
+  "joint-fmi-report": {
+    "api": "actions/artifacts/16369251440/zip",
+    "branch": "codex/ci-evidence-pipeline",
+    "commit": "573d86a01b27835140b96097ceabd6e907a83b1e",
+    "id": "16369251440",
+    "sha256": "5535ac3212755e11d24eaf4724d8417a7c0bbd1fc90d9a67300444b5125ef055"
+  },
+  "joint-robustness-report": {
+    "api": "actions/artifacts/16633281597/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16633281597",
+    "sha256": "34471c9033479db9fde02b8abb938af27cc8a57d367787b65bed3760dc34658f"
+  },
+  "msl-configured-drive-report": {
+    "api": "actions/artifacts/12787604012/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12787604012",
+    "sha256": "543a5a6545400b948789f2a966fdfb6dfd84041939bbd9d08e91d873d8880c06"
+  },
+  "msl-cooling-drive-report": {
+    "api": "actions/artifacts/12786804531/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12786804531",
+    "sha256": "19627469fe98c39ab0861533d78fc2e2022a40ffaa537f57b35ee108109093cc"
+  },
+  "msl-cooling-report": {
+    "api": "actions/artifacts/12787735225/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12787735225",
+    "sha256": "64c4aabb95a10031a66b92359271784dc77ff5613665efec9625c07ac81df898"
+  },
+  "msl-drive-report": {
+    "api": "actions/artifacts/12787860288/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12787860288",
+    "sha256": "d7655d0967a3fbeadd6d38327d72df863553efd7d960ad1c0573173682c39fe9"
+  },
+  "msl-identification-robustness-report": {
+    "api": "actions/artifacts/12913924108/zip",
+    "branch": "main",
+    "commit": "70dd0c499456b57c83c4411591efdde8efda3eaa",
+    "id": "12913924108",
+    "sha256": "34ae1bbe12a97023c06ac9661a7938d84b94249352551e0e6b998f668ee8e7a7"
+  },
+  "msl-identification-report": {
+    "api": "actions/artifacts/12915315215/zip",
+    "branch": "main",
+    "commit": "70dd0c499456b57c83c4411591efdde8efda3eaa",
+    "id": "12915315215",
+    "sha256": "2117be6dc62cc7f8912dff172b6991fa3eb17a017ae8593444633168c20726bd"
+  },
+  "msl-rc-report": {
+    "api": "actions/artifacts/12787098102/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12787098102",
+    "sha256": "230823cc64ea54fece68a011d37d76299d0b344889b203f950888d010f217ccc"
+  },
+  "msl-thermal-report": {
+    "api": "actions/artifacts/12713714976/zip",
+    "branch": "main",
+    "commit": "65acdc66d3ccdcdfcee933c3e82b67c2a549cad4",
+    "id": "12713714976",
+    "sha256": "8fb2da473054829b987c8a9fbd8f2239c693fd1fad147d5d160dd980c9b8a5a3"
+  },
+  "openmodelica-report": {
+    "api": "actions/artifacts/12787252721/zip",
+    "branch": "main",
+    "commit": "969df28cc245e72d6fd4857da30ec726639c9430",
+    "id": "12787252721",
+    "sha256": "21ce09fb6950c118775912b25b3576d99c7182d05d278a8ac787123af0bd7ed0"
+  },
+  "p6-report-and-evidence": {
+    "api": "actions/artifacts/16631465953/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631465953",
+    "sha256": "e5113d40aba91fb3a2ffcf36d568f414ef095293c7ea1bef8da229e313419bb3"
+  },
+  "p7-angle-dynamics": {
+    "api": "actions/artifacts/13404795726/zip",
+    "branch": "codex/p7-loaded-angle-dynamics",
+    "commit": "a6f4db38df8c24c5f75eb1a1a8ad007925efbc20",
+    "id": "13404795726",
+    "sha256": "6b883be292a78ee57673f2995826d3728d89120d21b55d59538d8fef1348b696"
+  },
+  "p7-angular-report": {
+    "api": "actions/artifacts/13396280327/zip",
+    "branch": "codex/p7-loaded-angular",
+    "commit": "8f770b37c35a4d7bc8033666b0f1b59450e3d6bd",
+    "id": "13396280327",
+    "sha256": "206e2bc3aef017aed18ca8650dbc42a25f795a2aa0f31017bebc20b79236cff2"
+  },
+  "p7-bdm-report": {
+    "api": "actions/artifacts/12948906353/zip",
+    "branch": "main",
+    "commit": "5d7292506f0f2c4e17741c20229be04131c81d8a",
+    "id": "12948906353",
+    "sha256": "ac3a18eee765c369fbe1bad3b9f4192e9991e82f293021f6168f480d13f71df0"
+  },
+  "p7-cogging-report": {
+    "api": "actions/artifacts/13408061560/zip",
+    "branch": "codex/p7-cogging-coenergy",
+    "commit": "3493ab00e0b7ad6873a2dcd66191453f66d3e534",
+    "id": "13408061560",
+    "sha256": "aa77a40b95c5c9cb57d12a9c3b9e36316a99a8e6e7990571b457d3763345d296"
+  },
+  "p7-conservative-report": {
+    "api": "actions/artifacts/12948220627/zip",
+    "branch": "main",
+    "commit": "561c0711f388a6addc26dafca57e23aba295b411",
+    "id": "12948220627",
+    "sha256": "f607a13ccedcc4efa6edf50c0146c0646707fec8b693a1cd64653efbffaa5ac5"
+  },
+  "p7-contact-report": {
+    "api": "actions/artifacts/12964987644/zip",
+    "branch": "main",
+    "commit": "f5f45492b57e158bc37a5370f6dfce85e81d98a5",
+    "id": "12964987644",
+    "sha256": "fba7b9ebf578f046657c3e601cb465368c50a34e4d5bd244ca04ed03a10de60e"
+  },
+  "p7-current-report": {
+    "api": "actions/artifacts/13399460757/zip",
+    "branch": "codex/p7-current-holdout",
+    "commit": "d8d62567be3814356a3bbb89d90206745af4da1a",
+    "id": "13399460757",
+    "sha256": "4a81732f3f375645ea4dea03776c369b46dbf31b95aa35e89b3966e7b990813b"
+  },
+  "p7-dq-complete": {
+    "api": "actions/artifacts/13295853792/zip",
+    "branch": "codex/p7-dq-calibration",
+    "commit": "084859e529f7e572c5787a30970b72bdd3885fc5",
+    "id": "13295853792",
+    "sha256": "04beb91c520f7cee5ca14109195054824368d01681a1d0cfe63a83c549a0d2a6"
+  },
+  "p7-drive-cycle-report": {
+    "api": "actions/artifacts/13119558360/zip",
+    "branch": "main",
+    "commit": "eb250ed70a394a0ff0e7e8b86e9bf146ea6d6da1",
+    "id": "13119558360",
+    "sha256": "fb06714bab3062a6bcfe3ed9fc5394eff7a7d48de6e8df777babc0dda8dc2d64"
+  },
+  "p7-fea-report": {
+    "api": "actions/artifacts/13642528506/zip",
+    "branch": "main",
+    "commit": "b879184bf3ff086b522b8c9417142c591f9bfff2",
+    "id": "13642528506",
+    "sha256": "d82bbb18648fa1addc9db8b398e8951cbebeb21a4f98c12eccb0c10c9262552e"
+  },
+  "p7-femm-report": {
+    "api": "actions/artifacts/13208053575/zip",
+    "branch": "main",
+    "commit": "8c10d4dd85ccec5bed42f7c89eea4b06a898ceb8",
+    "id": "13208053575",
+    "sha256": "83747cbeed965670b30976b1d71e86f99904618e03ebf8cc71fed9e2c4530135"
+  },
+  "p7-femm-nonlinear-report": {
+    "api": "actions/artifacts/13208103507/zip",
+    "branch": "main",
+    "commit": "8c10d4dd85ccec5bed42f7c89eea4b06a898ceb8",
+    "id": "13208103507",
+    "sha256": "beb3a1131b550087afb97e502e66265eab93378ad18aab9010372bf08d243cf4"
+  },
+  "p7-layered-report": {
+    "api": "actions/artifacts/13120551744/zip",
+    "branch": "main",
+    "commit": "fdf2c1320ed8e4cbe76d161d4b67550f9e34a4f7",
+    "id": "13120551744",
+    "sha256": "d04ffd73f05a3f08bb55918604ddf869107506c56c1459a20ff51623741bbf35"
+  },
+  "p7-loaded-mesh-report": {
+    "api": "actions/artifacts/13400123591/zip",
+    "branch": "codex/p7-loaded-mesh",
+    "commit": "327211a447685b2c3db7e657cca1f262037eed4b",
+    "id": "13400123591",
+    "sha256": "b228c34c30c998c432d190eda11d24276a4a59224e10310ef0a5fdbc8b2ce533"
+  },
+  "p7-loaded-report": {
+    "api": "actions/artifacts/13310346005/zip",
+    "branch": "codex/p7-loaded-frame",
+    "commit": "729193c0e04ac2e08b9c190ae941baaa1597f75c",
+    "id": "13310346005",
+    "sha256": "fcd5c16bf1990e15e7a2e65cb19aa6cd23ba77d3a0d8b52c6956b600c2b233d3"
+  },
+  "p7-local-flux-report": {
+    "api": "actions/artifacts/13379910369/zip",
+    "branch": "codex/p7-local-flux-model",
+    "commit": "f8cfb936deb271ece2908bb8ab4781ba2270ce5b",
+    "id": "13379910369",
+    "sha256": "e66640fd102f3f37102745e6dc788c78f14857365c62c99b8423081890bd9d98"
+  },
+  "p7-locked-report": {
+    "api": "actions/artifacts/13391791583/zip",
+    "branch": "codex/p7-locked-current-loop",
+    "commit": "48c2f90aebf9a9950059348a0e097f63ffd3667d",
+    "id": "13391791583",
+    "sha256": "545ef49ccef1236cd13ec4c4e98b07c2f1f9a57c69798e2adc9b0bd45d0166c4"
+  },
+  "p7-magnetic-report": {
+    "api": "actions/artifacts/13119994939/zip",
+    "branch": "main",
+    "commit": "fdf2c1320ed8e4cbe76d161d4b67550f9e34a4f7",
+    "id": "13119994939",
+    "sha256": "bce065cfcd516765cc95ebee0b2532660ba39511b3792a4d5cb0f81398b3ef48"
+  },
+  "p7-multirate-report": {
+    "api": "actions/artifacts/13119811702/zip",
+    "branch": "main",
+    "commit": "eb250ed70a394a0ff0e7e8b86e9bf146ea6d6da1",
+    "id": "13119811702",
+    "sha256": "6cc313ec63cbf98ceb5bb53471d102cf5aacc3fc7b2289006c6b7d0da0d9e3ed"
+  },
+  "p7-param-rom-report": {
+    "api": "actions/artifacts/13110671541/zip",
+    "branch": "main",
+    "commit": "ad320181b14e12aff548d245d847714f2c6343ec",
+    "id": "13110671541",
+    "sha256": "a5b8ba4a537d7cf5b9dac32e4fde866ddd769c7ef880e30b38d741eb9e906879"
+  },
+  "p7-angle-interactive-report": {
+    "api": "actions/artifacts/13218870008/zip",
+    "branch": "main",
+    "commit": "77ddc7006ecb586620350ed3e31b2ca9e37f9cb0",
+    "id": "13218870008",
+    "sha256": "0ac5584027106b5f3e3e2f06e0cad4280bf521d030bfbc1e03495eb4b23c4146"
+  },
+  "p7-pyleecan-interactive-report": {
+    "api": "actions/artifacts/13213038316/zip",
+    "branch": "main",
+    "commit": "1bd206587c0c122ba3cee0799251bb733b6734e7",
+    "id": "13213038316",
+    "sha256": "11029f2d645283f0efbbe6e69b6bbb43e779a3dd32b59f8c2272e13dcb9e3fae"
+  },
+  "p7-refinement-report": {
+    "api": "actions/artifacts/13292001945/zip",
+    "branch": "codex/p7-angle-refinement",
+    "commit": "033acf80f1c718224be50c85224733c9e408f12c",
+    "id": "13292001945",
+    "sha256": "1aa1b8a8d12e6a03b27067634f99b6e9772009180fcbbf6f3adebffc217ffd76"
+  },
+  "p7-rom-report": {
+    "api": "actions/artifacts/13107309856/zip",
+    "branch": "main",
+    "commit": "139de8cd0fa54d51c5675eefa0175b79d8c25bb7",
+    "id": "13107309856",
+    "sha256": "4cecbc31d7b7cc64ac45f104573537ef3acbc5f6a6d0317b521c97669bd54541"
+  },
+  "p7-rotation-report": {
+    "api": "actions/artifacts/13393080706/zip",
+    "branch": "codex/p7-prescribed-rotation",
+    "commit": "14d7c21d158ca2dd3c8dc3510692157d80d71e5e",
+    "id": "13393080706",
+    "sha256": "1d5323765a3b0cacd2d7e5dbe53d7e7c38a6abcc147ac14e27dce0f8728a631b"
+  },
+  "p7-transient-report": {
+    "api": "actions/artifacts/13106878882/zip",
+    "branch": "main",
+    "commit": "3ede3324d2d315cac782e9e0bfc690695b37603b",
+    "id": "13106878882",
+    "sha256": "25ad6399095c0079ee748528adeceb0cd80c448ac2794aa20ec2344636f38589"
+  },
+  "p1-evidence": {
+    "api": "actions/artifacts/16630963658/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16630963658",
+    "sha256": "cef419e82d373e203dab4ee4f5bc881aa97993e43f982cc7e5fb4b661ac03cbc"
+  },
+  "qemu-arm-processor-evidence": {
+    "api": "actions/artifacts/16631117145/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631117145",
+    "sha256": "a07e6a84a3af445da202c5b5330f0f083bf86e973ef3b0c79d13b122d5bdcefc"
+  },
+  "p5-cross-compile-only": {
+    "api": "actions/artifacts/16630429739/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16630429739",
+    "sha256": "c2bd3736b38141d4a9d8e60a39a4a304fc9ace6f1e4b89f36d84ca7c314fe5e3"
+  },
+  "p7-simulation-evidence": {
+    "api": "releases/assets/725794939",
+    "sha256": "2ed1575b8d59b530305830f5f58b9d5c16c3f1eea504cd0e356a699a078dbcee",
+    "branch": "p7-simulation-milestone-2026-11-09",
+    "id": "725794939"
+  },
+  "p7-dq-report": {
+    "api": "actions/artifacts/13296455589/zip",
+    "branch": "codex/p7-dq-calibration",
+    "commit": "d82b6e41b67030131ce75bc4a2356ac12a0258e2",
+    "id": "13296455589",
+    "sha256": "b434725a4d09921d5c8394d42ab87db0eafc730cb1c005676163e4fa9fe72737"
+  },
+  "p8-interactive-map-report": {
+    "api": "actions/artifacts/16368927196/zip",
+    "branch": "codex/ci-evidence-pipeline",
+    "commit": "573d86a01b27835140b96097ceabd6e907a83b1e",
+    "id": "16368927196",
+    "sha256": "96a934801f11b9f420235d107cdd4d550d13896dd79fc528c1821cf663afda8d"
+  },
+  "coupling-report": {
+    "api": "actions/artifacts/16631137120/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631137120",
+    "sha256": "d581350729a110f2cc0dbf27d9ad009a0e39f2ee9bb27dd0964ffa3d27e77ad0"
+  },
+  "energy-report": {
+    "api": "actions/artifacts/16630618548/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16630618548",
+    "sha256": "28d85c3f564c479884ee4b86f66f29741a71a873fe8511bd1878f8920a32edfa"
+  },
+  "p6-open-models-report": {
+    "api": "actions/artifacts/16631136513/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16631136513",
+    "sha256": "28f2e452ae04106bef5e4a07bc3c54dbe0c85d0362fda41589d1bd0bdd5ab685"
+  },
+  "unified-design-report": {
+    "api": "actions/artifacts/16632011797/zip",
+    "branch": "main",
+    "commit": "0fa22bb490a06822de37bea952bf38402dd369fd",
+    "id": "16632011797",
+    "sha256": "3750dbc3e15bb1634185865f25434e269572242403aee51f6d6213526f52bdfc"
+  },
+  "open-engineering-report": {
+    "api": "releases/assets/712940163",
+    "sha256": "4667c4b88116b892719016fa42564bcbac2ea223702a51d5c4bb3eba7304802e",
+    "branch": "snapshot-2026-11-05",
+    "id": "712940163"
+  }
+}

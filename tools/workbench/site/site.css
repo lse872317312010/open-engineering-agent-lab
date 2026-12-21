@@ -1,0 +1,77 @@
+
+/* Keep the plot ink, scales and export palette consistent with the desktop workspace. */
+body {background:#f6f7fb;color:#202038;font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:1rem}
+main label,.lab-body select,.lab-body button,.lab-body .button,.lab-body .r-title,.lab-body .r-strip,.lab-body .r-title b,.lab-body .r-choices #rSignal,#rCatalogue summary,#rHelp span,#content th,#content td {font-size:max(14px,.875rem)}
+header {background:#211a46;color:white}
+header>div{min-height:68px}
+header .logo {display:inline-flex;align-items:center;gap:10px;color:white;letter-spacing:.04em;font-family:inherit;font-weight:700;font-size:19px;line-height:1.25}
+.logo svg {width:35px;height:35px;color:#91efd8;border:1px solid #ffffff42;border-radius:10px}
+.logo small{color:#e0dcf7;font-size:14px;letter-spacing:0}
+header a:hover{text-decoration:none}
+nav{gap:1.15rem;align-items:stretch}
+nav a {display:block;padding:21px 1px 18px;color:#d8d4ed;border-bottom:3px solid transparent;font-size:15px}
+nav [aria-current],nav a:hover{border-color:#84ead3;color:#fff}
+.version{font-size:13px;color:#d6d0f1}
+header>div,main {max-width:1600px;padding-inline:clamp(16px,3.6vw,58px)}
+.jump{position:fixed;z-index:6;transform:translateY(-125%);padding:.75rem;background:white}
+.jump:focus{transform:none}
+a,button,input,select{touch-action:manipulation}
+:focus-visible {outline:3px solid #7965eb;outline-offset:3px}
+header a:focus-visible{outline-color:#91efd8}
+h1:focus{outline:none}
+.intro {padding:22px 0 17px}
+.intro h1{font-size:clamp(23px,2.1vw,30px);letter-spacing:-.015em;line-height:1.32;margin-bottom:5px}
+.intro .muted, .phase-grid .muted {font-size:14px;color:#575b73}
+.lab-tabs a {font-size:15px;font-weight:600}
+.lab-tabs a[aria-current="page"]{background:#30265c;color:white;border-color:#30265c}
+.lab-tabs a[aria-current="page"] svg{color:#91efd8}
+.lab-tabs a:focus-visible {outline-offset:-3px}
+.lab-body article,.phase-grid article {border-color:#dedfeb;box-shadow:0 2px 4px #22244504}
+.phase-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.phase-grid article {display:flex;flex-direction:column;margin-top:0;gap:6px}
+.phase-grid .phase-footer {margin-top:auto;border-top:1px solid #e1e3ee;padding-top:12px}
+.phase-grid .analysis-links {margin:3px 0 12px}
+.phase-grid p{margin:2px 0}
+.phase-grid h2{font-size:19px}
+#content {min-height:42vh}
+.loading {padding:2rem 0;color:#45596b}
+.linked-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;border-top:1px solid #dedfeb;padding-top:18px;font-size:14px}
+#guideDialog{max-width:min(720px,94vw);border:0;border-radius:14px;padding:24px;color:#202038}
+#guideDialog h3{margin-top:18px;color:#332a66}
+#guideDialog::backdrop{background:#100e28aa}
+.report-open {background:#4939b1;color:white;border-color:#4939b1}
+.report-open:hover{background:#352987;color:white;border-color:#352987}
+#reportDialog{width:96vw;max-width:1660px;height:95dvh;max-height:95dvh;overflow:hidden;border:none;border-radius:14px;padding:14px;color:#202038}
+#reportDialog[open]{display:flex;flex-direction:column;gap:9px}
+#reportDialog .row{flex-wrap:nowrap}
+#reportDialog form{flex-shrink:0}
+#reportDialog h2{font-size:1.125rem;line-height:1.35}
+#reportDialog::backdrop{background:#100e28ba}
+#reportInfo{font-size:.875rem}
+#reportBody{flex:1;min-height:0}
+#reportBody iframe{display:block;width:100%;height:100%;border:1px solid #dedfeb;border-radius:8px;background:white}
+#content .controls select {max-width:100%}
+#content .controls label {min-width:0}
+@media(max-width:1110px){.version{display:none}}
+@media(max-width:850px){
+  header>div{padding-top:9px;padding-bottom:0;min-height:auto}
+  header .logo{font-size:19px}
+  header nav {justify-content:space-between;width:100%;gap:4px 12px}
+  nav a{font-size:14px;padding:5px 0 8px}
+  .intro{gap:10px;padding:16px 0 12px}
+  .intro .muted{font-size:13px}
+  .lab-tabs a{font-size:14px}
+}
+@media(max-width:540px) {
+  header>div,main{padding-inline:12px}
+  .intro{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+  .intro>div{display:contents}
+  .intro h1{grid-column:1;min-width:0;overflow-wrap:anywhere}
+  .intro #subtitle{grid-row:2;grid-column:1/-1}
+  #guideOpen{grid-column:2;grid-row:1;padding:6px 10px;font-size:14px}
+  .linked-footer span{display:none}
+  header nav{gap:3px 6px}
+  nav a{font-size:14px}
+  #guideDialog{padding:16px}
+}
+@media print{.jump,.linked-footer,#guideOpen{display:none}}

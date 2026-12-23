@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from contrast import baseline, compare, view
+from countercodes import REGISTER, projections
 from study import (
     CASES,
     CHANNELS,
@@ -106,8 +107,10 @@ def audit(folder, sources, pair):
 
     records = index(folder, pair)
     data, original = baseline(pair)
+    diagnostic = {str(n): projections(n, pair, data) for n in DIRECTIONS}
     rows = {}
     for n, group in CASES:
+        forecast = diagnostic[str(n)]["by_channel"]
         name = stem(n, group)
         record = records[name]
         path = folder / record["trace"]
@@ -115,12 +118,12 @@ def audit(folder, sources, pair):
             from stopped import replay_stop
 
             detail = json.loads(path.read_bytes())
-            diagnosis = replay_stop(n, group, pair, sources, data, record, detail)
+            diagnosis = replay_stop(n, group, pair, sources, data, record, detail, forecast)
             rows[name] = dict(status="domain_stop", detail=detail, diagnostic_prefix=diagnosis)
             continue
         z = load(path, n)
         own, other, _, _ = DIRECTIONS[n]
-        result = compare(z, n, group, pair, data, original["peak_a"])
+        result = compare(z, n, group, pair, data, original["peak_a"], forecast)
         physical = physics(z, data[other], pair[own], group, sources)
         rows[name] = dict(status="complete", **result, **physical)
     return dict(
@@ -128,6 +131,7 @@ def audit(folder, sources, pair):
         level="model_simulated",
         manifest_sha256=sha(folder / "manifest.json"),
         baseline=original,
+        supplementary=dict(registration=REGISTER, full_paths=diagnostic),
         records=rows,
         outcomes=aggregate(rows),
     )

@@ -157,3 +157,112 @@ class TestIndex(unittest.TestCase):
     def test_reject_overwrite(self):
         with self.assertRaises(FileExistsError):
             write(self.manifest, {})
+
+
+class TestPrediction(unittest.TestCase):
+    def setUp(self):
+        self.change = {
+            "adc_a": {"first": dict(tick=18, receiver_code=-10)},
+            "adc_b": {"first": dict(tick=20, receiver_code=-681)},
+            "adc_bus": {"first": dict(tick=165, receiver_code=3074)},
+            "encoder": {"first": dict(tick=275, receiver_code=5389)},
+        }
+
+    def test_include_only_local_measurements(self):
+        from countercodes import predict
+
+        for group, tick, name in [
+            ("ia", 20, "adc_b"),
+            ("ib", 18, "adc_a"),
+            ("both", 165, "adc_bus"),
+        ]:
+            self.assertEqual(
+                predict(self.change, group, 285), dict(first_input=tick, input_channels=[name])
+            )
+
+    def test_do_not_score_unseen_ticks(self):
+        from countercodes import predict
+
+        self.assertEqual(
+            predict(self.change, "both", 165), dict(first_input=None, input_channels=[])
+        )
+        self.assertEqual(predict(self.change, "both", 166)["first_input"], 165)
+
+    def test_wrong_code(self):
+        from countercodes import validate
+
+        event = dict(first_input=165, input_channels=["adc_bus"])
+        with self.assertRaisesRegex(ValueError, "wrong receiver code"):
+            validate(self.change, "both", {"adc_bus": np.zeros(285)}, event, 285)
+
+    def test_simultaneous_event_requires_both(self):
+        from countercodes import validate
+
+        self.change["encoder"]["first"]["tick"] = 165
+        event = dict(first_input=165, input_channels=["adc_bus"])
+        with self.assertRaisesRegex(ValueError, "different first input"):
+            validate(self.change, "both", {}, event, 285)
+
+
+class TestPublishedInputs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from countercodes import projections
+        from study import cold_sources
+
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.sources, cls.pair = cold_sources(Path(tmp.name))
+        cls.data, cls.original = contrast.baseline(cls.pair)
+        cls.projections = {n: projections(n, cls.pair, cls.data) for n in DIRECTIONS}
+
+    def test_known_negative_controls(self):
+        r = self.original
+        self.assertFalse(r["passes_5ma"])
+        self.assertEqual(r["peak_tick"], 179)
+        self.assertAlmostEqual(r["peak_a"], 0.00548324702559199, places=13)
+        self.assertEqual(r["input_codes"], [-10, -11])
+        self.assertEqual(r["timing"]["first_applied_half"], 37)
+        for n in ("4", "8"):
+            self.assertFalse(r["directions"][n]["single"]["peak_halved"])
+            self.assertTrue(r["directions"][n]["whole_history"]["within_5ma"])
+
+    def test_input_discrepancies_on_fixed_paths(self):
+        for n, first_b, bus, angle in [(4, 20, 165, 275), (8, 24, 164, 251)]:
+            forecast = self.projections[n]
+            self.assertEqual(forecast["on_recorded_path"]["ia"]["first_input"], first_b)
+            self.assertEqual(forecast["on_recorded_path"]["ib"]["first_input"], 18)
+            self.assertEqual(forecast["on_recorded_path"]["both"]["first_input"], bus)
+            self.assertEqual(forecast["by_channel"]["encoder"]["first"]["tick"], angle)
+            self.assertEqual(
+                forecast["by_channel"]["adc_bus"]["first"]["stamp_ns"], bus * 50000 - 25000
+            )
+
+    def test_full_history_cannot_be_relabelled(self):
+        from independent import observed
+
+        for n, (own, other, full, _) in DIRECTIONS.items():
+            point = self.pair[own].cell.point
+            edited = contrast.view(self.data[full], self.data[other], "both")
+            with (
+                self.subTest(n=n),
+                self.assertRaisesRegex(ValueError, "wrong aperture code adc_bus"),
+            ):
+                observed(edited, point)
+
+    def test_physical_clock_must_precede_latch(self):
+        from contrasts import prefix
+
+        x = self.data["A"]
+        y = {**x, "edge_ia_a": x["edge_ia_a"].copy()}
+        y["edge_ia_a"][0] += 1e-7
+        with self.assertRaisesRegex(ValueError, "before latch"):
+            prefix(x, y, 37)
+
+    def test_peak_is_distinct_from_full_trace_limit(self):
+        from independent import current
+
+        r = self.data["D"]
+        gap = current(r) - current(self.data["Y"])
+        self.assertLess(abs(gap[179]), contrast.LIMIT_A)
+        self.assertGreater(max(abs(gap)), abs(gap[179]))

@@ -123,8 +123,9 @@ def baseline(pair):
     )
 
 
-def compare(z, n, group, pair, data, peak):
+def compare(z, n, group, pair, data, peak, forecast):
     from contrasts import prefix
+    from countercodes import validate
     from independent import observed
 
     own, other, all_sensors, _ = DIRECTIONS[n]
@@ -140,4 +141,14 @@ def compare(z, n, group, pair, data, peak):
     h = event["first_applied_half"]
     prefix(source, z, 2 * TICKS if h is None else h)
     all_delta = timing(full, z, observed(donor, point), y)
-    return dict(timing=event, prefix_match=True, versus_full=all_delta, **residual(z, donor, peak))
+    h_full = all_delta["first_applied_half"]
+    prefix(full, z, 2 * TICKS if h_full is None else h_full)
+    first = validate(forecast, group, y, all_delta, TICKS)
+    return dict(
+        timing=event,
+        prefix_match=True,
+        versus_full=all_delta,
+        full_prefix_match=True,
+        first_input_check=first,
+        **residual(z, donor, peak),
+    )

@@ -10,7 +10,7 @@ from contrast import PEAK, PERIOD
 from study import CHANNELS, DIRECTIONS, check, inputs
 
 
-def replay_stop(n, group, pair, sources, data, record, detail):
+def replay_stop(n, group, pair, sources, data, record, detail, forecast):
     """Observe the same replay until it hits the original numerical domain guard."""
     import drive
     import produce
@@ -50,14 +50,15 @@ def replay_stop(n, group, pair, sources, data, record, detail):
     length = math.floor(detail["last_in_domain_ms"] / (1000 * PERIOD) + 1e-10)
     if length == 0:
         return dict(complete_ticks=0)
-    return inspect(n, group, pair, data, length, readings, codes, words, currents)
+    return inspect(n, group, pair, data, length, readings, codes, words, currents, forecast)
 
 
-def inspect(n, group, pair, data, length, readings, codes, words, currents):
+def inspect(n, group, pair, data, length, readings, codes, words, currents, forecast):
+    from countercodes import validate
     from independent import current, observed
     from plan import prior
 
-    own, other, _, _ = DIRECTIONS[n]
+    own, other, full, _ = DIRECTIONS[n]
     point = pair[own].cell.point
     base = observed(data[own], point)
     donor = observed(data[other], point)
@@ -90,8 +91,17 @@ def inspect(n, group, pair, data, length, readings, codes, words, currents):
     h = event["first_applied_half"]
     before = length if h is None else 1 + h // 2
     check(np.array_equal(currents[:before], current(data[own])[:before]), "early current change")
+    full_x = {key: values[:length] for key, values in donor.items()}
+    reference = prior.diagnostics(full_x, y)
+    h_full = reference["first_applied_half"]
+    matched = length if h_full is None else 1 + h_full // 2
+    check(np.array_equal(currents[:matched], current(data[full])[:matched]), "full prefix")
+    forecast_check = validate(forecast, group, y, reference, length)
     return dict(
         complete_ticks=length,
+        versus_full=reference,
+        full_matched_tick_starts=matched,
+        first_input_check=forecast_check,
         timing=event,
         matched_tick_starts=before,
         at_179_remaining_a=(

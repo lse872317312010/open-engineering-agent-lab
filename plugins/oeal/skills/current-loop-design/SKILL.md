@@ -1,6 +1,6 @@
 ---
 name: current-loop-design
-description: Reproduce and evaluate PMSM current-loop tuning in Open Engineering Agent Lab (OEAL) using its existing CLI, protected experiment sessions, raw traces, and fixed acceptance. Use for FOC/PI current-loop design, settling or overshoot diagnosis, gain proposals, and repeatable motor-control evidence. Requires an OEAL source checkout and Python runtime; supports offline model simulation, not device control.
+description: 复现电流环整定并独立验证，保留失败方案和原始波形。 Reproduce and evaluate PMSM current-loop tuning in Open Engineering Agent Lab (OEAL) using its existing CLI, protected experiment sessions, raw traces, and fixed acceptance. Use for FOC/PI current-loop design, settling or overshoot diagnosis, gain proposals, and repeatable motor-control evidence. Requires an OEAL source checkout and Python runtime; supports offline model simulation, not device control.
 ---
 
 # Current-loop design
@@ -24,17 +24,28 @@ description: Reproduce and evaluate PMSM current-loop tuning in Open Engineering
 
 ## Reproduce the fixed starter task
 
-Run the existing deterministic regression from the checkout root:
+Use the caller's fresh run ID (32 lowercase hex digits) if supplied. Otherwise
+generate it once as below. From the checkout root use the selected Python
+environment for both commands. On an older checkout without these flags, report
+that fresh-run verification is unavailable. Never downgrade silently.
 
 ```bash
-python benchmarks/validate_p3.py
+run_id=$(python -c 'import uuid; print(uuid.uuid4().hex)')  # omit for a supplied ID
+python benchmarks/validate_p3.py --run-id "$run_id" &&
+python benchmarks/validate_p3.py --verify-run "$run_id"
 ```
 
-Read `outputs/p3/report.json` and the raw result/verification records in
-`outputs/p3/ledger/`. Keep the failed first candidate as well as the successful
-repair. Check the report's `passed`, both candidate verifications, and repeat hash.
-This command exercises two fixed proposals twice; label it an offline regression,
-not an autonomous optimizer or an A/B evaluation of language models.
+Require both exits to be zero. Match the run ID, commit and repeat SHA-256 in
+`p3.json` and `p3.verified`. Inspect only `outputs/p3/runs/<run_id>/report.json`
+and its adjacent `ledger/`. Keep the failed probe, successful repair and raw traces.
+Report both verdicts and the four B1 metrics with units. The fixed proposals run
+twice. A separate read-only replay checks all five ledger objects. This is an
+offline model regression. It does not measure model selection or agent efficiency.
+
+On a nonzero exit, missing receipt, read-only output, reused ID, timeout or
+mismatch, stop and report the command, run ID, error and missing evidence.
+Never cite an older success, change permissions, switch directories or retry
+with another ID to obscure the failure. A previous report can still exist.
 
 For one explicit CLI simulation, use:
 

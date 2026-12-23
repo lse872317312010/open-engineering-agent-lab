@@ -26,6 +26,20 @@ Keep fractional transport delay, computation delay, sample frequency, and closed
 bandwidth distinct. The starter does not demonstrate a hardware timing guarantee,
 stability proof, saturated FSCD controller, or independent plant validation.
 
+## Fresh evidence for the starter
+
+The named-run commands require a Git checkout implementing both `--run-id` and
+`--verify-run`. The caller supplies a fresh UUID in hex form and checks both
+process exits. The second process uses the checkout revision and frozen input
+to reconstruct both raw results, both verdicts and the iteration in a new
+protected session. No files are created by replay. Missing or altered evidence
+must stay visible. Never accept `outputs/p3/report.json` for a named run.
+
+The deterministic hash covers the iteration, so different runs at the same
+revision can have identical repeat hashes. Compare the caller's ID as well.
+Exact replay needs the same runtime and source. Record the Git dirty state.
+A matching receipt is a consistency check, not a signature.
+
 ## Existing API example
 
 Run this from the OEAL checkout with its Python environment. Keep the session alive

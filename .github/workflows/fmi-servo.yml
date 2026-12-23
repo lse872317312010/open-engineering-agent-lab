@@ -36,7 +36,7 @@ jobs:
           OEAL_SERVO_ASSET_ROOT: outputs/configurable-fmi
         run: python -m pytest
       - name: Fixed position cases and independent PD PI and DOP853
-        run: python benchmarks/validate_fmi_servo.py
+        run: python benchmarks/validate_fmi_servo.py --validated-plant
       - name: Four-figure mechanism parameter and state report in real Chrome
         run: python benchmarks/build_fmi_servo_report.py
       - name: Preserve environment and hashes

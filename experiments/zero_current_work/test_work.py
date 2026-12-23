@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from archive import unpack
+from energy import balance, parse
 from harmonics import check_header, parse_log
 from verify import check, measures
 
@@ -30,6 +31,25 @@ class Scalars(unittest.TestCase):
             self.assertAlmostEqual(ramp["seam_nm"], 1.0)
         with self.assertRaises(ValueError):
             measures([0] * 90)
+
+    def test_energy_sign_and_interior(self):
+        # Constant positive torque corresponds to a decreasing field energy.
+        r = balance([1.0] * 3, [math.pi / 2, math.pi / 4, 0.0])
+        self.assertEqual(r["peak_abs_j"], 0.0)
+        r = balance([1.0] * 3, [math.pi / 2, 0.0, 0.0])
+        self.assertEqual(r["end_j"], 0.0)
+        self.assertAlmostEqual(r["peak_abs_j"], math.pi / 4)
+        self.assertEqual(r["angle_at_peak_deg"], 45.0)
+        self.assertAlmostEqual(r["rms_j"], math.pi / (4 * math.sqrt(3)))
+
+    def test_energy_paired_torque_and_mesh(self):
+        reading = parse_log(example(), 0)
+        gap = 2.735**2 * 1e-6 * 0.01 / 4e-7
+        raw = f"OEAL_FIELD -2 {gap} 30 4 0.1 5 3".encode()
+        self.assertEqual(parse(raw, reading), (1.5, 0.2, 0.1))
+        for before, after in [(b"-2", b"-3"), (b"30", b"inf"), (b"5 3", b"6 4")]:
+            with self.assertRaises(ValueError):
+                parse(raw.replace(before, after, 1), reading)
 
     def test_same_solution_and_length(self):
         entry = parse_log(example(), 0)
@@ -98,6 +118,12 @@ class Archive(unittest.TestCase):
         doc["table"]["work_j"] = 0
         path.write_text(json.dumps(doc, indent=2) + "\n")
         with self.assertRaises(ValueError):
+            check(self.folder)
+
+    def test_refuse_changed_energy(self):
+        path = self.folder / "energy/090.log"
+        path.write_bytes(path.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "unpaired energy"):
             check(self.folder)
 
     def test_reject_postprocessing_drift(self):

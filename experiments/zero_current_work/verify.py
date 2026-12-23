@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from energy import audit as field_balance
 from harmonics import check_scale, is_sha, parse_log, read
 from native import KIT_SHA, MOTOR_SHA, POINTS, TABLE_SHA, digest, query, require
 from scipy.interpolate import CubicSpline
@@ -77,7 +78,7 @@ def measures(values):
 
 
 def audit(root):
-    names = {"runs.csv", "origin.json", "map.csv", "scale"} | {
+    names = {"runs.csv", "origin.json", "map.csv", "scale", "energy"} | {
         f"{i:03d}.log" for i in range(POINTS)
     }
     require(
@@ -128,6 +129,7 @@ def audit(root):
         harmonic_gap_max_error_nm=max(abs(p.gap - p.harmonic_gap) for p in native),
         matches_reference_binary=origin["solver_sha256"] == REFERENCE_SOLVER,
         scale=controls,
+        field_energy=field_balance(root, native),
         table=base,
         periodic_cubic_j=integral,
         interpolation_delta_j=interpolation_delta,

@@ -16,7 +16,7 @@ from verify import check, measures, read_native
 
 HERE = Path(__file__).resolve().parent
 REGISTER = "77b65bd3e58868320e9b20be73a7b185ae2ee93c"
-RING_SHA = "REPLACE_AFTER_EXTRACTION"
+RING_SHA = "e01a3287d92b3ffc53a25d696c957b84bbacd0006e978658ce07b4fb24a45e86"
 MU0 = 4e-7 * math.pi
 LIMITS = (64, 129, 257, 258)
 

@@ -1,0 +1,109 @@
+{
+  "observer": {
+    "registration": "e46fcdd2a1b3c40b8257e7c159d5f3a53df22b9f",
+    "probe_sha256": "ee498fb6adcd89a20530c4e8b14f9b44a920f189ffe75f931e648df71c9e1a17",
+    "source_sha256": "8d679bc8e87b88f4cebf938011d36071129d7cfd381e180102c9f863048de33e",
+    "producer_sha256": "a412069449ebbd6a8eb7b465915c2edb72247b837adbc5707768c1f7a5991be9"
+  },
+  "angles": 181,
+  "nodes": 19715,
+  "elements": 37930,
+  "active_nodes": 7519,
+  "active_elements": 14215,
+  "mask_statistics": {
+    "regional": {
+      "min": 0.0,
+      "max": 1.0000000000016056,
+      "strictly_between_zero_and_one": 4150,
+      "equal_to_threshold": 0,
+      "ones_after_threshold": 5047,
+      "different_bits_from_native": 0
+    },
+    "uniform": {
+      "min": 0.0,
+      "max": 1.0000000000144267,
+      "strictly_between_zero_and_one": 4150,
+      "equal_to_threshold": 0,
+      "ones_after_threshold": 5047,
+      "different_bits_from_native": 0
+    },
+    "element": {
+      "min": 0.0,
+      "max": 1.0000000000587486,
+      "strictly_between_zero_and_one": 4150,
+      "equal_to_threshold": 0,
+      "ones_after_threshold": 4815,
+      "different_bits_from_native": 238
+    }
+  },
+  "max_abs_native_vs_lua_Nm": 0.0,
+  "max_abs_independent_vs_native_Nm": {
+    "regional_continuous": 2.0872192862952943e-14,
+    "regional_binary": 2.7286332915377187e-14,
+    "uniform_continuous": 1.865174681370263e-14,
+    "uniform_binary": 2.7286332915377187e-14,
+    "element_continuous": 2.0317081350640365e-14,
+    "element_binary": 3.774758283725532e-14
+  },
+  "work_by_step_deg": {
+    "1.0": {
+      "native_work_J": -0.003136068527939607,
+      "arms": {
+        "regional": {
+          "continuous_work_J": -0.001587236681398444,
+          "binary_work_J": -0.003136068527939607,
+          "binary_minus_continuous_J": -0.0015488318465411775,
+          "continuous_vs_native_rms_Nm": 0.0010134218397274224,
+          "binary_vs_native_rms_Nm": 0.0,
+          "binary_vs_continuous_rms_Nm": 0.0010134218397274224
+        },
+        "uniform": {
+          "continuous_work_J": -0.0015872366815874797,
+          "binary_work_J": -0.003136068527939607,
+          "binary_minus_continuous_J": -0.001548831846352131,
+          "continuous_vs_native_rms_Nm": 0.001013421841351835,
+          "binary_vs_native_rms_Nm": 0.0,
+          "binary_vs_continuous_rms_Nm": 0.001013421841351835
+        },
+        "element": {
+          "continuous_work_J": -0.0019856369291193607,
+          "binary_work_J": -0.0018608534619814307,
+          "binary_minus_continuous_J": 0.00012478346713794616,
+          "continuous_vs_native_rms_Nm": 0.0007674033441311228,
+          "binary_vs_native_rms_Nm": 0.0008261697147176763,
+          "binary_vs_continuous_rms_Nm": 0.00021349313620078197
+        }
+      }
+    },
+    "0.5": {
+      "native_work_J": -0.0031328399086791936,
+      "arms": {
+        "regional": {
+          "continuous_work_J": -0.0015838945880950256,
+          "binary_work_J": -0.0031328399086791936,
+          "binary_minus_continuous_J": -0.0015489453205841668,
+          "continuous_vs_native_rms_Nm": 0.0010123784437335265,
+          "binary_vs_native_rms_Nm": 0.0,
+          "binary_vs_continuous_rms_Nm": 0.0010123784437335265
+        },
+        "uniform": {
+          "continuous_work_J": -0.0015838945882837288,
+          "binary_work_J": -0.0031328399086791936,
+          "binary_minus_continuous_J": -0.0015489453203954584,
+          "continuous_vs_native_rms_Nm": 0.0010123784453695659,
+          "binary_vs_native_rms_Nm": 0.0,
+          "binary_vs_continuous_rms_Nm": 0.0010123784453695659
+        },
+        "element": {
+          "continuous_work_J": -0.001982318020616879,
+          "binary_work_J": -0.0018572555702423034,
+          "binary_minus_continuous_J": 0.00012506245037457192,
+          "continuous_vs_native_rms_Nm": 0.0007668389393309538,
+          "binary_vs_native_rms_Nm": 0.0008266974111613067,
+          "binary_vs_continuous_rms_Nm": 0.0002150463510268843
+        }
+      }
+    }
+  },
+  "records_sha256": "35e248d478c1043853201fab21bb11d40f09d8f987c737f512ea0d4460d7a87b"
+}

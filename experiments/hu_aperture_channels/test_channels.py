@@ -266,3 +266,56 @@ class TestPublishedInputs(unittest.TestCase):
         gap = current(r) - current(self.data["Y"])
         self.assertLess(abs(gap[179]), contrast.LIMIT_A)
         self.assertGreater(max(abs(gap)), abs(gap[179]))
+
+
+class TestLatches(unittest.TestCase):
+    def test_slot_order_wrap_and_unused_tail(self):
+        from latches import first_change
+
+        zero = np.zeros(3)
+        changed = np.array([1, 0, 1])
+        base = {"u" + s + p: np.zeros(285) for p in "abc" for s in "12"}
+        u1 = first_change(17, changed, changed, base)
+        self.assertEqual(u1["first_issue"], 17)
+        self.assertEqual(u1["first_applied_half"], 35)
+        self.assertEqual(u1["applied_channels"], ["latch_a", "latch_c"])
+        u2 = first_change(17, zero, changed, base)
+        self.assertEqual(u2["first_applied_half"], 36)
+        self.assertEqual(u2["applied_channels"], ["u2a", "u2c"])
+        last = first_change(284, zero, changed, base)
+        self.assertEqual(last["first_issue"], 284)
+        self.assertIsNone(last["first_applied_half"])
+        self.assertEqual(last["applied_channels"], [])
+        self.assertIsNone(first_change(284, zero, zero, base))
+
+    def test_do_not_promote_stops_or_mismatch(self):
+        from latches import crosscheck
+
+        event = dict(first_issue=20, first_applied_half=41, applied_channels=["latch_b"])
+        trials = [dict(donor_corrections=[], **event)]
+        self.assertIsNone(crosscheck(trials, dict(status="domain_stop")))
+        record = dict(status="complete", versus_full=dict(event))
+        self.assertTrue(crosscheck(trials, record))
+        record["versus_full"]["applied_channels"] = ["latch_a"]
+        self.assertFalse(crosscheck(trials, record))
+        trials[0]["donor_corrections"] = [0]
+        with self.assertRaisesRegex(ValueError, "wrong both prediction"):
+            crosscheck(trials, record)
+
+    def test_frozen_predictions_and_coverage(self):
+        from study import HERE
+
+        predictions = json.loads((HERE / "predictions.json").read_bytes())
+        self.assertEqual(set(predictions), {"4", "8"})
+        for n, halves in [("4", 332), ("8", 329)]:
+            result = predictions[n]
+            trials = result["trials"]
+            count = len(result["sites"])
+            sets = {tuple(t["donor_corrections"]) for t in trials}
+            self.assertEqual(count, 2 if n == "4" else 3)
+            self.assertEqual(len(sets), len(trials))
+            self.assertEqual(len(sets), 1 << count)
+            self.assertIsNone(trials[0]["first_issue"])
+            self.assertEqual(trials[-1]["first_applied_half"], halves)
+            self.assertEqual(result["minimum"], 2)
+            self.assertEqual(result["solutions"], [[0, 1]])

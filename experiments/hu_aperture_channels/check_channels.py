@@ -5,12 +5,14 @@ import json
 import tempfile
 from pathlib import Path
 
+import latches
 from contrast import baseline, compare, view
 from countercodes import REGISTER, projections
 from study import (
     CASES,
     CHANNELS,
     DIRECTIONS,
+    HERE,
     check,
     checked,
     cold_sources,
@@ -108,6 +110,15 @@ def audit(folder, sources, pair):
     records = index(folder, pair)
     data, original = baseline(pair)
     diagnostic = {str(n): projections(n, pair, data) for n in DIRECTIONS}
+    predictions = {str(n): latches.enumerate_paths(n, data, pair, sources) for n in DIRECTIONS}
+    registered = checked(
+        HERE / "predictions.json",
+        "75f3e2dfa6ad13d7a23c2c4e914a000edaf6dfd77977318131325c27af1d8ec0",
+    )
+    check(
+        (json.dumps(predictions, indent=2) + "\n").encode() == registered.read_bytes(),
+        "old-path predictions",
+    )
     rows = {}
     for n, group in CASES:
         forecast = diagnostic[str(n)]["by_channel"]
@@ -132,6 +143,14 @@ def audit(folder, sources, pair):
         manifest_sha256=sha(folder / "manifest.json"),
         baseline=original,
         supplementary=dict(registration=REGISTER, full_paths=diagnostic),
+        digital_prefix=dict(
+            registration=latches.REGISTER,
+            predictions=predictions,
+            matches_both={
+                str(n): latches.crosscheck(predictions[str(n)]["trials"], rows[stem(n, "both")])
+                for n in DIRECTIONS
+            },
+        ),
         records=rows,
         outcomes=aggregate(rows),
     )

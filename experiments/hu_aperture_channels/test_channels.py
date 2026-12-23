@@ -319,3 +319,31 @@ class TestLatches(unittest.TestCase):
             self.assertEqual(trials[-1]["first_applied_half"], halves)
             self.assertEqual(result["minimum"], 2)
             self.assertEqual(result["solutions"], [[0, 1]])
+
+
+class TestCorrections(unittest.TestCase):
+    def test_exactly_two_extra_captures(self):
+        from check_corrections import reconstruct
+
+        for n, m, bus, angle in [(4, 8, [165], [275]), (8, 4, [164, 211], [])]:
+            receiver = grid(n, 123)
+            donor = grid(m, -123)
+            expected = grid(n, 123)
+            original = grid(m, -123)
+            adjusted = reconstruct(receiver, donor, n)
+            for key, ticks in (("edge_vdc_v", bus), ("edge_theta_rad", angle)):
+                target = [(2 * k - 1) * n - 1 for k in ticks]
+                source = [(2 * k - 1) * m - 1 for k in ticks]
+                self.assertEqual(list(np.flatnonzero(adjusted[key] != receiver[key])), target)
+                np.testing.assert_array_equal(adjusted[key][target], original[key][source])
+            for k in receiver:
+                np.testing.assert_array_equal(donor[k], original[k])
+                np.testing.assert_array_equal(receiver[k], expected[k])
+
+    def test_wrong_correction_tick(self):
+        import corrections
+
+        corrections.scope()
+        with patch.dict(corrections.POSITIONS, {4: {166: "adc_bus", 275: "encoder"}}):
+            with self.assertRaisesRegex(ValueError, "different sites"):
+                corrections.scope()

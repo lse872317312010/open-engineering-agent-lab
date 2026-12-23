@@ -70,12 +70,15 @@ def index(folder, pair):
 
 
 def physics(z, other, trial, group, sources):
-    """The donor affects only the ADC reconstruction. Audit physical equations on z."""
+    return audit_readings(z, view(z, other, group), trial, sources)
+
+
+def audit_readings(z, measured, trial, sources):
+    """Only the sensor reconstruction sees the modified view. Use z for the plant."""
     import independent
     import review
     import shaft
 
-    measured = view(z, other, group)
     local = independent.isolated(review)
     local.SPEC = {**review.SPEC, "known": []}
     local.field = review.field

@@ -3,7 +3,7 @@
 import copy
 from pathlib import Path
 
-from oeal.agent_tools import ExperimentTools
+from oeal.agent_tools import record_ledger_object
 from oeal.experiments import run_experiment
 from oeal.ir import canonical, document_hash, validate_document
 from oeal.studies import recompute
@@ -104,4 +104,4 @@ class StudyTools:
         }
 
     def record_evidence(self, record):
-        return ExperimentTools.record_evidence(self, record)
+        return record_ledger_object(self._ledger, record)

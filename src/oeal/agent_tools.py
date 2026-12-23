@@ -26,7 +26,7 @@ def _trace_token(result):
 class ExperimentTools:
     """Trusted host creates a session with a protected goal; proposals only tune gains."""
 
-    def __init__(self, goal, ledger_dir: Path):
+    def __init__(self, goal, ledger_dir: Path, *, verify_existing=False):
         validate_document(goal)
         if goal["mode"] != "foc" or goal["backend"] != "native":
             raise ValueError("agent session requires native FOC")
@@ -35,7 +35,9 @@ class ExperimentTools:
         self._runs = {}
         self._goal = copy.deepcopy(goal)
         self._ledger = Path(ledger_dir)
-        self._ledger.mkdir(parents=True, exist_ok=True)
+        self._verify_existing = verify_existing
+        if not verify_existing:
+            self._ledger.mkdir(parents=True, exist_ok=True)
 
     def inspect_model(self):
         return copy.deepcopy(self._goal["model"])
@@ -114,35 +116,44 @@ class ExperimentTools:
         }
 
     def record_evidence(self, record):
-        def check_level(value):
-            if isinstance(value, dict):
-                for key, child in value.items():
-                    if key in {"level", "evidence_level"} and child != "model_simulated":
-                        raise ValueError(
-                            "agent tools cannot elevate evidence beyond model_simulated"
-                        )
-                    check_level(child)
-            elif isinstance(value, list):
-                for child in value:
-                    check_level(child)
+        return record_ledger_object(self._ledger, record, verify_existing=self._verify_existing)
 
-        check_level(record)
-        # Filenames are derived only from canonical content; no caller-controlled paths.
-        text = canonical(record) + "\n"
-        digest = document_hash(record)
-        path = self._ledger / (digest + ".json")
-        try:
-            with path.open("x", encoding="utf-8") as handle:
-                handle.write(text)
-        except FileExistsError:
-            if path.read_text(encoding="utf-8") != text:
-                raise ValueError("ledger object corruption") from None
+
+def record_ledger_object(ledger, record, *, verify_existing=False):
+    """Store an immutable IR 0.1/0.2 record, or match it without creating anything."""
+    def check_level(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in {"level", "evidence_level"} and child != "model_simulated":
+                    raise ValueError(
+                        "agent tools cannot elevate evidence beyond model_simulated"
+                    )
+                check_level(child)
+        elif isinstance(value, list):
+            for child in value:
+                check_level(child)
+
+    check_level(record)
+    # Filenames are derived only from canonical content; no caller-controlled paths.
+    text = canonical(record) + "\n"
+    digest = document_hash(record)
+    path = ledger / (digest + ".json")
+    if verify_existing:
+        if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != text:
+            raise ValueError(f"missing, linked or corrupt ledger object: {path.name}")
         return digest
+    try:
+        with path.open("x", encoding="utf-8") as handle:
+            handle.write(text)
+    except FileExistsError:
+        if path.read_text(encoding="utf-8") != text:
+            raise ValueError("ledger object corruption") from None
+    return digest
 
 
-def run_design_iteration(goal, ledger_dir):
+def run_design_iteration(goal, ledger_dir, *, verify_existing=False):
     """Assistant-authored offline proposal policy exercising the replaceable tool API."""
-    tools = ExperimentTools(goal, ledger_dir)
+    tools = ExperimentTools(goal, ledger_dir, verify_existing=verify_existing)
     trace = []
     previous = None
     for bandwidth, explanation in (

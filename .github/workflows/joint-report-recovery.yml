@@ -15,6 +15,10 @@ env:
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
   PHYSICAL_RUN_ID: ${{ inputs.source_run_id || '40220732997' }}
+concurrency:
+  group: ci-joint-report-recovery-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   report:
     runs-on: ubuntu-24.04

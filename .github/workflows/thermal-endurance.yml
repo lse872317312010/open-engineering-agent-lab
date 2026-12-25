@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - '!src/oeal/thermal_observation.py'
       - '!src/oeal/backends/fmi_joint.py'
       - '!src/oeal/backends/fmi_servo.py'
       - 'pyproject.toml'
@@ -15,9 +16,10 @@ on:
       - '!**/*.md'
       - '.github/workflows/thermal-endurance.yml'
   push:
-    branches: ["main", "codex/thermal-endurance"]
+    branches: [main]
     paths:
       - 'src/**'
+      - '!src/oeal/thermal_observation.py'
       - '!src/oeal/backends/fmi_joint.py'
       - '!src/oeal/backends/fmi_servo.py'
       - 'pyproject.toml'

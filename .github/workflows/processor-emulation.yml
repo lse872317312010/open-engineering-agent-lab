@@ -1,8 +1,10 @@
 name: ARM processor emulation
 on:
   push:
+    branches: [main]
     paths:
       - 'src/oeal/*.py'
+      - '!src/oeal/thermal_observation.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'
@@ -19,6 +21,7 @@ on:
   pull_request:
     paths:
       - 'src/oeal/*.py'
+      - '!src/oeal/thermal_observation.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'

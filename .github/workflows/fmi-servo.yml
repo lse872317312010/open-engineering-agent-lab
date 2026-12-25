@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - '!src/oeal/thermal_observation.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'
       - 'benchmarks/evidence_manifest.py'
@@ -20,6 +21,7 @@ on:
     branches: ["main"]
     paths:
       - 'src/**'
+      - '!src/oeal/thermal_observation.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'
       - 'benchmarks/evidence_manifest.py'

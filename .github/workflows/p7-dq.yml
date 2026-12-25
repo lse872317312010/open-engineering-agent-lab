@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: ci-p7-dq-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   report:
     runs-on: windows-2022

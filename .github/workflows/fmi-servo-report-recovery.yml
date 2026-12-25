@@ -9,6 +9,10 @@ permissions:
 env:
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
+concurrency:
+  group: ci-fmi-servo-report-recovery-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   report:
     runs-on: ubuntu-24.04

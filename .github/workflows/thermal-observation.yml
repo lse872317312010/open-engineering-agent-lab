@@ -1,11 +1,17 @@
 name: Thermal observation quality
 on:
   push:
-    branches: [main, codex/thermal-observation-quality]
+    branches: [main]
+    paths: ['src/oeal/thermal_observation.py', 'tests/test_thermal_observation.py', '.github/workflows/thermal-observation.yml']
+  pull_request:
     paths: ['src/oeal/thermal_observation.py', 'tests/test_thermal_observation.py', '.github/workflows/thermal-observation.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-thermal-observation-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   observation:
     runs-on: ubuntu-24.04

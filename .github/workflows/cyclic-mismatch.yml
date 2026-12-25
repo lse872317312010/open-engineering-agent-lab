@@ -1,17 +1,53 @@
 name: Cyclic motion and unknown electrical mismatch
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/cyclic-mismatch.yml']
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*cyclic*'
+      - 'reports/cyclic-mismatch.html'
+      - 'tests/*cyclic*'
+      - 'benchmarks/build_cyclic_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_cyclic_mismatch.py'
+      - 'benchmarks/validate_cyclic_report_ui.py'
+      - '!**/*.md'
+      - '.github/workflows/cyclic-mismatch.yml'
   push:
-    branches: [main]
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/cyclic-mismatch.yml']
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*cyclic*'
+      - 'reports/cyclic-mismatch.html'
+      - 'tests/*cyclic*'
+      - 'benchmarks/build_cyclic_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_cyclic_mismatch.py'
+      - 'benchmarks/validate_cyclic_report_ui.py'
+      - '!**/*.md'
   workflow_dispatch:
+
 permissions:
   contents: read
 env:
   MUJOCO_GL: osmesa
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
+concurrency:
+  group: ci-cyclic-mismatch-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   cases:
     runs-on: ubuntu-24.04

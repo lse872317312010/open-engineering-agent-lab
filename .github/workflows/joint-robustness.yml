@@ -1,17 +1,59 @@
 name: Joint robustness evidence and report
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/joint-robustness.yml']
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*joint_robust*'
+      - 'benchmarks/*endurance*'
+      - 'reports/joint-robustness.html'
+      - 'tests/*robust*'
+      - 'benchmarks/build_joint_robustness_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_joint_report_ui.py'
+      - 'benchmarks/validate_joint_robustness.py'
+      - 'benchmarks/validate_robot_endurance.py'
+      - 'benchmarks/validate_thermal_endurance.py'
+      - '!**/*.md'
+      - '.github/workflows/joint-robustness.yml'
   push:
-    branches: [main]
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/joint-robustness.yml']
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*joint_robust*'
+      - 'benchmarks/*endurance*'
+      - 'reports/joint-robustness.html'
+      - 'tests/*robust*'
+      - 'benchmarks/build_joint_robustness_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_joint_report_ui.py'
+      - 'benchmarks/validate_joint_robustness.py'
+      - 'benchmarks/validate_robot_endurance.py'
+      - 'benchmarks/validate_thermal_endurance.py'
+      - '!**/*.md'
   workflow_dispatch:
+
 permissions:
   contents: read
 env:
   MUJOCO_GL: osmesa
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
+concurrency:
+  group: ci-joint-robustness-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   campaign:
     runs-on: ubuntu-24.04

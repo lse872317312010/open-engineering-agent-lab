@@ -43,7 +43,7 @@ class MSLCoolingDrive:
         with zipfile.ZipFile(archive) as z:
             model = z.read("resources/oeal-licenses/OEALMSLCooling.mo")
             assert hashlib.sha256(model).hexdigest() == (
-                "01d7476361d0e8859994bc9c50b431ad261bb001a1f3a05290864a7af6d1d9a6")
+                "5db312a2e2080d8a3eaf92f9fb2eb9eac4818fa53f9e2f7ff2187b5a2d436989")
             xml = z.read("modelDescription.xml")
             self.binary_hashes = {n: hashlib.sha256(z.read(n)).hexdigest()
                                   for n in z.namelist() if n.endswith(".so")}

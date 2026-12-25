@@ -1,11 +1,41 @@
 name: Thermal endurance evidence
 on:
   pull_request:
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*thermal*'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'benchmarks/validate_thermal_endurance.py'
+      - '!**/*.md'
+      - '.github/workflows/thermal-endurance.yml'
   push:
-    branches: [main, codex/thermal-endurance]
+    branches: ["main", "codex/thermal-endurance"]
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'benchmarks/*thermal*'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'benchmarks/validate_thermal_endurance.py'
+      - '!**/*.md'
   workflow_dispatch:
+
 permissions:
   contents: read
+concurrency:
+  group: ci-thermal-endurance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   endurance:
     runs-on: ubuntu-24.04

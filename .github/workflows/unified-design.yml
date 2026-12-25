@@ -1,11 +1,85 @@
 name: Unified studies and control design
 on:
   push:
-    branches: [main]
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/thermal_rc.c'
+      - 'examples/**'
+      - 'benchmarks/*p6*'
+      - 'benchmarks/*thermal*'
+      - 'benchmarks/*report_ui*'
+      - 'benchmarks/*energy*'
+      - 'benchmarks/*coupling*'
+      - 'benchmarks/*open_models*'
+      - 'reports/p6-dashboard.html'
+      - 'reports/system-model.json'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'tests/*p6*'
+      - 'tests/*coupling*'
+      - 'benchmarks/*design*'
+      - 'benchmarks/*stud*'
+      - 'firmware/fmi/**'
+      - 'tests/*design*'
+      - 'benchmarks/build_p6_report.py'
+      - 'benchmarks/design-requirements.txt'
+      - 'benchmarks/validate_coupling.py'
+      - 'benchmarks/validate_design_iteration.py'
+      - 'benchmarks/validate_energy_accounting.py'
+      - 'benchmarks/validate_fmi_thermal.py'
+      - 'benchmarks/validate_open_models.py'
+      - 'benchmarks/validate_p6.py'
+      - 'benchmarks/validate_report_ui.py'
+      - 'benchmarks/validate_unified_studies.py'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/thermal_rc.c'
+      - 'examples/**'
+      - 'benchmarks/*p6*'
+      - 'benchmarks/*thermal*'
+      - 'benchmarks/*report_ui*'
+      - 'benchmarks/*energy*'
+      - 'benchmarks/*coupling*'
+      - 'benchmarks/*open_models*'
+      - 'reports/p6-dashboard.html'
+      - 'reports/system-model.json'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'tests/*p6*'
+      - 'tests/*coupling*'
+      - 'benchmarks/*design*'
+      - 'benchmarks/*stud*'
+      - 'firmware/fmi/**'
+      - 'tests/*design*'
+      - 'benchmarks/build_p6_report.py'
+      - 'benchmarks/design-requirements.txt'
+      - 'benchmarks/validate_coupling.py'
+      - 'benchmarks/validate_design_iteration.py'
+      - 'benchmarks/validate_energy_accounting.py'
+      - 'benchmarks/validate_fmi_thermal.py'
+      - 'benchmarks/validate_open_models.py'
+      - 'benchmarks/validate_p6.py'
+      - 'benchmarks/validate_report_ui.py'
+      - 'benchmarks/validate_unified_studies.py'
+      - '!**/*.md'
+      - '.github/workflows/unified-design.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+concurrency:
+  group: ci-unified-design-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   refined:
     runs-on: ubuntu-24.04

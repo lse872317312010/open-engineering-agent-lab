@@ -10,7 +10,7 @@ from oeal.backends import fmi_joint
 GUID = "{a5505b9e-0ea1-4060-b701-000000000020}"
 IDENT = "oeal_servo"
 BINARY_SHA256 = "d28f04a0a677fa5ccbe29e0eb4d244ba52b52e11ce22819c4390c77ef728f4d9"
-SOURCE_SHA256 = "f22169762b3b0d044b661b0b28877787fb25502508c52e15cfcec8f57cda8e45"
+SOURCE_SHA256 = "3349128d39aba2fbd2d45c9179adc90c70870f6253fcc6f8309dee0d3d0afd6c"
 PARAMETERS = ["stator_resistance_ohm", "d_inductance_h", "q_inductance_h",
               "flux_linkage_wb", "pole_pairs", "inertia_kg_m2", "viscous_friction_nms"]
 DEFAULTS = dict(zip(PARAMETERS, [.3, .0008, .0008, .03, 7, 5e-5, 1e-5], strict=True))

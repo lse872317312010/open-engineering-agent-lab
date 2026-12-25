@@ -1,16 +1,46 @@
 name: FMI unified host closed-loop evidence
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/fmi-host.yml']
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/**'
+      - 'benchmarks/*fmi*'
+      - 'reports/fmi-host.html'
+      - 'tests/*fmi*'
+      - 'benchmarks/build_fmi_host_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/validate_fmi_host.py'
+      - '!**/*.md'
+      - '.github/workflows/fmi-host.yml'
   push:
-    branches: [main]
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'reports/**', '.github/workflows/fmi-host.yml']
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/**'
+      - 'benchmarks/*fmi*'
+      - 'reports/fmi-host.html'
+      - 'tests/*fmi*'
+      - 'benchmarks/build_fmi_host_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/validate_fmi_host.py'
+      - '!**/*.md'
   workflow_dispatch:
+
 permissions:
   contents: read
 env:
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
+concurrency:
+  group: ci-fmi-host-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   host:
     runs-on: ubuntu-24.04

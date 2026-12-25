@@ -2,11 +2,41 @@ name: CI
 
 on:
   push:
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+      - 'src/**'
+      - 'tests/**'
+      - 'firmware/**'
+      - 'examples/**'
+      - 'models/**'
+      - 'benchmarks/*requirements*.txt'
+      - '!**/*.md'
+      - '!**/LICENSE'
+      - '!**/LICENSE.*'
+      - '.github/workflows/ci.yml'
   pull_request:
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+      - 'src/**'
+      - 'tests/**'
+      - 'firmware/**'
+      - 'examples/**'
+      - 'models/**'
+      - 'benchmarks/*requirements*.txt'
+      - '!**/*.md'
+      - '!**/LICENSE'
+      - '!**/LICENSE.*'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   test:

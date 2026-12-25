@@ -1,10 +1,46 @@
 name: ARM processor emulation
 on:
   push:
+    paths:
+      - 'src/oeal/*.py'
+      - 'src/oeal/models/**'
+      - 'src/oeal/schemas/**'
+      - 'src/oeal/backends/*current*'
+      - 'src/oeal/backends/*firmware*'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/oeal*'
+      - 'firmware/qemu/**'
+      - 'benchmarks/*qemu*'
+      - 'tests/*qemu*'
+      - 'benchmarks/validate_qemu_arm.py'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - 'src/oeal/*.py'
+      - 'src/oeal/models/**'
+      - 'src/oeal/schemas/**'
+      - 'src/oeal/backends/*current*'
+      - 'src/oeal/backends/*firmware*'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/oeal*'
+      - 'firmware/qemu/**'
+      - 'benchmarks/*qemu*'
+      - 'tests/*qemu*'
+      - 'benchmarks/validate_qemu_arm.py'
+      - '!**/*.md'
+      - '.github/workflows/processor-emulation.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+concurrency:
+  group: ci-processor-emulation-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   qemu-m4:
     runs-on: ubuntu-24.04

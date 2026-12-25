@@ -1,12 +1,75 @@
 name: Midpoint coupling evidence and report
 on:
   push:
-    branches: [main, codex/midpoint-coupling]
-    paths-ignore: ["docs/**", "**/*.md"]
+    branches: ["main", "codex/midpoint-coupling"]
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/thermal_rc.c'
+      - 'examples/**'
+      - 'benchmarks/*p6*'
+      - 'benchmarks/*thermal*'
+      - 'benchmarks/*report_ui*'
+      - 'benchmarks/*energy*'
+      - 'benchmarks/*coupling*'
+      - 'benchmarks/*open_models*'
+      - 'reports/p6-dashboard.html'
+      - 'reports/system-model.json'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'tests/*p6*'
+      - 'tests/*coupling*'
+      - 'benchmarks/build_p6_report.py'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_coupling.py'
+      - 'benchmarks/validate_energy_accounting.py'
+      - 'benchmarks/validate_fmi_thermal.py'
+      - 'benchmarks/validate_p6.py'
+      - 'benchmarks/validate_report_ui.py'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - 'src/**'
+      - '!src/oeal/backends/fmi_joint.py'
+      - '!src/oeal/backends/fmi_servo.py'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/thermal_rc.c'
+      - 'examples/**'
+      - 'benchmarks/*p6*'
+      - 'benchmarks/*thermal*'
+      - 'benchmarks/*report_ui*'
+      - 'benchmarks/*energy*'
+      - 'benchmarks/*coupling*'
+      - 'benchmarks/*open_models*'
+      - 'reports/p6-dashboard.html'
+      - 'reports/system-model.json'
+      - 'tests/*thermal*'
+      - 'tests/*energy*'
+      - 'tests/*p6*'
+      - 'tests/*coupling*'
+      - 'benchmarks/build_p6_report.py'
+      - 'benchmarks/refined-requirements.txt'
+      - 'benchmarks/validate_coupling.py'
+      - 'benchmarks/validate_energy_accounting.py'
+      - 'benchmarks/validate_fmi_thermal.py'
+      - 'benchmarks/validate_p6.py'
+      - 'benchmarks/validate_report_ui.py'
+      - '!**/*.md'
+      - '.github/workflows/coupling-evidence.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+concurrency:
+  group: ci-coupling-evidence-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   energy:
     runs-on: ubuntu-24.04

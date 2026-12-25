@@ -1,10 +1,56 @@
 name: P1 evidence
 on:
   push:
+    paths:
+      - 'src/oeal/*.py'
+      - 'src/oeal/models/**'
+      - 'src/oeal/schemas/**'
+      - 'src/oeal/backends/*current*'
+      - 'src/oeal/backends/*firmware*'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/oeal*'
+      - 'examples/**'
+      - 'benchmarks/*p[1-4]*'
+      - 'benchmarks/requirements.txt'
+      - 'tests/test_p[1-4]*'
+      - 'benchmarks/validate_p1.py'
+      - 'benchmarks/validate_p2.py'
+      - 'benchmarks/validate_p3.py'
+      - 'benchmarks/validate_p4.py'
+      - 'benchmarks/validate_p4_f32.py'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - 'src/oeal/*.py'
+      - 'src/oeal/models/**'
+      - 'src/oeal/schemas/**'
+      - 'src/oeal/backends/*current*'
+      - 'src/oeal/backends/*firmware*'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/oeal*'
+      - 'examples/**'
+      - 'benchmarks/*p[1-4]*'
+      - 'benchmarks/requirements.txt'
+      - 'tests/test_p[1-4]*'
+      - 'benchmarks/validate_p1.py'
+      - 'benchmarks/validate_p2.py'
+      - 'benchmarks/validate_p3.py'
+      - 'benchmarks/validate_p4.py'
+      - 'benchmarks/validate_p4_f32.py'
+      - '!**/*.md'
+      - '.github/workflows/p1-evidence.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+concurrency:
+  group: ci-p1-evidence-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   evidence:
     runs-on: ubuntu-latest

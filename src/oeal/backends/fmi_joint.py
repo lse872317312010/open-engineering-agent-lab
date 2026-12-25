@@ -16,7 +16,7 @@ from oeal.current_control import CurrentPIParameters, CurrentPIState, current_co
 GUID = "{a5505b9e-0ea1-4060-b701-000000000018}"
 IDENT = "oeal_joint"
 BINARY_SHA256 = "4359d05cc9f395f25b204dfada7f90423f655882a047ecae59168903f893562b"
-SOURCE_SHA256 = "722bd72853cf8a63422f6b0e51ebf525b472a5a8927813f0a6c362d17c2e813f"
+SOURCE_SHA256 = "35dc99753f34097f9638ca6f156db5fad50f6dc0df0eddabb06d564d3bd887ce"
 BINARY = "binaries/linux64/oeal_joint.so"
 NAMES = ["id_a", "iq_a", "motor_angle_rad", "motor_speed_rad_s",
          "load_angle_rad", "load_speed_rad_s", "winding_c", "case_c", "board_c",

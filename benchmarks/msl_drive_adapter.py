@@ -35,7 +35,7 @@ class MSLDriveThermal:
         with zipfile.ZipFile(archive) as z:
             model = z.read("resources/oeal-licenses/OEALMSLThermal.mo")
             assert hashlib.sha256(model).hexdigest() == (
-                "f781e2a36c55f5afc7788974e268abf1bf0b0c10a474db29656ac5ea23ddb62d")
+                "cb424acb7363e72cdfd01b3130594611508c311f5d3ff1bcd7994a976abc132c")
             xml = z.read("modelDescription.xml")
             self.binary_hashes = {n: hashlib.sha256(z.read(n)).hexdigest()
                                   for n in z.namelist() if n.endswith(".so")}

@@ -1,16 +1,48 @@
 name: Configurable FMI plant and servo evidence
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'firmware/fmi/**', 'benchmarks/**', 'reports/**', '.github/workflows/fmi-servo.yml']
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/**'
+      - 'benchmarks/*fmi*'
+      - 'reports/fmi-servo.html'
+      - 'tests/*fmi*'
+      - 'benchmarks/build_fmi_servo_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/validate_configurable_fmi.py'
+      - 'benchmarks/validate_fmi_servo.py'
+      - '!**/*.md'
+      - '.github/workflows/fmi-servo.yml'
   push:
-    branches: [main]
-    paths: ['src/**', 'tests/**', 'firmware/fmi/**', 'benchmarks/**', 'reports/**', '.github/workflows/fmi-servo.yml']
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'tests/conftest.py'
+      - 'benchmarks/evidence_manifest.py'
+      - 'firmware/fmi/**'
+      - 'benchmarks/*fmi*'
+      - 'reports/fmi-servo.html'
+      - 'tests/*fmi*'
+      - 'benchmarks/build_fmi_servo_report.py'
+      - 'benchmarks/p6-requirements.txt'
+      - 'benchmarks/validate_configurable_fmi.py'
+      - 'benchmarks/validate_fmi_servo.py'
+      - '!**/*.md'
   workflow_dispatch:
+
 permissions:
   contents: read
 env:
   MPLBACKEND: Agg
   OPENBLAS_NUM_THREADS: '1'
+concurrency:
+  group: ci-fmi-servo-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   servo:
     runs-on: ubuntu-24.04

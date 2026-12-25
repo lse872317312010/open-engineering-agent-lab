@@ -26,3 +26,27 @@ failure diagnosis → repair → verification。当前证据等级只能生成 m
 该离线策略是可复现的工具协议/Agent trace 回归，不宣称测试过某家在线 LLM 或
 任意自然语言自主规划。LLM 可替换，通过同一白名单 API 提议变更。
 连续两次运行必须得到相同 proposal、raw sample 与验证结果散列。
+
+## Codex 固定任务的独立复算
+
+不同执行不能共用一份通过报告。调用方先分配新的 32 位小写十六进制编号，
+在同一干净 Git 检出、同一 Python 环境中依次执行以下命令。
+
+```sh
+run_id=$(python -c 'import uuid; print(uuid.uuid4().hex)')
+python benchmarks/validate_p3.py --run-id "$run_id" &&
+python benchmarks/validate_p3.py --verify-run "$run_id"
+```
+
+- 首条命令排他创建 `outputs/p3/runs/<run_id>/`，两次运行的散列相同且先失败后通过，
+  才发布完整 `report.json`。已有编号即失败。中途失败的账本保留供诊断。
+- 第二个进程从冻结输入重新仿真。沿用原受保护会话和 B1 原始数据验收器，
+  只读比对两个候选的原始波形记录、两个重算结果、迭代对象和报告。无法补写缺失对象。
+  这能检验执行与证据的一致性，无法独立证明物理模型或仿真器本身正确。
+- 必须同时核对本次两个进程的退出码为零，`p3.json` 和 `p3.verified`
+  中的编号、提交、重复 SHA-256 一致且符合调用方预期。失败、超时、缺失回执、
+  目录只读均保留错误并停止。不得把旧文件、一次 CLI 退出 0 或相同散列当作本次通过。
+- 编号不参与可重复的迭代散列。命名执行以本次 Git HEAD 标记记录，另记工作树改动和
+  依赖版本。逐值复算需同环境。受信任调用方负责控制编号、源码及权限，散列不证明来源。
+- 无参数命令保留原 `outputs/p3/report.json` 和 `ledger/`，现有调用方仍可使用。
+  该旧路径不作为任何命名执行的凭据。

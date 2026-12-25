@@ -1,8 +1,10 @@
 # Open Engineering Agent Lab
 
-**项目治理：** [项目宪法 v1.1](CONSTITUTION.md) · [T0–T6 转型计划](docs/toolkit-transition-plan.md)。OEAL 是面向任意 Agent 的工程工具集成、能力打包、领域知识与可信验证基础设施；有合法可用的 MATLAB/Simulink 时优先复用，无可用商业后端时采用满足契约的开源方案。通用 Harness 外部复用，Skills/Plugins/MCP/CLI/API 为目标接入方式。以下历史开发记录保留原意，战略冲突以宪法为准。
+**首个共享电流环 Skill（0.2.0）。** [电流环技能接入和独立复算](docs/codex-current-loop.md)采用一次性运行编号，保留失败与修复的原始证据。既有 Codex 命令验证不等于双 Harness 正式验收。[早期插件试验记录](docs/toolkit-distribution.md)继续保留。
 
-**首个共享 Skill：** [current-loop-design 与插件接入](docs/toolkit-distribution.md)复用现有 CLI/API，已完成固定 5 A 电流环任务试跑；Claude manifest 验证通过。双宿主安装执行尚未完成，具体结果与限制以接入文档为准。
+**T1 主机试点：** [同一关节 FMU 的 Simulink/FMPy 宿主验证与显式回退](experiments/simulink-fmu/README.md)，保留独立可运行的窄试验；不代表全仓通用后端或本地 MATLAB 授权。
+
+**项目治理：** [项目宪法 v1.1](CONSTITUTION.md) · [T0–T6 转型计划](docs/toolkit-transition-plan.md)。OEAL 是面向任意 Agent 的工程工具集成、能力打包、领域知识与可信验证基础设施；有合法可用的 MATLAB/Simulink 时优先复用，无可用商业后端时采用满足契约的开源方案。通用 Harness 外部复用，Skills/Plugins/MCP/CLI/API 为目标接入方式。以下历史开发记录保留原意，战略冲突以宪法为准。
 
 **2026-11-17 开发约束：** 优先集成成熟开源电机仿真、控制与优化工具，不自研已有能力的求解器、控制器或优化器；必要的适配、编排和验证保留。逆变器非线性暂不考虑。首个外部磁链模型接口见 [开源联合实验](docs/open-motor-model.md)。
 

@@ -4,6 +4,8 @@
 本切片提供 `current-loop-design`，复用现有 CLI、受保护 Python 会话与固定 B1/P3
 验收。没有增加求解器、MCP server、Agent runtime、后台服务或另一套指标。
 
+本文保留 2026-12-10 试验环境与原结论。共享内容及两个分发 manifest 均为 0.2.0；此次 Codex 入口及分次验收方法见[本轮说明](codex-current-loop.md)。
+
 ## 分发结构与依赖
 
 共享领域内容只有一份：

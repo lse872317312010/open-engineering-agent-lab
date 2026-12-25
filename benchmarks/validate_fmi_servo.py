@@ -1,9 +1,9 @@
 """Validate the shared FMI host against separate plant and sampled PI equations."""
 
+import argparse
 import copy
 import gzip
 import json
-import shutil
 import subprocess
 import sys
 import zipfile
@@ -13,6 +13,7 @@ import numpy as np
 from fmi_servo_reference import command, rhs, stored
 from joint_fmi_reference import initial
 from scipy.integrate import solve_ivp
+from servo_receipt import stage
 from validate_configurable_fmi import OUT as PLANT_OUT
 from validate_configurable_fmi import build
 
@@ -126,10 +127,9 @@ def legacy_feedback(document):
     return record
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    _, metadata = build()
-    shutil.copyfile(PLANT_OUT / "oeal-servo.fmu", OUT / "oeal-servo.fmu")
+def main(*, validated_plant=False):
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    plant = stage(PLANT_OUT, OUT, commit, build, required=validated_plant)
     legacy = legacy_feedback(specs()["nominal"])
     cases = []
     trajectories = {}
@@ -239,13 +239,18 @@ def main():
     checks.append("fixed common-time 5/2.5 us position agreement")
     report = dict(passed=True, legacy_feedback=legacy,
                   position_step_difference_rad=difference, cases=cases,
-                  boundary_checks=checks, metadata=metadata,
+                  boundary_checks=checks, metadata=plant.metadata,
+                  plant_validation_sha256=plant.validation_sha256,
                   evidence_level="model_simulated",
                   scope="configurable motor and external 20kHz position/current FMI servo")
+    plant.verify(PLANT_OUT, OUT)
     (OUT / "validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print("fmi-servo-summary: " + json.dumps(dict(
         passed=True, position_step_difference_rad=difference, checks=checks)))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--validated-plant", action="store_true",
+                        help="require the current configurable plant validation without rebuilding")
+    main(validated_plant=parser.parse_args().validated_plant)

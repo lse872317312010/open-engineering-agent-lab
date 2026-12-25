@@ -21,10 +21,38 @@ def main():
         assert page.locator("#case option").count() == 7
         assert page.locator("#cases tr").count() == 7
         assert page.locator("#endurance-cases tr").count() == 9
-        assert page.locator("#endurance polyline").count() == 8
+        data = json.loads((OUT / "report-data.json").read_text())
+        endurance = data["endurance"]
+        expected_ids = {
+            "endurance-" + name for name in (
+                "baseline-1s", "baseline-2s", "reverse-2s", "payload-half-2s",
+                "payload-one-2s", "soft-2s", "stiff-2s", "combined-2s", "baseline-fine-2s"
+            )
+        }
+        assert {case["id"] for case in endurance["cases"]} == expected_ids
+        selected = [case["id"] for case in endurance["cases"]
+                    if not case.get("error") and case.get("display")
+                    and case["display"][-1][0] == 2]
+        actual = page.locator("#endurance polyline").evaluate_all(
+            "nodes => nodes.map(node => node.getAttribute('data-case'))")
+        assert actual == selected
+        missing = [case for case in endurance["cases"]
+                   if case.get("error") or not case.get("display")]
+        coverage = page.locator("#endurance-coverage").inner_text()
+        assert f"2 s 轨迹 {len(selected)}/8" in coverage
+        assert f"全九组缺失证据 {len(missing)}/9" in coverage
+        for case in missing:
+            row = page.locator(f'#endurance-cases tr[data-case="{case["id"]}"]')
+            assert "证据缺失" in row.inner_text()
+            if case.get("error"):
+                assert case["error"] in row.inner_text()
+                assert row.locator("td").nth(2).inner_text() == "未记录"
+        if endurance["passed"]:
+            assert len(selected) == 8 and not missing
+        if missing:
+            assert not endurance["passed"] and not data["passed"]
         assert page.locator("#position polyline").count() == 2
         assert page.locator("#thermal polyline").count() == 6
-        data = json.loads((OUT / "report-data.json").read_text())
         expected = "固定联合验收通过" if data["passed"] else "存在未通过工况，请查看下表"
         assert page.locator("#gate").inner_text() == expected
         for name in ("nominal", "combined-holdout", "combined-fine"):
@@ -63,7 +91,9 @@ def main():
     assert (OUT / "report.pdf").read_bytes().startswith(b"%PDF")
     assert len(list((OUT / "plots").glob("*.png"))) == 6
     report = dict(passed=True, browser=version, page_errors=errors, external_requests=requests,
-                  checks=["seven cases", "honest verdict", "nominal and two holdout timelines",
+                  checks=["seven cases", "honest verdict",
+                          "endurance coverage and missing evidence",
+                          "nominal and two holdout timelines",
                           "real 0/1 s endpoints", "full joint CSV", "JSON provenance",
                           "six PDF/PNG/SVG figures", "390px layout", "control labels",
                           "separate prescribed thermal replay"])

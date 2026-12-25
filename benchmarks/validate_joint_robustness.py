@@ -135,9 +135,9 @@ def run(name):
     spec = specification(name)
     (path / "input.json").write_text(json.dumps(spec, indent=2))
     if not (ASSETS / "ur5e/ur5e.xml").exists():
-        from validate_open_models import upstream_inputs
+        from prepare_robot_inputs import prepare_robot_inputs
 
-        upstream_inputs()
+        prepare_robot_inputs(ROOT, ASSETS)
     result = run_experiment(spec, ASSETS)
     with gzip.open(path / "result.json.gz", "wt", encoding="utf-8") as handle:
         json.dump(result, handle, allow_nan=False)

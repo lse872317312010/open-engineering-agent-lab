@@ -1,0 +1,105 @@
+name: Targeted joint recovery verification
+on:
+  push:
+    branches: [dot/joint-repair-verification-dec25]
+    paths: ['.github/workflows/dot-joint-repair-verification-dec25.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: joint-repair-dec25-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  MUJOCO_GL: osmesa
+  MPLBACKEND: Agg
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  two_missing_cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/mujoco_menagerie
+          ref: cda5236f98383f6fbaa4820c6b18dba892cd087f
+          path: vendor/menagerie
+          sparse-checkout: universal_robots_ur5e
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned open-model environment once
+        run: |
+          python -m pip install -r benchmarks/refined-requirements.txt
+          python -m pip install -e ".[dev]"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libosmesa6
+      - name: Focused unit checks and lint
+        run: |
+          ruff check benchmarks/prepare_robot_inputs.py benchmarks/validate_robot_endurance.py benchmarks/validate_joint_robustness.py benchmarks/validate_joint_report_ui.py tests/test_robot_input_preparation.py
+          python -m pytest tests/test_robot_input_preparation.py
+      - name: Recover only the two missing fixed cases
+        run: |
+          for case in endurance-reverse-2s endurance-soft-2s; do
+            python benchmarks/validate_robot_endurance.py --case "$case"
+            python -m pip freeze > "outputs/robot-endurance/$case/environment.txt"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          old = {"endurance-reverse-2s": "5c02ba6fccff2671ef3b5698cf0c84204fd71f74b2355a0e19c5ef256f5e90d7",
+                 "endurance-soft-2s": "ce362d2afbb70c2ca61b26dc4f6c7c91c69689f61e2431955ffe149ad0a7262"}
+          for name, sha in old.items():
+              case = Path("outputs/robot-endurance") / name
+              item = json.loads((case / "summary.json").read_text())
+              assert item["input_sha256"] == sha, item
+              assert (case / "result.json.gz").is_file() and item["passed"], item
+          assert not Path("outputs/open-models/baldor_400rpm_map.npz").exists()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: two-recovered-cases
+          path: outputs/robot-endurance/
+          if-no-files-found: error
+  archived_report_ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: joint-robustness-report
+          path: outputs/joint-report
+          run-id: '51777833565'
+          github-token: ${{ github.token }}
+      - name: Validate new view against exact incomplete historical report
+        run: |
+          python -m pip install playwright==1.55.0
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out = Path("outputs/joint-report")
+          text = (out / "report-data.json").read_text()
+          data = json.loads(text)
+          assert data["source_commit"] == "72e9957ec45d69d0e0485176897daf205cbe5eb2"
+          assert not data["passed"]
+          assert {c["id"] for c in data["endurance"]["cases"] if c.get("error")} == {"endurance-reverse-2s", "endurance-soft-2s"}
+          template = Path("reports/joint-robustness.html").read_text()
+          (out / "index.html").write_text(template.replace("__CAMPAIGN_DATA__", text.replace("<", "\\u003c")))
+          PY
+          python benchmarks/validate_joint_report_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-report-ui-validation
+          path: |
+            outputs/joint-report/ui-validation.json
+            outputs/joint-report/ui-desktop.png
+            outputs/joint-report/ui-mobile.png
+          if-no-files-found: warn

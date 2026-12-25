@@ -1,0 +1,1 @@
+{"control": {"bandwidth_per_s": 1000, "current_limit_a": 10, "delay_samples": 1, "duration_s": 0.001, "id_reference_a": 4, "iq_reference_a": 4, "step_time_s": 5e-05, "tracking_rate_per_s": 1000, "vdc_v": 17.32050807568877}, "model": {"d_inductance_h": 0.002, "flux_linkage_wb": 0.03, "inertia_kg_m2": 0.001, "pole_pairs": 4, "q_inductance_h": 0.002, "stator_resistance_ohm": 0.1}}

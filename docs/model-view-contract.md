@@ -60,3 +60,31 @@ OEAL 面向 Agent 的工程能力，也应提供同一工程模型的人类可�
 ## 5. 当前可用的历史资产
 
 [现有 P6 报告使用说明](p6-report-guide.md) 已列出交互曲线、工况选择、数据导出、独立结果与浏览器测试。[FMI 位置伺服报告](../reports/fmi-servo.html) 已有实际与名义参数对照、工况及状态回放。它们是复用起点，不代表 V1–V3 已通过，不代表跨后端细粒度拓扑或任意模型自动生成已经实现。
+
+
+## 6. V1 原生 FOC 首个可离线浏览切片
+
+原生 FOC CLI 的实际运行有一份只读投影，复用 P6 离线报告模板、导航与曲线组件，
+不启动 P6 求解，也不把其关节证据拼进原生 FOC 工况。该切片不是通用 IR 图生成器。
+
+复现（开源合成参数、特意短时运行，B1 不通过，保留负例）：
+
+```sh
+python -m pip install -e '.[dev]'
+python -m pip install -r benchmarks/p6-requirements.txt
+python -m oeal simulate-foc examples/foc_view_negative.json --output outputs/native-foc
+PYTHONPATH=src python benchmarks/build_p6_report.py --native-foc \
+  examples/foc_view_negative.json outputs/native-foc/trace.csv outputs/native-foc/summary.json \
+  --source-revision "$(git rev-parse HEAD)" --output outputs/native-view
+python benchmarks/validate_native_view_ui.py outputs/native-view
+```
+
+打开 `outputs/native-view/index.html`。可逐级点击控制器/q PI、沿 d/q 共享向量限幅与
+静止坐标保持连接定位信号；选择记录列后可用曲线与原始行游标查看同一运行的数值、单位、
+参数、源码和时钟。原始输入、CSV、指标摘要及模型视图均可下载。内部积分、前馈及限幅前
+电压未记录，不绘成实测曲线；限幅标志属于新指令，而生效电压可能是上一指令，端点无
+新 PI 执行，分数周期生效时端点电压表达与旧模式不同。
+
+源码版本由调用者传入，旧 `run_foc` 摘要未内嵌 Git SHA，报告明确标识这一来源；
+哈希验证绑定原始输入及轨迹，重新计算原有指标和 B1 判定，不证明版本本身或科学正确性。
+本切片不等于整个 V1：任意模型自动生成、真实关节/FMI、原子级完整拓扑与跨后端证据仍待验收。

@@ -1,5 +1,7 @@
 """Generate an offline interactive report, standard figures, PDF and traceable data."""
 
+import argparse
+import hashlib
 import json
 import os
 import platform
@@ -28,6 +30,34 @@ OUT = ROOT / "outputs/report"
 
 def read(name):
     return json.loads((INPUT / name).read_text())
+
+
+def build_native_view(config, trace, summary, source_revision, output):
+    """Use the existing offline report shell with one hash-bound native FOC run."""
+    from oeal.model_view import project_native_foc
+
+    view = project_native_foc(config, trace, summary, source_revision=source_revision)
+    data = {"native_model": view}
+    payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
+    template = (ROOT / "reports/p6-dashboard.html").read_text()
+    # Recheck the exact bytes to be copied: the source may have changed since projection.
+    files = {}
+    for source, name in ((config, "config"), (trace, "trace"), (summary, "summary")):
+        content = source.read_bytes()
+        if hashlib.sha256(content).hexdigest() != view["provenance"][name + "_sha256"]:
+            raise ValueError("native report source changed after projection")
+        files[name + (".csv" if name == "trace" else ".json")] = content
+    output.mkdir(parents=True, exist_ok=True)
+    raw = output / "native"
+    raw.mkdir(exist_ok=True)
+    for name, content in files.items():
+        (raw / name).write_bytes(content)
+    (output / "index.html").write_text(
+        template.replace("__REPORT_DATA__", payload), encoding="utf-8",
+    )
+    (output / "data.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8",
+    )
 
 
 def main():
@@ -668,4 +698,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-foc", nargs=3, type=Path, metavar=("CONFIG", "TRACE", "SUMMARY"))
+    parser.add_argument("--source-revision")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.native_foc:
+        if not args.source_revision or not args.output:
+            parser.error("--native-foc requires --source-revision and --output")
+        build_native_view(*args.native_foc, args.source_revision, args.output)
+    elif args.source_revision or args.output:
+        parser.error("--source-revision and --output are only used with --native-foc")
+    else:
+        main()

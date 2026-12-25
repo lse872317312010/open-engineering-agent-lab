@@ -27,6 +27,7 @@
 .refined-states{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.refined-state{padding:13px;border:1px solid var(--line);border-radius:10px;font-size:12px}.refined-state strong,.refined-state span{display:block}.refined-state[data-warn=true]{border-color:var(--amber);color:var(--amber)}
 .refined-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.refined-layout>div{min-width:0}.robot-model-image{display:block;max-width:100%;border-radius:12px;margin:auto}.pill.warn{color:var(--amber)}
 @media(max-width:720px){.refined-layout{grid-template-columns:1fr}.refined-metrics,.refined-states{grid-template-columns:1fr 1fr}}
+#native-model[hidden],.native-mode section[hidden]{display:none!important}
 </style></head>
 <body><a class="skip" href="#main">跳到报告内容</a>
 <div class="shell"><aside class="rail" aria-label="报告导航"><div class="brand"><span class="mark">∿</span> OEAL</div><div class="brand-sub">ENGINEERING · RESEARCH</div><nav><a class="active" href="#overview">概览与结论</a><a href="#explorer">探索仿真工况</a><a href="#system-model">系统运行机制</a><a href="#coupling">耦合改进</a><a href="#energy">能量核算</a><a href="#design">控制设计</a><a href="#refined">开源模型深化</a><a href="#thermal">热与不确定性</a><a href="#validation">标定与独立验证</a><a href="#evidence">证据与导出</a></nav><small>研究资产保持开放<br>仿真完成 · 证据可复现</small></aside>
@@ -44,6 +45,22 @@
 </section>
 <section class="panel"><div class="panel-head"><div><h2>机械传递</h2><p class="caption">输出轴转矩（N·m），观察弹性和传动误差。</p></div></div><svg class="chart" id="mechanical-chart" viewBox="0 0 680 250" role="img" aria-label="关节输出转矩曲线"></svg><div class="readout" id="mechanical-values"></div></section>
 
+<section class="panel wide" id="native-model" hidden aria-labelledby="native-heading">
+<div class="panel-head"><div><h2 id="native-heading">原生 FOC · 结构 / 参数 / 实验</h2><p class="caption">同一份固定运行的仿真证据；不是 P6 工况、PWM 开关记录或真机结果。</p></div><span class="status" id="native-gate"></span></div>
+<div class="toolbar" id="native-path" aria-label="模型层级"></div>
+<div class="system-scroll" tabindex="0" aria-label="子模块及连接"><svg class="system-svg" id="native-map" viewBox="0 0 850 200" role="group" aria-label="当前层级的模块图"></svg></div>
+<div id="native-edges" class="toolbar" aria-label="信号连接"></div>
+<div class="readout" id="native-equation"></div><pre id="native-source" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>值</th><th>单位</th><th>角色</th></tr></thead><tbody id="native-params"></tbody></table></div>
+<label class="control" for="native-signal">信号 / 波形反查模块 <select id="native-signal"></select></label>
+<p id="native-signal-info" class="caption"></p>
+<svg class="chart" id="native-chart" viewBox="0 0 900 240" role="img" aria-label="选中信号的原始行回放"></svg>
+<div class="cursor-controls"><label for="native-row">原始 CSV 数据行 (0 起始)</label><input id="native-row" type="range" min="0" step="1" value="0"><output id="native-row-index"></output></div>
+<p id="native-row-meta" class="caption"></p><div class="readout" id="native-value" aria-live="polite"></div>
+<p class="caption">曲线最多显示约 1000 点；滑块和数值总是原始行，不插值。点击图中数据点可回到对应原始行和模块。</p>
+<details><summary>来源、原始行及 B1 指标</summary><pre id="native-evidence" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+<div class="actions"><a class="action" href="native/config.json" download>原始输入</a><a class="action" href="native/trace.csv" download>完整 CSV</a><a class="action" href="native/summary.json" download>原始摘要</a><a class="action" href="data.json" download>模型视图 JSON</a></div>
+</section>
 <section class="panel wide" id="system-model" aria-labelledby="system-heading">
 <div class="panel-head"><div><h2 id="system-heading">系统如何运行</h2><p class="caption">跟随上方研究工况与时间游标回放。点击模块或下方状态卡，查看运行机制及连接；状态文字与颜色同时表达。</p></div><a class="action" href="plots/system-model.png" download>导出系统模型 PNG</a></div>
 <div class="system-summary"><span class="pill" id="system-time"></span><span class="pill" id="system-goal"></span></div>
@@ -167,6 +184,77 @@ function chart(id,series,xLabel,yLabel,cursor=null){
  if(cursor!==null)html+='<line class="cursor" x1="'+X(cursor)+'" x2="'+X(cursor)+'" y1="'+m.t+'" y2="'+(h-m.b)+'"/>';
  html+='<text x="'+m.l+'" y="10">'+yLabel+'</text><text x="'+(w-m.r)+'" y="'+(h-1)+'" text-anchor="end">'+xLabel+'</text>';
  svg.innerHTML=html;
+}
+function initNativeView(V){
+ const ns="http://www.w3.org/2000/svg",nodes=new Map(V.nodes.map(n=>[n.id,n])),
+  signals=new Map(V.signals.map(s=>[s.id,s])),cols=V.samples.columns,rows=V.samples.rows,
+  times=rows.map(r=>r[cols.indexOf("time_s")]);
+ const button=(label,fn,container)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",fn);container.append(b);return b};
+ const make=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(label!==undefined)e.textContent=label;return e};
+ const detail=v=>v===null?"初始保持 / 无指令":typeof v==="object"?JSON.stringify(v,null,2):String(v??"未提供");
+ let chosen="system",sig=null,index=0;
+ const section=el("native-model");section.hidden=false;
+ el("native-gate").textContent=V.gate.passed?"B1 通过":"B1 未通过";el("native-gate").classList.toggle("warn",!V.gate.passed);
+ const select=el("native-signal");
+ V.signals.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.label+" ("+s.unit+")"+(s.status==="recorded"?"":" · 未记录");select.append(o)});
+ el("native-row").max=rows.length-1;
+ function choose(id){chosen=id;const n=nodes.get(id);sig=n.signals.length?signals.get(n.signals[0]):null;render()}
+ function chooseSignal(id){sig=signals.get(id);chosen=sig.node_id||V.nodes.find(n=>n.signals.includes(id)).id;render()}
+ function render(){
+  const n=nodes.get(chosen),path=el("native-path"),graph=el("native-map"),edgeBox=el("native-edges");
+  path.replaceChildren();graph.replaceChildren();edgeBox.replaceChildren();
+  const trail=[];for(let x=n;x;x=nodes.get(x.parent)){trail.unshift(x)}
+  trail.forEach(x=>button(x.label,()=>choose(x.id),path).dataset.node=x.id);
+  let children=V.nodes.filter(x=>x.parent===chosen);
+  if(!children.length)children=[n];
+  graph.setAttribute("viewBox","0 0 850 "+Math.max(200,Math.ceil(children.length/3)*100));
+  const pos=new Map(children.map((c,i)=>[c.id,[15+i%3*275,15+Math.floor(i/3)*100]]));
+  const defs=make("defs",{}),marker=make("marker",{id:"native-arrow",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"});
+  marker.append(make("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"var(--teal)"}));defs.append(marker);graph.append(defs);
+  const drawn=new Set();
+  V.edges.filter(e=>pos.has(e.source)&&pos.has(e.target)).forEach(e=>{
+   const k=e.source+"|"+e.target;if(drawn.has(k))return;drawn.add(k);
+   const [sx,sy]=pos.get(e.source),[tx,ty]=pos.get(e.target),dx=tx-sx,dy=ty-sy;
+   const scale=Math.min(dx?127.5/Math.abs(dx):Infinity,dy?40/Math.abs(dy):Infinity);
+   const line=make("line",{x1:sx+127.5+dx*scale,y1:sy+40+dy*scale,
+    x2:tx+127.5-dx*scale,y2:ty+40-dy*scale,stroke:"var(--teal)","stroke-width":2,"marker-end":"url(#native-arrow)"});
+   graph.append(line);
+  });
+  children.forEach((child,i)=>{
+   const g=make("g",{class:"module",role:"button",tabindex:0,"aria-label":child.label,"data-node":child.id,transform:"translate("+(15+i%3*275)+" "+(15+Math.floor(i/3)*100)+")"});
+   g.append(make("rect",{width:255,height:80,rx:10}),make("text",{x:10,y:30,class:"node-title"},child.label));
+   g.addEventListener("click",()=>choose(child.id));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(child.id)}});
+   graph.append(g);
+  });
+  V.edges.filter(e=>e.source===chosen||e.target===chosen||children.some(c=>c.id===e.source||c.id===e.target)).forEach(e=>{
+   const s=signals.get(e.signal);button(nodes.get(e.source).label+" → "+nodes.get(e.target).label+"："+(s?s.label:e.signal),()=>s?chooseSignal(s.id):choose(e.target),edgeBox).dataset.signal=e.signal
+  });
+  el("native-equation").textContent=n.label+"："+detail(n.equation);
+  el("native-source").textContent="源码（调用方指定版本，原运行摘要未内嵌："+V.provenance.source_revision+"）： "+detail(n.source);
+  const params=el("native-params");params.replaceChildren();
+  n.parameters.forEach(p=>{const tr=document.createElement("tr");[p.name,p.value,p.unit,p.role].forEach(v=>{const td=document.createElement("td");td.textContent=detail(v);tr.append(td)});params.append(tr)});
+  select.value=sig?sig.id:"";renderRow();
+ }
+ function renderRow(){
+  const row=rows[index],meta=V.samples.row_meta[index],svg=el("native-chart");
+  el("native-row-index").textContent=index+" / "+(rows.length-1)+" · "+times[index]+" s";
+  el("native-row").value=index;
+  el("native-row-meta").textContent=(meta.kind==="endpoint"?"端点：更新植物状态，无新 PI 执行。":"控制 tick。")+" 指令 epoch: "+detail(meta.command_epoch)+"；生效 epoch: "+detail(meta.applied_epoch)+"；植物 epoch: "+detail(meta.plant_epoch)+"；电压角度 epoch: "+detail(meta.voltage_angle_epoch)+"；电压语义: "+detail(meta.voltage_kind);
+  el("native-evidence").textContent=JSON.stringify({provenance:V.provenance,row:index,columns:cols,values:row,gate:V.gate},null,2);
+  const recorded=sig&&sig.status==="recorded"&&sig.column!==null&&cols.includes(sig.column);
+  el("native-signal-info").textContent=sig?sig.label+" · "+sig.unit+" · "+detail(sig.epoch)+" · "+(recorded?"CSV："+sig.column:"未记录 (不推断)"):
+   "选择子模块或信号以查看运行数据";
+  el("native-value").textContent=recorded?row[cols.indexOf(sig.column)]+" "+sig.unit:"未记录 / 无选中信号";
+  svg.replaceChildren();svg.onclick=null;
+  if(!recorded)return;
+  const col=cols.indexOf(sig.column),stride=Math.max(1,Math.ceil(rows.length/1000));
+  const selectedRows=rows.filter((r,i)=>i%stride===0||i===rows.length-1||i===index);
+  chart("native-chart",[{data:selectedRows.map(r=>[r[cols.indexOf("time_s")]*1e6,r[col]])}],"时间 µs","值",times[index]*1e6);
+  svg.onclick=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const time=times[0]+Math.max(0,Math.min(1,(p.x-57)/(900-57-15)))*(times[times.length-1]-times[0]);index=times.reduce((best,t,i)=>Math.abs(t-time)<Math.abs(times[best]-time)?i:best,0);chooseSignal(sig.id)};
+ }
+ select.addEventListener("change",()=>chooseSignal(select.value));
+ el("native-row").addEventListener("input",()=>{index=Number(el("native-row").value);renderRow()});
+ choose("system");
 }
 function currentCase(){return D.scenarios.cases[selected]}
 
@@ -506,5 +594,13 @@ el("thermal-select").addEventListener("change",renderThermal);
 el("theme").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";el("theme").textContent=dark?"浅色模式":"深色模式"});
 el("download-csv").addEventListener("click",()=>{const c=currentCase();download(c.id+"-report-samples.csv",[c.columns.join(","),...c.samples.map(r=>r.join(","))].join("\n"),"text/csv;charset=utf-8")});
 el("export-json").addEventListener("click",()=>download("oeal-p6-report-data.json",JSON.stringify(D,null,2),"application/json"));
-init();
+if(D.native_model){
+ document.title="OEAL · 原生 FOC 模型视图";
+ document.documentElement.classList.add("native-mode");
+ document.querySelectorAll("main section").forEach(s=>{if(s.id!=="native-model")s.hidden=true});
+ const nav=document.querySelector(".rail nav"),a=document.createElement("a");a.href="#native-model";a.textContent="原生 FOC 模型";nav.replaceChildren(a);
+ document.querySelector(".top .muted").textContent="原生 FOC 固定运行 · 仿真证据";
+ document.querySelector("footer").hidden=true;
+ initNativeView(D.native_model);
+}else init();
 </script></body></html>

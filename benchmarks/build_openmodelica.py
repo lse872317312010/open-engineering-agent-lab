@@ -45,7 +45,7 @@ def main():
     with zipfile.ZipFile(artifact, "a", zipfile.ZIP_DEFLATED) as package:
         package.writestr("resources/oeal-licenses/compiler-package-copyright.txt", copyright_text)
         for path, target in [
-            ("LICENSE", "OEAL-MIT.txt"),
+            ("LICENSE", "OEAL-MITNC-1.1.txt"),
             ("research/licenses/OpenModelica-v1.25.5.txt", "OSMC-License.txt"),
             ("research/licenses/OSMC-USAGE-MODE.txt", "OSMC-USAGE-MODE.txt"),
             ("docs/openmodelica-interop-contract.md", "contract.md"),

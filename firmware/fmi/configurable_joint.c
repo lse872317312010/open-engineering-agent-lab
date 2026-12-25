@@ -1,4 +1,4 @@
-/* Original MIT OEAL configurable joint FMI 2.0 plant; see docs/fmi-servo-contract.md. */
+/* Original MITNC-1.1 OEAL configurable joint FMI 2.0 plant; see docs/fmi-servo-contract.md. */
 #include "fmi2Functions.h"
 #include <math.h>
 #include <stdlib.h>

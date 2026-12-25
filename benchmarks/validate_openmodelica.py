@@ -132,7 +132,7 @@ def main():
         assert source_names, "retain generated/runtime source with the FMU"
         assert "resources/oeal-licenses/compiler-package-copyright.txt" in notices
         assert "resources/oeal-licenses/OSMC-License.txt" in notices
-        assert "resources/oeal-licenses/OEAL-MIT.txt" in z.namelist()
+        assert "resources/oeal-licenses/OEAL-MITNC-1.1.txt" in z.namelist()
         notice_sources = [n for n in source_names if n.endswith((".c", ".h"))
                           and b"Copyright" in z.read(n)]
         assert notice_sources, "missing runtime source copyright headers"

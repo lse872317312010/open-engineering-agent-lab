@@ -58,7 +58,7 @@ def main():
         prefix = "resources/oeal-licenses/"
         z.writestr(prefix+"compiler-package-copyright.txt", copyright_text)
         for path, target in [
-            ("LICENSE", "OEAL-MIT.txt"), ("research/licenses/MSL-4.0.0.txt", "MSL-BSD3.txt"),
+            ("LICENSE", "OEAL-MITNC-1.1.txt"), ("research/licenses/MSL-4.0.0.txt", "MSL-BSD3.txt"),
             ("research/licenses/OpenModelica-v1.25.5.txt", "OSMC-License.txt"),
             ("research/licenses/OSMC-USAGE-MODE.txt", "OSMC-USAGE-MODE.txt"),
             ("docs/msl-cooling-contract.md", "contract.md"),

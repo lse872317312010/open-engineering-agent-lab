@@ -1,4 +1,4 @@
-/* Original MIT OEAL research joint FMI 2.0 plant; see docs/joint-fmi-contract.md. */
+/* Original MITNC-1.1 OEAL research joint FMI 2.0 plant; see docs/joint-fmi-contract.md. */
 #include "fmi2Functions.h"
 #include <math.h>
 #include <stdlib.h>

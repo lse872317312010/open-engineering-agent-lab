@@ -1,5 +1,5 @@
 within;
-model OEALJointExchange "Original MIT nine-state research plant for FMI exchange"
+model OEALJointExchange "Original MITNC-1.1 nine-state research plant for FMI exchange"
   output Real id_a(unit="A", start=0, fixed=true);
   output Real iq_a(unit="A", start=0, fixed=true);
   output Real motor_angle_rad(unit="rad", start=0, fixed=true);
@@ -51,5 +51,5 @@ equation
   der(load_work_j) = load_nm*load_speed_rad_s;
   der(ambient_heat_j) = ca+ba;
   annotation(experiment(StartTime=0, StopTime=.08, Tolerance=1e-10),
-    Documentation(info="<html>Fixed synthetic model, rotating dq ZOH inputs. MIT OEAL source. FMI ModelExchange requires a host integrator; no controller/PWM/robot included.</html>"));
+    Documentation(info="<html>Fixed synthetic model, rotating dq ZOH inputs. MITNC-1.1 OEAL source. FMI ModelExchange requires a host integrator; no controller/PWM/robot included.</html>"));
 end OEALJointExchange;

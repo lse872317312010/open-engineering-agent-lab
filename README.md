@@ -216,7 +216,7 @@ P4 当前验证 double/float32 PI 内核，未验证完整嵌入式 FOC 或固�
 - [IR 契约](docs/ir-v0.1.md) / [Agent 工具契约](docs/agent-tool-contract.md)
 - [C/SIL 契约](docs/sil-contract.md) / [P5 部署与测量契约](docs/p5-deployment-contract.md)
 
-MIT 许可证。第三方代码只在独立评测环境安装，采用结论和许可记录见 research/reviews。
+[MITNC-1.1](LICENSE) 源码可用许可。第三方代码只在独立评测环境安装，采用结论和许可记录见 research/reviews。
 
 ## 长时热网络回放
 

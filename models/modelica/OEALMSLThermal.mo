@@ -1,5 +1,5 @@
 within;
-model OEALMSLThermal "MIT connection model using real MSL heat-transfer components"
+model OEALMSLThermal "MITNC-1.1 connection model using real MSL heat-transfer components"
   parameter Modelica.Units.SI.Temperature ambient_k(min=263.15, max=333.15)=298.15;
   input Real power_w[6](each unit="W", each start=0);
   output Real temperature_c[6](each unit="degC");
@@ -41,5 +41,5 @@ equation
   der(ambient_energy_j) = heat_to_ambient_w;
   annotation(uses(Modelica(version="4.0.0")),
     experiment(StartTime=0, StopTime=3600, Tolerance=1e-11),
-    Documentation(info="<html>Fixed synthetic RC parameters. Six prescribed power ports. Internal K, outputs degC. MSL 4.0.0 components under BSD3, OEAL connections MIT. No motor, robot or physical calibration.</html>"));
+    Documentation(info="<html>Fixed synthetic RC parameters. Six prescribed power ports. Internal K, outputs degC. MSL 4.0.0 components under BSD3, OEAL connections MITNC-1.1. No motor, robot or physical calibration.</html>"));
 end OEALMSLThermal;

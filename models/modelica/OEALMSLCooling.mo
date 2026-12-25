@@ -1,5 +1,5 @@
 within;
-model OEALMSLCooling "MIT connection model using real MSL heat-transfer components"
+model OEALMSLCooling "MITNC-1.1 connection model using real MSL heat-transfer components"
   parameter Modelica.Units.SI.Temperature ambient_k(min=263.15, max=333.15)=298.15;
   parameter Real radiation_area_m2(unit="m2", min=0, max=.1)=.02;
   input Real convection_w_per_k(unit="W/K", start=1/3);

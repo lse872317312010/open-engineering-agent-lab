@@ -34,7 +34,7 @@ a{color:#83d9ff}details{margin:16px 0}summary{cursor:pointer}
 <a href="plots/01-mechanics.svg"><img src="plots/01-mechanics.png" alt="四工况负载角度与速度"></a>
 <a href="plots/02-electrical-reference.svg"><img src="plots/02-electrical-reference.png" alt="电流与独立参考误差"></a>
 <a href="plots/03-energy-thermal.svg"><img src="plots/03-energy-thermal.png" alt="能量余额与板温升"></a></div></section>
-<section class="panel"><h2>来源与边界</h2><p>原创 MIT C 模型；FMPy 0.3.26 执行 FMI 2.0 加载与验证；SciPy DOP853 使用独立 Python 方程逐窗积分。FMU 包内保留源码、契约与许可证。二进制仅覆盖 Linux x86_64。</p>
+<section class="panel"><h2>来源与边界</h2><p>原创 MITNC-1.1 C 模型；FMPy 0.3.26 执行 FMI 2.0 加载与验证；SciPy DOP853 使用独立 Python 方程逐窗积分。FMU 包内保留源码、契约与许可证。二进制仅覆盖 Linux x86_64。</p>
 <p>本模型没有 MuJoCo 整机、六轴耦合、磁饱和、齿隙、开关器件、在线控制器、OpenModelica 导出或实测标定。当前交付不代表整个关节 FMI 路线已完成；本轮仿真足以独立复现端口与时序验证。</p><div id="provenance" class="small"></div></section></main>
 <script>
 const data=__DATA__,sel=document.querySelector('#case'),slider=document.querySelector('#time');

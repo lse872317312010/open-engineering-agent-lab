@@ -4,5 +4,5 @@
   "description": "Shared motor-control engineering skills using the existing OEAL runtime and independent verification.",
   "author": { "name": "Open Engineering Agent Lab contributors" },
   "repository": "https://github.com/lse872317312010/open-engineering-agent-lab",
-  "license": "MIT"
+  "license": "LicenseRef-MITNC-1.1"
 }

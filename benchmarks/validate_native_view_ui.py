@@ -34,8 +34,8 @@ def main():
         for viewport in ({"width": 1400, "height": 900}, {"width": 390, "height": 844}):
             page = browser.new_page(viewport=viewport)
             errors, requests = [], []
-            page.on("pageerror", lambda exc: errors.append(str(exc)))
-            page.on("request", lambda req: requests.append(req.url))
+            page.on("pageerror", lambda exc, errors=errors: errors.append(str(exc)))
+            page.on("request", lambda req, requests=requests: requests.append(req.url))
             page.goto((root / "index.html").as_uri())
             assert page.locator("#native-model").is_visible()
             assert not page.locator("#explorer").is_visible()

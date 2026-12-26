@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/oeal/*.py'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'
@@ -22,6 +23,7 @@ on:
     paths:
       - 'src/oeal/*.py'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'

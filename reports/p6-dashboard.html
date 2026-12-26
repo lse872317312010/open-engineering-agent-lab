@@ -28,6 +28,8 @@
 .refined-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.refined-layout>div{min-width:0}.robot-model-image{display:block;max-width:100%;border-radius:12px;margin:auto}.pill.warn{color:var(--amber)}
 @media(max-width:720px){.refined-layout{grid-template-columns:1fr}.refined-metrics,.refined-states{grid-template-columns:1fr 1fr}}
 #native-model[hidden],.native-mode section[hidden]{display:none!important}
+.native-event-marker{cursor:pointer;stroke:var(--card);stroke-width:2}.native-event-marker:focus-visible{stroke:var(--ink);stroke-width:3}
+#native-event-select{min-width:0;max-width:100%}
 </style></head>
 <body><a class="skip" href="#main">跳到报告内容</a>
 <div class="shell"><aside class="rail" aria-label="报告导航"><div class="brand"><span class="mark">∿</span> OEAL</div><div class="brand-sub">ENGINEERING · RESEARCH</div><nav><a class="active" href="#overview">概览与结论</a><a href="#explorer">探索仿真工况</a><a href="#system-model">系统运行机制</a><a href="#coupling">耦合改进</a><a href="#energy">能量核算</a><a href="#design">控制设计</a><a href="#refined">开源模型深化</a><a href="#thermal">热与不确定性</a><a href="#validation">标定与独立验证</a><a href="#evidence">证据与导出</a></nav><small>研究资产保持开放<br>仿真完成 · 证据可复现</small></aside>
@@ -57,7 +59,12 @@
 <svg class="chart" id="native-chart" viewBox="0 0 900 240" role="img" aria-label="选中信号的原始行回放"></svg>
 <div class="cursor-controls"><label for="native-row">原始 CSV 数据行 (0 起始)</label><input id="native-row" type="range" min="0" step="1" value="0"><output id="native-row-index"></output></div>
 <p id="native-row-meta" class="caption"></p><div class="readout" id="native-value" aria-live="polite"></div>
-<p class="caption">曲线最多显示约 1000 点；滑块和数值总是原始行，不插值。点击图中数据点可回到对应原始行和模块。</p>
+<div id="native-limiter-events" hidden>
+<p id="native-event-count" class="caption"></p>
+<label class="control" for="native-event-select">跳转限幅变化原始行 <select id="native-event-select"></select></label>
+<p id="native-limiter-timing" class="caption" aria-live="polite"></p>
+</div>
+<p class="caption" id="native-plot-note">连续曲线最多显示约 1000 点；滑块和数值总是原始行，不插值。点击图中数据点可回到对应原始行和模块。</p>
 <details><summary>来源、原始行及 B1 指标</summary><pre id="native-evidence" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
 <div class="actions"><a class="action" href="native/config.json" download>原始输入</a><a class="action" href="native/trace.csv" download>完整 CSV</a><a class="action" href="native/summary.json" download>原始摘要</a><a class="action" href="data.json" download>模型视图 JSON</a></div>
 </section>
@@ -192,12 +199,42 @@ function initNativeView(V){
  const button=(label,fn,container)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",fn);container.append(b);return b};
  const make=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(label!==undefined)e.textContent=label;return e};
  const detail=v=>v===null?"初始保持 / 无指令":typeof v==="object"?JSON.stringify(v,null,2):String(v??"未提供");
+ // A flag is an observed command state, not a continuous or PWM waveform.
+ const limiterCol=cols.indexOf("voltage_limited"),events=[],commandRows=new Map(),appliedRows=new Map();
+ let initial=-1,previous;
+ V.samples.row_meta.forEach((m,i)=>{
+  if(m.applied_epoch!==null&&!appliedRows.has(m.applied_epoch))appliedRows.set(m.applied_epoch,i);
+  if(!m.command_is_new)return;
+  commandRows.set(m.command_epoch,i);
+  if(limiterCol<0)return;
+  if(initial<0)initial=i;
+  else if(rows[i][limiterCol]!==previous)events.push(i);
+  previous=rows[i][limiterCol];
+ });
+ const delay=nodes.get("hold")?.parameters.find(p=>p.name==="delay")?.value,period=nodes.get("controller")?.parameters.find(p=>p.name==="Ts")?.value;
+ const us=t=>Number((t*1e6).toPrecision(12));
+ const timing=i=>{
+  const epoch=V.samples.row_meta[i].command_epoch,commandRow=commandRows.get(epoch);
+  if(commandRow===undefined||typeof delay!=="number"||!Number.isFinite(delay))return null;
+  const command=us(times[commandRow]),application=us(times[commandRow]+delay),observedRow=appliedRows.get(epoch);
+  return {commandRow,command,application,observed:(delay===0&&observedRow===commandRow)||(delay===period&&observedRow===commandRow+1)};
+ };
+ const timingAttrs=t=>t?{"data-command-time-us":t.command,"data-application-time-us":t.application,"data-application-logged":String(t.observed)}:{};
  let chosen="system",sig=null,index=0;
  const section=el("native-model");section.hidden=false;
  el("native-gate").textContent=V.gate.passed?"B1 通过":"B1 未通过";el("native-gate").classList.toggle("warn",!V.gate.passed);
  const select=el("native-signal");
  V.signals.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.label+" ("+s.unit+")"+(s.status==="recorded"?"":" · 未记录");select.append(o)});
  el("native-row").max=rows.length-1;
+ const eventSelect=el("native-event-select"),eventCount=el("native-event-count");
+ const option=document.createElement("option");option.value="";option.textContent="选择变化行";eventSelect.append(option);
+ events.forEach(i=>{
+  const o=document.createElement("option");o.value=i;o.textContent="行 "+i+" · "+us(times[i])+" µs · "+rows[i][limiterCol];eventSelect.append(o);
+ });
+ eventSelect.disabled=!events.length;
+ eventCount.dataset.eventCount=events.length;
+ eventCount.textContent="观察到 "+events.length+" 次限幅标志变化；另显示初始记录。相邻采样间不插值，端点复制不计为新事件。";
+ eventSelect.addEventListener("change",()=>{if(eventSelect.value!==""){index=Number(eventSelect.value);chooseSignal("voltage_limited")}});
  function choose(id){chosen=id;const n=nodes.get(id);sig=n.signals.length?signals.get(n.signals[0]):null;render()}
  function chooseSignal(id){sig=signals.get(id);chosen=sig.node_id||V.nodes.find(n=>n.signals.includes(id)).id;render()}
  function render(){
@@ -235,6 +272,47 @@ function initNativeView(V){
   n.parameters.forEach(p=>{const tr=document.createElement("tr");[p.name,p.value,p.unit,p.role].forEach(v=>{const td=document.createElement("td");td.textContent=detail(v);tr.append(td)});params.append(tr)});
   select.value=sig?sig.id:"";renderRow();
  }
+ function renderLimiter(svg){
+  // Separate binary lanes with one marker per observed transition (before any thinning).
+  // A select provides exact navigation even when markers overlap on dense traces.
+  const x0=57,x1=885,y0=174,y1=52,X=t=>x0+(t-times[0])/(times.at(-1)-times[0]||1)*(x1-x0),Y=v=>v===1?y1:y0;
+  svg.setAttribute("role","group");
+  svg.setAttribute("aria-label","指令限幅离散事件 · 0 / 1 原始控制 tick");
+  [0,1].forEach(v=>svg.append(make("line",{class:"gridline",x1:x0,x2:x1,y1:Y(v),y2:Y(v)}),
+   make("text",{x:x0-8,y:Y(v)+4,"text-anchor":"end"},String(v))));
+  for(let k=0;k<5;k++){
+   const t=times[0]+(times.at(-1)-times[0])*k/4;
+   svg.append(make("text",{x:X(t),y:227,"text-anchor":"middle"},String(us(t))));
+  }
+  svg.append(make("text",{x:x0,y:15},"指令限幅标志"),make("text",{x:x1,y:239,"text-anchor":"end"},"时间 µs"),
+   make("line",{class:"cursor",x1:X(times[index]),x2:X(times[index]),y1:20,y2:205}));
+  const point=(i,isEvent)=>{
+   const v=rows[i][limiterCol],label="原始行 "+i+" · "+us(times[i])+" µs · "+v+(isEvent?" · 标志变化":" · 初始记录");
+   const attrs=isEvent?{"data-limiter-event":"true","data-event-row":i,"data-event-value":v}:{"data-limiter-initial":"true"};
+   const marker=make("circle",{class:"native-event-marker",cx:X(times[i]),cy:Y(v),r:i===index?8:5,
+    fill:v===1?"var(--amber)":"var(--teal)",role:"button",tabindex:0,"aria-label":label,
+    "aria-pressed":String(i===index),"data-row":i,"data-value":v,...attrs,...timingAttrs(timing(i))});
+   marker.append(make("title",{},label));
+   const jump=e=>{e.stopPropagation();index=i;chooseSignal("voltage_limited")};
+   marker.addEventListener("click",jump);marker.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();jump(e)}});
+   svg.append(marker);
+  };
+  if(initial>=0)point(initial,false);
+  events.forEach(i=>point(i,true));
+  // A cursor on an ordinary tick is not an event. The final row's copied bit is not a tick.
+  if(V.samples.row_meta[index].command_is_new&&index!==initial&&!events.includes(index)){
+   svg.append(make("circle",{cx:X(times[index]),cy:Y(rows[index][limiterCol]),r:5,fill:"var(--blue)","pointer-events":"none","data-limiter-selected":"true"}));
+  }
+  eventSelect.value=events.includes(index)?String(index):"";
+  const t=timing(index),timingEl=el("native-limiter-timing");
+  ["data-command-time-us","data-application-time-us","data-application-logged"].forEach(k=>timingEl.removeAttribute(k));
+  if(t)Object.entries(timingAttrs(t)).forEach(([k,v])=>timingEl.setAttribute(k,v));
+  const carried=V.samples.row_meta[index].command_is_new?"":"端点复制，非新指令；回指原指令。";
+  timingEl.textContent=carried+(t?
+   "原始指令 tick："+t.command+" µs（原始行 "+t.commandRow+"）；模型推导生效："+t.application+" µs（配置 delay="+us(delay)+" µs；"+
+   (t.observed?"该时刻有对应生效 epoch 的原始记录":"该时刻无对应生效 epoch 的原始记录")+"；非实测 PWM 边沿）。":
+   "未提供指令时序或配置延迟，不推断生效时刻。");
+ }
  function renderRow(){
   const row=rows[index],meta=V.samples.row_meta[index],svg=el("native-chart");
   el("native-row-index").textContent=index+" / "+(rows.length-1)+" · "+times[index]+" s";
@@ -246,10 +324,19 @@ function initNativeView(V){
    "选择子模块或信号以查看运行数据";
   el("native-value").textContent=recorded?row[cols.indexOf(sig.column)]+" "+sig.unit:"未记录 / 无选中信号";
   svg.replaceChildren();svg.onclick=null;
+  svg.setAttribute("role","img");svg.setAttribute("aria-label","选中信号的原始行回放");
+  const limiter=recorded&&sig.column==="voltage_limited";
+  el("native-limiter-events").hidden=!limiter;
+  el("native-plot-note").textContent=limiter?
+   "标记仅代表原始指令 tick 的离散状态；变化不抽样。点击标记或选择变化行可回查限幅模块，非实际开关波形。":
+   "连续曲线最多显示约 1000 点；滑块和数值总是原始行，不插值。点击图中数据点可回到对应原始行和模块。";
   if(!recorded)return;
-  const col=cols.indexOf(sig.column),stride=Math.max(1,Math.ceil(rows.length/1000));
-  const selectedRows=rows.filter((r,i)=>i%stride===0||i===rows.length-1||i===index);
-  chart("native-chart",[{data:selectedRows.map(r=>[r[cols.indexOf("time_s")]*1e6,r[col]])}],"时间 µs","值",times[index]*1e6);
+  if(limiter)renderLimiter(svg);
+  else{
+   const col=cols.indexOf(sig.column),stride=Math.max(1,Math.ceil(rows.length/1000));
+   const selectedRows=rows.filter((r,i)=>i%stride===0||i===rows.length-1||i===index);
+   chart("native-chart",[{data:selectedRows.map(r=>[r[cols.indexOf("time_s")]*1e6,r[col]])}],"时间 µs","值",times[index]*1e6);
+  }
   svg.onclick=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const time=times[0]+Math.max(0,Math.min(1,(p.x-57)/(900-57-15)))*(times[times.length-1]-times[0]);index=times.reduce((best,t,i)=>Math.abs(t-time)<Math.abs(times[best]-time)?i:best,0);chooseSignal(sig.id)};
  }
  select.addEventListener("change",()=>chooseSignal(select.value));

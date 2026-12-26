@@ -1,11 +1,114 @@
 """Focused browser check of one generated native FOC view (not V1 acceptance)."""
 
 import argparse
+import copy
 import hashlib
 import json
+import math
+import re
+import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+
+def set_row(page, index):
+    page.locator("#native-row").evaluate(
+        "(el, i) => {el.value=i;el.dispatchEvent(new Event('input'))}", index
+    )
+
+
+def assert_event_selection(page, samples, index, command_us, applied_us, *, logged):
+    assert page.locator("#native-path button").last.get_attribute("data-node") == "dq_limit"
+    evidence = json.loads(page.locator("#native-evidence").inner_text())
+    assert evidence["row"] == index
+    assert evidence["columns"] == samples["columns"]
+    assert evidence["values"] == samples["rows"][index]
+    timing = page.locator("#native-limiter-timing")
+    assert timing.is_visible()
+    assert math.isclose(float(timing.get_attribute("data-command-time-us")), command_us)
+    assert math.isclose(float(timing.get_attribute("data-application-time-us")), applied_us)
+    assert timing.get_attribute("data-application-logged") == str(logged).lower()
+    assert "非实测 PWM 边沿" in timing.inner_text()
+
+
+def write_sparse_ui_fixture(root, destination, view, *, delay=25e-6):
+    """A synthetic renderer-only fixture, never a run/trace or scientific gate."""
+    fixture = copy.deepcopy(view)
+    samples = fixture["samples"]
+    time_col = samples["columns"].index("time_s")
+    flag_col = samples["columns"].index("voltage_limited")
+    timestep = samples["rows"][1][time_col]
+    assert math.isclose(timestep, 50e-6)
+    start = samples["rows"][0][:]
+    count = 2001
+    samples["rows"] = []
+    samples["row_meta"] = []
+    for index in range(count):
+        row = start[:]
+        row[time_col] = index * timestep
+        row[flag_col] = int(index in (1, count - 2, count - 1))
+        samples["rows"].append(row)
+        endpoint = index == count - 1
+        meta = dict(
+            kind="endpoint" if endpoint else "control_tick",
+            command_epoch=index - 1 if endpoint else index,
+            command_is_new=not endpoint,
+            plant_epoch=index,
+            voltage_angle_epoch=index,
+            applied_epoch=index - 1 if index else None,
+            voltage_kind="reexpressed_endpoint" if endpoint else (
+                "at_tick" if index else "initial_hold"
+            ),
+        )
+        samples["row_meta"].append(meta)
+    hold = next(node for node in fixture["nodes"] if node["id"] == "hold")
+    next(param for param in hold["parameters"] if param["name"] == "delay")["value"] = delay
+    fixture["provenance"] = {
+        "source_revision": "SYNTHETIC UI ONLY — no run evidence",
+        "producer": "synthetic sparse limiter fixture",
+    }
+    html = (root / "index.html").read_text(encoding="utf-8")
+    payload = json.dumps({"native_model": fixture}, ensure_ascii=False, allow_nan=False)
+    payload = payload.replace("</", "<\\/")
+    html, replacements = re.subn(
+        r'(<script type="application/json" id="report-data">).*?(</script>)',
+        lambda match: match[1] + payload + match[2],
+        html,
+        flags=re.DOTALL,
+    )
+    assert replacements == 1, "expected one inline report-data payload"
+    destination.write_text(html, encoding="utf-8")
+    return samples
+
+
+def check_sparse_events(page, path, samples):
+    page.goto(path.as_uri())
+    page.select_option("#native-signal", "voltage_limited")
+    assert page.locator("#native-row").input_value() == "0"
+    # No generic linear interpolation of a command bit. All transitions remain
+    # visible/clickable even though the analog chart would choose every third row.
+    assert page.locator("#native-chart polyline").count() == 0
+    markers = page.locator("#native-chart [data-limiter-event='true']")
+    assert markers.count() == 3
+    assert markers.evaluate_all(
+        "es => es.map(e => [Number(e.dataset.eventRow), Number(e.dataset.eventValue)])"
+    ) == [[1, 1], [2, 0], [1999, 1]]
+    first = page.locator("#native-chart [data-event-row='1'][data-event-value='1']")
+    assert first.is_visible()
+    first.click()
+    assert_event_selection(page, samples, 1, 50, 75, logged=False)
+    assert page.locator("#native-value").inner_text() == "1 1"
+    # A synthetic 25 us delay places model application between raw rows.
+    assert all(not math.isclose(row[0] * 1e6, 75) for row in samples["rows"])
+    assert page.locator("#native-event-select").is_visible()
+    page.select_option("#native-event-select", "2")
+    assert_event_selection(page, samples, 2, 100, 125, logged=False)
+    assert page.locator("#native-value").inner_text() == "0 1"
+    set_row(page, 2000)
+    assert "无新 PI 执行" in page.locator("#native-row-meta").inner_text()
+    assert page.locator("#native-value").inner_text() == "1 1"
+    assert page.locator("#native-chart [data-event-row='2000']").count() == 0
 
 
 def main():
@@ -27,7 +130,16 @@ def main():
     assert data["row_meta"][1]["applied_epoch"] == 0
     signal = next(s for s in view["signals"] if s["column"] == "vq_v")
     absent = next(s for s in view["signals"] if s["status"] == "unrecorded")
-    with sync_playwright() as p:
+    with (
+        tempfile.TemporaryDirectory(prefix="oeal-limiter-ui-") as temporary,
+        sync_playwright() as p,
+    ):
+        sparse_path = Path(temporary) / "synthetic-sparse-limiter.html"
+        sparse_samples = write_sparse_ui_fixture(root, sparse_path, view)
+        near_path = Path(temporary) / "synthetic-near-full-delay.html"
+        near_samples = write_sparse_ui_fixture(
+            root, near_path, view, delay=math.nextafter(50e-6, 0.0)
+        )
         launch = ({"executable_path": str(args.chromium_executable)}
                   if args.chromium_executable else {"channel": "chrome"})
         browser = p.chromium.launch(**launch)
@@ -71,6 +183,16 @@ def main():
             )
             assert page.locator("#native-value").inner_text() == "1 1"
             assert page.locator("#native-path button").last.get_attribute("data-node") == "dq_limit"
+            assert page.locator("#native-chart polyline").count() == 0
+            assert data["row_meta"][2]["applied_epoch"] == 1
+            assert data["rows"][1][data["columns"].index("vq_v")] == 0
+            assert data["rows"][2][data["columns"].index("vq_v")] != 0
+            first = page.locator("#native-chart [data-event-row='1'][data-event-value='1']")
+            set_row(page, 0)
+            assert first.is_visible()
+            first.click()
+            assert_event_selection(page, data, 1, 50, 100, logged=True)
+            assert page.locator(f"#native-chart [data-event-row='{n - 1}']").count() == 0
             page.select_option("#native-signal", absent["id"])
             assert "未记录" in page.locator("#native-value").inner_text()
             assert page.locator("#native-chart polyline").count() == 0
@@ -79,11 +201,19 @@ def main():
             )
             assert "无新 PI 执行" in page.locator("#native-row-meta").inner_text()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+            check_sparse_events(page, sparse_path, sparse_samples)
+            page.goto(near_path.as_uri())
+            page.select_option("#native-signal", "voltage_limited")
+            page.locator("#native-chart [data-event-row='1']").click()
+            # Display rounding may equal the next tick; a fractional application
+            # is still not a directly recorded event.
+            assert_event_selection(page, near_samples, 1, 50, 100, logged=False)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             assert not errors, errors
             assert not any(x.startswith(("http://", "https://")) for x in requests), requests
             page.close()
         browser.close()
-    print("native FOC desktop/mobile negative B1, hierarchy, row and omissions verified")
+    print("native FOC desktop/mobile negative B1, hierarchy, limiter events, timing verified")
 
 
 if __name__ == "__main__":

@@ -151,7 +151,10 @@ python -B masks.py --local "$dest/compact" --solutions "$SOLUTIONS"
 
 ## 版本和许可
 
-- 工程代码沿用 OEAL 的 [MIT 许可](../../LICENSE)。参考电机来自
+- 本实验原始提交 [4bbd898 的 MIT 许可](https://github.com/lse872317312010/open-engineering-agent-lab/blob/4bbd8982537a3ff7a1f6c93240561bf1a7869971/LICENSE)
+  适用于当时发布的工程代码。当前版本的授权范围和例外见[仓库许可](../../LICENSE)，
+  既有授权不受影响。第三方材料保留各自的许可。
+- 参考电机来自
   [Pyleecan](https://github.com/Eomys/pyleecan) 的 SPMSM_001，按 Apache-2.0 处理。
   源提交 `8654bd49fc005fdb19a38b1e39cd5d06198cdac1`。沿用 OEAL 的 grid0-open
   派生模型和二维材料约定。原始 Lmag 为 0.95 m，铁芯长度为 0.05 m，

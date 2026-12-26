@@ -12,7 +12,16 @@ select,button,.button{font:inherit;color:#e6edf7;background:#20354f;border:1px s
 svg,img{width:100%;height:auto;display:block}svg{background:#0c1728;border-radius:10px}
 code{overflow-wrap:anywhere;font-size:12px}.figs{display:grid;grid-template-columns:1fr;gap:18px}
 a{color:#83d9ff}details{margin:16px 0}summary{cursor:pointer}
-@media(max-width:700px){.grid,.flow{grid-template-columns:1fr 1fr}.panel{padding:14px}.node{grid-column:1/-1}main{padding:20px 12px}}
+.fmi-view{border-top:1px solid #2b3b52;margin-top:24px;padding-top:12px;min-width:0}
+.fmi-view[hidden]{display:none!important}.fmi-view button{max-width:100%;overflow-wrap:anywhere}.fmi-view button[aria-pressed="true"]{border-color:#64e0be;background:#194638}
+.fmi-view button:focus-visible{outline:2px solid #83d9ff;outline-offset:2px}
+.fmi-boundary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fmi-boundary>div{border:1px solid #2b3b52;border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.fmi-fields{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:6px 14px;font-size:13px}
+.fmi-fields dt{color:#b9c8dd}.fmi-fields dd{margin:0;overflow-wrap:anywhere}
+.fmi-table{max-height:340px;overflow:auto}.fmi-table thead{position:sticky;top:0;background:#121e31}
+.fmi-view code,.fmi-view p{overflow-wrap:anywhere}.fmi-view .controls{gap:8px}.fmi-view .controls button{padding:7px}
+#fmi-signal-trace{cursor:crosshair}#fmi-signal-trace[hidden]{display:none!important}
+@media(max-width:700px){.grid,.flow{grid-template-columns:1fr 1fr}.panel{padding:14px}.node{grid-column:1/-1}main{padding:20px 12px}.fmi-boundary{grid-template-columns:1fr}.fmi-fields{grid-template-columns:minmax(82px,auto) minmax(0,1fr)}}
 </style><main>
 <div class="tag">OPEN ENGINEERING AGENT LAB · FMI 2.0 · SIMULATION EVIDENCE</div>
 <h1>看见位置伺服与参数失配</h1>
@@ -26,8 +35,46 @@ a{color:#83d9ff}details{margin:16px 0}summary{cursor:pointer}
 <p class="small">只加载白名单 Linux x86_64 二进制。IR 拒绝路径或物理参数覆盖，资产/GUID/端口/单位在加载前检查；StudyTools 冻结目标、时钟、预算与原始流来源。当前位置反馈来自理想植物状态；不包含编码器误差或 PWM。七个物理电机参数可配置，其余传动/热参数固定。</p></section>
 <section class="panel"><h2>组件状态回放</h2><p id="case-result"></p><div class="controls"><label>固定场景 <select id="case" aria-label="固定场景"></select></label><a id="csv" class="button" download>导出完整 CSV</a></div>
 <label for="time">时间位置 <b id="now"></b></label><input id="time" type="range" min="0" value="0" aria-label="时间位置">
-<p class="small">使用 Home / End 定位首末点，方向键逐点移动。回放间隔 0.5 ms；完整 CSV 保留全部 5001 个控制采样点；5 μs 波形见原始证据。</p>
-<div id="states" class="grid"></div><h3>负载位置与目标 · rad</h3><p class="small">青色：实际负载位置；橙色虚线：目标位置。电压不足时，未达标响应仍完整展示。</p><svg id="trace" viewBox="0 0 900 240" role="img" aria-label="负载位置与目标位置曲线"></svg><p id="range" class="small"></p></section>
+<p class="small">使用 Home / End 定位首末点，方向键逐点移动。回放间隔 0.5 ms；完整 CSV 保留全部 5001 个控制采样点；5 μs 或 2.5 μs 的通信细步波形见原始证据。</p>
+<div id="states" class="grid"></div><h3>负载位置与目标 · rad</h3><p class="small">青色：实际负载位置；橙色虚线：目标位置。电压不足时，未达标响应仍完整展示。</p><svg id="trace" viewBox="0 0 900 240" role="img" aria-label="负载位置与目标位置曲线"></svg><p id="range" class="small"></p>
+<div class="fmi-view" id="fmi-model-view" hidden aria-labelledby="fmi-view-heading">
+<h3 id="fmi-view-heading">模型接口 · 同一工况与采样游标</h3>
+<p class="small">仅展示实际 FMI 2.0 描述、可核对的控制器与 C 方程，以及上述固定仿真记录。FMU 内部块图未知，不把原生 FOC 结构或 XML 依赖假想为物理连线。</p>
+<div class="controls" role="group" aria-label="模型边界与源码">
+<button id="fmi-node-controller" type="button" data-boundary="external" aria-pressed="false">外部主机 · 位置/电流控制</button>
+<button id="fmi-node-plant" type="button" data-boundary="fmu" aria-pressed="false">FMU 植物 · XML 接口</button>
+<button id="fmi-node-shaft" type="button" data-boundary="fmu" aria-pressed="false">轴转矩 · 源码方程</button>
+</div>
+<p id="fmi-node-context" class="small" aria-live="polite"></p>
+<div class="fmi-boundary">
+<div><b>外部位置控制（不在 FMU 内）</b>
+<p id="fmi-feedback-B" class="small"></p><p id="fmi-controller-source" class="small"></p>
+<div class="controls"><button id="fmi-controller-position-port" type="button">位置反馈端口</button><button id="fmi-controller-velocity-port" type="button">速度反馈端口</button></div>
+<p id="fmi-feedback-A" class="small"></p><p id="fmi-feedback-witness" class="small"></p></div>
+<div><b>FMU 轴转矩 · 源码依据</b><p id="fmi-shaft-equation"></p><p id="fmi-shaft-source" class="small"></p><p id="fmi-boundary-identity" class="small"></p></div>
+</div>
+<h4>所选变量：<span id="fmi-port-name"></span></h4>
+<dl class="fmi-fields">
+<dt>XML index（1 起始）</dt><dd id="fmi-port-index"></dd>
+<dt>valueReference</dt><dd id="fmi-port-vr"></dd>
+<dt>类型 / 单位</dt><dd id="fmi-port-type-unit"></dd>
+<dt>causality / variability</dt><dd id="fmi-port-causality"></dd>
+<dt>initial / start</dt><dd id="fmi-port-start"></dd>
+<dt>min / max（XML 声明）</dt><dd id="fmi-port-bounds"></dd>
+<dt>输出依赖（ModelStructure/Outputs）</dt><dd id="fmi-dependency-state"></dd>
+<dt>依赖索引</dt><dd class="controls" id="fmi-dependency-list"></dd>
+<dt>当前值 / 证据</dt><dd id="fmi-port-value" aria-live="polite"></dd>
+<dt>原始记录</dt><dd><span id="fmi-raw-row"></span> · <a id="fmi-raw-file" download>完整 CSV</a></dd>
+<dt>时钟 / 保持</dt><dd id="fmi-port-timing"></dd>
+</dl>
+<p id="fmi-port-source" class="small"></p>
+<svg id="fmi-signal-trace" viewBox="0 0 900 220" role="img" aria-label="选定变量的抽样回放" hidden></svg>
+<p id="fmi-signal-note" class="small"></p>
+<p class="small">变量表中点击名称切换；index 与 valueReference 是独立标识。输出依赖只表示 ModelStructure/Outputs 所声明的依赖，不代表全部状态、时间或内部接线。</p>
+<div class="scroll fmi-table" tabindex="0" aria-label="FMI 变量接口表（可滚动）"><table id="fmi-port-table"><thead><tr><th>index</th><th>valueReference</th><th>变量</th><th>causality</th><th>variability</th><th>类型</th><th>单位</th></tr></thead><tbody></tbody></table></div>
+<p><a id="fmi-case-input-file" download hidden>当前工况 · 原始输入 JSON</a></p><p id="fmi-case-provenance" class="small"></p>
+<p><a href="model-view.json" download>下载模型接口与证据投影 JSON</a></p><p id="fmi-view-provenance" class="small"></p>
+</div></section>
 <section class="panel"><h2>固定门槛与实际结果</h2><p class="small">固定全程峰值位置误差 ≤0.01 rad、尾段平均误差 ≤0.003 rad、真实细步电流峰值 ≤3.5 A、轴转矩峰值 ≤12 N·m、能量余额峰值 ≤2e-6 J。六组均为0.25 s合成研究实验，名义PD/PI不重新整定。独立DOP853与独立PD/PI算术校验植物与主机。</p><div class="scroll"><table id="results"><thead><tr><th>场景</th><th>实际目标</th><th>预期</th><th>尾段误差 rad</th><th>真实峰值 A</th><th>轴转矩 N·m</th><th>余额峰值 J</th></tr></thead><tbody></tbody></table></div>
 <details><summary>生命周期与故障检查</summary><ul id="checks"></ul></details></section>
 <section class="panel"><h2>原结构 A 的保留对照</h2><p id="legacy"></p><p class="small">原位置PD同时反馈负载侧位置和速度，在弹性传动上不满足独立降阶稳定性判据。修订B保持增益、输入和门槛，改用电机输出侧速度；完整结构A轨迹保存在原始证据，不能把降阶判据当作完整系统稳定性证明。</p></section><section class="panel"><h2>实际参数与冻结名义值</h2><p class="small">写入 FMU 的实际参数只在初始化前改变；主机 PI、解耦和转矩换算继续采用默认名义值。此表显示当前选择工况。</p><div class="scroll"><table id="parameters"><thead><tr><th>参数</th><th>实际值</th><th>名义值</th><th>单位</th></tr></thead><tbody></tbody></table></div></section>
@@ -45,8 +92,140 @@ document.querySelector('#summary').textContent='六组固定实验 · 九个植�
 document.querySelector('#legacy').textContent='原结构实际结果：'+(data.legacy_feedback.passed?'短时目标达标':'未达标')+'；峰值位置误差 '+fmt(data.legacy_feedback.metrics.position_peak_error_rad)+' rad，尾差 '+fmt(data.legacy_feedback.metrics.position_tail_error_rad)+' rad。';
 for(const c of data.cases){sel.add(new Option(({nominal:'基准',reverse:'反向','loaded-board':'带载与板热',mismatch:'参数失配','mismatch-fine':'参数失配·细步',unreachable:'电压不足·预期失败'})[c.id],c.id));const tr=document.createElement('tr');for(const s of [c.id,c.passed?'达标':'未达标',c.expected_passed?'应达标':'应失败',fmt(c.metrics.position_tail_error_rad),fmt(c.metrics.current_peak_a),fmt(c.metrics.shaft_torque_peak_nm),fmt(c.peak_balance_j)]){const td=document.createElement('td');td.textContent=s;tr.append(td)}document.querySelector('#results tbody').append(tr)}
 for(const s of data.boundary_checks){const li=document.createElement('li');li.textContent=s;document.querySelector('#checks').append(li)}
-for(const key of ['code_commit','source_sha256','binary_sha256','fmu_sha256','compiler']){const p=document.createElement('p');p.textContent=key+': ';const code=document.createElement('code');code.textContent=data.metadata[key];p.append(code);document.querySelector('#provenance').append(p)}
+for(const key of ['code_commit','source_sha256','binary_sha256','archive_sha256','fmu_sha256','compiler']){if(data.metadata[key]===undefined||data.metadata[key]===null)continue;const p=document.createElement('p');p.textContent=key+': ';const code=document.createElement('code');code.textContent=data.metadata[key];p.append(code);document.querySelector('#provenance').append(p)}
 function current(){return data.cases.find(c=>c.id===sel.value)}
+// Read-only FMI adapter: the projection has verified package and sample/CSV identity.
+// Never infer wiring, a measured PWM edge, or a direct FMU read from a derived column.
+const fmiView=data.model_view, viewEl=id=>document.getElementById(id);
+let fmiSelected=null,fmiNode='plant';
+const showDecl=value=>value===null||value===undefined||value===''?'未声明':String(value);
+const depLabels={omitted:'未声明依赖结构',empty:'显式空依赖（仅本输出声明作用域）',explicit:'显式列出依赖索引',not_applicable:'不适用（非输出 Unknown）'};
+const originLabels={fmu_state:'FMU 输出状态读取',host_applied_input:'主机所施加输入（控制采样记录）',host_derived_from_fmu_state:'主机从 FMU 状态派生（非直接 VR 读取）',not_in_control_csv:'控制 CSV 未记录'};
+function fmiPortByName(name){return fmiView?.boundary.variables.find(v=>v.name===name)}
+function fmiPortByColumn(column){return fmiView?.boundary.variables.find(v=>v.trace_column===column)}
+function chooseFmiPort(index,node){
+ if(!fmiView)return;
+ const v=fmiView.boundary.variables.find(item=>item.index===index);if(!v)return;
+ fmiSelected=v.index;fmiNode=node??(v.name==='shaft_nm'?'shaft':'plant');
+ renderFmiView(current(),+slider.value);
+}
+function fmiInit(){
+ if(!fmiView||!Array.isArray(fmiView.boundary?.variables)||!fmiView.boundary.variables.length)return;
+ const b=fmiView.boundary,ctl=fmiView.controller,sh=fmiView.shaft,w=ctl.witness;
+ viewEl('fmi-model-view').hidden=false;
+ viewEl('fmi-feedback-B').textContent='当前修订 '+ctl.revision+'：'+ctl.equation+'；位置反馈 '+ctl.position_feedback+'；速度反馈 '+ctl.velocity_feedback;
+ viewEl('fmi-controller-source').textContent='源码与冻结契约：'+ctl.source;
+ viewEl('fmi-feedback-A').textContent='历史修订 '+ctl.historical_revision+'：'+ctl.historical_equation+'；保留对照：'+(ctl.historical_passed?'达标':'未达标')+'。来源：'+ctl.historical_source+(ctl.historical_raw_sha256?'；原始结果 SHA-256 '+ctl.historical_raw_sha256:'');
+ const witness=viewEl('fmi-feedback-witness');
+ witness.dataset.bDTermNm=String(w.B_d_term_nm);witness.dataset.aDTermNm=String(w.A_d_term_nm);
+ witness.textContent='契约算术反例（不是仿真/实测记录）：位置误差 '+w.position_error_rad+' rad，速度参考 '+w.velocity_reference_rad_s+' rad/s，电机速度 '+w.motor_speed_rad_s+' rad/s，负载速度 '+w.load_speed_rad_s+' rad/s；B 阻尼项 '+w.B_d_term_nm+' N·m，A 阻尼项 '+w.A_d_term_nm+' N·m。';
+ viewEl('fmi-shaft-equation').textContent=sh.equation;
+ viewEl('fmi-shaft-source').textContent='源码：'+sh.source+'。控制 CSV 轴转矩列是主机根据 FMU 状态计算的派生量；不是直接读取 valueReference 的独立波形。';
+ viewEl('fmi-boundary-identity').textContent='FMI '+b.fmi_version+' · '+b.model_name+' · '+b.model_identifier+' · GUID '+b.guid+(b.default_experiment?'；XML 默认实验（不是当前工况设置）'+JSON.stringify(b.default_experiment):'');
+ const body=viewEl('fmi-port-table').querySelector('tbody');body.replaceChildren();
+ for(const v of b.variables){
+  const tr=document.createElement('tr');
+  for(const [j,value] of [v.index,v.value_reference,v.name,v.causality,v.variability,v.type,showDecl(v.unit)].entries()){
+   const td=document.createElement('td');if(j===2){
+    const btn=document.createElement('button');btn.type='button';btn.dataset.portIndex=String(v.index);btn.dataset.valueReference=String(v.value_reference);
+    btn.setAttribute('aria-pressed','false');btn.textContent=v.name;btn.addEventListener('click',()=>chooseFmiPort(v.index));td.append(btn);
+   }else td.textContent=String(value);tr.append(td);
+  }body.append(tr);
+ }
+ const chooseName=(name,node)=>{const p=fmiPortByName(name);if(p)chooseFmiPort(p.index,node)};
+ const chooseColumn=(column,node)=>{const p=fmiPortByColumn(column);if(p)chooseFmiPort(p.index,node)};
+ viewEl('fmi-node-controller').onclick=()=>chooseColumn('load_angle_rad','controller');
+ viewEl('fmi-node-plant').onclick=()=>chooseName('id_a','plant');
+ viewEl('fmi-node-shaft').onclick=()=>chooseName('shaft_nm','shaft');
+ viewEl('fmi-controller-position-port').onclick=()=>chooseColumn('load_angle_rad','controller');
+ viewEl('fmi-controller-velocity-port').onclick=()=>chooseColumn('motor_speed_rad_s','controller');
+ const initial=fmiPortByName('id_a')??b.variables[0];fmiSelected=initial.index;
+ const prov=fmiView.provenance;
+ viewEl('fmi-view-provenance').textContent='模型来源 commit '+prov.code_commit+'；当前查看器版本 '+(prov.viewer_revision??'未记录')+'（不是模型来源）；FMU SHA-256 '+b.fmu_sha256+'；modelDescription.xml SHA-256 '+b.xml_sha256+'；C 源码 SHA-256 '+b.source_sha256+'；二进制 SHA-256 '+b.binary_sha256+'；验证摘要 SHA-256 '+prov.summary_sha256+'；契约 SHA-256 '+prov.contract_sha256+(prov.scope?'；证据范围：'+prov.scope:'');
+}
+function renderFmiSignal(c,index,v){
+ const svg=viewEl('fmi-signal-trace'),note=viewEl('fmi-signal-note');svg.replaceChildren();svg.onclick=null;
+ const col=c.columns.indexOf(v.trace_column),timeCol=c.columns.indexOf('time_s');
+ if(col<0||timeCol<0||!['recorded','derived'].includes(v.trace_kind)){
+  svg.setAttribute('hidden','');note.textContent='该接口变量在控制采样 CSV 没有可对应的波形；不生成曲线。';return;
+ }
+ const values=c.samples.map(row=>row[col]),times=c.samples.map(row=>row[timeCol]);
+ if(!values.length||values.some(x=>!Number.isFinite(x))||times.some(x=>!Number.isFinite(x))){
+  svg.setAttribute('hidden','');note.textContent='没有可显示的数值记录。';return;
+ }
+ svg.removeAttribute('hidden');svg.setAttribute('aria-label',v.name+' '+showDecl(v.unit)+' · 抽样波形（点击定位原始行）');
+ const lo=Math.min(...values),hi=Math.max(...values),tspan=times.at(-1)-times[0]||1;
+ const x=t=>38+(t-times[0])/tspan*834,y=val=>lo===hi?105:185-(val-lo)/(hi-lo)*155;
+ const ns='http://www.w3.org/2000/svg',make=(tag,attrs={},label)=>{const el=document.createElementNS(ns,tag);for(const [k,val] of Object.entries(attrs))el.setAttribute(k,String(val));if(label!==undefined)el.textContent=label;return el};
+ for(const val of (lo===hi?[lo]:[lo,hi])){svg.append(make('line',{x1:38,x2:872,y1:y(val),y2:y(val),stroke:'#54749355'}),make('text',{x:40,y:y(val)-6,fill:'#b9c8dd','font-size':13},fmt(val)));}
+ svg.append(make('text',{x:38,y:207,fill:'#b9c8dd','font-size':13},times[0].toFixed(5)+' s'),make('text',{x:872,y:207,fill:'#b9c8dd','font-size':13,'text-anchor':'end'},times.at(-1).toFixed(5)+' s'));
+ if(v.trace_origin==='host_applied_input'){
+  // The displayed subset cannot reconstruct all intersample control holds.
+  for(let i=0;i<values.length;i++)svg.append(make('circle',{cx:x(times[i]),cy:y(values[i]),r:2,fill:'#ffc278','data-sample-index':i}));
+ }else svg.append(make('polyline',{points:values.map((val,i)=>x(times[i])+','+y(val)).join(' '),fill:'none',stroke:'#64e0be','stroke-width':2}));
+ svg.append(make('line',{x1:x(times[index]),x2:x(times[index]),y1:20,y2:192,stroke:'#ffffff88'}),make('circle',{cx:x(times[index]),cy:y(values[index]),r:5,fill:'#83d9ff','data-selected-sample':index}));
+ svg.onclick=event=>{
+  const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+  const local=p.matrixTransform(svg.getScreenCTM().inverse()),requested=times[0]+Math.max(0,Math.min(1,(local.x-38)/834))*tspan;
+  let nearest=0;for(let i=1;i<times.length;i++)if(Math.abs(times[i]-requested)<Math.abs(times[nearest]-requested))nearest=i;
+  slider.value=String(nearest);render();
+ };
+ note.textContent='点击抽样图更新同一时间游标与原始行。'+(v.trace_origin==='host_applied_input'?'点仅代表已显示的控制时刻，不推断中间保持。':'连线仅辅助阅读抽样点，不重建中间动态。')+'无开关 PWM 边沿或真机测量依据。';
+}
+function renderFmiView(c,index){
+ if(!fmiView||fmiSelected===null||!c)return;
+ const v=fmiView.boundary.variables.find(item=>item.index===fmiSelected),caseView=fmiView.cases[c.id];
+ if(!v||!caseView)return;
+ for(const node of ['controller','plant','shaft'])viewEl('fmi-node-'+node).setAttribute('aria-pressed',String(node===fmiNode));
+ viewEl('fmi-node-context').textContent=({controller:'外部主机使用负载角度与电机输出侧速度反馈，不属于 FMU 内部。端口定位显示的是实际读取的植物量。',plant:'FMU 是封装的可配置联合植物。XML 输出依赖是声明元数据，内部拓扑未知。',shaft:'轴转矩方程来自包内 C 源码；下方控制 CSV 值来自主机独立派生，未当作直接 FMU 端口读取。'})[fmiNode];
+ for(const button of viewEl('fmi-port-table').querySelectorAll('button[data-port-index]'))button.setAttribute('aria-pressed',String(Number(button.dataset.portIndex)===v.index));
+ viewEl('fmi-port-name').textContent=v.name;viewEl('fmi-port-index').textContent=String(v.index);viewEl('fmi-port-vr').textContent=String(v.value_reference);
+ viewEl('fmi-port-type-unit').textContent=showDecl(v.type)+' / '+showDecl(v.unit);
+ viewEl('fmi-port-causality').textContent=showDecl(v.causality)+' / '+showDecl(v.variability);
+ viewEl('fmi-port-start').textContent=showDecl(v.initial)+' / '+showDecl(v.start);
+ viewEl('fmi-port-bounds').textContent=showDecl(v.min)+' / '+showDecl(v.max);
+ const dep=v.output_dependencies,state=dep?.state??'not_applicable',depState=viewEl('fmi-dependency-state'),depList=viewEl('fmi-dependency-list');
+ depState.dataset.state=state;depState.textContent=depLabels[state]??'未知声明';depList.replaceChildren();
+ if(state==='explicit')for(const [j,idx] of dep.indices.entries()){
+  const btn=document.createElement('button');btn.type='button';btn.dataset.dependencyIndex=String(idx);
+  btn.textContent='#'+idx+' '+dep.names[j]+(dep.kinds?.[j]?' · '+dep.kinds[j]:'');btn.onclick=()=>chooseFmiPort(idx);depList.append(btn);
+ }else depList.textContent=state==='omitted'?'XML 未列出索引；不意味着无依赖，也不绘制推断的物理边。':state==='empty'?'显式空列表；只限该输出 Unknown 声明。':'—';
+ const value=viewEl('fmi-port-value'),row=c.samples[index],col=c.columns.indexOf(v.trace_column);
+ value.dataset.traceKind=v.trace_kind;value.dataset.traceColumn=v.trace_column??'';delete value.dataset.rawValue;
+ if(v.parameter_key&&Object.hasOwn(c.physical_parameters,v.parameter_key)){
+  value.dataset.valueOrigin='configured_parameter';value.textContent='当前工况初始化实际参数 '+c.physical_parameters[v.parameter_key]+' '+showDecl(v.unit)+'；冻结主机名义值 '+c.nominal_parameters[v.parameter_key]+'（非 CSV 波形）';
+ }else if(v.name==='internal_step_s'&&Number.isFinite(caseView.timing?.internal_step_s)){
+  value.dataset.valueOrigin='configured_parameter';value.textContent='当前工况已核对内部最大步长配置 '+caseView.timing.internal_step_s+' s；非实测 RK4 子步，控制 CSV 未记录。';
+ }else if(col>=0&&Number.isFinite(row?.[col])&&['recorded','derived'].includes(v.trace_kind)){
+  value.dataset.rawValue=String(row[col]);value.dataset.valueOrigin=v.trace_origin;
+  value.textContent=String(row[col])+' '+showDecl(v.unit)+' · '+(originLabels[v.trace_origin]??v.trace_kind)+' · CSV '+v.trace_column;
+ }else{
+  value.dataset.valueOrigin='not_recorded';value.textContent='控制 CSV 未记录；不以 XML start/default 当作当前值。';
+ }
+ const raw=caseView.sample_to_raw_row[index],rowLabel=viewEl('fmi-raw-row');
+ rowLabel.dataset.rawRow=String(raw);rowLabel.textContent=c.id+' · 原始 CSV 行（0 起始，不含标题）'+raw+' / '+(caseView.raw_rows-1)+' · t='+row[c.columns.indexOf('time_s')]+' s';
+ viewEl('fmi-raw-file').href=c.id+'.csv';
+ const inputFile=viewEl('fmi-case-input-file');inputFile.href='evidence/'+c.id+'/input.json';inputFile.hidden=!caseView.input_sha256;
+ const timing=caseView.timing??{},timingEl=viewEl('fmi-port-timing'),clocks=[
+  ['controlPeriodS','control_period_s','主机控制周期'],
+  ['communicationStepS','communication_step_s','通信细步间隔'],
+  ['displayPeriodS','display_period_s','报告回放间隔'],
+  ['internalStepS','internal_step_s','已核对内部最大步长配置（非实测积分子步）'],
+  ['declaredInternalStepS','declared_internal_step_s','XML 默认内部步长（非当前值）']
+ ],extra=[];
+ for(const [attr,key,label] of clocks){delete timingEl.dataset[attr];const val=timing[key];if(Number.isFinite(val)){timingEl.dataset[attr]=String(val);extra.push(label+' '+Number((val*1e6).toPrecision(12))+' µs')}}
+ delete timingEl.dataset.communicationSubsteps;delete timingEl.dataset.delaySamples;delete timingEl.dataset.endpointIsNewCommand;
+ if(Number.isFinite(timing.communication_substeps)){timingEl.dataset.communicationSubsteps=String(timing.communication_substeps);extra.push('每控制窗 '+timing.communication_substeps+' 个通信细步')}
+ if(Number.isFinite(timing.delay_samples)){timingEl.dataset.delaySamples=String(timing.delay_samples);extra.push('主机电压延迟 '+timing.delay_samples+' 个控制采样')}
+ if(index===c.samples.length-1&&typeof timing.endpoint_is_new_command==='boolean')timingEl.dataset.endpointIsNewCommand=String(timing.endpoint_is_new_command);
+ timingEl.textContent=(extra.length?extra.join('；')+'。':'')+'主机控制、通信细步、内部积分步长与显示子集分开；不声称测得 PWM 或编码器时刻。'+(timing.source?' 来源：'+timing.source+'。':'')+(index===c.samples.length-1?' 终点没有额外更新主机，重复此前保持命令。':'');
+ viewEl('fmi-port-source').textContent='接口来源：oeal-servo.fmu/modelDescription.xml（index '+v.index+'，valueReference '+v.value_reference+'）。'+(v.trace_kind==='derived'?' 派生来源：'+fmiView.shaft.source+'。':'');
+ const caseProv=viewEl('fmi-case-provenance'),receipts=[['csvSha256','csv_sha256','控制 CSV'],['rawSha256','raw_sha256','细步原始流'],['inputSha256','input_sha256','输入文件'],['resultSha256','result_sha256','结果文件'],['experimentSha256','experiment_sha256','规范化实验输入']];
+ const hashes=[];for(const [attr,key,label] of receipts){delete caseProv.dataset[attr];if(caseView[key]){caseProv.dataset[attr]=String(caseView[key]);hashes.push(label+' SHA-256 '+caseView[key])}}
+ delete caseProv.dataset.rawSha256Verified;if(typeof caseView.raw_sha256_verified==='boolean')caseProv.dataset.rawSha256Verified=String(caseView.raw_sha256_verified);
+ caseProv.textContent='当前 '+c.id+' · '+hashes.join('；')+(caseView.raw_sha256_verified===true?'。细步原始流已与源证据核对':'')+'；当前离线包提供控制 CSV、输入与校验摘要，不包含完整细步原始流或完整结果文件。';
+ renderFmiSignal(c,index,v);
+}
 function render(){
  const c=current(),rows=c.samples;document.querySelector('#case-result').textContent=c.passed?'目标达标：已通过固定五项门槛。':'目标未达标：预先声明的电压不足案例；保持原门槛与完整失败响应。';slider.max=rows.length-1;const r=rows[+slider.value];
  const get=(name,row=r)=>row[c.columns.indexOf(name)];
@@ -69,6 +248,7 @@ function render(){
  const marker=document.createElementNS('http://www.w3.org/2000/svg','line'),px=30+get('time_s')/.25*840;
  for(const [key,value] of Object.entries({x1:px,x2:px,y1:20,y2:220,stroke:'#ffffff66'}))marker.setAttribute(key,value);svg.append(marker);
  document.querySelector('#range').textContent='时间 0–0.25 s；纵轴 '+lo.toFixed(5)+' 至 '+hi.toFixed(5)+' rad。当前输入：vd '+get('vd_v').toFixed(2)+' V，vq '+get('vq_v').toFixed(2)+' V，负载 '+get('load_nm').toFixed(2)+' N·m，板热 '+get('board_power_w').toFixed(1)+' W；电压限幅 '+(get('voltage_limited')?'激活':'未激活')+'，本例限幅 '+c.limited_ticks+' 个控制周期。';
+ renderFmiView(c,+slider.value);
 }
-sel.onchange=()=>{slider.value=0;render()};slider.oninput=render;render();
+fmiInit();sel.onchange=()=>{slider.value=0;render()};slider.oninput=render;render();
 </script></html>

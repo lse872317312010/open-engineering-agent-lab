@@ -51,14 +51,18 @@ function moduleBoard() {
 
 function route() {
   Lab.stopReplay()
+  window.OEALWorkspace.stop()
   if ($('reportDialog').open) $('reportDialog').close()
   const [page, id, target] = location.hash.slice(1).split('/')
-  const section = ['overview','signals','results'].includes(page) ? page : 'analysis'
+  const section = !page ? 'compare' : ['compare','model','overview','signals','results'].includes(page) ? page : 'analysis'
+  const current = section === 'analysis' ? (['bode','fft'].includes(id) ? 'frequency' : id==='overlay' ? 'results' : 'physics') : section
   document.querySelectorAll('nav [data-page]').forEach(a => {
-    if (a.dataset.page === section) a.setAttribute('aria-current', 'page')
+    if (a.dataset.page === current) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   })
-  if (section === 'overview') {
+  if (section === 'compare' || section === 'model') {
+    window.OEALWorkspace.open(section)
+  } else if (section === 'overview') {
     moduleBoard()
   } else if (section === 'signals') {
     $('heading').textContent = '跨宿主波形'

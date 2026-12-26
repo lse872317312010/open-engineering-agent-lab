@@ -194,5 +194,6 @@ const Lab = (() => {
   /*FIELD_VIEWS*/
   /*MAP_VIEW*/
   /*REPLAY_VIEW*/
+  window.OEALCompareData.init({ctl,publicMotor,readSignal})
   return { open, modeLinks, stageLinks, revisionLinks, experimentActions, stopReplay: replay.close }
 })()

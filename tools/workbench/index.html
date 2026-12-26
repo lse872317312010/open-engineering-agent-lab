@@ -51,7 +51,7 @@ python tools/build_workbench.py</pre>
  <p>如需更新 PR 快照，请在最后一条命令后加 <code>--refresh</code>。页面不自动访问网络。</p></details>
  <button id="guideSave">下载完整数据说明 · Markdown</button>
 </dialog>
-<section id="content"></section><footer>OEAL · 离线快照　|　模块进度为人工评估，检查按 PR 头提交统计。刷新方法见数据说明。</footer></main>
+<section id="content"></section><footer>OEAL · 离线快照　|　模块进度为人工评估，检查按 PR 头提交统计。刷新方法见数据说明。</footer><footer class="cmp-legacy"><a href="#overview">工程总览</a> · <a href="#pulls">合入评审</a> · <a href="#branches">分支</a> · <a href="#signals">跨宿主</a> · <a href="#analysis/overlay/step">多实验叠加</a></footer></main>
 <script>
 const D=/*DATA*/;
 const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -175,10 +175,15 @@ function chart(){
 /*EXPERIMENTS*/
 /*ANALYSIS*/
 function route(){
- Lab.stopReplay()
+ Lab.stopReplay();window.OEALWorkspace.stop()
  const [page,id,target]=location.hash.slice(1).split('/')
- const i=Math.max(0,pages.indexOf(page))
- document.querySelector('nav').innerHTML=titles.map((t,j)=>'<button class="'+(i===j?'active':'')+'" onclick="location.hash=\''+pages[j]+'\'">'+t+'</button>').join('')
+ const selected=page||'compare'
+ const i=Math.max(0,pages.indexOf(selected))
+ const entries=[['compare','算法对比'],['model','模型设计'],['analysis/bode','频域分析'],['analysis/replay','物理场'],['results','实验记录']]
+ const tab=selected==='analysis' ? (['bode','fft'].includes(id)?'analysis/bode':'analysis/replay') : selected
+ document.querySelector('nav').innerHTML=entries.map(([key,label])=>'<button class="'+(tab===key?'active':'')+'" data-route="'+key+'">'+label+'</button>').join('')
+ document.querySelectorAll('nav [data-route]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.route})
+ if(['compare','model'].includes(selected)){window.OEALWorkspace.open(selected);scrollTo(0,0);return}
  $('heading').textContent=titles[i];$('version').textContent='main / '+D.main.slice(0,7)
  $('subtitle').textContent='GitHub 快照　'+D.time.replace('T',' ')+'　·　工程状态基线 0fa22bb'
  ;[overview,pulls,branches,()=>{$('content').innerHTML='<article id="chart"></article>';chart()},()=>{

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#211a46">
-  <meta name="description" content="在同一时间轴上对比 SPMSM_001 的两组带载仿真，同步查看电流波形、二维磁场、定子温度与三维磁图。">
-  <title>电机联动回放 · OEAL 电机建模工作台</title>
+  <meta name="description" content="按统一工况比较电流控制算法，联动查看模型、波形和指标。">
+  <title>算法对比 · OEAL 电机建模工作台</title>
   <link rel="stylesheet" href="./assets/linked-analysis.css?v=CSSID">
   <script defer src="./assets/linked-analysis.js?v=JSID"></script>
 </head>
@@ -17,19 +17,21 @@
     OEAL <small>电机建模工作台</small>
   </a>
   <nav aria-label="工作台导航">
-    <a href="./">首页</a>
-    <a href="#overview" data-page="overview">模块进展</a>
-    <a href="#results" data-page="results">实验结果</a>
-    <a href="#analysis/replay" data-page="analysis">对比分析</a>
-    <a href="#signals" data-page="signals">跨宿主波形</a>
+    <a href="#compare" data-page="compare">算法对比</a>
+    <a href="#model" data-page="model">模型设计</a>
+    <a href="#analysis/bode" data-page="frequency">频域分析</a>
+    <a href="#analysis/replay" data-page="physics">物理场</a>
+    <a href="#results" data-page="results">实验记录</a>
   </nav>
-  <small class="version">仿真归档 · 2026-12-20</small>
+  <small class="version">电流环工作台</small>
 </div></header>
 <main>
-  <div class="intro row"><div><h1 id="heading" tabindex="-1">电机联动回放</h1><div class="muted" id="subtitle">SPMSM_001　·　52 组带载仿真　·　每组 285 帧　·　采样间隔 50 µs</div></div>
+  <div class="intro row"><div><h1 id="heading" tabindex="-1">算法对比</h1><div class="muted" id="subtitle">SPMSM_001　·　52 组带载仿真　·　每组 285 帧　·　采样间隔 50 µs</div></div>
   <button id="guideOpen" aria-haspopup="dialog">数据说明</button></div>
   <dialog id="guideDialog" aria-labelledby="guideTitle">
     <div class="row"><h2 id="guideTitle">读图与数据说明</h2><form method="dialog"><button autofocus>关闭</button></form></div>
+    <h3>算法对比与模型设计</h3>
+    <p>切换工况时，只有同一电机、输入和初始条件下的算法可以一起显示。打开“激励与整定”在浏览器中修改线性模型的给定和增益。锁轴、带载和物理场使用归档数据。模型中点击模块查看方程，点击信号联动图表。</p>
     <h3>在同一帧对照 A、B 两组实验</h3>
     <p>选择算法和工况，拖动时间轴或逐帧前进。波形游标、二维磁场、定子温度和三维磁图共用 50 µs 时钟。每组从 0 到 14.20 ms，共 285 帧。点击场图固定定子坐标探针，可对比同一点的变化。</p>
     <p>SPMSM_001 来自公开电机模型。磁通密度由 xFEMM 场解重建，矢量压缩误差不超过 0.1 mT。回放中的温度由 P7 热模型和铜耗估算。机电与温度结果均为仿真数据，不能替代实机测量。</p>
@@ -53,7 +55,7 @@
     <div class="loading"><span id="startup" role="status">正在载入实验目录…</span> <button hidden id="retry">重新加载</button></div>
     <noscript>请启用 JavaScript 以使用联动回放。</noscript>
   </section>
-  <footer class="linked-footer"><a href="./">← 返回电机建模工作台</a><span>OEAL · 仿真归档 · 2026-12-20</span><a href="#results">浏览实验结果 →</a></footer>
+  <footer class="linked-footer"><a href="./">工作台首页</a><a href="#overview">模块进展</a><a href="#signals">跨宿主波形</a><a href="#analysis/overlay/step">多实验叠加</a></footer>
 </main>
 </body>
 </html>

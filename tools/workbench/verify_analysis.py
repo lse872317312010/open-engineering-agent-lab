@@ -526,6 +526,36 @@ def main():
         html.parent.mkdir()
         shutil.copyfile(HTML, html)
         page.goto(html.as_uri())
+        page.wait_for_selector("#cmp-plot .op-canvas")
+        assert page.locator("#cmp-root [data-algo][aria-pressed=true]").count() == 2
+        assert page.evaluate("OEALCompareData.cases.length") == 38
+        # Compare the browser integrator with archived RK4 for both axes and all cases.
+        error = page.evaluate("""async () => {
+          let worst = 0
+          for (const c of OEALCompareData.cases.filter(c => c.kind==='step')) {
+            for (const id of ['iq_a','id_a']) {
+              const result = await OEALCompareData.load(c.id, c.algorithms, id)
+              for (const r of result.traces) {
+                const sim = OEALStep.solve(c, OEALStep.defaults(c), r.id)
+                if (sim.t.length !== r.t.length) throw Error('sample count')
+                r.y.forEach((v,i) => {
+                  if(sim.t[i] !== r.t[i]) throw Error('time mismatch')
+                  worst=Math.max(worst,Math.abs(v-sim[id][i]))
+                })
+              }
+            }
+          }
+          return worst
+        }""")
+        assert error < 2e-6, error
+        page.click("#cmp-edit")
+        page.select_option("#cmp-form [name=kind]", "pulse")
+        page.click("#cmp-form button[type=submit]")
+        page.wait_for_selector("#cmp-plot .op-canvas")
+        page.click("#cmp-reset")
+        page.goto(html.as_uri() + "#model")
+        page.click(".ocm-wire")
+        page.goto(html.as_uri() + "#overview")
         page.click("#guideOpen")
         page.wait_for_selector("#guideDialog[open]")
         with page.expect_download() as guide:

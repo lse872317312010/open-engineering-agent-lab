@@ -47,7 +47,7 @@ def main():
         browser = launch(pw)
         page = browser.new_page()
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.goto(URL)
+        page.goto(URL + "#overview")
         for i in range(8):
             page.locator(".flow button").nth(i).click()
             assert page.locator("#detail .result-link").count()

@@ -155,7 +155,8 @@ def analysis_code():
         ("REPLAY_EXPORT", "replay_export"),
     ]:
         src = src.replace("/*" + marker + "*/", (HERE / (filename + ".js")).read_text("utf8"))
-    return (HERE / "numerics.js").read_text("utf8") + "\n" + src
+    components = ["numerics", "compare-data", "compare-sim", "compare-model", "compare-plot", "compare-ui"]
+    return "\n;\n".join([(HERE / f"{part}.js").read_text("utf8") for part in components] + [src])
 
 
 def validate_replay(data):
@@ -238,7 +239,7 @@ def main():
     html = (HERE / "index.html").read_text("utf8")
     html = html.replace("/*EXPERIMENTS*/", (HERE / "experiments.js").read_text("utf8"))
     html = html.replace("/*ANALYSIS*/", analysis_code())
-    css = "\n".join((HERE / name).read_text("utf8") for name in ("analysis.css", "replay.css"))
+    css = "\n".join((HERE / name).read_text("utf8") for name in ("analysis.css", "replay.css", "compare-ui.css", "compare-plot.css", "compare-model.css"))
     html = html.replace("/*ANALYSIS_CSS*/", css)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     result = html.replace("/*DATA*/", payload)

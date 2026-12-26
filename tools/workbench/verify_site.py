@@ -55,7 +55,7 @@ def main():
         assert "default-src 'none'" in frame.get_attribute("srcdoc")
         page.click("#reportDialog form button")
         page.wait_for_selector("#reportBody iframe", state="detached")
-        page.click("nav [data-page=analysis]")
+        page.click("nav [data-page=physics]")
         ready(page)
         for index in (1, 147, 284, 0):
             seek(page, index)

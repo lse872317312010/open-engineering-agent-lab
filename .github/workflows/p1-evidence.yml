@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/oeal/*.py'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'
@@ -14,6 +15,7 @@ on:
       - 'benchmarks/evidence_manifest.py'
       - 'firmware/oeal*'
       - 'examples/**'
+      - '!examples/foc_view_negative.json'
       - 'benchmarks/*p[1-4]*'
       - 'benchmarks/requirements.txt'
       - 'tests/test_p[1-4]*'
@@ -27,6 +29,7 @@ on:
     paths:
       - 'src/oeal/*.py'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'src/oeal/models/**'
       - 'src/oeal/schemas/**'
       - 'src/oeal/backends/*current*'
@@ -36,6 +39,7 @@ on:
       - 'benchmarks/evidence_manifest.py'
       - 'firmware/oeal*'
       - 'examples/**'
+      - '!examples/foc_view_negative.json'
       - 'benchmarks/*p[1-4]*'
       - 'benchmarks/requirements.txt'
       - 'tests/test_p[1-4]*'

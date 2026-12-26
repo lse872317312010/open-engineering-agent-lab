@@ -7,6 +7,7 @@ on:
       - '**/*.py'
       - 'pyproject.toml'
       - 'src/**'
+      - 'reports/p6-dashboard.html'
       - 'tests/**'
       - 'firmware/**'
       - 'examples/**'
@@ -21,6 +22,7 @@ on:
       - '**/*.py'
       - 'pyproject.toml'
       - 'src/**'
+      - 'reports/p6-dashboard.html'
       - 'tests/**'
       - 'firmware/**'
       - 'examples/**'
@@ -59,3 +61,36 @@ jobs:
       - name: Test
         run: python -m unittest discover -s tests -v
 
+      - name: Detect native-view changes
+        id: native_view_changes
+        if: matrix.python-version == '3.12'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -eu
+          run=true
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0{40}$ ]]; then
+            if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+              if git diff --quiet "$BASE_SHA" HEAD -- \
+                src/oeal/ pyproject.toml examples/foc_view_negative.json \
+                benchmarks/build_p6_report.py benchmarks/validate_native_view_ui.py \
+                benchmarks/p6-requirements.txt tests/test_model_view.py \
+                reports/p6-dashboard.html .github/workflows/ci.yml; then
+                run=false
+              fi
+            fi
+          fi
+          printf 'run=%s\n' "$run" >> "$GITHUB_OUTPUT"
+      - name: Exercise native FOC evidence in Chromium
+        if: matrix.python-version == '3.12' && steps.native_view_changes.outputs.run == 'true'
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -m pip install -c benchmarks/p6-requirements.txt numpy matplotlib playwright
+          google-chrome --version
+          oeal simulate-foc examples/foc_view_negative.json --output outputs/native-foc
+          python benchmarks/build_p6_report.py --native-foc \
+            examples/foc_view_negative.json outputs/native-foc/trace.csv outputs/native-foc/summary.json \
+            --source-revision "$GITHUB_SHA" --output outputs/native-view
+          python benchmarks/validate_native_view_ui.py outputs/native-view

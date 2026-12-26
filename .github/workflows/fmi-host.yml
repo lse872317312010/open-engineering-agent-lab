@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/**'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'
       - 'benchmarks/evidence_manifest.py'
@@ -21,6 +22,7 @@ on:
     paths:
       - 'src/**'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'
       - 'benchmarks/evidence_manifest.py'

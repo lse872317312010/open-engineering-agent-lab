@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/**'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - '!src/oeal/backends/fmi_joint.py'
       - '!src/oeal/backends/fmi_servo.py'
       - 'pyproject.toml'
@@ -24,6 +25,7 @@ on:
     paths:
       - 'src/**'
       - '!src/oeal/thermal_observation.py'
+      - '!src/oeal/model_view.py'
       - '!src/oeal/backends/fmi_joint.py'
       - '!src/oeal/backends/fmi_servo.py'
       - 'pyproject.toml'

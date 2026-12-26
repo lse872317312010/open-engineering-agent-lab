@@ -1,5 +1,9 @@
 # Open Engineering Agent Lab
 
+**[统一可视化工作台](https://oeal-engineering-workbench.lse87231731.chatgpt.site/workbench.html)** 从模块状态进入实验结果，对照时域波形、FFT、Bode 图、二维电磁与温度场、三维磁图。归档仿真与研究分支数据均标注来源。[操作与单位约定](tools/workbench/README.md) · [在 GitHub Actions 下载离线包](https://github.com/lse872317312010/open-engineering-agent-lab/actions/workflows/workbench-assets.yml) · [实验源包归档](https://github.com/lse872317312010/open-engineering-agent-lab/releases/tag/workbench-inputs-2026-12-21)
+
+**[电机联动回放](https://oeal-engineering-workbench.lse87231731.chatgpt.site/workbench.html#analysis/replay)** 在同一时间轴对比两组带载仿真。拖动波形或逐帧播放，同步查看二维磁场、定子温度和三维磁图的工作点。可从实验矩阵选择算法与工况，导出整帧图和数值表。
+
 **首个共享电流环 Skill（0.2.0）。** [电流环技能接入和独立复算](docs/codex-current-loop.md)采用一次性运行编号，保留失败与修复的原始证据。既有 Codex 命令验证不等于双 Harness 正式验收。[早期插件试验记录](docs/toolkit-distribution.md)继续保留。
 
 **T1 主机试点：** [同一关节 FMU 的 Simulink/FMPy 宿主验证与显式回退](experiments/simulink-fmu/README.md)，保留独立可运行的窄试验；不代表全仓通用后端或本地 MATLAB 授权。

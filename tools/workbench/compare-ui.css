@@ -1,0 +1,72 @@
+#cmp-root {
+  --teal:#00776c; color:#211a46; font-size:1rem; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+#cmp-root > section { background:white; margin:0 0 14px; padding:18px 22px; border:1px solid #dce2eb; border-radius:12px; min-width:0; }
+.cmp-line,.cmp-pills,.cmp-strip,.cmp-fields {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}
+.cmp-line+.cmp-line {margin-top:14px}
+.cmp-line>b {min-width:4.5em;font-weight:600}
+#cmp-root .cmp-line button,#cmp-root select,#cmp-form input,#cmp-form button {
+  box-sizing:border-box; font:inherit; font-size:.925rem; line-height:1.45;
+  min-height:38px; min-width:0;max-width:100%;padding:7px 12px;
+  border:1px solid #ccd5e2;border-radius:7px;color:#283348;background:#fff;
+}
+#cmp-root select {padding-right:30px;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23475971' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center / 11px}
+#cmp-root .cmp-pills {gap:6px}
+#cmp-root .cmp-pills button[aria-pressed=true],#cmp-root #cmp-edit[aria-expanded=true] {
+  border-color:var(--series,var(--teal));background:color-mix(in srgb,var(--series,var(--teal)) 7%,white);
+  color:#142e39;font-weight:600;
+}
+#cmp-root .cmp-pills i {display:inline-grid;place-items:center;color:#fff;font:600 13px/1 system-ui;background:var(--series);width:20px;height:20px;border-radius:5px;margin-right:7px}
+#cmp-root .cmp-pills button:disabled {background:#f8f9fb;border-color:#edf0f5;color:#788596;cursor:not-allowed;text-decoration:none}
+#cmp-root button:hover:not(:disabled) {border-color:var(--teal)}
+#cmp-root :focus-visible {outline:2px solid #00776c;outline-offset:2px}
+.cmp-muted,.cmp-link,.cmp-results .cmp-line>a {margin-left:auto;font-size:.9rem}
+.cmp-muted {color:#4b6374;display:flex;align-items:center;gap:7px}
+.cmp-muted:before {content:"";width:7px;height:7px;border-radius:50%;background:#0c9184}
+.cmp-strip {border-top:1px solid #edf0f4;margin-top:14px;padding-top:12px;gap:6px 22px;color:#596b80;font-size:.9rem}
+.cmp-strip b {color:#22304b;font-weight:600;margin-left:3px}
+.cmp-foot,#cmp-hint,#cmp-sources {font-size:.875rem;color:#59697c;margin-top:7px}
+#cmp-root #cmp-form {border-top:1px solid #e3e9ef;margin-top:12px;padding-top:12px}
+#cmp-form label:not([hidden]) {display:grid;gap:4px;font-size:.875rem;color:#41536c}
+#cmp-form label[hidden]{display:none}
+#cmp-form input {width:9.6rem}
+#cmp-form .cmp-main {color:white;background:var(--teal);border-color:var(--teal)}
+#cmp-wave {display:block;max-width:100%;width:620px;margin:10px auto;touch-action:none}
+#cmp-form .cmp-fields {align-items:end}
+.cmp-results .cmp-line {margin-bottom:10px}
+#cmp-plot [role=alert] {color:#9d3124;margin:22px 0}
+#cmp-sources {overflow-wrap:anywhere}
+#cmp-sources details {margin-bottom:0}
+#cmp-sources summary {color:#386275}
+#cmp-root a {color:#006a62}
+@media(max-width:720px) {
+  #cmp-root > section {padding:12px}
+  .cmp-line {gap:7px}
+  .cmp-line>b {width:100%;font-size:.925rem}
+  #cmp-root .cmp-pills button,#cmp-root #cmp-edit {padding:6px 9px;font-size:.875rem}
+  #cmp-root .cmp-pills button:disabled {display:none}
+  .cmp-strip {gap:5px 12px}
+  #cmp-root .cmp-muted {order:-1;margin-left:0}
+  .cmp-fields label {max-width:47%}
+  #cmp-form input,#cmp-form select {width:100%}
+  #cmp-case {width:100%}
+  .cmp-foot {font-size:.825rem}
+}
+.cmp-picker{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0}
+#cmp-root #cmp-help{font-size:21px;line-height:1;color:#006a62;border:0;padding:4px 6px;flex:none}
+#cmp-note{position:fixed;box-sizing:border-box;inset:auto;margin:0;width:min(330px,100vw - 20px);padding:16px 18px;color:#211a46;background:white;border:1px solid #b9d8d4;border-radius:12px;box-shadow:0 7px 26px #172b4524;overflow:auto}
+#cmp-note .cmp-strip{display:grid;gap:7px}
+#cmp-note span{display:flex;justify-content:space-between}
+#cmp-note p{font-size:.875rem;line-height:1.5;color:#516577}
+.cmp-foot:not(:has(span:not(:empty))){display:none}
+.cmp-legacy{text-align:center;padding:16px}
+@media(max-width:720px){
+  #cmp-root .cmp-muted {order:0;font-size:.83rem}
+  #cmp-root .cmp-line>b{width:auto;min-width:0}
+  .cmp-picker{width:100%}
+  #cmp-root .cmp-pills button{font-size:.86rem;padding:5px 7px}
+  #cmp-root .cmp-line{gap:5px}
+  main:has(#cmp-root) .intro{padding:10px 0}
+  main:has(#cmp-root) #subtitle{display:none}
+}

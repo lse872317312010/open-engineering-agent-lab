@@ -1,0 +1,89 @@
+.oeal-plot {
+  background: white;
+  color: #211a46;
+  font: 1rem/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  max-width: 100%;
+}
+.oeal-plot .op-head, .oeal-plot .op-tools, .oeal-plot .op-legend,
+.oeal-plot .op-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.oeal-plot .op-head { justify-content: space-between; }
+.oeal-plot .op-head strong { font-size: 1.125rem; }
+.oeal-plot .op-head strong span { font-size: .9rem; font-weight: 500; color: #52667b; }
+.oeal-plot .op-tools { gap: 6px; }
+.oeal-plot .op-tools button {
+  background: #fff;
+  border: 1px solid #cad8de;
+  border-radius: 7px;
+  padding: 6px 11px;
+  line-height: 1.45;
+  color: #14494d;
+  cursor: pointer;
+  font-size: .875rem;
+}
+.oeal-plot .op-tools button:hover:not(:disabled) { background: #e8f7f4; }
+.oeal-plot .op-tools button:disabled { opacity: .52; cursor: default; }
+.oeal-plot .op-legend { margin: 11px 0 3px; }
+.oeal-plot .op-legend, .oeal-plot .op-legend label,
+.oeal-plot .op-readout { font-size: .875rem; font-weight: 500; }
+.oeal-plot .op-legend label { display: inline-flex; gap: 6px; align-items: center; cursor:pointer; }
+.oeal-plot .op-legend input { width: 16px; height: 16px; margin: 0; accent-color: #00776c; }
+.oeal-plot i {
+  display:inline-block;
+  width: 18px;
+  border-top: 3px solid;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.oeal-plot .op-legend label i { border-top-style: dashed; margin:0; }
+.oeal-plot .op-canvas {
+  width: 100%;
+  height: clamp(260px, 36vh, 410px);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: crosshair;
+}
+.oeal-plot .op-canvas svg {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  fill: #4d6175;
+  font-size: .8125rem;
+}
+.oeal-plot .op-canvas:focus-visible { outline: 2px solid #00776c; }
+.oeal-plot .op-readout {
+  color: #455970;
+  background: #f3f7fa;
+  border-radius: 7px;
+  padding: 7px 10px;
+  min-height: 24px;
+  margin: 4px 0 13px;
+}
+.oeal-plot .op-readout i { width: 10px; }
+.oeal-plot .op-table { overflow-x: auto; }
+.oeal-plot .op-table table {
+  width:100%; min-width:0; border-collapse:collapse; margin:0;
+  font-size:.875rem; white-space:nowrap;
+}
+.oeal-plot .op-table th, .oeal-plot .op-table td {
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid #e0e8ef;
+  text-align: right;
+}
+.oeal-plot .op-table thead th { background:#f4f8fa; color:#334c60; font-weight:600; }
+.oeal-plot .op-table th:first-child { text-align:left; }
+.oeal-plot .op-info { color:#536779; font-size:.8125rem; margin-top:9px; }
+@media (max-width:580px) {
+  .oeal-plot .op-canvas { height: 244px; }
+  .oeal-plot .op-table th, .oeal-plot .op-table td { padding: 8px; }
+  .oeal-plot .op-head strong { font-size:1rem; }
+  .oeal-plot .op-legend, .oeal-plot .op-readout { gap:4px 12px; }
+}

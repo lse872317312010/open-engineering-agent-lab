@@ -8,4 +8,7 @@ build/
 dist/
 outputs/*
 !outputs/.gitkeep
+# Generated and verified by the workbench-assets workflow.
+/reports/workbench.html
+/tools/workbench/data/
 

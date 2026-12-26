@@ -1,0 +1,1358 @@
+{
+  "time": "2026-12-20T01:09+08:00",
+  "main": "0fa22bb490a06822de37bea952bf38402dd369fd",
+  "prs": [
+    {
+      "n": 74,
+      "title": "P7: study reference-amplitude copper loss and retain failed transient gate",
+      "branch": "codex/p7-reference-loss-map",
+      "sha": "46d58b15320f20afee8e815ae78d602f87bdb18b",
+      "base": "main",
+      "parent": null,
+      "conflicts": [
+        "README.md",
+        "docs/p7-open-fea-roadmap.md"
+      ],
+      "draft": true,
+      "ok": 47,
+      "skip": 6,
+      "other": [
+        "validate / failure"
+      ],
+      "files": 15,
+      "plus": 1137,
+      "minus": 0,
+      "updated": "2026-12-10T05:14:08Z"
+    },
+    {
+      "n": 100,
+      "title": "CI: add a two-layer evidence pipeline",
+      "branch": "codex/ci-evidence-pipeline",
+      "sha": "573d86a01b27835140b96097ceabd6e907a83b1e",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 64,
+      "skip": 7,
+      "other": [],
+      "files": 101,
+      "plus": 1315,
+      "minus": 520,
+      "updated": "2026-12-10T05:18:17Z"
+    },
+    {
+      "n": 101,
+      "title": "FOC: test fractional actuation delay and fix signed step metrics",
+      "branch": "alice/foc-actuation-delay-ab",
+      "sha": "9d5c4e6e6255b0445e214102a52ba0f5f42af8e0",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 47,
+      "skip": 6,
+      "other": [],
+      "files": 7,
+      "plus": 337,
+      "minus": 19,
+      "updated": "2026-12-10T05:07:04Z"
+    },
+    {
+      "n": 102,
+      "title": "Research: reproduce Hu 1-DOF fractional-delay current control",
+      "branch": "alice/reproduce-hu-fscd-1dof",
+      "sha": "efdba38bba9c462304f4f2969c6c83f326613100",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 47,
+      "skip": 6,
+      "other": [],
+      "files": 3,
+      "plus": 385,
+      "minus": 0,
+      "updated": "2026-12-10T05:07:06Z"
+    },
+    {
+      "n": 103,
+      "title": "Research: check Hu FSCD decoupling in Lean and Python",
+      "branch": "alice/hu-fscd-lean-contract",
+      "sha": "3983d39bfdd1a55cc12dc948160798e97aacfc8e",
+      "base": "alice/reproduce-hu-fscd-1dof",
+      "parent": 102,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 12,
+      "plus": 413,
+      "minus": 2,
+      "updated": "2026-12-10T05:07:07Z"
+    },
+    {
+      "n": 104,
+      "title": "Research: compare Simulink and FMPy with the existing joint FMU",
+      "branch": "alice/simulink-joint-fmu",
+      "sha": "c34fda33ea7bb7e62d8b2784911f188dd5dc4f87",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 49,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 478,
+      "minus": 0,
+      "updated": "2026-12-10T05:18:14Z"
+    },
+    {
+      "n": 108,
+      "title": "Research: compare guarded FCL edges with fixed PWM shadow load",
+      "branch": "alice/fcl-edge-timing",
+      "sha": "2fc4a0a7550a6ff94af0736471a8703847f3262b",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 587,
+      "minus": 0,
+      "updated": "2026-12-10T07:07:29Z"
+    },
+    {
+      "n": 109,
+      "title": "Research: benchmark causal encoder angle prediction at two control epochs",
+      "branch": "alice/causal-long-frame-angle",
+      "sha": "4c081cb781448d5f35ac9eac95cf71c135d6fb97",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 581,
+      "minus": 0,
+      "updated": "2026-12-10T08:04:52Z"
+    },
+    {
+      "n": 110,
+      "title": "T3: replay the first current-loop problem and evidence chain",
+      "branch": "alice/t3-current-loop-evidence",
+      "sha": "abc418eb3ec5bf704afddcb06fbb18c97577dcf6",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 3,
+      "plus": 303,
+      "minus": 0,
+      "updated": "2026-12-10T08:20:18Z"
+    },
+    {
+      "n": 111,
+      "title": "T1: decouple Simulink and FMPy witness jobs",
+      "branch": "alice/t1-split-fmu-host-witness",
+      "sha": "798081a9ff85bcff8b4cc09282651f65987ec18a",
+      "base": "alice/simulink-joint-fmu",
+      "parent": 104,
+      "conflicts": [],
+      "draft": true,
+      "ok": 51,
+      "skip": 6,
+      "other": [],
+      "files": 4,
+      "plus": 285,
+      "minus": 46,
+      "updated": "2026-12-10T09:02:24Z"
+    },
+    {
+      "n": 112,
+      "title": "Research: measure tracking and feedback return ratio separately",
+      "branch": "alice/sfra-return-ratio-measurement",
+      "sha": "5992408d2a708f6d0cf3c4adfebb961840c42129",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 482,
+      "minus": 0,
+      "updated": "2026-12-10T10:02:30Z"
+    },
+    {
+      "n": 113,
+      "title": "Research: test the conditional mechanical DOB / impedance edge",
+      "branch": "alice/dob-impedance-compatibility",
+      "sha": "01064459bd6c0382fe22d2161f168dbdda1c9753",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 380,
+      "minus": 0,
+      "updated": "2026-12-10T11:03:58Z"
+    },
+    {
+      "n": 114,
+      "title": "Research: separate FOBS estimator structure from achieved torque timing",
+      "branch": "alice/fobs-discrete-torque",
+      "sha": "6ba95fc697845f42ae195adec618768180e640e3",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 481,
+      "minus": 0,
+      "updated": "2026-12-10T13:08:16Z"
+    },
+    {
+      "n": 115,
+      "title": "Research: gate selective FCL on voltage and old-edge deadlines",
+      "branch": "alice/fcl-voltage-boundary",
+      "sha": "692f94df1a3e584bd1b8050d7e7b7cef3d6617a7",
+      "base": "alice/fcl-edge-timing",
+      "parent": 108,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 532,
+      "minus": 0,
+      "updated": "2026-12-10T14:01:43Z"
+    },
+    {
+      "n": 116,
+      "title": "T1: qualify Simulink capability and fail closed after execution starts",
+      "branch": "alice/simulink-fmu-capability-gate",
+      "sha": "951d971b517cf8ba55c7c9b966a09a493d5da195",
+      "base": "alice/t1-split-fmu-host-witness",
+      "parent": 111,
+      "conflicts": [],
+      "draft": true,
+      "ok": 51,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 522,
+      "minus": 5,
+      "updated": "2026-12-10T16:49:50Z"
+    },
+    {
+      "n": 117,
+      "title": "T3.2 | Verify current-loop saturation and transfer it to a public motor field model",
+      "branch": "codex/t3-fscd-stability-recovery",
+      "sha": "1af36461bdf8845fa663a2803f7b1324455a7ea4",
+      "base": "main",
+      "parent": null,
+      "conflicts": [
+        "README.md"
+      ],
+      "draft": true,
+      "ok": 49,
+      "skip": 6,
+      "other": [],
+      "files": 31,
+      "plus": 13455,
+      "minus": 0,
+      "updated": "2026-12-10T18:44:23Z"
+    },
+    {
+      "n": 118,
+      "title": "Transfer the Hu current loop to a loaded, switched public motor drive",
+      "branch": "codex/t3-loaded-switched-field",
+      "sha": "328bb082d02153bd6e6d460191e624ae0bd8dd36",
+      "base": "codex/t3-fscd-stability-recovery",
+      "parent": 117,
+      "conflicts": [],
+      "draft": true,
+      "ok": 50,
+      "skip": 6,
+      "other": [],
+      "files": 22,
+      "plus": 3848,
+      "minus": 15,
+      "updated": "2026-12-11T00:46:21Z"
+    },
+    {
+      "n": 119,
+      "title": "Research: separate dual-sample timing from winding-voltage accuracy",
+      "branch": "research/he-dual-sample-voltage-witness",
+      "sha": "34a956aa817c81d56afd12150accc5a5b06e69f4",
+      "base": "main",
+      "parent": null,
+      "conflicts": [],
+      "draft": true,
+      "ok": 48,
+      "skip": 6,
+      "other": [],
+      "files": 4,
+      "plus": 539,
+      "minus": 0,
+      "updated": "2026-12-11T11:14:49Z"
+    },
+    {
+      "n": 120,
+      "title": "T3 驱动闭环接入速度 PI、采样延迟与可复算的反馈补偿",
+      "branch": "codex/t3-speed-sampled-feedback",
+      "sha": "974e3c27e1b5bca5eb181ca6778ce639ff92f394",
+      "base": "codex/t3-loaded-switched-field",
+      "parent": 118,
+      "conflicts": [],
+      "draft": true,
+      "ok": 51,
+      "skip": 6,
+      "other": [],
+      "files": 27,
+      "plus": 4569,
+      "minus": 57,
+      "updated": "2026-12-12T02:53:19Z"
+    },
+    {
+      "n": 121,
+      "title": "T3 · 检查相电流与母线约束，拆分齿槽跨越和速度跟踪验收",
+      "branch": "codex/t3-phase-bus-reach",
+      "sha": "6b163c36488ef16eb5de402303ed46352590cf7f",
+      "base": "codex/t3-speed-sampled-feedback",
+      "parent": 120,
+      "conflicts": [],
+      "draft": true,
+      "ok": 21,
+      "skip": 2,
+      "other": [],
+      "files": 17,
+      "plus": 7330,
+      "minus": 3,
+      "updated": "2026-12-12T07:44:15Z"
+    },
+    {
+      "n": 122,
+      "title": "T3 · 以轴向分段场表和负载惯量验证反转整周期稳速",
+      "branch": "codex/t3-skew-inertia",
+      "sha": "abb4ab9af6e8fe3f193c3e63cffd9ef7706c5603",
+      "base": "codex/t3-phase-bus-reach",
+      "parent": 121,
+      "conflicts": [],
+      "draft": true,
+      "ok": 23,
+      "skip": 2,
+      "other": [],
+      "files": 17,
+      "plus": 2369,
+      "minus": 7,
+      "updated": "2026-12-12T11:46:39Z"
+    },
+    {
+      "n": 124,
+      "title": "T3 · 整圈负载反向实验区分转子、前馈与 Hu 电流控制的贡献",
+      "branch": "codex/t3-paired-control",
+      "sha": "a403f3340d8f248dfc15ab70594ae812fb5a3cef",
+      "base": "codex/t3-skew-inertia",
+      "parent": 122,
+      "conflicts": [],
+      "draft": true,
+      "ok": 21,
+      "skip": 2,
+      "other": [],
+      "files": 25,
+      "plus": 2600,
+      "minus": 1,
+      "updated": "2026-12-12T13:31:50Z"
+    },
+    {
+      "n": 125,
+      "title": "T3 · 连续三圈负载扰动与实际惯量偏差复核",
+      "branch": "codex/t3-three-turns",
+      "sha": "feea9bb700dc180adfa86b1004efda0cc0362967",
+      "base": "codex/t3-paired-control",
+      "parent": 124,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 11,
+      "plus": 811,
+      "minus": 0,
+      "updated": "2026-12-12T14:00:36Z"
+    },
+    {
+      "n": 126,
+      "title": "T3 · ADC 采样偏移、PWM 漏更新与提前启动的三圈闭环复核",
+      "branch": "codex/t3-aperture-deadline",
+      "sha": "6c61dbc44cce312a71d511a3f402f5f9c4f1f14d",
+      "base": "codex/t3-three-turns",
+      "parent": 125,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 23,
+      "plus": 1453,
+      "minus": 0,
+      "updated": "2026-12-12T14:36:12Z"
+    },
+    {
+      "n": 127,
+      "title": "T3 · 逆变器导通压降、开关耗能和三节点热反馈的独立复核",
+      "branch": "codex/t3-bridge-heat",
+      "sha": "6528416b42f0438adb2c300f38497e6d49a40458",
+      "base": "codex/t3-aperture-deadline",
+      "parent": 126,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 18,
+      "plus": 1136,
+      "minus": 0,
+      "updated": "2026-12-12T15:35:51Z"
+    },
+    {
+      "n": 128,
+      "title": "T3 · 以外部控制器时钟 CSV 驱动双步长电热闭环回放",
+      "branch": "codex/t3-controller-log",
+      "sha": "5b1f5eb4df468ae50decdaabb310db998ca3aeed",
+      "base": "codex/t3-bridge-heat",
+      "parent": 127,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 13,
+      "plus": 2034,
+      "minus": 0,
+      "updated": "2026-12-12T15:50:45Z"
+    },
+    {
+      "n": 129,
+      "title": "T3 · 导通曲线、独立初始机械角与论文算法配对复算",
+      "branch": "codex/t3-device-angle",
+      "sha": "ad0bd52261d7c456fc087fe7318122e2ff41905f",
+      "base": "codex/t3-controller-log",
+      "parent": 128,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 77,
+      "plus": 50995,
+      "minus": 0,
+      "updated": "2026-12-12T16:38:09Z"
+    },
+    {
+      "n": 131,
+      "title": "T3 · 临界初角与留出噪声下的 Hu / PI 配对复核",
+      "branch": "codex/t3-hu-margin",
+      "sha": "725cb6548954f49b2e70b2c9145542d61ed22175",
+      "base": "codex/t3-device-angle",
+      "parent": 129,
+      "conflicts": [],
+      "draft": true,
+      "ok": 23,
+      "skip": 2,
+      "other": [],
+      "files": 125,
+      "plus": 79983,
+      "minus": 0,
+      "updated": "2026-12-12T17:40:22Z"
+    },
+    {
+      "n": 132,
+      "title": "T3 · 四档积分下的 Hu 与 PI 复核及 PWM 锁存差异",
+      "branch": "codex/t3-hu-refinement",
+      "sha": "253534e18bf3eb31652064cb74aa32c550709144",
+      "base": "codex/t3-hu-margin",
+      "parent": 131,
+      "conflicts": [],
+      "draft": true,
+      "ok": 24,
+      "skip": 2,
+      "other": [],
+      "files": 29,
+      "plus": 31391,
+      "minus": 0,
+      "updated": "2026-12-12T18:23:11Z"
+    },
+    {
+      "n": 133,
+      "title": "T1 · 拒绝含重复 JSON 字段的启动判定、告警和宿主回执",
+      "branch": "codex/t1-unambiguous-evidence-951d971",
+      "sha": "a4d58de53b5e8624d04dd2d776674be117d6a8a1",
+      "base": "alice/simulink-fmu-capability-gate",
+      "parent": 116,
+      "conflicts": [],
+      "draft": true,
+      "ok": 51,
+      "skip": 6,
+      "other": [],
+      "files": 5,
+      "plus": 83,
+      "minus": 10,
+      "updated": "2026-12-12T18:27:07Z"
+    },
+    {
+      "n": 134,
+      "title": "T3 · 分离固定电平、死区选通与闭环控制字对 Hu 排序的影响",
+      "branch": "codex/t3-hu-replay",
+      "sha": "924c08866c7ff503729791ac289428dfa9d52c72",
+      "base": "codex/t3-hu-refinement",
+      "parent": 132,
+      "conflicts": [],
+      "draft": true,
+      "ok": 24,
+      "skip": 2,
+      "other": [],
+      "files": 198,
+      "plus": 4997,
+      "minus": 0,
+      "updated": "2026-12-13T01:31:31Z"
+    },
+    {
+      "n": 135,
+      "title": "T3 · 用公开瞬态热阻复核整桥功率到最热器件的温升范围",
+      "branch": "codex/t3-junction-response",
+      "sha": "f6b5d91b44c8bf9661635e022bb37af7a383b39b",
+      "base": "codex/t3-hu-replay",
+      "parent": 134,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 103,
+      "plus": 19975,
+      "minus": 0,
+      "updated": "2026-12-13T01:56:56Z"
+    },
+    {
+      "n": 136,
+      "title": "T3 · 复核公开单管模型的引脚波形、开关时间和低电流适用范围",
+      "branch": "codex/t3-device-anchors",
+      "sha": "d46499eba7079dfb62464d08929246819af7e8cb",
+      "base": "codex/t3-junction-response",
+      "parent": 135,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 208,
+      "plus": 51746,
+      "minus": 0,
+      "updated": "2026-12-13T02:46:57Z"
+    },
+    {
+      "n": 137,
+      "title": "T3.2 · 验证 Hu 双指令内部极点与采样年龄的稳定性边界",
+      "branch": "codex/t3-hu-poles",
+      "sha": "d9df7823427a99f4afa4a1ef25fce50b26c49d68",
+      "base": "codex/t3-device-anchors",
+      "parent": 136,
+      "conflicts": [],
+      "draft": true,
+      "ok": 22,
+      "skip": 2,
+      "other": [],
+      "files": 54,
+      "plus": 3566,
+      "minus": 1,
+      "updated": "2026-12-13T04:01:01Z"
+    },
+    {
+      "n": 138,
+      "title": "T3.2 | Verify finite-voltage pulse recovery and causal sampling compensation",
+      "branch": "codex/t3-hu-finite",
+      "sha": "1202521293fad061d548317a6a78ce111f30e331",
+      "base": "codex/t3-hu-poles",
+      "parent": 137,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 245,
+      "plus": 19118,
+      "minus": 1,
+      "updated": "2026-12-13T04:18:31Z"
+    },
+    {
+      "n": 139,
+      "title": "T3.2 | 对照四种归零策略，逐拍审查脉冲送达与局部收缩条件",
+      "branch": "codex/t3-hu-release",
+      "sha": "7bf31cb568fb6d1b256c50331cd8820e0b30263c",
+      "base": "codex/t3-hu-finite",
+      "parent": 138,
+      "conflicts": [],
+      "draft": true,
+      "ok": 21,
+      "skip": 2,
+      "other": [],
+      "files": 271,
+      "plus": 37183,
+      "minus": 1,
+      "updated": "2026-12-13T04:56:55Z"
+    },
+    {
+      "n": 140,
+      "title": "T3.2 | 隔离回算项，核对脉冲送达、镜像退化和能量代价",
+      "branch": "codex/t3-hu-memory",
+      "sha": "185b7e5be5ba8ae0c5fc82d0f1600827f77c8f95",
+      "base": "codex/t3-hu-release",
+      "parent": 139,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 291,
+      "plus": 63408,
+      "minus": 1,
+      "updated": "2026-12-13T05:17:57Z"
+    },
+    {
+      "n": 141,
+      "title": "T3.2 · 核对延迟预测与回算的四路实验及两状态局部根界",
+      "branch": "codex/t3-hu-prediction",
+      "sha": "225a144e7c9595f87fe94f7e1af50a319a8a573b",
+      "base": "codex/t3-hu-memory",
+      "parent": 140,
+      "conflicts": [],
+      "draft": true,
+      "ok": 21,
+      "skip": 2,
+      "other": [],
+      "files": 193,
+      "plus": 111746,
+      "minus": 1,
+      "updated": "2026-12-13T06:00:30Z"
+    },
+    {
+      "n": 142,
+      "title": "T3.2 / T3.4 · 带载半拍预测、逐开关验收和六个原生场点",
+      "branch": "codex/t3-hu-load-prediction",
+      "sha": "e1c0fcdcac9739a5895ab0a4c06f4702ce0f3c88",
+      "base": "codex/t3-hu-prediction",
+      "parent": 141,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 184,
+      "plus": 373300,
+      "minus": 1,
+      "updated": "2026-12-13T06:25:57Z"
+    },
+    {
+      "n": 143,
+      "title": "T3 带载闭环的四档积分与双序回放，保留跨零轨迹差",
+      "branch": "codex/t3-loaded-step-attribution",
+      "sha": "3d50c61dc40cee1c7f14bbbd614bbac8845e08c9",
+      "base": "codex/t3-hu-load-prediction",
+      "parent": 142,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 134,
+      "plus": 20041,
+      "minus": 1,
+      "updated": "2026-12-13T07:08:02Z"
+    },
+    {
+      "n": 144,
+      "title": "T3/T4 · 复核跨零反馈的单点采样、细档电流与有符号轴功",
+      "branch": "codex/t3-wrap-shaft-work",
+      "sha": "bb1c74c922552124d116068a50013cc9a0defc7c",
+      "base": "codex/t3-loaded-step-attribution",
+      "parent": 143,
+      "conflicts": [],
+      "draft": true,
+      "ok": 20,
+      "skip": 2,
+      "other": [],
+      "files": 44,
+      "plus": 35726,
+      "minus": 1,
+      "updated": "2026-12-13T07:47:30Z"
+    }
+  ],
+  "branches": [
+    {
+      "name": "codex/archive-fmu-witness-efc3307",
+      "sha": "65f1b50c15ce0b2d035080b514e316ca4e934a67",
+      "title": "保留并复算两次跨宿主脉冲试验的原始波形",
+      "behind": 1,
+      "ahead": 1,
+      "history": [
+        [
+          130,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/experiment-ledger-binding",
+      "sha": "92859a8fd85dfc4d8d909ace607a10d758af4eb5",
+      "title": "Bind verification to recorded experiment results and recheck candidate gains",
+      "behind": 2,
+      "ahead": 1,
+      "history": [
+        [
+          123,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/msl-quality-report",
+      "sha": "8964ad80359508b7a0e4994caec6f02c11efc4a7",
+      "title": "Archive observation diagnostics, five-figure report and verified MSL results [skip ci]",
+      "behind": 430,
+      "ahead": 0,
+      "history": [
+        [
+          36,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/open-motor-model-lab",
+      "sha": "8745c98c43c01122e10b4dcd267ad96df910eaa2",
+      "title": "Correct inverse grid baseline and reuse refined upstream map",
+      "behind": 139,
+      "ahead": 7,
+      "history": [
+        [
+          75,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-cogging-coenergy",
+      "sha": "137d9649324cb3b26ab4ed964d4f522fd1e43cbe",
+      "title": "Document cogging, coenergy and mechanical evidence [skip ci]",
+      "behind": 170,
+      "ahead": 0,
+      "history": [
+        [
+          62,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-electric-thermal-replay",
+      "sha": "03f40be0f590911e2be9d4222222e614a00dd1bb",
+      "title": "Merge pull request #67 from lse872317312010/codex/p7-stator-fast-rom",
+      "behind": 142,
+      "ahead": 0,
+      "history": [
+        [
+          66,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-fea-baseline",
+      "sha": "cca6dd00c7fdca1ab082c8dbe246e9db8c24f6e3",
+      "title": "Archive verified P7 FE convergence, four-figure report and precise implementation scope [skip ci]",
+      "behind": 421,
+      "ahead": 0,
+      "history": [
+        [
+          37,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-feedback-endurance",
+      "sha": "13598068377a97a0bc6e419957ffbcad9ddbb313",
+      "title": "Merge pull request #70 from lse872317312010/codex/p7-foc-loss-map",
+      "behind": 145,
+      "ahead": 0,
+      "history": [
+        [
+          69,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-foc-loss-map",
+      "sha": "bc46d3a732c2ed4a15f7182bcd5c5e3e4e87df9e",
+      "title": "Merge pull request #71 from lse872317312010/codex/p7-speed-loss-map",
+      "behind": 146,
+      "ahead": 0,
+      "history": [
+        [
+          70,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-milestone-20261109",
+      "sha": "df37875a2ae147fda024dda81defeb83a994294f",
+      "title": "Consolidate P7 electromagnetic drive and thermal milestone",
+      "behind": 140,
+      "ahead": 0,
+      "history": [
+        [
+          72,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-period-crossing",
+      "sha": "751cbc47f3d273c83c2eb1847875414684002033",
+      "title": "Merge pull request #64 from lse872317312010/codex/p7-thermal-evidence-followup",
+      "behind": 162,
+      "ahead": 0,
+      "history": [
+        [
+          63,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-publish-milestone-20261109",
+      "sha": "5d1a621d7df23e16317c918773210e214ace1db3",
+      "title": "Publish verified P7 research milestone",
+      "behind": 139,
+      "ahead": 1,
+      "history": [
+        [
+          73,
+          false,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-pyleecan-slotted",
+      "sha": "7305822c5bec6f52b80a75e2853078b8c85c7545",
+      "title": "docs: record accepted public slotted-machine evidence and architecture [skip ci]",
+      "behind": 295,
+      "ahead": 0,
+      "history": [
+        [
+          50,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-speed-loss-map",
+      "sha": "a39822eb1595d4392f81618924d448a9d206ae4d",
+      "title": "Add speed-resistance copper-loss grid and accelerating FOC holdouts",
+      "behind": 147,
+      "ahead": 0,
+      "history": [
+        [
+          71,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-stator-fast-rom",
+      "sha": "3ffe7c5f2acaf82f2ff1d7b3e5579f6ec22c17fb",
+      "title": "Merge pull request #68 from lse872317312010/codex/p7-temperature-feedback",
+      "behind": 143,
+      "ahead": 0,
+      "history": [
+        [
+          67,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p7-temperature-feedback",
+      "sha": "eaa6d65e787fce4d8394b4f5eaaa9c635c025bd4",
+      "title": "Merge pull request #69 from lse872317312010/codex/p7-feedback-endurance",
+      "behind": 144,
+      "ahead": 0,
+      "history": [
+        [
+          68,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-domain-guard-integration",
+      "sha": "f58e8f2939326a62d28559ddaedb72af9211bbf5",
+      "title": "Exercise upstream online reference generation with guarded maps",
+      "behind": 94,
+      "ahead": 0,
+      "history": [
+        [
+          86,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-external-final-holdout",
+      "sha": "fa2054e6bd61b5fbf621a67286b21cd2ecabf61b",
+      "title": "Include base-normalized holdout error",
+      "behind": 40,
+      "ahead": 0,
+      "history": [
+        [
+          93,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-external-guarded-drive",
+      "sha": "a69dfd159e1231e601ff2883ac745d940cc30c80",
+      "title": "Fix benchmark import grouping",
+      "behind": 87,
+      "ahead": 0,
+      "history": [
+        [
+          92,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-external-incremental-inductance",
+      "sha": "f999ba37834ef8d6d0ee8bbc134f32b18de9af37",
+      "title": "Document model-derived incremental inductance point maps",
+      "behind": 92,
+      "ahead": 0,
+      "history": [
+        [
+          91,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-external-magnetic-fit",
+      "sha": "66c5c46bcbac5c0a66b03e991818dd84e034c595",
+      "title": "Document external map validation charts",
+      "behind": 94,
+      "ahead": 0,
+      "history": [
+        [
+          87,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-external-split-input",
+      "sha": "91387aed9a26c33f4d9376ad402485684c0b53f0",
+      "title": "Clarify CSV record numbering in split provenance",
+      "behind": 82,
+      "ahead": 0,
+      "history": [
+        [
+          88,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-final-gate-drive",
+      "sha": "e440f941ef7c8d2b239cef6a50138fad95a78360",
+      "title": "Fix final evidence test line lengths",
+      "behind": 87,
+      "ahead": 11,
+      "history": [
+        [
+          94,
+          false,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-final-source-consistency",
+      "sha": "e3e30f828bfde6e5209adce3da7757e600b579ce",
+      "title": "Integrate final holdout provenance with current main",
+      "behind": 9,
+      "ahead": 6,
+      "history": [
+        [
+          97,
+          false,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-fit-provenance-check",
+      "sha": "2103848de4398594c317641556c293d204e49321",
+      "title": "Document required model provenance checks",
+      "behind": 43,
+      "ahead": 0,
+      "history": [
+        [
+          96,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-gradnet-extended-training",
+      "sha": "afefdf3ba87819c29a7d544c93619ebf5b8263f8",
+      "title": "Fix spatial partition description lint",
+      "behind": 125,
+      "ahead": 0,
+      "history": [
+        [
+          80,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-gradnet-fvc-upstream",
+      "sha": "464e8f1e5acf84c0655513135122b5f23f9da1f3",
+      "title": "Run upstream GradNet flux-vector control example",
+      "behind": 130,
+      "ahead": 0,
+      "history": [
+        [
+          82,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-gradnet-spatial-holdout",
+      "sha": "dff64e5ae47614ad4a8bdfb5431327e82d2d5681",
+      "title": "Fix GradNet experiment import ordering",
+      "behind": 129,
+      "ahead": 0,
+      "history": [
+        [
+          79,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-gradnet-upstream-example",
+      "sha": "fb8285652376a2b4cceedae4a460eda894237713",
+      "title": "Run pinned upstream GradNet measured-data example",
+      "behind": 133,
+      "ahead": 1,
+      "history": [
+        [
+          78,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-guarded-magnetic-map",
+      "sha": "97cf5ca91bd68f1f1c98b96cf7b9ede39e5f02bb",
+      "title": "Fix guarded Jacobian lint",
+      "behind": 99,
+      "ahead": 0,
+      "history": [
+        [
+          85,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-import-source-torque",
+      "sha": "23f0923769530f1b35a041e2f228a3a7c83af161",
+      "title": "Document plotting of source torque points",
+      "behind": 92,
+      "ahead": 0,
+      "history": [
+        [
+          89,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-interactive-map-report",
+      "sha": "b610402ee7fc849b7bbe44033c7b99daf2038e7b",
+      "title": "Check offline report artifact and provenance",
+      "behind": 39,
+      "ahead": 0,
+      "history": [
+        [
+          95,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-interior-map-validation",
+      "sha": "cd1e8ba2523327c56b80fcaedf151535332578dc",
+      "title": "Run interior-region magnetic map comparison",
+      "behind": 104,
+      "ahead": 0,
+      "history": [
+        [
+          84,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-magnetic-error-coverage",
+      "sha": "0c12516bf1d91917c6f9ff6fbd2583ede46e9905",
+      "title": "Compare GradNet with upstream SciPy interpolation where available",
+      "behind": 111,
+      "ahead": 0,
+      "history": [
+        [
+          83,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-open-magnetic-data",
+      "sha": "584379e46dee7aab1daac7465a5661517603a9f9",
+      "title": "Correct adapter import formatting",
+      "behind": 134,
+      "ahead": 8,
+      "history": [
+        [
+          76,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-progress-reconcile-2026-11-20",
+      "sha": "299e3b16febe7191f3bf5ddaafc3c4d5d9091698",
+      "title": "Correct architecture diagram line breaks",
+      "behind": 7,
+      "ahead": 0,
+      "history": [
+        [
+          98,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-split-source-torque",
+      "sha": "fbbde06005d6aecb339dfbe164db0e121f100ee5",
+      "title": "Fix benchmark import grouping",
+      "behind": 74,
+      "ahead": 0,
+      "history": [
+        [
+          90,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p8-unknown-temperature",
+      "sha": "8f5877bf3e9c827fd7addf5d35b059caa2d2f0da",
+      "title": "Fix spatial partition description lint",
+      "behind": 120,
+      "ahead": 0,
+      "history": [
+        [
+          81,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "codex/p9-resistance-deadtime",
+      "sha": "85c2322c3c9c6e2766e8f3e15cf7325fea71b1c7",
+      "title": "Publish an end-to-end user workflow with a native field witness from the actual drive trace",
+      "behind": 5,
+      "ahead": 176,
+      "history": []
+    },
+    {
+      "name": "codex/publish-snapshot-20261105",
+      "sha": "2effbb0c11294ddc2e2b063270e2eaf1ad277b68",
+      "title": "release: publish research snapshot and permanent offline report",
+      "behind": 189,
+      "ahead": 1,
+      "history": []
+    },
+    {
+      "name": "codex/t3-airgap-work",
+      "sha": "f0a6f3fd719cc4b531ab489ad88205ba5d0ea3b4",
+      "title": "Ship the source-built xFEMM field lab, private offline report, checked distribution and native CI",
+      "behind": 4,
+      "ahead": 189,
+      "history": []
+    },
+    {
+      "name": "codex/t3-excited-map",
+      "sha": "d3c5f8ff10a6bdbf576d7f0373120751bd2f9e9e",
+      "title": "Drive the pinned public FEM and re-open each original answer for paired torque and energy readout",
+      "behind": 4,
+      "ahead": 191,
+      "history": []
+    },
+    {
+      "name": "docs/t0-toolkit-audit",
+      "sha": "29a648c9b4e90a255ff9d4cd8407afb81faf11a0",
+      "title": "docs: complete targeted toolkit reviews and preserve verified evidence",
+      "behind": 5,
+      "ahead": 2,
+      "history": [
+        [
+          106,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "docs/toolkit-constitution-20261210",
+      "sha": "e0253ee658633b5fd671ac95e1c8b5d78d5b34f6",
+      "title": "docs: link toolkit transition plan",
+      "behind": 5,
+      "ahead": 6,
+      "history": [
+        [
+          105,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "feat/p7-open-fea-digital-thread-20261029",
+      "sha": "74a6f2c47655c918a81c7f88548847adcb8fa0aa",
+      "title": "docs(readme): surface P7 open FEM and joint-servo digital thread goal",
+      "behind": 440,
+      "ahead": 3,
+      "history": [
+        [
+          30,
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "feat/shared-current-loop-skill",
+      "sha": "33d6a735c3a08cbe01a58da0be4d047273c0cb18",
+      "title": "docs: correct source environment for complete skill evidence reproduction",
+      "behind": 4,
+      "ahead": 2,
+      "history": [
+        [
+          107,
+          true,
+          true
+        ]
+      ]
+    }
+  ],
+  "closed": [
+    [
+      97,
+      "Check source consistency for final magnetic holdout"
+    ],
+    [
+      94,
+      "Require final magnetic holdout evidence before drive simulation"
+    ],
+    [
+      73,
+      "Publish verified P7 simulation research milestone"
+    ],
+    [
+      65,
+      "Prune verified merged branches"
+    ],
+    [
+      1,
+      "feat: 建立 FOC 的 Clarke/Park 坐标变换基础"
+    ],
+    [
+      2,
+      "feat: 增加离散 dq PI 电流环、矢量限幅与抗积分饱和"
+    ]
+  ]
+}

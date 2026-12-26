@@ -1,0 +1,67 @@
+{
+  "schema": "oeal.hu.aperture-channels.v1",
+  "level": "model_simulated",
+  "register": "07d74eb93882687f14cf64274645acdb3372a905",
+  "kit_sha256": "535cb343cf8c17d1d6cbfe03ad4a8e85be99d5f9e52b0c2631bfae014ac99ff7",
+  "parent_index_sha256": "92659d88008c5a45e52fea2cb962ddd8a7a634a07f27783dda91a1a5c33f243e",
+  "producer": {
+    "study.py": "104f503e0e95f1d1716ca58741dd50d6318c79c5e192c9385f4a5efe09053d79",
+    "produce.py": "34522ed467f328d4272c336116363f659a04da555a71d2bdb46936621770ba3e",
+    "PROTOCOL.md": "9093bfcc82451b5a79ef34a5692526afb4c191895f090324aa05741d5d0891e1"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "records": {
+    "n4-ia": {
+      "recipient_n": 4,
+      "group": "ia",
+      "donor": "wrap-m0800-pred_off-n8",
+      "donor_sha256": "9206f63d1e17a84b08e13572fda7f98d6e635785d482b43d3eb4d7dc6cd46c03",
+      "trace": "n4-ia.json",
+      "sha256": "18819229accfd4ff11b9b84a04d304cb627ded5a767b2efe43ae60abe0fa0af6"
+    },
+    "n8-ia": {
+      "recipient_n": 8,
+      "group": "ia",
+      "donor": "wrap-m0800-pred_off-n4",
+      "donor_sha256": "bcb96883f85509fd7d659c5034182946e5e0c44dfaa5fcf71e9a125a9e76f269",
+      "trace": "n8-ia.npz",
+      "sha256": "46f69e4f9fb75b2939becc952011135f6652363d289b1b4ae9159e2882fd9b94"
+    },
+    "n4-ib": {
+      "recipient_n": 4,
+      "group": "ib",
+      "donor": "wrap-m0800-pred_off-n8",
+      "donor_sha256": "9206f63d1e17a84b08e13572fda7f98d6e635785d482b43d3eb4d7dc6cd46c03",
+      "trace": "n4-ib.npz",
+      "sha256": "242a618d66ca0faaafccce7ce26c77cb3eed6a7c3847dcd2d89d019ef631233b"
+    },
+    "n8-ib": {
+      "recipient_n": 8,
+      "group": "ib",
+      "donor": "wrap-m0800-pred_off-n4",
+      "donor_sha256": "bcb96883f85509fd7d659c5034182946e5e0c44dfaa5fcf71e9a125a9e76f269",
+      "trace": "n8-ib.npz",
+      "sha256": "fab4840fa7196862c92bb19283a0b3b594c040a789155684fb2411ba7e01699e"
+    },
+    "n4-both": {
+      "recipient_n": 4,
+      "group": "both",
+      "donor": "wrap-m0800-pred_off-n8",
+      "donor_sha256": "9206f63d1e17a84b08e13572fda7f98d6e635785d482b43d3eb4d7dc6cd46c03",
+      "trace": "n4-both.npz",
+      "sha256": "86287cb8ee7cf1aa7976e324e0f55e5012883eddd1a51bd6be20b20560b00531"
+    },
+    "n8-both": {
+      "recipient_n": 8,
+      "group": "both",
+      "donor": "wrap-m0800-pred_off-n4",
+      "donor_sha256": "bcb96883f85509fd7d659c5034182946e5e0c44dfaa5fcf71e9a125a9e76f269",
+      "trace": "n8-both.npz",
+      "sha256": "8367bf7e074b38e216853ee479689757bf0e3bd728db03a9426236e336f5637c"
+    }
+  }
+}

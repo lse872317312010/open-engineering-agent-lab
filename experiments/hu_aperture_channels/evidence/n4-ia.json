@@ -1,0 +1,11 @@
+{
+  "last_in_domain_ms": 9.762317459106445,
+  "attempted_ms": 9.762563720703124,
+  "last_id_a": -0.5998193310032249,
+  "last_iq_a": -0.14830936142655404,
+  "trial_id_a": -0.6001942024585261,
+  "trial_iq_a": -0.14739945430110285,
+  "trial_type": "nonlinear_solver_trial",
+  "last_theta_rad": 6.360671046467257,
+  "last_speed_rad_s": 11.99641917077673
+}

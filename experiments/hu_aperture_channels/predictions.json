@@ -1,0 +1,184 @@
+{
+  "4": {
+    "sites": [
+      {
+        "tick": 165,
+        "channel": "adc_bus",
+        "receiver": 3074,
+        "donor": 3075
+      },
+      {
+        "tick": 275,
+        "channel": "encoder",
+        "receiver": 5389,
+        "donor": 5388
+      }
+    ],
+    "trials": [
+      {
+        "donor_corrections": [
+          0,
+          1
+        ],
+        "first_issue": null,
+        "first_applied_half": null,
+        "applied_channels": []
+      },
+      {
+        "donor_corrections": [
+          1
+        ],
+        "first_issue": 165,
+        "first_applied_half": 332,
+        "applied_channels": [
+          "u2b",
+          "u2c"
+        ]
+      },
+      {
+        "donor_corrections": [
+          0
+        ],
+        "first_issue": 275,
+        "first_applied_half": 552,
+        "applied_channels": [
+          "u2c"
+        ]
+      },
+      {
+        "donor_corrections": [],
+        "first_issue": 165,
+        "first_applied_half": 332,
+        "applied_channels": [
+          "u2b",
+          "u2c"
+        ]
+      }
+    ],
+    "minimum": 2,
+    "solutions": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "8": {
+    "sites": [
+      {
+        "tick": 164,
+        "channel": "adc_bus",
+        "receiver": 3075,
+        "donor": 3074
+      },
+      {
+        "tick": 211,
+        "channel": "adc_bus",
+        "receiver": 3076,
+        "donor": 3075
+      },
+      {
+        "tick": 251,
+        "channel": "encoder",
+        "receiver": 4712,
+        "donor": 4713
+      }
+    ],
+    "trials": [
+      {
+        "donor_corrections": [
+          0,
+          1,
+          2
+        ],
+        "first_issue": null,
+        "first_applied_half": null,
+        "applied_channels": []
+      },
+      {
+        "donor_corrections": [
+          1,
+          2
+        ],
+        "first_issue": 164,
+        "first_applied_half": 329,
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ]
+      },
+      {
+        "donor_corrections": [
+          0,
+          2
+        ],
+        "first_issue": 211,
+        "first_applied_half": 423,
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ]
+      },
+      {
+        "donor_corrections": [
+          0,
+          1
+        ],
+        "first_issue": null,
+        "first_applied_half": null,
+        "applied_channels": []
+      },
+      {
+        "donor_corrections": [
+          2
+        ],
+        "first_issue": 164,
+        "first_applied_half": 329,
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ]
+      },
+      {
+        "donor_corrections": [
+          1
+        ],
+        "first_issue": 164,
+        "first_applied_half": 329,
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ]
+      },
+      {
+        "donor_corrections": [
+          0
+        ],
+        "first_issue": 211,
+        "first_applied_half": 423,
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ]
+      },
+      {
+        "donor_corrections": [],
+        "first_issue": 164,
+        "first_applied_half": 329,
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ]
+      }
+    ],
+    "minimum": 2,
+    "solutions": [
+      [
+        0,
+        1
+      ]
+    ]
+  }
+}

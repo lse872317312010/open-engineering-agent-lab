@@ -88,3 +88,31 @@ python benchmarks/validate_native_view_ui.py outputs/native-view
 源码版本由调用者传入，旧 `run_foc` 摘要未内嵌 Git SHA，报告明确标识这一来源；
 哈希验证绑定原始输入及轨迹，重新计算原有指标和 B1 判定，不证明版本本身或科学正确性。
 本切片不等于整个 V1：任意模型自动生成、真实关节/FMI、原子级完整拓扑与跨后端证据仍待验收。
+
+## 7. V2 FMI 位置伺服：封装接口与证据联动切片
+
+现有 `build_fmi_servo_report.py` 在原六工况报告中增加只读接口投影。
+接口来自实际随报告交付的 FMI 2.0 FMU，而不是把原生 FOC 图复制到封装内部。
+XML 的一基变量索引与 valueReference 分别展示；未声明依赖关系不等于无依赖，
+也不等于已知的物理连线。外部位置/电流主机与植物边界分开显示。
+轴转矩方程来自包内 C 源码，报告中的轴转矩为主机用状态计算的派生值，
+不是直接读取 FMU 轴转矩输出。历史结构 A 的负载侧速度反馈和失败结果保持，
+当前 B 的速度反馈为电机侧速度除以齿比，位置反馈仍来自负载侧。
+
+报告选择工况和时间后，端口/波形与对应的完整控制 CSV 原始行绑定（展示仍按
+原报告的 0.5 ms 间隔抽样，控制周期是 50 µs，物理细步上限来自该工况的输入）。
+原始 `report-data.json` 不修改；新增 `model-view.json`、六组输入快照和原始
+结果收据哈希。完整细步结果仍归属原运行的 raw evidence，不能把投影当作新的
+独立科学验收、真机或 MATLAB/Simulink 证据。
+
+可在已保存的原报告副本、对应原始运行目录可用时，仅重新生成浏览器视图和验证，
+不重建 FMU、不执行物理仿真或重新整定：
+
+```sh
+python benchmarks/build_fmi_servo_report.py \
+  --replay-report /path/to/report-copy \
+  --evidence-root /path/to/original/fmi-servo
+```
+
+此切片仍非完整 V2 或通用 IR 结构自动生成；Simulink 原生元数据、跨模型统一
+层级及完整 V3 信息融合另行验收。

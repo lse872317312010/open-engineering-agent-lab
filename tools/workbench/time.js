@@ -308,6 +308,111 @@ function suggestedRow(group, field) {
     ) || files[0]
   return [group.id, f.path, defaultY(yKeys(f), field)]
 }
+function mountScenarioHelp(select) {
+  const notes = {
+    step: ['比较标称电感下两种控制器的阶跃响应。','48 V 合成 SPMSM，电频 1166.67 Hz，Iq 从 0 升至 0.25 A，Id 给定为 0。','A 解耦 PI　B Hu 双指令　C 目标 Iq','对照 C，看上升时间、超调和稳定后的偏差。'],
+    tone: ['检查正转时电流环对高频小信号的响应。','在 q 轴给定端注入 2500 Hz、幅值 0.05 A 的正弦信号。','A 注入信号　B q 轴响应　C d 轴响应','比较 A、B 的幅值与相位，再看 C 的串扰。单个频点不能确定完整带宽。'],
+    locked: ['锁住转子，观察指令撤回后的残余电流。','SPMSM_001，机械角 52.3°，Iq 目标 +0.80 A，积分细化等级 n2。','A Hu 双指令　B 双字回算　C 撤回沿归零','放大撤回沿，比较反向峰值和回到零附近所需的时间。'],
+    loaded: ['电机初始反转，带载施加正向电流指令。','SPMSM_001，52.3°，−9 rad/s，负载 −0.030 N·m，绕组 65 °C，死区 500 ns，Iq 目标 +0.80 A，n2。','A Hu 双指令　B 双字回算　C 撤回沿归零　D 偏置归零','比较 Iq 跟踪与撤回残差。初始反转不代表转速一定过零。'],
+    witness: ['把磁场求解时刻与对应的电流轨迹关联起来。','SPMSM_001 的两次场解，分别来自锁轴积分与带载反转的开关沿。','A 锁轴 Iq　B 反转开关沿 Iq','按原始时刻定位场解。两组机械条件不同，不能据此评判控制器优劣。'],
+    cross: ['检查电感估计不准时的 d 轴串扰。','48 V，电频 1166.67 Hz，Iq 从 0 升至 0.25 A，Id 给定为 0。只改变实际电感。','A / B 为 0.7 L₀，C / D 为 1.3 L₀。每组依次为 PI、Hu。','看 Id 偏离零点的峰值和恢复时间，先在同一电感下比较。'],
+    speed: ['观察电频升高对两种控制器的影响。','48 V，标称电感，Iq 从 0 升至 0.25 A。频率为电频率。','A / B 为 125 Hz，C / D 为 1166.67 Hz。每组依次为 PI、Hu。','比较 A 与 C、B 与 D，分别观察同一算法在两种电频下的响应。'],
+    tune: ['检查电流环重新整定后是否达到 B1 验收要求。','48 V，20 kHz 控制，5 μs 积分步长，1 ms 时给定 5 A 的 Iq 阶跃。','A 初始 50 s⁻¹，未通过　B 修复 2000 s⁻¹，通过','比较尾段误差、超调与调节时间。这里的 s⁻¹ 是设计参数。'],
+    host: ['验证同一关节 FMU 在两个仿真宿主中的时序。','q 轴 +1 V 脉冲从 50 到 250 μs，通信步长 5 μs，仿真 1.5 ms。','A / B 为正常输入，C / D 整体晚 50 μs。每组依次为 FMPy、Simulink。','同组 Iq 应重合。放大到 100 μs，正常组约 61.9 mA，延迟组约 0。'],
+    delay: ['分别检查执行延迟和电机参数失配。','48 V，20 kHz，Iq 阶跃 5 A。标称 Rs 0.30 Ω，Ld、Lq 均为 0.80 mH。','A 标称　B 晚一拍（50 μs）　C 仅 Rs、Lq 增加 20%','分别用 B、C 对照 A，比较上升沿、超调和跟踪误差。'],
+    thermal: ['比较两种环境温度下的绕组温度。','六节点热网络，分段给定热源。绕组依次为 40、10、60、0 W，持续 10、20、10、20 分钟。','A 环境 −10 °C　B 环境 25 °C','比较峰值和冷却过程。评估温升时先扣除各自的环境温度。'],
+    drive: ['检查温度反馈改变定子电阻后对 Iq 的影响。','48 V，电流环 20 kHz，热模型 400 Hz，时长 0.25 s。Iq 依次为 0、0.25、0.15 A。','A 电阻随温度变化　B 电阻固定，热模型仍运行','两条曲线很接近，打开相对 A 的差值查看微小变化。'],
+    ripple: ['比较外部强制恒速下的正反转电磁转矩。','48 V，Id 给定 0。1 ms 时 Iq 从 0 升到 +0.5 A，30 ms 时切换到 −0.5 A，60 ms 结束。','A +300 rpm　B −300 rpm','看转矩切换和波动。每条曲线转速恒定，变化的是电流指令。'],
+    rom: ['验证降阶热模型能否复现全阶热反馈下的 Iq。','正转，环境与绕组初温 25 °C，初始电阻 0.30 Ω，仿真 50 ms。两组都更新绕组电阻。','A 全阶有限元热模型（FE）　B 降阶热模型（ROM）','查看 B−A。这里比较闭环电流，不能直接推出温度场误差。'],
+    custom: ['当前曲线由你选择。','展开下方的实验选择区，逐条核对工况、信号和单位。','A 为时域差值基准，其余曲线按选择顺序排列。','同单位不保证工况相同。首样点归零只平移时间轴。'],
+  }
+  const [goal, condition, lines, focus] = notes[select.value] || notes.custom
+  const label = select.closest('label')
+  const group = document.createElement('div')
+  group.className = 'oeal-scenario'
+  label.before(group)
+  group.append(label)
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'oeal-info'
+  button.setAttribute('aria-label', '查看实验工况')
+  button.setAttribute('aria-expanded', 'false')
+  button.setAttribute('aria-controls', 'oeal-note')
+  button.setAttribute('aria-describedby', 'oeal-note')
+  button.innerHTML = '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path stroke-linecap="round" d="M10 9v5M10 6v.3"/></svg>'
+  const card = document.createElement('aside')
+  card.id = 'oeal-note'
+  card.hidden = true
+  card.setAttribute('role', 'tooltip')
+  card.innerHTML = '<strong></strong><p></p><dl></dl><small></small>'
+  card.querySelector('strong').textContent = select.selectedOptions[0].textContent
+  card.querySelector('p').textContent = goal
+  for (const [key, text] of [['工况', condition], ['曲线', lines], ['观察', focus]]) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd')
+    dt.textContent = key
+    dd.textContent = text
+    card.querySelector('dl').append(dt, dd)
+  }
+  group.append(button, card)
+  let pinned = false, timer, events
+  function position() {
+    if (!button.isConnected) return hide()
+    const box = button.getBoundingClientRect()
+    const above = box.top - 16, below = innerHeight - box.bottom - 16
+    card.style.maxHeight = Math.max(80, Math.max(above, below)) + 'px'
+    const top = below >= card.offsetHeight || below >= above ? box.bottom + 6 : box.top - card.offsetHeight - 6
+    card.style.top = Math.max(8, Math.min(top, innerHeight - card.offsetHeight - 8)) + 'px'
+    card.style.left = Math.max(10, Math.min(box.left + box.width / 2 - card.offsetWidth / 2, innerWidth - card.offsetWidth - 10)) + 'px'
+  }
+  function hide() {
+    clearTimeout(timer)
+    events?.abort()
+    events = null
+    card.hidden = true
+    pinned = false
+    button.setAttribute('aria-expanded', 'false')
+    button.removeAttribute('data-pinned')
+  }
+  function show() {
+    clearTimeout(timer)
+    if (!button.isConnected) return
+    card.querySelector('small').textContent = pinned ? '已固定 · 再点图标或按 Esc 关闭' : '点击图标固定说明'
+    button.toggleAttribute('data-pinned', pinned)
+    card.hidden = false
+    button.setAttribute('aria-expanded', 'true')
+    position()
+    if (events) return
+    events = new AbortController()
+    const opts = {signal: events.signal, capture: true}
+    window.addEventListener('resize', position, opts)
+    window.addEventListener('scroll', position, opts)
+    window.addEventListener('hashchange', hide, opts)
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide() }, opts)
+    document.addEventListener('pointerdown', e => {
+      if (!button.contains(e.target) && !card.contains(e.target)) hide()
+    }, opts)
+    select.addEventListener('change', hide, opts)
+  }
+  function leave() {
+    clearTimeout(timer)
+    if (!pinned) timer = setTimeout(hide, 140)
+  }
+  button.onpointerenter = e => {
+    clearTimeout(timer)
+    if (e.pointerType === 'mouse' && !pinned) timer = setTimeout(show, 200)
+  }
+  button.onpointerleave = leave
+  card.onpointerenter = () => clearTimeout(timer)
+  card.onpointerleave = leave
+  button.onfocus = () => { if (button.matches(':focus-visible')) show() }
+  button.onblur = () => { if (!pinned) hide() }
+  button.onclick = () => {
+    if (pinned) return hide()
+    pinned = true
+    show()
+  }
+}
+
 function timeView(mode, target) {
   const fft = mode === 'fft'
   const p = timePrefs
@@ -440,6 +545,7 @@ function timeView(mode, target) {
       activePreset = 'custom'
       setup()
     }
+    mountScenarioHelp($('scenario'))
     $('scenario').onchange = (ev) => {
       if (ev.target.value !== 'custom') {
         choose(ev.target.value)

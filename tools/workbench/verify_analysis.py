@@ -160,6 +160,18 @@ def time_views(page, full):
         ):
             error = "时间步长" if name == "witness" and mode == "fft" else ""
             select(page, "scenario", name, error)
+            if mode == "overlay":
+                info = page.locator(".oeal-info")
+                note = page.locator("#oeal-note")
+                assert not note.is_visible()
+                info.click()
+                assert note.is_visible()
+                assert note.locator("strong").inner_text() == page.locator(
+                    "#scenario option:checked"
+                ).inner_text()
+                assert note.locator("dd").count() == 3
+                page.keyboard.press("Escape")
+                assert not note.is_visible()
             if name == "witness" and mode == "overlay":
                 assert page.locator("#labPlot .field-witness").count() == 2
                 rows = list(

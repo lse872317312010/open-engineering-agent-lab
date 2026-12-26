@@ -222,8 +222,48 @@ def trace(case, kind, data, assets):
     )
 
 
+def port_records(data, kind, witness):
+    """Keep controller, half-period and switching clocks separate."""
+    groups = {}
+    for key in data.files:
+        if key.startswith("field_") or key in CHANNELS["locked"][3:]:
+            continue
+        if key.startswith("edge_"):
+            if not witness:
+                continue
+            clock = "edge_end_s"
+        elif kind == "locked":
+            clock = "t_s"
+        elif key in {
+            "half_t_s",
+            "word_tick",
+            "word_slot",
+            "compare_a",
+            "compare_b",
+            "compare_c",
+            "applied_alpha_v",
+            "applied_beta_v",
+        }:
+            clock = "half_t_s"
+        else:
+            clock = "t_s"
+        groups.setdefault(clock, []).append(key)
+    records = {}
+    for clock, keys in groups.items():
+        require((np.diff(data[clock]) > 0).all(), clock)
+        values = np.stack([data[key] for key in keys]).astype("<f8")
+        require(np.isfinite(values).all(), clock)
+        records[clock] = dict(
+            keys=keys,
+            n=values.shape[1],
+            payload=base64.b64encode(zlib.compress(values.tobytes(), 9)).decode("ascii"),
+        )
+    return records
+
+
 def main():
     assets = {}
+    probes = {}
     model = {"commit": REVISION, "packs": PACKS, "fields": [], "traces": [], "embedded": assets}
     for kind, (path, checksum) in PACKS.items():
         content = subprocess.check_output(["git", "show", REVISION + ":" + path], cwd=ROOT)
@@ -244,6 +284,9 @@ def main():
                 payload = archive.read("expected/" + case["trace"])
                 require(sha(payload) == case["sha256"], case["trace"])
                 with np.load(io.BytesIO(payload), allow_pickle=False) as data:
+                    probes[case["sha256"]] = port_records(
+                        data, kind, case["trace"] == witness["trace"]
+                    )
                     model["traces"].append(trace(case, kind, data, assets))
                     if case["trace"] != witness["trace"]:
                         continue
@@ -264,6 +307,7 @@ def main():
                         else np.rad2deg(data["edge_theta_rad"][i])
                     )
                     require(abs(theta - witness["request"]["angle_deg"]) < 1e-10, "Angle mismatch")
+    model["probes"] = probes
     out = HERE / "data/motor.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(model, separators=(",", ":"), allow_nan=False), "utf8")

@@ -31,7 +31,7 @@
   function drawModel(){
     const title=data.algorithms[model]
     window.OEALCompareModel.mount($('diagram'),{
-      algorithm:{id:model,label:title},condition:{...c,params:paramRows(),live},signals:c.signals,
+      algorithm:{id:model,label:title},condition:{...c,params:paramRows(),live},signals:c.signals,field,
       onSignal(id){
         if(!c.signals.some(s=>s.id===id))return
         field=id
@@ -245,7 +245,7 @@
       if(shared.length!==keep.length)message='缺少对应记录，已移除不可比较的算法。'
       render()
     }
-    $('field').onchange=e=>{field=e.target.value;drawPlot()}
+    $('field').onchange=e=>{field=e.target.value;if(view)drawModel();drawPlot()}
     if($('edit'))$('edit').onclick=()=>{panel=!panel;render()}
     if($('form'))editor()
     if(view){

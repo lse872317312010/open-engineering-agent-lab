@@ -63,20 +63,7 @@
   background:#558e8b;
   clip-path:polygon(0 43%,68% 43%,68% 0,100% 50%,68% 100%,68% 57%,0 57%);
 }
-.ocm .ocm-signals {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  align-items:center;
-  gap:6px;
-  margin-top:15px;
-}
-.ocm .ocm-signals:before,.ocm .ocm-signals:after {
-  content:'';
-  flex:1 1 8px;
-  border-top:1px dashed var(--ocm-line);
-}
-.ocm .ocm-wire {min-width:46px;padding:5px 10px;border-radius:18px;font-weight:500}
+.ocm .ocm-edge {cursor:pointer;color:#00776c;border:1px solid #00776c;background:white;padding:5px 10px;border-radius:18px}
 .ocm .ocm-detail {padding:0 2px}
 .ocm .ocm-head a {font-size:.875rem;color:#00695f;text-decoration:underline;text-underline-offset:3px}
 .ocm .ocm-eq {
@@ -101,7 +88,7 @@
 .ocm .ocm-more {margin:8px 0}
 .ocm .ocm-more summary {cursor:pointer;color:#00695f}
 .ocm .ocm-caption {border-top:1px solid #dfe9ed;padding-top:10px}
-@container (max-width: 460px) {
+@container (max-width: 640px) {
   .ocm .ocm-nodes {grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
   .ocm .ocm-box:last-child {grid-area:2/1}
   .ocm .ocm-box:nth-child(2)::after {left:50%;top:calc(100% + 11px);transform:translate(-50%,-50%) rotate(90deg)}
@@ -109,3 +96,27 @@
   .ocm .ocm-signals:before,.ocm .ocm-signals:after {display:none}
   .ocm .ocm-flow {padding:12px}
 }
+.ocm .ocm-box span {display:block;font:500 .8rem/1.65 system-ui,sans-serif}
+.ocm .ocm-box strong {display:block;margin-bottom:6px}
+.ocm .ocm-box .ocm-out {border-top:1px solid #a1c9c780;padding-top:4px;margin-top:5px;font-weight:700}
+.ocm .ocm-loop {position:relative;margin:0 12% 0;padding:6px 0 1px;border:1px solid #5d9696;border-top:none;text-align:center;color:#276060;font-size:.85rem}
+.ocm .ocm-loop::before {content:'';position:absolute;left:-5px;top:0;border:5px solid transparent;border-top:none;border-bottom:8px solid #5d9696}
+.ocm .ocm-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.ocm .ocm-bank {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));align-content:start;gap:4px;min-width:0}
+.ocm .ocm-bank b {grid-column:1/-1;font-size:.8rem;color:#475972}
+.ocm .ocm-port {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 9px;text-align:left;flex-wrap:wrap;background:#eaf7f4;border:1px solid #cce5df;border-radius:5px;font:500 .81rem/1.5 system-ui,sans-serif;color:#00695f;font-variant-numeric:tabular-nums}
+.ocm .ocm-port:disabled {background:#f5f7fa;color:#505d72;opacity:1;cursor:default;border-color:transparent}
+.ocm .ocm-port small {margin-left:auto}
+.ocm .ocm-scope {background:#f5f9fa;border:1px solid #dce7ec;border-radius:8px;padding:10px 12px;font-size:.88rem}
+.ocm .ocm-scope canvas {width:100%;height:65px;cursor:crosshair;margin-top:6px}
+.ocm .ocm-scope input {width:100%;margin:5px 0;accent-color:#00776c;cursor:ew-resize}
+.ocm .ocm-scope .ocm-caption {font-size:.8rem;padding-top:6px}
+@container (max-width: 640px) {
+  .ocm .ocm-grid {gap:6px}
+  .ocm .ocm-port {padding:4px 6px;font-size:.76rem}
+  .ocm .ocm-port span:first-child {width:100%;font-weight:650}
+  .ocm .ocm-loop {margin:10px 0 0;border:0}
+  .ocm .ocm-loop::before {display:none}
+}
+.ocm .ocm-scope>select {margin-top:6px;width:100%}
+.ocm [hidden] {display:none!important}

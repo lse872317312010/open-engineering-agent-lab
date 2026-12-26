@@ -22,7 +22,7 @@
     if (i >= p.end && p.kind==='reverse') return -p.amplitude
     return p.amplitude
   }
-  function solve(c,p,algorithm) {
+  function solve(c,p,algorithm,probe=false) {
     if (c.kind!=='step' || !['pi','hu_dual'].includes(algorithm)) throw Error('该模型没有可用的在线求解器。')
     const w = 2*Math.PI*c.hz
     function plant(l) {
@@ -36,6 +36,10 @@
     const a=conj(model.H), b=conj(mul(model.G,model.H))
     let current=zero, integral=zero, lastError=zero, v=zero, queued=equilibrium
     const data={t:[],iq_a:[],id_a:[],iq_reference_a:[]}
+    function record(key,pair) {
+      if(!probe)return
+      for(const [i,axis] of ['d','q'].entries()) (data[key+axis]??=[]).push(pair[i])
+    }
     for(let i=0;i<160;i++){
       const q=reference(p,i), error=sub([0,q],current)
       data.t.push(i*Ts)
@@ -43,21 +47,34 @@
       data.id_a.push(current[0])
       data.iq_reference_a.push(q)
       let first,second
+      record('eq',equilibrium)
+      record('carry',queued)
       if(algorithm==='pi'){
+        record('oldz',integral)
+        record('prop',scale(error,p.kp))
+        record('cross',mul([0,w*L],current))
         integral=add(integral,scale(error,p.ki*Ts))
+        record('z',integral)
         first=second=add(add(equilibrium,mul([0,w*L],current)),add(integral,scale(error,p.kp)))
       } else {
         const next=add(v,scale(sub(error,mul(ng,lastError)),p.k*L/norm(add(a,b))))
         first=add(equilibrium,add(mul(scale(a,2),next),mul(sub(b,a),v)))
         second=add(equilibrium,mul(add(a,b),next))
+        record('prev',lastError)
+        record('oldx',scale(v,Ts))
+        record('x',scale(next,Ts))
         v=next
         lastError=error
       }
       if(!(norm(second)<=48*48/3)) throw Error('指令超出 48 V 线性调制范围，请减小增益或幅值。')
+      record('u1',first)
+      record('u2',second)
+      if(probe)(data.margin??=[]).push(48/Math.sqrt(3)-Math.sqrt(Math.max(norm(first),norm(second))))
       for(const u of [queued,first]){
         if(!(norm(u)<=48*48/3)) throw Error('指令超出 48 V 线性调制范围。请减小激励幅值或控制增益。')
         current=add(mul(G,current),scale(sub(mul(H,u),emf),1/(L*c.scale)))
       }
+      record('next',current)
       queued=second
     }
     return data

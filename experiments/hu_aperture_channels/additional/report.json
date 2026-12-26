@@ -1,0 +1,98 @@
+{
+  "schema": "oeal.hu.aperture-corrections.review.v1",
+  "level": "model_simulated",
+  "manifest_sha256": "d21f495f95d77efc2501157156f19040eab9f903e9967c103fbb6a29737c29bd",
+  "records": {
+    "n4-two": {
+      "status": "complete",
+      "versus_full": {
+        "first_input": null,
+        "first_adc": null,
+        "first_encoder": null,
+        "first_issue": null,
+        "first_latch": null,
+        "first_applied_half": null,
+        "input_channels": [],
+        "applied_channels": [],
+        "input_ticks": 0,
+        "issued_ticks": 0,
+        "unequal_halves": 0
+      },
+      "equal_halves": 570,
+      "codes_donor_receiver": [],
+      "different_edge_fields": [],
+      "prediction_matches": true,
+      "remaining_a": 0.0005634544858950214,
+      "fraction": 0.10275927443451063,
+      "peak_halved": true,
+      "max_remaining_a": 0.0010924334660103684,
+      "max_tick": 186,
+      "within_5ma": true,
+      "prefix_work_errors_j": {
+        "shaft": 6.732568669232109e-11,
+        "split": 4.137315490204685e-16,
+        "power": 2.6895152771544417e-14,
+        "load": 2.2551405187698492e-17,
+        "drag": 4.377466271410224e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": true,
+        "pulse_pass": true,
+        "recovery_pass": true,
+        "edge_pass": true,
+        "phase_review_pass": true,
+        "full_pass": true
+      }
+    },
+    "n8-two": {
+      "status": "complete",
+      "versus_full": {
+        "first_input": 251,
+        "first_adc": null,
+        "first_encoder": 251,
+        "first_issue": null,
+        "first_latch": null,
+        "first_applied_half": null,
+        "input_channels": [
+          "encoder"
+        ],
+        "applied_channels": [],
+        "input_ticks": 1,
+        "issued_ticks": 0,
+        "unequal_halves": 0
+      },
+      "equal_halves": 570,
+      "codes_donor_receiver": [
+        [
+          251,
+          "encoder",
+          4713,
+          4712
+        ]
+      ],
+      "different_edge_fields": [],
+      "prediction_matches": true,
+      "remaining_a": 0.0006108230838550985,
+      "fraction": 0.11139806049302547,
+      "peak_halved": true,
+      "max_remaining_a": 0.000957418479649206,
+      "max_tick": 203,
+      "within_5ma": true,
+      "prefix_work_errors_j": {
+        "shaft": 6.070859093210146e-11,
+        "split": 7.858297346174936e-16,
+        "power": 1.0226541835578473e-13,
+        "load": 1.9081958235744878e-17,
+        "drag": 8.348356728138384e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": true,
+        "pulse_pass": true,
+        "recovery_pass": true,
+        "edge_pass": true,
+        "phase_review_pass": true,
+        "full_pass": true
+      }
+    }
+  }
+}

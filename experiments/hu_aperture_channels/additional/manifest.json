@@ -1,0 +1,64 @@
+{
+  "schema": "oeal.hu.aperture-corrections.v1",
+  "level": "model_simulated",
+  "registration": "ea2ccd0d38c856b0583ce9b9b5eecd658291e512",
+  "primary": {
+    "schema": "oeal.hu.aperture-channels.v1",
+    "level": "model_simulated",
+    "register": "07d74eb93882687f14cf64274645acdb3372a905",
+    "kit_sha256": "535cb343cf8c17d1d6cbfe03ad4a8e85be99d5f9e52b0c2631bfae014ac99ff7",
+    "parent_index_sha256": "92659d88008c5a45e52fea2cb962ddd8a7a634a07f27783dda91a1a5c33f243e",
+    "producer": {
+      "study.py": "104f503e0e95f1d1716ca58741dd50d6318c79c5e192c9385f4a5efe09053d79",
+      "produce.py": "34522ed467f328d4272c336116363f659a04da555a71d2bdb46936621770ba3e",
+      "PROTOCOL.md": "9093bfcc82451b5a79ef34a5692526afb4c191895f090324aa05741d5d0891e1"
+    }
+  },
+  "predictions_sha256": "75f3e2dfa6ad13d7a23c2c4e914a000edaf6dfd77977318131325c27af1d8ec0",
+  "intervention_sha256": "02fe2f56548e721e8477a8a5f5210af6ffe469ca578439cd4384ee00bf4f1dcb",
+  "positions": {
+    "4": [
+      [
+        165,
+        "adc_bus"
+      ],
+      [
+        275,
+        "encoder"
+      ]
+    ],
+    "8": [
+      [
+        164,
+        "adc_bus"
+      ],
+      [
+        211,
+        "adc_bus"
+      ]
+    ]
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "records": {
+    "n4-two": {
+      "recipient_n": 4,
+      "group": "both_plus_two",
+      "donor": "wrap-m0800-pred_off-n8",
+      "donor_sha256": "9206f63d1e17a84b08e13572fda7f98d6e635785d482b43d3eb4d7dc6cd46c03",
+      "trace": "n4-two.npz",
+      "sha256": "393d3077ee0e4dbf5b1c921829a1d1c2e92a9633a493123f564a2084beaba8dd"
+    },
+    "n8-two": {
+      "recipient_n": 8,
+      "group": "both_plus_two",
+      "donor": "wrap-m0800-pred_off-n4",
+      "donor_sha256": "bcb96883f85509fd7d659c5034182946e5e0c44dfaa5fcf71e9a125a9e76f269",
+      "trace": "n8-two.npz",
+      "sha256": "7efb433caf6990e1f429f3349f82ee5f9dabc5d64ddb261de73206ab9877c7fb"
+    }
+  }
+}

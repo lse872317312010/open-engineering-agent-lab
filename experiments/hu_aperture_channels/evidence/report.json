@@ -1,0 +1,951 @@
+{
+  "schema": "oeal.hu.aperture-channels.review.v1",
+  "level": "model_simulated",
+  "manifest_sha256": "e52a954d95742be5b4a2cc2b9307dc7f2d052d7a301b53a4ffa90705e5f71c07",
+  "baseline": {
+    "peak_tick": 179,
+    "peak_a": 0.00548324702559199,
+    "passes_5ma": false,
+    "timing": {
+      "first_input": 18,
+      "first_adc": 18,
+      "first_encoder": null,
+      "first_issue": 18,
+      "first_latch": 18,
+      "first_applied_half": 37,
+      "input_channels": [
+        "adc_a"
+      ],
+      "applied_channels": [
+        "latch_a",
+        "latch_b",
+        "latch_c"
+      ],
+      "input_ticks": 173,
+      "issued_ticks": 263,
+      "unequal_halves": 491
+    },
+    "input_codes": [
+      -10,
+      -11
+    ],
+    "raw_counts": [
+      -10.080177348218111,
+      -10.737521069745299
+    ],
+    "rails": {
+      "intervals": 2409,
+      "first_s": 0.0006879443359375,
+      "total_s": 0.00012417294311523438
+    },
+    "directions": {
+      "4": {
+        "single": {
+          "remaining_a": 0.005078571155829966,
+          "fraction": 0.9261977678785439,
+          "peak_halved": false,
+          "max_remaining_a": 0.005554222085526645,
+          "max_tick": 176,
+          "within_5ma": false
+        },
+        "whole_history": {
+          "remaining_a": 0.0005634544858950214,
+          "fraction": 0.10275927443451063,
+          "peak_halved": true,
+          "max_remaining_a": 0.0010924334660103684,
+          "max_tick": 186,
+          "within_5ma": true
+        },
+        "single_timing": {
+          "first_input": 18,
+          "first_adc": 18,
+          "first_encoder": 185,
+          "first_issue": 18,
+          "first_latch": 18,
+          "first_applied_half": 37,
+          "input_channels": [
+            "adc_a"
+          ],
+          "applied_channels": [
+            "latch_a",
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 185,
+          "issued_ticks": 261,
+          "unequal_halves": 492
+        },
+        "all_timing": {
+          "first_input": 18,
+          "first_adc": 18,
+          "first_encoder": null,
+          "first_issue": 18,
+          "first_latch": 18,
+          "first_applied_half": 37,
+          "input_channels": [
+            "adc_a"
+          ],
+          "applied_channels": [
+            "latch_a",
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 173,
+          "issued_ticks": 263,
+          "unequal_halves": 491
+        }
+      },
+      "8": {
+        "single": {
+          "remaining_a": 0.0046330902749805265,
+          "fraction": 0.8449537752642692,
+          "peak_halved": false,
+          "max_remaining_a": 0.009997479465999637,
+          "max_tick": 284,
+          "within_5ma": false
+        },
+        "whole_history": {
+          "remaining_a": 0.0006108230838550985,
+          "fraction": 0.11139806049302547,
+          "peak_halved": true,
+          "max_remaining_a": 0.000957418479649206,
+          "max_tick": 203,
+          "within_5ma": true
+        },
+        "single_timing": {
+          "first_input": 18,
+          "first_adc": 18,
+          "first_encoder": 185,
+          "first_issue": 18,
+          "first_latch": 18,
+          "first_applied_half": 37,
+          "input_channels": [
+            "adc_a"
+          ],
+          "applied_channels": [
+            "latch_a",
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 167,
+          "issued_ticks": 256,
+          "unequal_halves": 473
+        },
+        "all_timing": {
+          "first_input": 18,
+          "first_adc": 18,
+          "first_encoder": null,
+          "first_issue": 18,
+          "first_latch": 18,
+          "first_applied_half": 37,
+          "input_channels": [
+            "adc_a"
+          ],
+          "applied_channels": [
+            "latch_a",
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 173,
+          "issued_ticks": 263,
+          "unequal_halves": 491
+        }
+      }
+    }
+  },
+  "supplementary": {
+    "registration": "28893fbe19c60359d253a7a5613fe8426a957984",
+    "full_paths": {
+      "4": {
+        "by_channel": {
+          "adc_a": {
+            "count": 63,
+            "first": {
+              "tick": 18,
+              "stamp_ns": 875000,
+              "receiver_input": -0.00984392319161925,
+              "donor_input": -0.010485860419673143,
+              "unit": "A",
+              "receiver_code": -10,
+              "donor_code": -11
+            }
+          },
+          "adc_b": {
+            "count": 38,
+            "first": {
+              "tick": 20,
+              "stamp_ns": 975000,
+              "receiver_input": -0.6653883393570724,
+              "donor_input": -0.6657325073694439,
+              "unit": "A",
+              "receiver_code": -681,
+              "donor_code": -682
+            }
+          },
+          "adc_bus": {
+            "count": 1,
+            "first": {
+              "tick": 165,
+              "stamp_ns": 8225000,
+              "receiver_input": 12.009710213262046,
+              "donor_input": 12.009813835059838,
+              "unit": "V",
+              "receiver_code": 3074,
+              "donor_code": 3075
+            }
+          },
+          "encoder": {
+            "count": 1,
+            "first": {
+              "tick": 275,
+              "stamp_ns": 13725000,
+              "receiver_input": 6.412339534649516,
+              "donor_input": 6.412339200472879,
+              "unit": "rad",
+              "receiver_code": 5389,
+              "donor_code": 5388
+            }
+          }
+        },
+        "external_codes_for_exact_input": [
+          "adc_a",
+          "adc_b",
+          "adc_bus",
+          "encoder"
+        ],
+        "on_recorded_path": {
+          "ia": {
+            "first_input": 20,
+            "input_channels": [
+              "adc_b"
+            ]
+          },
+          "ib": {
+            "first_input": 18,
+            "input_channels": [
+              "adc_a"
+            ]
+          },
+          "both": {
+            "first_input": 165,
+            "input_channels": [
+              "adc_bus"
+            ]
+          }
+        }
+      },
+      "8": {
+        "by_channel": {
+          "adc_a": {
+            "count": 74,
+            "first": {
+              "tick": 18,
+              "stamp_ns": 875000,
+              "receiver_input": -0.010485860419673143,
+              "donor_input": -0.00984392319161925,
+              "unit": "A",
+              "receiver_code": -11,
+              "donor_code": -10
+            }
+          },
+          "adc_b": {
+            "count": 59,
+            "first": {
+              "tick": 24,
+              "stamp_ns": 1175000,
+              "receiver_input": -0.6662320367508335,
+              "donor_input": -0.6665535425653354,
+              "unit": "A",
+              "receiver_code": -682,
+              "donor_code": -683
+            }
+          },
+          "adc_bus": {
+            "count": 2,
+            "first": {
+              "tick": 164,
+              "stamp_ns": 8175000,
+              "receiver_input": 12.009895140320058,
+              "donor_input": 12.009741133527042,
+              "unit": "V",
+              "receiver_code": 3075,
+              "donor_code": 3074
+            }
+          },
+          "encoder": {
+            "count": 1,
+            "first": {
+              "tick": 251,
+              "stamp_ns": 12525000,
+              "receiver_input": 6.39613657247199,
+              "donor_input": 6.396136813193998,
+              "unit": "rad",
+              "receiver_code": 4712,
+              "donor_code": 4713
+            }
+          }
+        },
+        "external_codes_for_exact_input": [
+          "adc_a",
+          "adc_b",
+          "adc_bus",
+          "encoder"
+        ],
+        "on_recorded_path": {
+          "ia": {
+            "first_input": 24,
+            "input_channels": [
+              "adc_b"
+            ]
+          },
+          "ib": {
+            "first_input": 18,
+            "input_channels": [
+              "adc_a"
+            ]
+          },
+          "both": {
+            "first_input": 164,
+            "input_channels": [
+              "adc_bus"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "digital_prefix": {
+    "registration": "16e7ea154e299e0fd2f6e726f31ac6f74b9e4225",
+    "predictions": {
+      "4": {
+        "sites": [
+          {
+            "tick": 165,
+            "channel": "adc_bus",
+            "receiver": 3074,
+            "donor": 3075
+          },
+          {
+            "tick": 275,
+            "channel": "encoder",
+            "receiver": 5389,
+            "donor": 5388
+          }
+        ],
+        "trials": [
+          {
+            "donor_corrections": [
+              0,
+              1
+            ],
+            "first_issue": null,
+            "first_applied_half": null,
+            "applied_channels": []
+          },
+          {
+            "donor_corrections": [
+              1
+            ],
+            "first_issue": 165,
+            "first_applied_half": 332,
+            "applied_channels": [
+              "u2b",
+              "u2c"
+            ]
+          },
+          {
+            "donor_corrections": [
+              0
+            ],
+            "first_issue": 275,
+            "first_applied_half": 552,
+            "applied_channels": [
+              "u2c"
+            ]
+          },
+          {
+            "donor_corrections": [],
+            "first_issue": 165,
+            "first_applied_half": 332,
+            "applied_channels": [
+              "u2b",
+              "u2c"
+            ]
+          }
+        ],
+        "minimum": 2,
+        "solutions": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "8": {
+        "sites": [
+          {
+            "tick": 164,
+            "channel": "adc_bus",
+            "receiver": 3075,
+            "donor": 3074
+          },
+          {
+            "tick": 211,
+            "channel": "adc_bus",
+            "receiver": 3076,
+            "donor": 3075
+          },
+          {
+            "tick": 251,
+            "channel": "encoder",
+            "receiver": 4712,
+            "donor": 4713
+          }
+        ],
+        "trials": [
+          {
+            "donor_corrections": [
+              0,
+              1,
+              2
+            ],
+            "first_issue": null,
+            "first_applied_half": null,
+            "applied_channels": []
+          },
+          {
+            "donor_corrections": [
+              1,
+              2
+            ],
+            "first_issue": 164,
+            "first_applied_half": 329,
+            "applied_channels": [
+              "latch_b",
+              "latch_c"
+            ]
+          },
+          {
+            "donor_corrections": [
+              0,
+              2
+            ],
+            "first_issue": 211,
+            "first_applied_half": 423,
+            "applied_channels": [
+              "latch_a",
+              "latch_b",
+              "latch_c"
+            ]
+          },
+          {
+            "donor_corrections": [
+              0,
+              1
+            ],
+            "first_issue": null,
+            "first_applied_half": null,
+            "applied_channels": []
+          },
+          {
+            "donor_corrections": [
+              2
+            ],
+            "first_issue": 164,
+            "first_applied_half": 329,
+            "applied_channels": [
+              "latch_b",
+              "latch_c"
+            ]
+          },
+          {
+            "donor_corrections": [
+              1
+            ],
+            "first_issue": 164,
+            "first_applied_half": 329,
+            "applied_channels": [
+              "latch_b",
+              "latch_c"
+            ]
+          },
+          {
+            "donor_corrections": [
+              0
+            ],
+            "first_issue": 211,
+            "first_applied_half": 423,
+            "applied_channels": [
+              "latch_a",
+              "latch_b",
+              "latch_c"
+            ]
+          },
+          {
+            "donor_corrections": [],
+            "first_issue": 164,
+            "first_applied_half": 329,
+            "applied_channels": [
+              "latch_b",
+              "latch_c"
+            ]
+          }
+        ],
+        "minimum": 2,
+        "solutions": [
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    "matches_both": {
+      "4": true,
+      "8": true
+    }
+  },
+  "records": {
+    "n4-ia": {
+      "status": "domain_stop",
+      "detail": {
+        "last_in_domain_ms": 9.762317459106445,
+        "attempted_ms": 9.762563720703124,
+        "last_id_a": -0.5998193310032249,
+        "last_iq_a": -0.14830936142655404,
+        "trial_id_a": -0.6001942024585261,
+        "trial_iq_a": -0.14739945430110285,
+        "trial_type": "nonlinear_solver_trial",
+        "last_theta_rad": 6.360671046467257,
+        "last_speed_rad_s": 11.99641917077673
+      },
+      "diagnostic_prefix": {
+        "complete_ticks": 195,
+        "versus_full": {
+          "first_input": 20,
+          "first_adc": 20,
+          "first_encoder": 127,
+          "first_issue": 20,
+          "first_latch": 20,
+          "first_applied_half": 41,
+          "input_channels": [
+            "adc_b"
+          ],
+          "applied_channels": [
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 122,
+          "issued_ticks": 162,
+          "unequal_halves": 312
+        },
+        "full_matched_tick_starts": 21,
+        "first_input_check": {
+          "ticks": 195,
+          "first_input": 20,
+          "input_channels": [
+            "adc_b"
+          ],
+          "verified": true
+        },
+        "timing": {
+          "first_input": 18,
+          "first_adc": 18,
+          "first_encoder": 127,
+          "first_issue": 18,
+          "first_latch": 18,
+          "first_applied_half": 37,
+          "input_channels": [
+            "adc_a"
+          ],
+          "applied_channels": [
+            "latch_a",
+            "latch_b",
+            "latch_c"
+          ],
+          "input_ticks": 145,
+          "issued_ticks": 174,
+          "unequal_halves": 340
+        },
+        "matched_tick_starts": 19,
+        "at_179_remaining_a": 0.46845572533855445
+      }
+    },
+    "n8-ia": {
+      "status": "complete",
+      "timing": {
+        "first_input": 18,
+        "first_adc": 18,
+        "first_encoder": 212,
+        "first_issue": 18,
+        "first_latch": 18,
+        "first_applied_half": 37,
+        "input_channels": [
+          "adc_a"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 205,
+        "issued_ticks": 264,
+        "unequal_halves": 505
+      },
+      "prefix_match": true,
+      "versus_full": {
+        "first_input": 24,
+        "first_adc": 24,
+        "first_encoder": 212,
+        "first_issue": 24,
+        "first_latch": 24,
+        "first_applied_half": 49,
+        "input_channels": [
+          "adc_b"
+        ],
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 175,
+        "issued_ticks": 250,
+        "unequal_halves": 449
+      },
+      "full_prefix_match": true,
+      "first_input_check": {
+        "ticks": 285,
+        "first_input": 24,
+        "input_channels": [
+          "adc_b"
+        ],
+        "verified": true
+      },
+      "remaining_a": 0.031644334809142055,
+      "fraction": 5.771094145758576,
+      "peak_halved": false,
+      "max_remaining_a": 0.5124784345341066,
+      "max_tick": 255,
+      "within_5ma": false,
+      "prefix_work_errors_j": {
+        "shaft": 6.847605815707425e-11,
+        "split": 7.407269242420966e-16,
+        "power": 3.967659534254153e-14,
+        "load": 1.6479873021779667e-17,
+        "drag": 3.2136430018828155e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": false,
+        "pulse_pass": true,
+        "recovery_pass": false,
+        "edge_pass": false,
+        "phase_review_pass": true,
+        "full_pass": false
+      }
+    },
+    "n4-ib": {
+      "status": "complete",
+      "timing": {
+        "first_input": 21,
+        "first_adc": 21,
+        "first_encoder": 108,
+        "first_issue": 21,
+        "first_latch": 21,
+        "first_applied_half": 43,
+        "input_channels": [
+          "adc_b"
+        ],
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 225,
+        "issued_ticks": 257,
+        "unequal_halves": 499
+      },
+      "prefix_match": true,
+      "versus_full": {
+        "first_input": 18,
+        "first_adc": 18,
+        "first_encoder": 108,
+        "first_issue": 18,
+        "first_latch": 18,
+        "first_applied_half": 37,
+        "input_channels": [
+          "adc_a"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 221,
+        "issued_ticks": 262,
+        "unequal_halves": 510
+      },
+      "full_prefix_match": true,
+      "first_input_check": {
+        "ticks": 285,
+        "first_input": 18,
+        "input_channels": [
+          "adc_a"
+        ],
+        "verified": true
+      },
+      "remaining_a": 0.23290438096613097,
+      "fraction": 42.47563166114805,
+      "peak_halved": false,
+      "max_remaining_a": 0.7636144808210935,
+      "max_tick": 284,
+      "within_5ma": false,
+      "prefix_work_errors_j": {
+        "shaft": 8.239629811779281e-11,
+        "split": 6.591949208711867e-16,
+        "power": 4.7559178817380143e-14,
+        "load": 1.2576745200831851e-17,
+        "drag": 6.105413483808997e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": false,
+        "pulse_pass": true,
+        "recovery_pass": false,
+        "edge_pass": false,
+        "phase_review_pass": true,
+        "full_pass": false
+      }
+    },
+    "n8-ib": {
+      "status": "complete",
+      "timing": {
+        "first_input": 21,
+        "first_adc": 21,
+        "first_encoder": 151,
+        "first_issue": 21,
+        "first_latch": 21,
+        "first_applied_half": 43,
+        "input_channels": [
+          "adc_b"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 220,
+        "issued_ticks": 251,
+        "unequal_halves": 481
+      },
+      "prefix_match": true,
+      "versus_full": {
+        "first_input": 18,
+        "first_adc": 18,
+        "first_encoder": 151,
+        "first_issue": 18,
+        "first_latch": 18,
+        "first_applied_half": 37,
+        "input_channels": [
+          "adc_a"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 229,
+        "issued_ticks": 266,
+        "unequal_halves": 519
+      },
+      "full_prefix_match": true,
+      "first_input_check": {
+        "ticks": 285,
+        "first_input": 18,
+        "input_channels": [
+          "adc_a"
+        ],
+        "verified": true
+      },
+      "remaining_a": 0.269264230137507,
+      "fraction": 49.10671156720982,
+      "peak_halved": false,
+      "max_remaining_a": 0.7339884322536349,
+      "max_tick": 281,
+      "within_5ma": false,
+      "prefix_work_errors_j": {
+        "shaft": 5.261029112357818e-11,
+        "split": 1.6063539387545234e-15,
+        "power": 3.8045955275123333e-14,
+        "load": 2.5587171270657905e-17,
+        "drag": 5.4362574554780996e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": false,
+        "pulse_pass": true,
+        "recovery_pass": false,
+        "edge_pass": false,
+        "phase_review_pass": true,
+        "full_pass": false
+      }
+    },
+    "n4-both": {
+      "status": "complete",
+      "timing": {
+        "first_input": 18,
+        "first_adc": 18,
+        "first_encoder": null,
+        "first_issue": 18,
+        "first_latch": 18,
+        "first_applied_half": 37,
+        "input_channels": [
+          "adc_a"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 175,
+        "issued_ticks": 263,
+        "unequal_halves": 497
+      },
+      "prefix_match": true,
+      "versus_full": {
+        "first_input": 165,
+        "first_adc": 165,
+        "first_encoder": null,
+        "first_issue": 165,
+        "first_latch": 209,
+        "first_applied_half": 332,
+        "input_channels": [
+          "adc_bus"
+        ],
+        "applied_channels": [
+          "u2b",
+          "u2c"
+        ],
+        "input_ticks": 5,
+        "issued_ticks": 77,
+        "unequal_halves": 130
+      },
+      "full_prefix_match": true,
+      "first_input_check": {
+        "ticks": 285,
+        "first_input": 165,
+        "input_channels": [
+          "adc_bus"
+        ],
+        "verified": true
+      },
+      "remaining_a": 0.0005546549699929849,
+      "fraction": 0.10115447423839208,
+      "peak_halved": true,
+      "max_remaining_a": 0.024337442103648303,
+      "max_tick": 284,
+      "within_5ma": false,
+      "prefix_work_errors_j": {
+        "shaft": 6.950233444324994e-11,
+        "split": 3.929148673087468e-16,
+        "power": 2.4480417692984702e-14,
+        "load": 1.214306433183765e-17,
+        "drag": 4.944978346070605e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": true,
+        "pulse_pass": true,
+        "recovery_pass": true,
+        "edge_pass": false,
+        "phase_review_pass": true,
+        "full_pass": false
+      }
+    },
+    "n8-both": {
+      "status": "complete",
+      "timing": {
+        "first_input": 18,
+        "first_adc": 18,
+        "first_encoder": 250,
+        "first_issue": 18,
+        "first_latch": 18,
+        "first_applied_half": 37,
+        "input_channels": [
+          "adc_a"
+        ],
+        "applied_channels": [
+          "latch_a",
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 203,
+        "issued_ticks": 263,
+        "unequal_halves": 498
+      },
+      "prefix_match": true,
+      "versus_full": {
+        "first_input": 164,
+        "first_adc": 164,
+        "first_encoder": 250,
+        "first_issue": 164,
+        "first_latch": 164,
+        "first_applied_half": 329,
+        "input_channels": [
+          "adc_bus"
+        ],
+        "applied_channels": [
+          "latch_b",
+          "latch_c"
+        ],
+        "input_ticks": 66,
+        "issued_ticks": 121,
+        "unequal_halves": 215
+      },
+      "full_prefix_match": true,
+      "first_input_check": {
+        "ticks": 285,
+        "first_input": 164,
+        "input_channels": [
+          "adc_bus"
+        ],
+        "verified": true
+      },
+      "remaining_a": 0.0005497404389219226,
+      "fraction": 0.10025819306628281,
+      "peak_halved": true,
+      "max_remaining_a": 0.39019647084923353,
+      "max_tick": 285,
+      "within_5ma": false,
+      "prefix_work_errors_j": {
+        "shaft": 5.104650036003022e-11,
+        "split": 8.075137780672037e-16,
+        "power": 1.0226541835578473e-13,
+        "load": 1.8214596497756474e-17,
+        "drag": 6.4848842441789234e-18
+      },
+      "diagnostic_scores": {
+        "joint_pass": false,
+        "pulse_pass": true,
+        "recovery_pass": false,
+        "edge_pass": false,
+        "phase_review_pass": true,
+        "full_pass": false
+      }
+    }
+  },
+  "outcomes": {
+    "ia": {
+      "complete": false,
+      "both_halved": false,
+      "both_within_5ma": false,
+      "same_latches_as_full": false
+    },
+    "ib": {
+      "complete": true,
+      "both_halved": false,
+      "both_within_5ma": false,
+      "same_latches_as_full": false
+    },
+    "both": {
+      "complete": true,
+      "both_halved": true,
+      "both_within_5ma": false,
+      "same_latches_as_full": false
+    }
+  }
+}

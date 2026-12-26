@@ -74,11 +74,21 @@ def matches(value, pattern):
     return isinstance(value, str) and re.fullmatch(pattern, value) is not None
 
 
+def unique_fields(pairs):
+    """Reject conflicting or repeated names before dictionary construction."""
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError(f"duplicate evidence field: {name!r}")
+        result[name] = value
+    return result
+
+
 def verify(root, phase=None, git_sha=None, run_id=None, attempt=None):
     path = root / MANIFEST
     if path.is_symlink():
         raise ValueError("manifest must be a regular file")
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
         raise ValueError(f"expected {SCHEMA}")
     if not matches(manifest.get("git_sha"), r"[0-9a-f]{40}"):
@@ -159,7 +169,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "generate":
-            upstream = dict(item.split("=", 1) for item in args.upstream)
+            upstream = unique_fields(item.split("=", 1) for item in args.upstream)
             data = generate(
                 args.root, args.phase, args.input, upstream, args.seed, args.tier, args.lockfile
             )

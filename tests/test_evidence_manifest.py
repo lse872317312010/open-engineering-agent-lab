@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import tempfile
@@ -92,3 +93,53 @@ class EvidenceManifestTest(TestCase):
             (root / ".gitkeep").mkdir()
             with self.assertRaisesRegex(ValueError, r"unsupported artifact path: \.gitkeep"):
                 evidence_manifest.inventory(root)
+
+    def test_duplicate_fields_are_not_resolved_by_last_value(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "wave.csv").write_bytes(b"abc")
+            env = {"GITHUB_SHA": GIT_SHA, "GITHUB_RUN_ID": "17", "GITHUB_RUN_ATTEMPT": "2"}
+            with patch.dict(os.environ, env):
+                original = evidence_manifest.generate(
+                    root, "p3", ["wave.csv"], {"motulator": "0.17.1"}, 42, "simulation"
+                )
+            path = root / "manifest.json"
+            good = json.dumps(original)
+            path.write_text(good, encoding="utf-8")
+            self.assertEqual(evidence_manifest.verify(root, "p3", GIT_SHA, 17, 2), original)
+            for key, extra in (
+                ('"git_sha":', '"git_sha": "' + "0" * 40 + '", '),
+                ('"attempt":', r'"att\u0065mpt": 1, '),
+                ('"motulator":', '"motulator": "different", '),
+                ('"sha256":', '"sha256": "mismatch", '),
+                ('"wave.csv":', '"wave.csv": "mismatch", '),
+                ('"phase":', '"phase": "p3", '),
+            ):
+                with self.subTest(key=key):
+                    ambiguous = good.replace(key, extra + key, 1)
+                    self.assertNotEqual(good, ambiguous)
+                    path.write_text(ambiguous, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "duplicate"):
+                        evidence_manifest.verify(root, "p3", GIT_SHA, 17, 2)
+
+    def test_repeated_upstream_option_is_rejected_before_publication(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "wave.csv").write_bytes(b"abc")
+            env = {"GITHUB_SHA": GIT_SHA, "GITHUB_RUN_ID": "17", "GITHUB_RUN_ATTEMPT": "2"}
+            args = [
+                "evidence_manifest.py", "generate", str(root), "--phase", "p3",
+                "--tier", "simulation", "--upstream", "motulator=a", "--upstream", "motulator=b",
+            ]
+            with patch.dict(os.environ, env), patch("sys.argv", args):
+                with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    with self.assertRaises(SystemExit) as exc:
+                        evidence_manifest.main()
+                    self.assertEqual(exc.exception.code, 1)
+                    self.assertIn("duplicate evidence field", stderr.getvalue())
+                self.assertFalse((root / "manifest.json").exists())
+                args[-1] = "menagerie=b"
+                evidence_manifest.main()
+            upstream = evidence_manifest.verify(root)["upstream"]
+            self.assertEqual(upstream["motulator"], "a")
+            self.assertEqual(upstream["menagerie"], "b")

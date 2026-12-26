@@ -1,0 +1,116 @@
+name: Dot swarm model view verification
+on:
+  push:
+    branches: [dot/swarm-view-verification-dec26]
+    paths:
+      - '.github/workflows/dot-swarm-view-verification-dec26.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify candidate identity and install pinned test dependencies
+        run: |
+          test "$(git rev-parse HEAD^)" = 'e187fce9722c9fc2fc9bd9a2f8ad0ca4803657eb'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/dot-swarm-view-verification-dec26.yml'
+          python -m pip install -e '.[dev]'
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3 playwright==1.55.0
+      - name: Lint and focused Python regression
+        run: |
+          ruff check src/oeal/model_view.py tests/test_model_view.py tools/evidence_manifest.py tests/test_evidence_manifest.py benchmarks/build_p6_report.py benchmarks/validate_native_view_ui.py
+          python -m unittest discover -s tests -p test_model_view.py -v
+          python -m unittest discover -s tests -p test_evidence_manifest.py -v
+      - name: Exercise permanent CI selector with positive and negative changes
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, tempfile, textwrap
+          src=pathlib.Path('.github/workflows/ci.yml').read_text()
+          gate=src.split('      - name: Detect native-view changes\n',1)[1].split('      - name: Exercise native FOC evidence in Chromium\n',1)[0]
+          script=textwrap.dedent(gate.split('        run: |\n',1)[1])
+          with tempfile.TemporaryDirectory() as tmp:
+              root=pathlib.Path(tmp)
+              def git(*args):
+                  return subprocess.check_output(['git','-C',tmp,*args],text=True).strip()
+              git('init','-q')
+              git('config','user.name','CI selector test')
+              git('config','user.email','ci@example.invalid')
+              def commit(path, content):
+                  dest=root/path
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_text(content)
+                  git('add',path)
+                  git('commit','-qm',path)
+                  return git('rev-parse','HEAD')
+              base=commit('README.md','before')
+              unrelated=commit('tests/test_unrelated.py','pass')
+              def verdict(base, event='push'):
+                  out=root/'github-output'
+                  out.write_text('')
+                  env=dict(os.environ, BASE_SHA=base, GITHUB_EVENT_NAME=event, GITHUB_OUTPUT=str(out))
+                  subprocess.run(['bash','-c',script],cwd=root,env=env,check=True)
+                  return out.read_text().strip()
+              assert verdict(base)=='run=false'
+              assert verdict('0'*40)=='run=true'
+              assert verdict(base,'workflow_dispatch')=='run=true'
+              commit('reports/p6-dashboard.html','updated')
+              assert verdict(unrelated)=='run=true'
+              prior=git('rev-parse','HEAD')
+              commit('benchmarks/validate_native_view_ui.py','pass')
+              assert verdict(prior,'pull_request')=='run=true'
+              print('CI selector: unrelated skip; missing base/manual/HTML/native test run')
+          PY
+      - name: Build actual native negative case and exercise offline browser
+        run: |
+          python -m oeal simulate-foc examples/foc_view_negative.json --output outputs/native-foc
+          python benchmarks/build_p6_report.py --native-foc examples/foc_view_negative.json outputs/native-foc/trace.csv outputs/native-foc/summary.json --source-revision 'e187fce9722c9fc2fc9bd9a2f8ad0ca4803657eb' --output outputs/native-view
+          python benchmarks/validate_native_view_ui.py outputs/native-view
+      - name: Create and independently verify actual producer inventory
+        run: |
+          python tools/evidence_manifest.py generate outputs/native-view --phase native-model-view --tier simulation --input native/config.json --input native/trace.csv --input native/summary.json
+          python tools/evidence_manifest.py verify outputs/native-view --phase native-model-view --git-sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-model-view-verified
+          path: outputs/native-view/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Recover previous passing P6 data without rerunning physics
+        uses: actions/download-artifact@v4
+        with:
+          name: p6-report-and-evidence
+          path: outputs/old-p6
+          repository: lse872317312010/open-engineering-agent-lab
+          run-id: 51862479102
+          github-token: ${{ github.token }}
+      - name: Verify archived P6 identity and test current shared viewer
+        run: |
+          python - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          root = Path('outputs/old-p6')
+          m = json.loads((root / 'manifest.json').read_text())
+          assert m['source_commit'] == '1d8fac0277a2f936ccde6f28d7d75c3fb96e97e7'
+          for name, h in m['artifacts'].items():
+              if name == '.gitkeep' and not (root / name).exists():
+                  continue
+              assert hashlib.sha256((root / name).read_bytes()).hexdigest() == h, name
+          source = root / 'report/data.json'
+          assert hashlib.sha256(source.read_bytes()).hexdigest() == 'a6bb97bd3c3ad9516a512780c20c0823045123d1d7d7b0197c43570482aa611a'
+          shutil.copytree(root / 'report', Path('outputs/report'))
+          data = json.loads(source.read_text())
+          assert data['gate']['passed'] is True and 'native_model' not in data
+          template = Path('reports/p6-dashboard.html').read_text()
+          payload = json.dumps(data, ensure_ascii=False, allow_nan=False).replace('</', '<\\/')
+          Path('outputs/report/index.html').write_text(template.replace('__REPORT_DATA__', payload))
+          PY
+          python benchmarks/validate_report_ui.py

@@ -1,0 +1,106 @@
+name: Dot swarm FMI model-view verification
+on:
+  push:
+    branches: [dot/swarm-view-verification-dec26]
+    paths:
+      - '.github/workflows/dot-swarm-view-verification-dec26.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact candidate identity and install report-only dependencies
+        run: |
+          test "$(git rev-parse HEAD^)" = 'd522b4569edc82f6355fe2f14df0f5c1b7b35213'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/dot-swarm-view-verification-dec26.yml'
+          python -m pip install -e '.[dev]'
+          python -m pip install -c benchmarks/p6-requirements.txt numpy matplotlib playwright
+      - name: Lint and adversarial descriptor evidence tests
+        run: |
+          ruff check benchmarks/fmi_model_view.py benchmarks/build_fmi_servo_report.py benchmarks/validate_fmi_servo_view_ui.py tests/test_fmi_model_view.py
+          python -m unittest discover -s tests -p test_fmi_model_view.py -v
+      - name: Recover passing FMI report without building FMU or rerunning physics
+        uses: actions/download-artifact@v4
+        with:
+          name: fmi-servo-report
+          path: outputs/fmi-view
+          repository: lse872317312010/open-engineering-agent-lab
+          run-id: 51867727179
+          github-token: ${{ github.token }}
+      - name: Recover exact original raw result receipts
+        uses: actions/download-artifact@v4
+        with:
+          name: fmi-servo-raw-evidence
+          path: outputs/archived-fmi-raw
+          repository: lse872317312010/open-engineering-agent-lab
+          run-id: 51867727179
+          github-token: ${{ github.token }}
+      - name: Recover plant validation receipt
+        uses: actions/download-artifact@v4
+        with:
+          name: configurable-fmi-evidence
+          path: outputs/archived-configurable-fmi
+          repository: lse872317312010/open-engineering-agent-lab
+          run-id: 51867727179
+          github-token: ${{ github.token }}
+      - name: Verify original report and raw producer receipt identity
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('outputs')
+          view=root/'fmi-view'
+          raw=root/'archived-fmi-raw'
+          cfg=root/'archived-configurable-fmi'
+          def digest(p):
+              with p.open('rb') as stream:
+                  return hashlib.file_digest(stream,'sha256').hexdigest()
+          manifest=raw/'manifest.json'
+          assert digest(manifest) == 'da5fdb9c2768eea216e3a950d1efd725c8613f9502f6a15e6031d7f7054bc815'
+          m=json.loads(manifest.read_text())
+          assert len(m)==85
+          files=[p for p in view.rglob('*') if p.is_file()]
+          assert len(files)==23
+          for p in files:
+              assert digest(p)==m['fmi-servo-report/'+str(p.relative_to(view))],p
+          original=view/'report-data.json'
+          assert digest(original)=='8e595c161a136dac7159105f59578b96125662cc88a338e78690cd58acb45d91'
+          data=json.loads(original.read_text())
+          assert data['metadata']['code_commit']=='7fb04e97bba31e33eb526a54e565e9e2948b69f0'
+          assert data['passed'] is True and data['legacy_feedback']['passed'] is False
+          assert digest(cfg/'validation.json') == data['plant_validation_sha256'] == m['configurable-fmi/validation.json']
+          assert digest(cfg/'oeal-servo.fmu') == data['metadata']['archive_sha256'] == m['configurable-fmi/oeal-servo.fmu']
+          for name in ['validation.json','oeal-servo.fmu','legacy-load-velocity.json.gz',*(c['id']+'.csv' for c in data['cases']),*(c['id']+'/'+f for c in data['cases'] for f in ['input.json','result.json'])]:
+              assert digest(raw/name)==m['fmi-servo/'+name],name
+          for name in ['oeal-servo.fmu',*(c['id']+'.csv' for c in data['cases'])]:
+              assert digest(raw/name)==digest(view/name),name
+          assert digest(raw/'validation.json')==digest(original)
+          print('verified 23 report members, exact original six input/result/CSV receipts, old A raw, plant receipt')
+          PY
+      - name: Render and exercise actual archived FMI view in desktop and mobile Chrome
+        run: |
+          python benchmarks/build_fmi_servo_report.py --replay-report outputs/fmi-view --evidence-root outputs/archived-fmi-raw
+          test "$(sha256sum outputs/fmi-view/report-data.json | cut -d' ' -f1)" = '8e595c161a136dac7159105f59578b96125662cc88a338e78690cd58acb45d91'
+      - name: Record portable verified viewer inventory
+        run: |
+          python tools/evidence_manifest.py generate outputs/fmi-view --phase fmi-model-view --tier simulation --input report-data.json --input oeal-servo.fmu --input contract.md --input nominal.csv --input reverse.csv --input loaded-board.csv --input mismatch.csv --input mismatch-fine.csv --input unreachable.csv --input evidence/nominal/input.json --input evidence/reverse/input.json --input evidence/loaded-board/input.json --input evidence/mismatch/input.json --input evidence/mismatch-fine/input.json --input evidence/unreachable/input.json
+          python tools/evidence_manifest.py verify outputs/fmi-view --phase fmi-model-view --git-sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmi-servo-model-view-verified
+          path: outputs/fmi-view/
+          if-no-files-found: error
+          retention-days: 14

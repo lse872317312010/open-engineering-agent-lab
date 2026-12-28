@@ -1,0 +1,104 @@
+name: Dot scoped workbench metric browser verification
+on:
+  push:
+    branches: [dot/swarm-view-verification-dec26]
+permissions:
+  contents: read
+concurrency:
+  group: dot-swarm-workbench-metrics
+  cancel-in-progress: true
+jobs:
+  component-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact source and lint
+        run: |
+          python -m pip install playwright==1.55.0 ruff
+          ruff check tools/workbench/verify_analysis.py
+          node --check tools/workbench/compare-data.js
+          node --check tools/workbench/compare-plot.js
+          node --check tools/workbench/bode.js
+          google-chrome --version
+      - name: Exercise actual comparison and Bode component controls with synthetic fixtures
+        run: |
+          cat > /tmp/verify_metrics_browser.py <<'PY'
+          """Temporary exact-component acceptance, synthetic-only; no full data cache."""
+          import ast, csv, io, json, math, re, tempfile
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          
+          root=Path.cwd()
+          w=root/'tools/workbench'
+          source=(w/'verify_analysis.py').read_text()
+          tree=ast.parse(source)
+          names={'close','check_layout','ready','select','export','upload','sampled_rise_views','imported_bode_criteria'}
+          chosen=[n for n in tree.body if (isinstance(n,ast.FunctionDef) and n.name in names) or (isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='LAYOUT' for t in n.targets))]
+          exec(compile(ast.Module(body=chosen,type_ignores=[]),'verify_analysis.py','exec'))
+          index=(w/'index.html').read_text()
+          helpers='\n'.join(x for x in index.splitlines() if x.startswith(('const $=','const table=')))
+          e=(w/'experiments.js').read_text()
+          helpers+='\n'+next(line for line in e.splitlines() if line.startswith('const escapeCSV'))
+          for name in ['csvRow','downloadText']:
+              m=re.search(r'^function '+name+r'\([^\n]*\) \{.*?^\}',e,re.M|re.S)
+              assert m
+              helpers+='\n'+m.group(0)
+          setup="""
+          const fftKernel = null;
+          let epoch=0;
+          function redraw(run) {const n=++epoch; $('labOutput').innerHTML='<p>loading</p>'; Promise.resolve().then(()=>run(()=>n===epoch)).catch(notifyError)}
+          const freqs=[100,1000,20000/6,5000,7500];
+          const phases=freqs.map(f=>-2*Math.PI*f/20000);
+          const magnitudes=freqs.map(()=>1);
+          const lm=[],lp=[];
+          for(const p of phases){const x=Math.cos(p),y=Math.sin(p),d=(1-x)**2+y*y;lm.push(Math.hypot((x*(1-x)-y*y)/d,y/d));lp.push(Math.atan2(y/d,(x*(1-x)-y*y)/d))}
+          const ctl={sfra:{spinning:{forward:{rpm:1000,inductance_h:.0008,delay_ticks:1}}},commits:{hu:'a'.repeat(40),sfra:'b'.repeat(40)},hu:{fig6a_m2:[{crossover_hz:20000/6,phase_margin_deg:60},{crossover_hz:20000/6,phase_margin_deg:60}],doi:'synthetic fixture'},steps:[],responses:{'paper_dummy.csv':[freqs,lm,lp,lm,lp],'nominal-125.000.csv':[freqs,magnitudes,phases,magnitudes,phases]}};
+          const synthetic={};
+          for(const scale of [1,.7])for(const id of ['pi','hu_dual']){
+           const c={kind:'step',hz:125,scale},f=scale+'-'+id;
+           synthetic[f]=OEALStep.solve(c,OEALStep.defaults(c),id);
+           ctl.steps.push({electrical_hz:125,inductance_scale:scale,controller:id,file:f,head:['time_s','id_a','iq_a','iq_reference_a'],nominal_q_bandwidth_hz:2000});
+          }
+          OEALCompareData.init({ctl,publicMotor:{traces:[]},readSignal:async ([_,f,k])=>({t:synthetic[f].t,y:synthetic[f][k],source:'synthetic fixture only'})});
+          """
+          route="""
+          function route(){
+           if(location.hash.startsWith('#compare')) {if(document.getElementById('cmp-root')) return;document.getElementById('lab').hidden=true;document.getElementById('content').hidden=false;OEALWorkspace.open('compare')}
+           else {OEALWorkspace.stop();document.getElementById('content').replaceChildren();document.getElementById('content').hidden=true;document.getElementById('lab').hidden=false;bodeView('paper')}
+          }
+          window.addEventListener('hashchange', route);route();
+          """
+          css=re.search(r'<style>(.*?)</style>',index,re.S).group(1)
+          css+='\n'.join((w/f).read_text() for f in ['analysis.css','compare-plot.css','compare-ui.css','compare-model.css'])
+          payload='\n'.join([helpers,*[(w/f).read_text() for f in ['numerics.js','compare-data.js','compare-sim.js','compare-plot.js','compare-ui.js']],setup,(w/'plot.js').read_text(),(w/'bode.js').read_text(),route])
+          html='<!doctype html><html lang="zh"><meta charset="utf-8"><style>'+css+'</style><body><main><h1 id="heading"></h1><p id="subtitle"></p><section id="content"></section><section id="lab"><div id="labOptions"></div><div id="labOutput"></div></section></main><script>'+payload+'</script></body></html>'
+          with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+              path=Path(tmp)/'fixture.html';path.write_text(html,encoding='utf8')
+              b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+              for width in [1440,390]:
+                  page=b.new_page(viewport={'width':width,'height':900},accept_downloads=True)
+                  errors=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
+                  page.goto(path.as_uri()+'#compare')
+                  sampled_rise_views(page)
+                  page.goto(path.as_uri()+'#analysis/bode')
+                  page.wait_for_selector('#family')
+                  select(page,'family','paper')
+                  assert '0 dB 开环交越频率 / Hz' in page.text_content('#labOutput article')
+                  assert '开环相位裕量 / °' in page.text_content('#labOutput article')
+                  select(page,'family','nominal')
+                  assert '闭环 −3.0103 dB 带宽 / Hz' in page.text_content('#labOutput article')
+                  imported_bode_criteria(page)
+                  assert not errors,errors
+                  page.close()
+                  print(f'Exact component controls and CSV checks in real Chrome {width}px passed (synthetic, not archive/product acceptance).',flush=True)
+              b.close()
+          PY
+          python /tmp/verify_metrics_browser.py

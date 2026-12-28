@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from benchmarks.jiang_inverse_binding import DOI, H, LQ, R, SOURCE, probe
+from benchmarks.jiang_inverse_binding import DOI, LQ, SOURCE, H, R, probe
 from oeal.paper_confirmation import confirm_generated
 from oeal.paper_pipeline import generate_algorithm, run_generated
 from oeal.paper_source import ingest_source

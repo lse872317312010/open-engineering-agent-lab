@@ -4,7 +4,7 @@ import copy
 import math
 import unittest
 
-from benchmarks.wang_rst_binding import DOI, P, SOURCE, coefficients, probe, specification
+from benchmarks.wang_rst_binding import DOI, SOURCE, P, coefficients, probe, specification
 from oeal.paper_confirmation import confirm_generated
 from oeal.paper_pipeline import generate_algorithm, run_generated
 from oeal.paper_source import ingest_source

@@ -141,3 +141,22 @@ experimental — neither the author implementation nor a confirmed erratum. Pres
 
 Use existing native OEAL under `PYTHONPATH=src:.`. Scientific gate and original evidence
 remain unchanged. SciPy and SymPy are optional where used; no new Actions workflow.
+
+### Supplemental focused replay (He / Yuan / Lan)
+
+This is an additional independent tranche within the same 24-paper queue, not a replacement.
+See [paper-he-yuan-lan.md](paper-he-yuan-lan.md) for the source-bound, non-admitting entry
+points and experiment gates. Independent current-main replays matched all numerical core
+artifacts; ledger IDs differ only due to Python patch-version metadata. Six attempts to
+overwrite evidence or inherit another paper's admission were rejected. No hardware claims.
+
+- He: scalar FFRLS row update and independent information/SVD reference; forward-spin
+  negative-magnetic-flux literal branch preserved. Source gate and covariance timing remain.
+- Yuan: non-saturating rotating reference with Eq. 16 PIN residues and Eq. 19 total rotation;
+  storage branches differ under limiting. Exact author anti-windup remains blocked.
+- Lan: conditional three-pair pulse sampling, chirp and native PI comparisons; fixed-model
+  Eq. 21 cannot explain all Table 5 cutoff frequencies under the examined definition.
+  Actual ADC, filter and sweep-processing evidence still needed.
+
+The other 21 DOIs retain their existing gates; scientific acceptance stays `not_evaluated`
+for every row.

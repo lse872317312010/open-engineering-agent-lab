@@ -197,3 +197,30 @@ He 的每一行都独立重置。组件证据 v2 用 `printed_regression_gap_a` 
 PYTHONPATH=src:. python -m benchmarks.huo_patent_reconstruction outputs/paper/huo-patent
 PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_huo_patent_reconstruction.py'
 ```
+
+## 6. 第二批逐篇阻塞核验（2026-12-28）
+
+以下实验均保持 `scientific_acceptance=not_evaluated`，不是新增生产控制器或
+正式研究注册。实验输出仍写到调用本地目录，不提交作者数据、PDF 或图片。
+
+| DOI / 名称 | 新增可重复工作 | 剩余范围 |
+| --- | --- | --- |
+| 10.15938/j.emc.2024.09.014 | Huo [期刊原文](https://emc.hrbust.edu.cn/#/digest?ArticleID=6188)、源哈希及 Eq.7–9，双轴误差/增量/PWM 首次匹配条件 | 未确认真实电机 R/L/磁链、PI 与增量系数、装载时刻，未复现论文带宽 |
+| 10.1631/FITEE.1601390 | Wang 2DOF RST，四组原生固定速电气控制见证，原文 Eq.19 约分已纠正 | 合成 400 V 母线；48 V 不可达被阻塞，未确认限幅与硬件 |
+| 10.3390/machines13110995 | Jiang 独立六组离散反解及物理旋转 IPMSM 对照 | Euler 反解与原生连续植物仍不同；未准入完整控制器 |
+| 10.3390/en17236096 | Gierczyński 官方四象限实测补充数据 2,084 行，原生模型编译/运行、444 留出网格 | 原数据须由用户从官方来源独立获得；FEM 和作者动态轨迹仍未恢复 |
+| Track E Zhang/Liu/Wang/Kahsay | 限定原生双惯量、FOC、双编码器组件；统一 ledger、stream 和视图（见 [Track E](../benchmarks/track_e/README.md)） | 未验证全部作者工况；Liu 全时程须用显式长跑选项，Kahsay 接线仍条件性 |
+| 10.3390/en18081914 | Kahsay 同轴转矩、不同加速的配对原生实验，5% 惯量失配负例 | 只判别结构条件，不确认作者实际接线或启动曲线 |
+
+Huo 官方 PDF 可选传入 `--pdf`，只校验源内容及页锚点，不将全文入库。
+Gierczyński 的官方 supplement 文件同样只在本地读取，账本仅保存其来源、执行和结果哈希。
+Track E 的固定原生源哈希仍是复现边界，后续原生变更需重新核对；可选 SciPy 仅作独立矩阵指数对照。
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.huo_paper_binding --pdf /path/to/article.pdf outputs/paper/huo
+PYTHONPATH=src:. python -m benchmarks.wang_rst_binding outputs/paper/wang
+PYTHONPATH=src:. python -m benchmarks.jiang_inverse_binding outputs/paper/jiang
+PYTHONPATH=src:. python -m benchmarks.gierczynski_identification /path/to/supplement.zip \
+  outputs/paper/gier.json --ledger outputs/paper/gier-ledger
+PYTHONPATH=src:. python -m benchmarks.track_e outputs/paper/track-e
+```

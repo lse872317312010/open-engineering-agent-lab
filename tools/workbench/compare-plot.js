@@ -24,6 +24,26 @@
     }
     return { start, end, min, max, rms: Math.sqrt(sum / (end - start)), n: end - start }
   }
+  function riseLabel(metrics) {
+    const e = metrics.riseEvidence
+    if (!e) return fmt(metrics.riseMs)
+    if (e.status === 'same_interval') return '未分辨（' + fmt(e.first90.intervalMs * 1000, 8) + ' μs）'
+    if (e.status === 'unbracketed') return fmt(metrics.riseMs) + '（缺少跨阈值前样本）'
+    if (e.status === 'not_reached') return '未记录达到 90%'
+    return fmt(metrics.riseMs)
+  }
+  function riseDetails(metrics, unit) {
+    const e = metrics.riseEvidence
+    if (!e) return ''
+    const sample = r => '索引 ' + r.index + '，t=' + r.timeS + ' s，y=' + r.value + ' ' + unit
+    const cross = (r, threshold) => threshold + '：' + (!r ? '未记录达到'
+      : (r.previous ? sample(r.previous) + ' → ' + sample(r) + '（区间 ' + fmt(r.intervalMs * 1000, 8) + ' μs）'
+        : sample(r) + '（给定切换样本已达阈值，缺少切换后的前样本）'))
+    const caveat = e.status === 'same_interval'
+      ? '首次记录 ≥10% 与 ≥90% 在同一采样区间，无法分辨。' : ''
+    return caveat + ' 原始样本索引（0 起），给定切换索引 ' + e.edgeIndex + '。' +
+      cross(e.first10, '10%') + '；' + cross(e.first90, '90%') + '。'
+  }
   function mount(host, result) {
     const { traces, reference, signal, unit } = result
     const lines = reference ? [...traces, reference] : traces
@@ -65,7 +85,7 @@
     function table() {
       let rows = traces.map(r => r.metrics)
       let cols = [['peakAbs', '绝对峰值', unitText], ['rms', 'RMS', unitText],
-        ['rmse', '跟踪 RMSE', unitText], ['riseMs', '上升', 'ms'],
+        ['rmse', '跟踪 RMSE', unitText], ['riseMs', '上升（采样差）', 'ms'],
         ['overshootPct', '超调', '%'], ['settleMs', '调节', 'ms']]
       let note = '按全程原始样本等权统计。RMS 为信号均方根，RMSE 为相对给定的均方根误差。'
       if (zoomed()) {
@@ -73,18 +93,20 @@
         cols = [['n', '样本数', ''], ['min', '最小值', unitText], ['max', '最大值', unitText], ['rms', 'RMS', unitText]]
         note = '选段内原始样本等权统计。点击「全程」恢复整段指标。'
       } else {
-        cols = cols.filter(([key]) => rows.some(row => Number.isFinite(row[key])))
+        cols = cols.filter(([key]) => rows.some(row => Number.isFinite(row[key]) || (key === 'riseMs' && row.riseEvidence)))
         if (cols.some(([key]) => key === 'riseMs'))
-          note += ' 上升时间取 10% 到 90%，调节时间取进入 ±2% 后不再越界的时刻。'
+          note += ' 上升指标按给定的有符号变化量归一化，取首次记录达到 10% 与 90% 的样本时刻之差，不是连续轨迹的上升时间。调节时间取进入 ±2% 后不再越界的时刻。'
       }
       $('.op-table').innerHTML = '<table><thead><tr><th scope="col">' +
         (zoomed() ? '算法 · 选段' : '算法 · 全程') + '</th>' +
         cols.map(([,title,u]) => '<th scope="col">' + title + (u ? ' / ' + u : '') + '</th>').join('') +
         '</tr></thead><tbody>' + traces.map((r,i) => '<tr><th scope="row"><i style="border-color:' +
           colors[i] + '"></i>' + escape(r.label) + '</th>' +
-          cols.map(([key]) => '<td>' + fmt(rows[i][key]) + '</td>').join('') + '</tr>').join('') +
+          cols.map(([key]) => '<td>' + (key === 'riseMs' ? escape(riseLabel(rows[i])) : fmt(rows[i][key])) + '</td>').join('') + '</tr>').join('') +
           '</tbody></table>'
-      $('.op-info').textContent = note
+      $('.op-info').textContent = note + (zoomed() ? '' : traces.map((r,i) =>
+        rows[i].riseEvidence ? ' ' + r.label + '：' + riseDetails(rows[i], unit || '1') : ''
+      ).join(''))
     }
     function point(time) {
       cursor = time

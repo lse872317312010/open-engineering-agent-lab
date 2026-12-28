@@ -221,14 +221,120 @@ def time_views(page, full):
     )
 
 
+def sampled_rise_views(page):
+    """Verify archived and recomputed sample metrics without inventing crossings."""
+    page.goto(page.url.split("#")[0] + "#compare")
+    page.wait_for_selector("#cmp-plot .op-canvas")
+    if page.locator('[data-kind=step]').get_attribute("aria-pressed") != "true":
+        page.click("[data-kind=step]")
+    initial = page.input_value("#cmp-case")
+    # The same production summarizer serves archive and interactive computation.
+    results = page.evaluate("""() => {
+      const summarize = OEALCompareData.summarize;
+      const t = [0, .00005, .00013, .0002];
+      return [
+        summarize(t, [0,0,.95,1], [0,1,1,1]),
+        summarize(t, [1,1,.05,0], [1,0,0,0]),
+        summarize(t, [0,1,1,1], [0,1,1,1]),
+        summarize(t, [0,.08,.2,.5], [0,1,1,1]),
+        summarize(t, [0,0,.5,1], [0,1,1,1]),
+        summarize(t, [0,0,.5,0], [0,1,1,0]),
+      ]
+    }""")
+    for r in results[:2]:
+        close(r["riseMs"], 0)
+        e = r["riseEvidence"]
+        assert e["status"] == "same_interval" and e["edgeIndex"] == 1
+        for crossing in ("first10", "first90"):
+            assert e[crossing]["index"] == 2 and e[crossing]["previous"]["index"] == 1
+            close(e[crossing]["intervalMs"], 0.08)  # not the nominal 50 us
+    assert results[2]["riseEvidence"]["status"] == "unbracketed"
+    assert results[2]["riseEvidence"]["first10"]["previous"] is None
+    assert results[3]["riseEvidence"]["status"] == "not_reached"
+    assert results[3]["riseMs"] is None
+    assert results[4]["riseEvidence"]["status"] == "distinct_samples"
+    close(results[4]["riseMs"], 0.07)
+    assert results[5]["riseEvidence"] is None
+    page.select_option("#cmp-case", "step-125-0.7")
+    page.select_option("#cmp-field", "iq_a")
+    page.wait_for_function(
+        """()=>document.querySelector('#cmp-sources')?.textContent.includes('原始仿真归档')"""
+    )
+    archived = page.evaluate("""async () => {
+      const r = await OEALCompareData.load('step-125-0.7', ['pi'], 'iq_a');
+      const a = r.traces[0];
+      return {archived:a.metrics, independent:OEALCompareData.summarize(a.t,a.y,r.reference.y)};
+    }""")
+    assert archived["archived"] == archived["independent"]
+    if page.locator('[data-algo=pi]').get_attribute("aria-pressed") != "true":
+        page.click("[data-algo=pi]")
+    if page.locator("#cmp-edit").get_attribute("aria-expanded") != "true":
+        page.click("#cmp-edit")
+    page.select_option("#cmp-form [name=kind]", "step")
+    for name, value in (("start", "5"), ("amplitude", "0.25"), ("kp", "20"), ("ki", "10000")):
+        page.fill(f"#cmp-form [name={name}]", value)
+    page.click("#cmp-form button[type=submit]")
+    page.wait_for_function(
+        """()=>document.querySelector('#cmp-plot .op-table')?.textContent.includes('未分辨（50 μs）')"""
+    )
+    assert "不是连续轨迹的上升时间" in page.text_content("#cmp-plot .op-info")
+    assert "索引 5" in page.text_content("#cmp-plot .op-info")
+    assert "索引 6" in page.text_content("#cmp-plot .op-info")
+    page.click("#cmp-reset")
+    page.wait_for_function(
+        """()=>document.querySelector('#cmp-sources')?.textContent.includes('原始仿真归档')"""
+    )
+    page.click("#cmp-edit")
+    page.select_option("#cmp-case", initial)
+    page.wait_for_selector("#cmp-plot .op-canvas")
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    print("Signed, nonuniform, unbracketed and same-sample rise evidence passed.", flush=True)
+
+
+def imported_bode_criteria(page):
+    """Delay-only T and L=T/(1-T) have different crossing semantics."""
+    page.select_option("#family", "local")
+    page.select_option("#frfUnits", "1")
+    freqs = [100, 1000, 20000 / 6, 5000, 7500]
+    closed = "frequency_hz,gain_db,phase_deg\n"
+    opened = closed
+    for f in freqs:
+        a = math.tau * f / 20000
+        t = complex(math.cos(a), -math.sin(a))
+        loop = t / (1 - t)
+        closed += f"{f},0,{-math.degrees(a)}\n"
+        opened += f"{f},{20*math.log10(abs(loop))},{math.degrees(math.atan2(loop.imag,loop.real))}\n"
+    page.set_input_files("#frfFiles", [upload("closed.csv", closed), upload("open.csv", opened)])
+    page.wait_for_function("""()=>document.querySelector('#labPlot')?.textContent.includes('closed.csv')""")
+    ready(page)
+    assert "不自动报告交越频率、闭环带宽或相位裕量" in page.text_content("#labOutput")
+    assert page.locator("#labOutput article table").count() == 0
+    rows = list(csv.reader(io.StringIO(export(page, "labPlot", "csv").decode("utf-8-sig"))))[1:]
+    assert len(rows) == 2 * len(freqs)
+    for row in rows[: len(freqs)]:
+        close(row[5], 0)
+    close(rows[3][6], -90)  # closed T has no -3.0103 dB event at this phase
+    close(rows[7][5], 0)
+    close(rows[7][6], -120)  # open L: 0 dB crossover, 60 deg margin
+    close(rows[8][5], -10 * math.log10(2))
+    close(rows[8][6], -135)  # not a 45 deg phase margin: wrong crossing
+    select(page, "family", "paper")
+    print("Delay-only closed/open FRF import preserves values without inferred metrics.", flush=True)
+
+
 def bode_views(page):
     navigate(page, "bode")
     select(page, "family", "paper")
     assert page.locator("#labPlot path").count() > 0
     assert "交越" in page.text_content("#labPlot")
+    assert "0 dB 开环交越频率 / Hz" in page.text_content("#labOutput article")
+    assert "开环相位裕量 / °" in page.text_content("#labOutput article")
     select(page, "family", "nominal")
     assert "带宽" in page.text_content("#labPlot")
+    assert "闭环 −3.0103 dB 带宽 / Hz" in page.text_content("#labOutput article")
+    assert "开环相位裕量 / °" not in page.text_content("#labOutput article")
     select(page, "family", "sfra")
+    assert "不自动报告交越频率、闭环带宽或相位裕量" in page.text_content("#labOutput")
     page.click("#addCase")
     page.click("#addCase")
     select(page, "case3", "reverse_plus30pct_l/1.0")
@@ -255,6 +361,7 @@ def bode_views(page):
     page.set_input_files("#frfFiles", upload("bad.csv", frf.replace("10,1", "0,1")))
     ready(page, "频率必须为正")
     select(page, "family", "paper")
+    imported_bode_criteria(page)
     print(
         "Bode references, 20 SFRA matrix channels, operating points and local import passed.",
         flush=True,
@@ -548,6 +655,7 @@ def main():
           return worst
         }""")
         assert error < 2e-6, error
+        sampled_rise_views(page)
         page.click("#cmp-edit")
         page.select_option("#cmp-form [name=kind]", "pulse")
         page.click("#cmp-form button[type=submit]")
@@ -592,6 +700,9 @@ def main():
         page.set_viewport_size({"width": 390, "height": 844})
         for mode in MODES:
             navigate(page, mode)
+        navigate(page, "bode")
+        imported_bode_criteria(page)
+        sampled_rise_views(page)
         browser.close()
     assert not errors, errors
     print("All six views passed on desktop and 390 px width, offline.")

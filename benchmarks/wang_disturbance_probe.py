@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from benchmarks.reproduce_hu_fscd import Case, advance_electrical
-from benchmarks.wang_rst_binding import DOI, H, L, MOTOR, P, RS, SOURCE, coefficients, specification
+from benchmarks.wang_rst_binding import DOI, MOTOR, RS, SOURCE, H, L, P, coefficients, specification
 from oeal.agent_tools import record_ledger_object
 from oeal.algorithm_model import compile_model
 from oeal.foc import average_svpwm

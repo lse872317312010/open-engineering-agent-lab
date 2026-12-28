@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+
 from benchmarks.gierczynski_identification import observations
 from oeal.algorithm_model import compile_model
 from oeal.paper_pipeline import generate_algorithm, run_generated

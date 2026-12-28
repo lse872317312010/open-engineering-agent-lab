@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+
 from benchmarks.gier_fem_reference import col, load_maps, lookup, probe
 
 

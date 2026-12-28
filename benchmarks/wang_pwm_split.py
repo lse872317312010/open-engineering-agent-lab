@@ -78,7 +78,7 @@ def half_wave(duty, values, mode, upward=False):
     boundaries = sorted({0., 1., *(x for span in intervals for x in span)},
                         reverse=not upward)
     segments = []
-    for a, b in zip(boundaries, boundaries[1:]):
+    for a, b in zip(boundaries[:-1], boundaries[1:], strict=True):
         c = (a+b)/2
         gates = tuple(int(lo < c < hi) for lo, hi in intervals)
         segments.append((abs(b-a)*PERIOD/2, gates))
@@ -92,7 +92,7 @@ def average(segments):
 
 def edges(segments):
     return sum(sum(a != b for a, b in zip(s, next_s, strict=True))
-               for (_, s), (_, next_s) in zip(segments, segments[1:]))
+               for (_, s), (_, next_s) in zip(segments[:-1], segments[1:], strict=True))
 
 
 def trajectory(segments, speed, angle, native=True, i=1+2j):

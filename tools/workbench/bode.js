@@ -95,7 +95,7 @@ function bodeView(target) {
         '<p class="muted">' +
         (s.family === 'paper'
           ? '论文 Fig. 6(a) 重建 · Rₛ = 0.57 Ω · L = 3.75 mH · 电频 500 Hz · K = 0.4 · n = 4，m = 2。'
-          : '48 V 合成 SPMSM · 0.8 mH 标称电感 · 两种电频分别配平闭环 q 轴带宽。仅显示标称模型。') +
+          : '48 V 合成 SPMSM · 0.8 mH 标称电感 · 两种电频分别配平标称闭环 q 轴 −3.0103 dB 带宽。仅显示标称模型。') +
         '</p>'
     }
     $('labOptions').innerHTML =
@@ -208,7 +208,7 @@ function bodeView(target) {
           '　·　fₛ = 20 kHz　·　Rₛ = 0.3 Ω　·　Kₚ = 6 V/A　·　Kᵢ = 2250 V/(A·s)'
         stamp = '#112 · ' + ctl.commits.sfra.slice(0, 12) + ' · 模型仿真 · 8 个独立测点 · 连线仅辅助阅读'
         method =
-          '注入节点在计算延迟与静止坐标电压保持之前。每轴先舍弃 1600 点，再用 1600 点投影。矩阵下标按输出、输入排列。离散点之间无法确认相位变化，禁止从单元素推出多变量稳定裕量。'
+          '注入节点在计算延迟与静止坐标电压保持之前。每轴先舍弃 1600 点，再用 1600 点投影。矩阵下标按输出、输入排列。离散点之间无法确认相位变化，禁止从单元素推出多变量稳定裕量。不自动报告交越频率、闭环带宽或相位裕量。'
         for (const item of s.cases) {
           const [k, beta] = item.split('/'),
             m = ctl.sfra.spinning[k]
@@ -251,6 +251,7 @@ function bodeView(target) {
           ['曲线与工况', '最大拟合残差 / 1', '最大解析差 · 各矩阵数值', '最大 κ(X) / 1'],
           lines.map((l, i) => [chip(i) + ' ' + esc(l.label), fmt(l.fit), fmt(l.err), fmt(l.cond)]),
         )
+        summary += note('不自动报告交越频率、闭环带宽或相位裕量。')
         if (lines.some((l) => l.y.some((v) => v === null)))
           summary += note('存在零传递分量，相应的 dB 和相位不显示。')
       } else if (local) {
@@ -262,8 +263,9 @@ function bodeView(target) {
         unit = s.unit
         subtitle = '本地 CSV　·　相同传递定义与单位由数据提供方确认'
         stamp = '本地导入 · 频率严格递增 · 幅值参考 ' + (unit === '1' ? '1' : '1 ' + unit)
-        method = '按 frequency_hz 使用原始频点。相位转换到主值后按显示选项展开。'
+        method = '按 frequency_hz 使用原始频点。相位转换到主值后按显示选项展开。未核实开环或闭环定义、参考归一化及适用判据；不自动报告交越频率、闭环带宽或相位裕量。'
         for (const t of s.imported) add(t.label, t.source, t.freq, t.mag, t.phase)
+        summary = note(method)
       } else {
         title = paper ? 'Hu · 单与双指令开环 L_qq' : '闭环参考跟踪 · i_q / i_q*'
         subtitle = paper
@@ -273,12 +275,12 @@ function bodeView(target) {
           '#102 · ' +
           ctl.commits.hu.slice(0, 12) +
           ' · 解析重建 · 4096 个频点 / 曲线 · ' +
-          (paper ? '开环交越' : '标称闭环带宽')
+          (paper ? '0 dB 开环交越' : '标称闭环 −3.0103 dB 带宽')
         method = paper
           ? '论文 DOI ' +
             ctl.hu.doi +
-            '。只对该解耦模型使用 q 轴开环 0 dB 交越及相位裕量。采用基准的首个下降交点，按线性幅值插值。'
-          : '标称控制器按 q 轴闭环幅值降至 1/√2（−3.0103 dB）匹配带宽。不能由闭环跟踪曲线直接推导一般双自由度系统的返回比。'
+            '。只对该解耦模型使用 q 轴开环 0 dB 交越及该交越处的相位裕量；不是闭环 −3.0103 dB 带宽。采用基准的首个下降交点，按线性幅值插值；指标来自固定基准 hu.fig6a_m2，不从显示曲线重新估算。'
+          : '标称控制器按 q 轴闭环幅值降至 1/√2（−3.0103 dB）匹配带宽；指标来自固定基准的 nominal_q_bandwidth_hz，不从显示曲线重新估算。闭环相位达到 −90° 或开环幅值为 −3.0103 dB 均不是这一判据。不能由闭环跟踪曲线直接推导一般双自由度系统的返回比或相位裕量。'
         const names = Object.keys(ctl.responses).filter((k) => k.startsWith(paper ? 'paper' : 'nominal'))
         for (const file of names) {
           const d = ctl.responses[file]
@@ -293,8 +295,8 @@ function bodeView(target) {
                 t.electrical_hz === hz && t.controller === (j ? 'hu_dual' : 'pi') && t.inductance_scale === 1,
             ).nominal_q_bandwidth_hz
             const metric = paper
-              ? ' · 交越 ' + fmt(ref.crossover_hz) + ' Hz · 裕量 ' + fmt(ref.phase_margin_deg) + '°'
-              : ' · 带宽 ' + fmt(bw, 7) + ' Hz'
+              ? ' · 0 dB 开环交越 ' + fmt(ref.crossover_hz) + ' Hz · 相位裕量 ' + fmt(ref.phase_margin_deg) + '°'
+              : ' · −3.0103 dB 闭环带宽 ' + fmt(bw, 7) + ' Hz'
             add(label + metric, '#102 · ' + ctl.commits.hu + ' / ' + file, d[0], d[1 + j * 2], d[2 + j * 2], {
               guide: { x: paper ? ref.crossover_hz : bw, y: paper ? 0 : -10 * Math.log10(2) },
               pm: paper ? ref.phase_margin_deg : null,
@@ -302,7 +304,7 @@ function bodeView(target) {
           }
         }
         summary = table(
-          paper ? ['算法', '0 dB 交越频率 / Hz', '相位裕量 / °'] : ['算法与电频', '闭环带宽 / Hz'],
+          paper ? ['算法', '0 dB 开环交越频率 / Hz', '开环相位裕量 / °'] : ['算法与电频', '闭环 −3.0103 dB 带宽 / Hz'],
           lines.map((l, i) => [
             chip(i) + ' ' + esc(l.label),
             fmt(l.guide.x, 9),
@@ -318,7 +320,11 @@ function bodeView(target) {
         (unit === '1' ? '1' : '(1 ' + unit + ')') +
         ')　·　相位 ' +
         (s.unwrap ? '沿采样频率展开' : '主值 ±180°') +
-        (sfra ? '　·　仅作单矩阵元素对照' : local ? '' : '　·　交点标记 ' + (paper ? '0 dB' : '−3.0103 dB'))
+        (sfra
+          ? '　·　仅作单矩阵元素对照，无稳定裕量判据'
+          : local
+            ? '　·　传递定义由提供方确认，无指标判定'
+            : '　·　基准交点标记 ' + (paper ? '开环 0 dB' : '闭环 −3.0103 dB'))
       const rows = Array.from(new Set(lines.flatMap((l) => l.x))).sort((a, b) => a - b)
       if (sfra)
         summary += table(
@@ -340,14 +346,14 @@ function bodeView(target) {
             title: '幅值 / ' + db,
             unit: db,
             short: '幅值',
-            guide: !local && !paper && !sfra ? -10 * Math.log10(2) : 0,
+            guide: paper ? 0 : sfra || local ? null : -10 * Math.log10(2),
           },
           {
             key: 'deg',
             title: '相位 φ / °',
             unit: '°',
             short: '相位',
-            guide: -180,
+            guide: paper ? -180 : null,
             wrap: !s.unwrap,
             caption: s.unwrap ? '展开相位' : '相位主值',
           },

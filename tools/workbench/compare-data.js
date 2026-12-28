@@ -50,7 +50,7 @@
     }
     const result = {
       peakAbs, rms: Math.sqrt(power / n), rmse: ref ? Math.sqrt(error / n) : null,
-      riseMs: null, settleMs: null, overshootPct: null,
+      riseMs: null, riseEvidence: null, settleMs: null, overshootPct: null,
     }
     // A pulse has two edges. Reporting one step time for it would be ambiguous.
     if (changes !== 1 || edge + 1 >= n) return result
@@ -64,6 +64,21 @@
       peak = Math.max(peak, v)
     }
     if (first90 >= 0) result.riseMs = 1000 * (t[first90] - t[first10])
+    // Keep the old sampled metric but report what was actually observed. A
+    // threshold already reached at the command edge has no post-edge bracket.
+    const sample = index => ({index, timeS: t[index], value: y[index]})
+    const crossing = index => index < 0 ? null : {
+      ...sample(index),
+      previous: index > edge ? sample(index - 1) : null,
+      intervalMs: index > edge ? 1000 * (t[index] - t[index - 1]) : null,
+    }
+    const first10Sample = crossing(first10), first90Sample = crossing(first90)
+    result.riseEvidence = {
+      status: first90 < 0 ? 'not_reached'
+        : !first10Sample.previous || !first90Sample.previous ? 'unbracketed'
+        : first10 === first90 ? 'same_interval' : 'distinct_samples',
+      edgeIndex: edge, first10: first10Sample, first90: first90Sample,
+    }
     if (lastOutside + 1 < n) result.settleMs = 1000 * (t[lastOutside + 1] - t[edge])
     result.overshootPct = (peak - 1) * 100
     return result

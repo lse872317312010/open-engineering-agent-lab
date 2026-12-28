@@ -1,0 +1,161 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "fang-mfcc-2024-p1",
+  "source_sha256": "389c099f8f15b68c923cd30dc6a56add0b0d9f45e816318752ffe5384f33f019",
+  "period_s": 0.0001,
+  "assumptions": [
+    "illustrative fixed electrical speed; g=Ts/9mH; P1 Table 2 gains; controller only; no saturation; prior voltage input is actual previous command"
+  ],
+  "inputs": {
+    "i_d": "A",
+    "i_q": "A",
+    "r_d": "A",
+    "r_q": "A",
+    "v_d": "V",
+    "v_q": "V"
+  },
+  "parameters": {
+    "g": {
+      "unit": "A/V",
+      "value": 0.011111111111111113
+    },
+    "wt": {
+      "unit": "1",
+      "value": 0.05
+    },
+    "b1r": {
+      "unit": "1",
+      "value": 0.85
+    },
+    "b1i": {
+      "unit": "1",
+      "value": -0.15
+    },
+    "b2r": {
+      "unit": "V/A",
+      "value": 0.9
+    },
+    "b2i": {
+      "unit": "V/A",
+      "value": 0.7
+    }
+  },
+  "states": {
+    "pd": {
+      "unit": "A",
+      "initial": 0
+    },
+    "pq": {
+      "unit": "A",
+      "initial": 0
+    },
+    "fd": {
+      "unit": "V",
+      "initial": 0
+    },
+    "fq": {
+      "unit": "V",
+      "initial": 0
+    }
+  },
+  "equations": [
+    {
+      "name": "ed",
+      "unit": "A",
+      "expr": "i_d-pd",
+      "anchor": {
+        "page": 1,
+        "start": 220,
+        "end": 280,
+        "sha256": "c456ecfd909a079ecb6b415cf39ac02fb4bdbc91e03f028875f7c53ba72b81eb"
+      }
+    },
+    {
+      "name": "eq",
+      "unit": "A",
+      "expr": "i_q-pq",
+      "anchor": {
+        "page": 1,
+        "start": 220,
+        "end": 280,
+        "sha256": "c456ecfd909a079ecb6b415cf39ac02fb4bdbc91e03f028875f7c53ba72b81eb"
+      }
+    },
+    {
+      "name": "pdn",
+      "unit": "A",
+      "expr": "i_d+wt*i_q+g*v_d-g*fd-b1r*ed+b1i*eq",
+      "anchor": {
+        "page": 1,
+        "start": 281,
+        "end": 436,
+        "sha256": "58e48b7692e6dc0be3f7a1c2458adcdbd2e062860e38f8d48764c41dd7d27f52"
+      }
+    },
+    {
+      "name": "pqn",
+      "unit": "A",
+      "expr": "i_q-wt*i_d+g*v_q-g*fq-b1r*eq-b1i*ed",
+      "anchor": {
+        "page": 1,
+        "start": 281,
+        "end": 436,
+        "sha256": "58e48b7692e6dc0be3f7a1c2458adcdbd2e062860e38f8d48764c41dd7d27f52"
+      }
+    },
+    {
+      "name": "fdn",
+      "unit": "V",
+      "expr": "fd-b2r*ed+b2i*eq",
+      "anchor": {
+        "page": 1,
+        "start": 437,
+        "end": 520,
+        "sha256": "3d891d63f7e3fdcce452aa9c170174f8d455364344f467c14ab471aa4b3ac2a5"
+      }
+    },
+    {
+      "name": "fqn",
+      "unit": "V",
+      "expr": "fq-b2r*eq-b2i*ed",
+      "anchor": {
+        "page": 1,
+        "start": 437,
+        "end": 520,
+        "sha256": "3d891d63f7e3fdcce452aa9c170174f8d455364344f467c14ab471aa4b3ac2a5"
+      }
+    },
+    {
+      "name": "ud",
+      "unit": "V",
+      "expr": "(r_d-pdn-wt*pqn)/g+fdn",
+      "anchor": {
+        "page": 1,
+        "start": 521,
+        "end": 639,
+        "sha256": "cf66495244dbdd8ce0adf5990415eb421ecc5aa2bcaed3b978b550920b313bb5"
+      }
+    },
+    {
+      "name": "uq",
+      "unit": "V",
+      "expr": "(r_q-pqn+wt*pdn)/g+fqn",
+      "anchor": {
+        "page": 1,
+        "start": 521,
+        "end": 639,
+        "sha256": "cf66495244dbdd8ce0adf5990415eb421ecc5aa2bcaed3b978b550920b313bb5"
+      }
+    }
+  ],
+  "outputs": {
+    "u_d": "ud",
+    "u_q": "uq"
+  },
+  "updates": {
+    "pd": "pdn",
+    "pq": "pqn",
+    "fd": "fdn",
+    "fq": "fqn"
+  }
+}

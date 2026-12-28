@@ -52,3 +52,57 @@ oeal run-algorithm outputs/paper/hu-model.json \
 参照 `examples/paper/` 中的声明、方程及证据锚点。现阶段只有受支持的离散
 标量方程模型能够生成。下一阶段才完善论文图表/OCR 辅助、频域/连续模型、
 更广泛的多速率/限幅状态、现有 FOC 植物联合仿真和三层可视化。
+
+## 3. 模型准入先于闭环仿真（2026-12-28）
+
+论文入口不是独立的科研产品或第二套求解器。沿用宪法的逻辑资产职责：
+AlgorithmLib 的源绑定控制器、ModelLib 的现有植物与模型语义、BenchmarkLib 的既有统一
+实验、EvidenceLib 的输入/原始流/指标/反例、[三层视图](model-view-contract.md) 是同一链路。
+论文搜索和模型提议只是入口，**不能直接把“编译成功”当成模型确认**。
+
+### 3.1 分层准入规则
+
+1. **源语义审核**：核对论文版本/章节/公式、变量、增益及实际/标称参数、采样时钟、坐标系、
+   初始与旧/新状态、输入输出和假设。缺失与冲突明确记录，不能靠 Anchor 证明数学意义。
+2. **模型实现确认**：独立参考覆盖全部方程、输出和状态更新；能进行形式化的代数/不变量优先
+   用已有 Lean 资产与公理审计。未运行 Lean 必须标明；可用独立精确代数和数值验证限定范围，
+   不把数值吻合声明为一般定理。旧状态、边界、错误符号、单位、端口和时钟均纳入负例。
+3. **实验接入准入**：确认模型的适用域后，逐一映射到现有 FOC/关节/IR 后端端口、角度、
+   实际采样和电压生效时刻、状态、限幅、馈入/反馈和控制更新次数。未确认的控制器不自动注册
+   到正式算法对照，不把双指令误接为单指令、不臆造抗饱和机制。适配失败时保留原始失败。
+4. **统一实验与验收**：使用现有 studies/experiment API 和固定物理对象/共同工况及指标，
+   保存所有采样、实际命令和生效电压、记录实际测量或派生语义和不能记录的信号。模型等价、闭环性能、
+   稳定性、饱和、跨后端、SIL 与真机不是同一门槛。实验/控制器/植物/数据和来源哈希贯通，
+   基准不因引入候选而改变。图表是证据的只读投影，不在 HTML 里独立重算成绩。
+
+### 3.2 第一条实际确认：Fang & Chen MFCC（固定离散递推）
+
+公开来源 DOI [10.3390/en17112649](https://www.mdpi.com/1996-1073/17/11/2649) 式 (12)、(13)、
+表 2 P1。转录是工程师自编，不是论文 PDF；固定示例 g=Ts/9mH、Ts=100 µs、ωT=0.05，
+不是论文性能表原工况。审查后的独立复矢量表达式与标量图做**精确有理仿射系数**比较：
+所有 8 方程中每个常数项和 10 个独立输入/旧状态系数均相等，再用独立浮点复数递推核对
+33 个任意旧状态组合及 120 拍的现有 paper replay。源绑定与旧/新状态、输出端口和单位
+全部检查。改变同量纲公式符号即使仍能编译，也必须被拒绝。此次没有执行 Lean，不能称为
+Lean 形式化定理；已有 Hu Lean 证明的范围保持独立。
+
+```sh
+oeal paper-ingest examples/paper/fang_mfcc.md --source-kind transcription \
+  --citation 'Fang & Chen 2024, DOI 10.3390/en17112649, Eqs. 12-13' \
+  --output outputs/paper/fang-source.json
+oeal generate-algorithm examples/paper/fang_mfcc.json \
+  --source outputs/paper/fang-source.json --paper examples/paper/fang_mfcc.md \
+  --output outputs/paper/fang-model.json
+oeal confirm-algorithm outputs/paper/fang-model.json \
+  --source outputs/paper/fang-source.json --paper examples/paper/fang_mfcc.md \
+  --profile fang-mfcc-fixed-recurrence --output outputs/paper/fang-confirmation
+```
+
+产物 `confirmation.json` 绑定执行模型/源/原始证据，复用原 paper replay 的 `trace.csv`，
+另有逐 case 参考与实值对照 `independent-cases.csv`。通过 StudyTools 已有内容寻址
+账本函数记录确认对象，`--ledger-dir` 可与后续统一研究共享账本目录。固定 profile 仅允许所审核的端口、
+参数和假设；调用方不能自报通过、指定任意 verifier 或放宽容差。此报告
+`confirmed_scoped_recurrence` **只表示该精确固定递推模型已确认**，不证明 H∞ 最优、
+实际 PWM 时钟、饱和恢复、闭环稳定和论文性能结果；`closed_loop_admission` 仍阻塞，
+`scientific_acceptance` 仍未评价。后续通过第 3 步后才将已确认模型/端口契约接入
+同一 FOC/关节的 studies 及三层对照报告。其他论文沿用方法但必须有各自独立 profile，
+不能继承本例的确认结论。

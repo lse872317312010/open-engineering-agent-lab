@@ -119,8 +119,24 @@ def main(argv: list[str] | None = None) -> int:
     replay.add_argument("--paper", type=Path, required=True)
     replay.add_argument("--sequence", type=Path, required=True)
     replay.add_argument("--output", type=Path, required=True)
+    confirmation = commands.add_parser("confirm-algorithm", help="run reviewed model checks")
+    confirmation.add_argument("model", type=Path)
+    confirmation.add_argument("--source", type=Path, required=True)
+    confirmation.add_argument("--paper", type=Path, required=True)
+    confirmation.add_argument("--profile", choices=("fang-mfcc-fixed-recurrence",), required=True)
+    confirmation.add_argument("--output", type=Path, required=True)
+    confirmation.add_argument("--ledger-dir", type=Path, default=None)
     args = parser.parse_args(argv)
 
+    if args.command == "confirm-algorithm":
+        from oeal.paper_confirmation import confirm_file
+
+        path = confirm_file(
+            args.model, args.source, args.paper, args.output, args.profile,
+            ledger_dir=args.ledger_dir,
+        )
+        print(f"scoped confirmation: {path}")
+        return 0
     if args.command == "paper-ingest":
         from oeal.paper_pipeline import write_manifest
         from oeal.paper_source import ingest_source

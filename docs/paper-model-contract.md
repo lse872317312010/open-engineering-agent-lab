@@ -106,3 +106,36 @@ oeal confirm-algorithm outputs/paper/fang-model.json \
 `scientific_acceptance` 仍未评价。后续通过第 3 步后才将已确认模型/端口契约接入
 同一 FOC/关节的 studies 及三层对照报告。其他论文沿用方法但必须有各自独立 profile，
 不能继承本例的确认结论。
+
+## 4. MFCC 固定转速植物接入预检（2026-12-28）
+
+这是 **实验性绑定见证，不是已准入的正式 study，也不是论文或硬件性能验收**。
+`benchmarks/fang_binding.py` 复用现有 Hu 电气植物 RK4 子步、独立闭式传播、
+MFCC 已确认递推、原 PI、共同 SVPWM、`studies.stream`、内容寻址账本和视图组件。
+不复制电机求解器，不将双指令 Hu 控制律降级为单指令，不更改已有 study 或 B1 门槛。
+
+```sh
+PYTHONPATH=src python -m benchmarks.fang_binding outputs/fang/ledger \
+  --view outputs/fang/view.json
+```
+
+默认工况是原 studies 参数的**合成变体**：仅 Ld=Lq=9 mH，Rs=0.3 Ω、
+ψ=0.03 Wb、7 极对（非原论文表2植物）；48 V、预设电角速度 500 rad/s、
+100 µs 控制周期、5 µs 名义积分步长、单拍延迟、k=50 的 0.1 A q 轴阶跃，
+两者初始电流与控制状态为零，之前命令零。同一植物、时序和参考，但 PI 带宽
+固定为原 studies 的值，**未匹配闭环带宽**，不能宣称 MFCC 性能优胜。原研究
+Hu 的两路子步及原匹配带宽 PI 保留不变。
+
+时序明确区分原始命令 u[k−1]、当时的逆 Park 角及当前转子角下的实际施压：
+此实验性策略在命令发出时逆 Park，下一拍加载静止坐标电压；当拍 dq 施压
+一般不同于原始 u[k−1]。Fang 论文不充分确定实际硬件角度策略，
+故本策略绝非作者 PWM 实现的复现。超过调制/参考约束、不同速度/周期/参数、
+不支持时序或独立参考失配返回阻塞记录；不静默限幅、不把部分轨迹当正式对比。
+旧状态和本拍计算后的状态分别记录，后者供下一拍使用；末行 next 电流的
+物理时刻为 k+1。
+
+本预检 300 拍，每个控制器原生积分与独立闭式电流传播最大差分别约
+1.94e−12 A、1.77e−12 A。实验回执仍为
+`closed_loop_admission=blocked_experimental_binding_only`、
+`scientific_acceptance=not_evaluated`。正式注册前需另行确认论文时序及适用域、
+稳定性/限幅与同带宽基准；本节不变更原模型确认结论。

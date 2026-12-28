@@ -136,6 +136,21 @@ def match_pi(case, cutoff_hz: float) -> float:
     return (lo + hi) / 2
 
 
+def advance_electrical(actual, motor, currents, t, applied_a, applied_b, subdivisions):
+    """Fixed-speed electrical projection under one stationary alpha/beta hold."""
+    def rhs(at, state, alpha=applied_a, beta=applied_b):
+        vd, vq = park(alpha, beta, actual.w * at)
+        x = PMSMState(*state, actual.w / motor.pole_pairs,
+                      actual.w * at / motor.pole_pairs)
+        dx = state_derivative(x, PMSMInput(vd, vq), motor)
+        return np.array([dx.id_a, dx.iq_a])
+
+    step = actual.h / subdivisions
+    for part in range(subdivisions):
+        currents = rk4(rhs, t + part * step, currents, step)
+    return currents
+
+
 def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
     """1-DOF, fixed speed, shared equilibrium and limits. Each command is applied once."""
     g, h, emf = actual.substep()
@@ -190,16 +205,9 @@ def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
                 z = g * complex(*currents) + (h * complex(vd, vq) - emf * feed) / actual.inductance
                 currents = np.array([z.real, z.imag])
             else:
-                def rhs(at, state, alpha=applied_a, beta=applied_b):
-                    vd, vq = park(alpha, beta, actual.w * at)
-                    x = PMSMState(*state, actual.w / motor.pole_pairs,
-                                  actual.w * at / motor.pole_pairs)
-                    dx = state_derivative(x, PMSMInput(vd, vq), motor)
-                    return np.array([dx.id_a, dx.iq_a])
-
-                step = actual.h / subdivisions
-                for part in range(subdivisions):
-                    currents = rk4(rhs, t + part * step, currents, step)
+                currents = advance_electrical(
+                    actual, motor, currents, t, applied_a, applied_b, subdivisions,
+                )
     return np.array(rows), limited
 
 

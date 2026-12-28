@@ -160,3 +160,23 @@ overwrite evidence or inherit another paper's admission were rejected. No hardwa
 
 The other 21 DOIs retain their existing gates; scientific acceptance stays `not_evaluated`
 for every row.
+
+### Supplement R2 — bounded dynamic Delta, PIN state and ADC diagnostics
+
+Independent additive replay: [paper-delta-pin-adc.md](paper-delta-pin-adc.md).
+No replacement of the all-24 queue, previous evidence, or scientific gates.
+
+- He: the related public patent CN120377745A identifies a recursive Delta refresh,
+  but six cache interpretations and four forgetting schedules in the declared
+  synthetic fixture do not resolve the literal negative-flux counterexample.
+  Gate-passing rank deficiency, high-precision continuation and physical alternative
+  are kept separate.
+- Yuan: two candidate state realizations have nearly indistinguishable external
+  current during 8192 limited ticks but very different internal integral registers.
+  The author PIN state/epoch/frame remains unknown; this is not proof of author windup.
+- Lan: 36 conditional shunt/quantization/weighted-peak cases exclude a common match
+  within the tested low-side window. Two inverse fitted signed filters are not author
+  filters. Of 80 sweep variants, 24 conditionally run closed-loop, 56 retain failures.
+
+The numeric tests are synthetic and not a hardware test setting or a full-paper
+acceptance. The other 21 papers remain on their existing next gates.

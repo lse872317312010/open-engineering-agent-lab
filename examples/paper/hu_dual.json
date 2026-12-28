@@ -1,0 +1,191 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "hu_dual",
+  "source_sha256": "414fadafcbdf011f829a84a9873457736b56d28c779dcb85bb5068c47f98363e",
+  "period_s": 5e-05,
+  "assumptions": [
+    "Fixed nominal SPMSM coefficients, 125 Hz electrical, 0.3 ohm, 0.8 mH, 50 us, n=2 and m=1, K=0.4.",
+    "Open-loop recurrence replay only, no actual PWM application or saturation, use small synthetic exogenous measured samples.",
+    "One sample produces two dq voltage commands, not dual sampling."
+  ],
+  "inputs": {
+    "reference_d": "A",
+    "reference_q": "A",
+    "measured_d": "A",
+    "measured_q": "A"
+  },
+  "parameters": {
+    "gain": {
+      "unit": "V/(A*s)",
+      "value": 130431.39104782302
+    },
+    "ng_d": {
+      "unit": "1",
+      "value": 0.9806680448810636
+    },
+    "ng_q": {
+      "unit": "1",
+      "value": -0.03853055242237917
+    },
+    "a_d": {
+      "unit": "s",
+      "value": 4.975676276973911e-05
+    },
+    "a_q": {
+      "unit": "s",
+      "value": 9.770973228664291e-07
+    },
+    "b_d": {
+      "unit": "s",
+      "value": -2.4639825167455204e-07
+    },
+    "b_q": {
+      "unit": "s",
+      "value": 4.792445916811309e-07
+    },
+    "c_d": {
+      "unit": "s",
+      "value": 4.9510364518064556e-05
+    },
+    "c_q": {
+      "unit": "s",
+      "value": 1.45634191454756e-06
+    },
+    "d_d": {
+      "unit": "s",
+      "value": 0.0
+    },
+    "d_q": {
+      "unit": "s",
+      "value": 0.0
+    },
+    "eq_d": {
+      "unit": "V",
+      "value": -0.023167283578844483
+    },
+    "eq_q": {
+      "unit": "V",
+      "value": 2.356042740335482
+    }
+  },
+  "states": {
+    "memory_d": {
+      "unit": "V/s",
+      "initial": 0
+    },
+    "memory_q": {
+      "unit": "V/s",
+      "initial": 0
+    },
+    "previous_d": {
+      "unit": "A",
+      "initial": 0
+    },
+    "previous_q": {
+      "unit": "A",
+      "initial": 0
+    }
+  },
+  "equations": [
+    {
+      "name": "error_d",
+      "unit": "A",
+      "expr": "reference_d - measured_d",
+      "anchor": {
+        "page": 1,
+        "start": 674,
+        "end": 712,
+        "sha256": "ae805a1b225b3d3ec3767128926f8c1f8a25ddcb0a7b9d3f47c46612eaad9fb2"
+      }
+    },
+    {
+      "name": "error_q",
+      "unit": "A",
+      "expr": "reference_q - measured_q",
+      "anchor": {
+        "page": 1,
+        "start": 713,
+        "end": 751,
+        "sha256": "4386dcdd860d35c6dd64d4e96a19a7638e95448181d42190a7e1d3e37f5fd247"
+      }
+    },
+    {
+      "name": "new_d",
+      "unit": "V/s",
+      "expr": "memory_d + gain * (error_d - (ng_d * previous_d - ng_q * previous_q))",
+      "anchor": {
+        "page": 1,
+        "start": 752,
+        "end": 835,
+        "sha256": "539edd74b828d2d8fc2031cef486d41b00d127a6f5e6e4835f1276b0e33fa9e7"
+      }
+    },
+    {
+      "name": "new_q",
+      "unit": "V/s",
+      "expr": "memory_q + gain * (error_q - (ng_d * previous_q + ng_q * previous_d))",
+      "anchor": {
+        "page": 1,
+        "start": 836,
+        "end": 919,
+        "sha256": "8a27f0a05fc7b4cf9b6fa2cb88f99118dbd4df2f09422c47aad17daa088e2a30"
+      }
+    },
+    {
+      "name": "u1_d",
+      "unit": "V",
+      "expr": "eq_d + a_d * new_d - a_q * new_q + b_d * memory_d - b_q * memory_q",
+      "anchor": {
+        "page": 1,
+        "start": 920,
+        "end": 997,
+        "sha256": "1344944ca089864cc03c45f583ba395f462ad9c861e28c2b77076fbd1fddb557"
+      }
+    },
+    {
+      "name": "u1_q",
+      "unit": "V",
+      "expr": "eq_q + a_d * new_q + a_q * new_d + b_d * memory_q + b_q * memory_d",
+      "anchor": {
+        "page": 1,
+        "start": 998,
+        "end": 1075,
+        "sha256": "5b0f0080ba44ec6c8222b921f633e316b2b37644ab8eca058bb1e17073e7ea8c"
+      }
+    },
+    {
+      "name": "u2_d",
+      "unit": "V",
+      "expr": "eq_d + c_d * new_d - c_q * new_q + d_d * memory_d - d_q * memory_q",
+      "anchor": {
+        "page": 1,
+        "start": 1076,
+        "end": 1153,
+        "sha256": "ff37bf00bf7fd99a69dfe68b012e900b8117b28ee79e1fbf0db6cbf4d7378d37"
+      }
+    },
+    {
+      "name": "u2_q",
+      "unit": "V",
+      "expr": "eq_q + c_d * new_q + c_q * new_d + d_d * memory_q + d_q * memory_d",
+      "anchor": {
+        "page": 1,
+        "start": 1154,
+        "end": 1231,
+        "sha256": "9c8ba636f884adea70ca176acd0e7a97c9adcec118a9b20d7b14d18c2613adc5"
+      }
+    }
+  ],
+  "outputs": {
+    "u1_d": "u1_d",
+    "u1_q": "u1_q",
+    "u2_d": "u2_d",
+    "u2_q": "u2_q"
+  },
+  "updates": {
+    "memory_d": "new_d",
+    "memory_q": "new_q",
+    "previous_d": "error_d",
+    "previous_q": "error_q"
+  }
+}

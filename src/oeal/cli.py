@@ -103,7 +103,44 @@ def main(argv: list[str] | None = None) -> int:
     joint = commands.add_parser("simulate-joint", help="run a P6 coupled joint study")
     joint.add_argument("config", type=Path)
     joint.add_argument("--output", type=Path, required=True)
+    paper = commands.add_parser("paper-ingest", help="extract local paper text with source hashes")
+    paper.add_argument("paper", type=Path)
+    paper.add_argument("--citation", required=True)
+    paper.add_argument("--source-kind", choices=("paper", "transcription"), default="paper")
+    paper.add_argument("--output", type=Path, required=True)
+    generated = commands.add_parser("generate-algorithm", help="compile source-bound equations")
+    generated.add_argument("spec", type=Path)
+    generated.add_argument("--source", type=Path, required=True)
+    generated.add_argument("--paper", type=Path, required=True)
+    generated.add_argument("--output", type=Path, required=True)
+    replay = commands.add_parser("run-algorithm", help="run generated sampled equations")
+    replay.add_argument("model", type=Path)
+    replay.add_argument("--source", type=Path, required=True)
+    replay.add_argument("--paper", type=Path, required=True)
+    replay.add_argument("--sequence", type=Path, required=True)
+    replay.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+
+    if args.command == "paper-ingest":
+        from oeal.paper_pipeline import write_manifest
+        from oeal.paper_source import ingest_source
+
+        source = ingest_source(args.paper, citation=args.citation, source_kind=args.source_kind)
+        write_manifest(args.output, source)
+        print(f"source: {args.output}")
+        return 0
+    if args.command == "generate-algorithm":
+        from oeal.paper_pipeline import generate_file
+
+        print(f"generated model: {generate_file(args.spec, args.source, args.paper, args.output)}")
+        return 0
+    if args.command == "run-algorithm":
+        from oeal.paper_pipeline import run_file
+
+        trace, receipt = run_file(args.model, args.source, args.paper, args.sequence, args.output)
+        print(f"trace: {trace}")
+        print(f"receipt: {receipt}")
+        return 0
 
     if args.command == "list-models":
         from oeal.studies import catalog

@@ -1,0 +1,39 @@
+name: Dot scoped paper model verification
+on:
+  push:
+    branches: [dot/swarm-view-verification-dec26]
+permissions:
+  contents: read
+concurrency:
+  group: dot-swarm-paper-model
+  cancel-in-progress: true
+jobs:
+  paper-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project and lint
+        run: |
+          python -m pip install -e ".[dev]"
+          ruff check src/oeal/algorithm_model.py src/oeal/paper_source.py src/oeal/paper_pipeline.py src/oeal/cli.py tests/test_algorithm_compiler.py tests/test_algorithm_model.py tests/test_paper_source.py tests/test_paper_pipeline.py
+      - name: Exercise source extraction, generated equations, independent numerical reference and CLI
+        run: |
+          python -m unittest discover -s tests -p 'test_paper*.py' -v
+          python -m unittest discover -s tests -p 'test_algorithm*.py' -v
+          python -m unittest discover -s tests -p 'test_cli.py' -v
+          tmp=$(mktemp -d)
+          for name in pi_unsaturated hu_dual; do
+            oeal paper-ingest "examples/paper/$name.md" --source-kind transcription --citation "OEAL recurrence transcription" --output "$tmp/$name-source.json"
+            oeal generate-algorithm "examples/paper/$name.json" --source "$tmp/$name-source.json" --paper "examples/paper/$name.md" --output "$tmp/$name-model.json"
+            oeal run-algorithm "$tmp/$name-model.json" --source "$tmp/$name-source.json" --paper "examples/paper/$name.md" --sequence "examples/paper/$name-inputs.json" --output "$tmp/$name-run1"
+            oeal run-algorithm "$tmp/$name-model.json" --source "$tmp/$name-source.json" --paper "examples/paper/$name.md" --sequence "examples/paper/$name-inputs.json" --output "$tmp/$name-run2"
+            cmp "$tmp/$name-run1/trace.csv" "$tmp/$name-run2/trace.csv"
+            cmp "$tmp/$name-run1/receipt.json" "$tmp/$name-run2/receipt.json"
+            cat "$tmp/$name-run1/receipt.json"
+          done

@@ -1,0 +1,24 @@
+{
+  "inputs": [
+    {
+      "reference": 0.25,
+      "measured": 0,
+      "feedforward": 0.05
+    },
+    {
+      "reference": -0.25,
+      "measured": 0.1,
+      "feedforward": 0.05
+    },
+    {
+      "reference": 0.2,
+      "measured": -0.1,
+      "feedforward": 0.05
+    },
+    {
+      "reference": 0,
+      "measured": 0.05,
+      "feedforward": 0.05
+    }
+  ]
+}

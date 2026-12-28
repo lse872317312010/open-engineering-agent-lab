@@ -1,0 +1,40 @@
+{
+  "inputs": [
+    {
+      "reference_d": 0,
+      "reference_q": 0,
+      "measured_d": 0,
+      "measured_q": 0
+    },
+    {
+      "reference_d": 0,
+      "reference_q": 0.25,
+      "measured_d": 0.01,
+      "measured_q": 0.02
+    },
+    {
+      "reference_d": 0,
+      "reference_q": 0.25,
+      "measured_d": -0.03,
+      "measured_q": 0.15
+    },
+    {
+      "reference_d": 0,
+      "reference_q": -0.25,
+      "measured_d": 0.04,
+      "measured_q": 0.08
+    },
+    {
+      "reference_d": 0,
+      "reference_q": -0.25,
+      "measured_d": -0.02,
+      "measured_q": -0.1
+    },
+    {
+      "reference_d": 0,
+      "reference_q": 0,
+      "measured_d": 0,
+      "measured_q": 0
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "pi_unsaturated",
+  "source_sha256": "cd60b8d6a20b5266762a78ef75ff3cae2d34311d3f07716206e4fd5d448d9d67",
+  "period_s": 5e-05,
+  "assumptions": [
+    "Unsaturated q-axis recurrence only.",
+    "Sampled voltage command, not observed switching voltage.",
+    "State updates are simultaneous and use the previous integrator."
+  ],
+  "inputs": {
+    "reference": "A",
+    "measured": "A",
+    "feedforward": "V"
+  },
+  "parameters": {
+    "kp": {
+      "unit": "V/A",
+      "value": 1.6
+    },
+    "ki": {
+      "unit": "V/(A*s)",
+      "value": 600
+    },
+    "period_s": {
+      "unit": "s",
+      "value": 5e-05
+    }
+  },
+  "states": {
+    "integral": {
+      "unit": "V",
+      "initial": 0
+    }
+  },
+  "equations": [
+    {
+      "name": "error",
+      "unit": "A",
+      "expr": "reference - measured",
+      "anchor": {
+        "page": 1,
+        "start": 480,
+        "end": 512,
+        "sha256": "1d95323b5ab797f452452a0636a475cb14a2cd1277d233554429ed372a7faa19"
+      }
+    },
+    {
+      "name": "integral_next",
+      "unit": "V",
+      "expr": "integral + ki * period_s * error",
+      "anchor": {
+        "page": 1,
+        "start": 513,
+        "end": 565,
+        "sha256": "5f1af65cec9ae12a53500382ff3d2b6e577009141994b454bf9a604bcd8feadc"
+      }
+    },
+    {
+      "name": "command",
+      "unit": "V",
+      "expr": "kp * error + integral_next + feedforward",
+      "anchor": {
+        "page": 1,
+        "start": 566,
+        "end": 620,
+        "sha256": "2aca0e183111c4858fe9c2594a6ac4d213cdc78db735770c6303f7018610f2d1"
+      }
+    }
+  ],
+  "outputs": {
+    "voltage": "command"
+  },
+  "updates": {
+    "integral": "integral_next"
+  }
+}

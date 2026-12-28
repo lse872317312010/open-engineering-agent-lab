@@ -1,0 +1,36 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "lan-lq-pulse-2025",
+  "source_sha256": "0ae78c99b8e4cc229c00b241b474581d5c15aaae1e68a7801af7b065203f23a4",
+  "period_s": 0.0002,
+  "assumptions": [
+    "Each input row is a separate pulse-pair summary; period is an index placeholder, not physical acquisition timing. h is provided per case.",
+    "Lq estimate is undefined if delta current is zero; requires independently validated measurement conditions."
+  ],
+  "inputs": {
+    "u1": "V",
+    "u2": "V",
+    "i1": "A",
+    "i2": "A",
+    "h": "s"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "Lq",
+      "unit": "V*s/A",
+      "expr": "(u2-u1)*h/(i2-i1)",
+      "anchor": {
+        "page": 1,
+        "start": 161,
+        "end": 252,
+        "sha256": "a27ef8284f2c4b159cfdd06c1468f2ff76484d6be6fa2003e4b453b1a7f3790e"
+      }
+    }
+  ],
+  "outputs": {
+    "Lq_est": "Lq"
+  },
+  "updates": {}
+}

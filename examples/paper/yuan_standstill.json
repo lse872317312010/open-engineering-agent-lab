@@ -1,0 +1,132 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "yuan-active-resistance-standstill",
+  "source_sha256": "a91afaf871a5e26a8e1c3bec21a7289871c9f466256091f910e741aef759e641",
+  "period_s": 0.0001,
+  "assumptions": [
+    "Derived standstill specialization only; synthetic exogenous current input; no saturation, rotating extension or PIN antiwindup."
+  ],
+  "inputs": {
+    "ref_q": "A",
+    "current_q": "A"
+  },
+  "parameters": {
+    "c0": {
+      "unit": "V/A",
+      "value": 11.52
+    },
+    "c1": {
+      "unit": "V/A",
+      "value": -0.1920000000000006
+    },
+    "c2": {
+      "unit": "V/A",
+      "value": -3.2064
+    },
+    "a1": {
+      "unit": "1",
+      "value": -0.36
+    },
+    "a2": {
+      "unit": "1",
+      "value": -0.64
+    },
+    "ra": {
+      "unit": "V/A",
+      "value": 11.52
+    },
+    "sigma": {
+      "unit": "1",
+      "value": 0.95
+    }
+  },
+  "states": {
+    "e1": {
+      "unit": "A",
+      "initial": 0
+    },
+    "e2": {
+      "unit": "A",
+      "initial": 0
+    },
+    "v1": {
+      "unit": "V",
+      "initial": 0
+    },
+    "v2": {
+      "unit": "V",
+      "initial": 0
+    },
+    "cmd_prev": {
+      "unit": "V",
+      "initial": 0
+    }
+  },
+  "equations": [
+    {
+      "name": "err",
+      "unit": "A",
+      "expr": "ref_q - current_q",
+      "anchor": {
+        "page": 1,
+        "start": 445,
+        "end": 467,
+        "sha256": "e4dba076ba765656202de482ca73f5d7d2ba8b88a9a53b16047f15187692e12c"
+      }
+    },
+    {
+      "name": "v",
+      "unit": "V",
+      "expr": "c0 * err + c1 * e1 + c2 * e2 - a1 * v1 - a2 * v2",
+      "anchor": {
+        "page": 1,
+        "start": 468,
+        "end": 519,
+        "sha256": "9f2f95c6d9fd468f4b40678d99d217bb9bd26e657dcdbe19509114126c6fbf02"
+      }
+    },
+    {
+      "name": "cmd",
+      "unit": "V",
+      "expr": "v - ra * current_q - sigma * cmd_prev",
+      "anchor": {
+        "page": 1,
+        "start": 520,
+        "end": 562,
+        "sha256": "7a4287dfd315bcb1c530e15bd77639c347c5bfbbda81da803d43c25763b075a5"
+      }
+    },
+    {
+      "name": "e2_next",
+      "unit": "A",
+      "expr": "e1",
+      "anchor": {
+        "page": 1,
+        "start": 563,
+        "end": 574,
+        "sha256": "c60a8dee2d3d5c681f1f1649e876086cf1ab4967fdf97583f65e5b1652d19392"
+      }
+    },
+    {
+      "name": "v2_next",
+      "unit": "V",
+      "expr": "v1",
+      "anchor": {
+        "page": 1,
+        "start": 575,
+        "end": 586,
+        "sha256": "683446478bd7863571fd1c86e99729206d026af022b3e1aaddc53cf971126f72"
+      }
+    }
+  ],
+  "outputs": {
+    "cmd_q": "cmd"
+  },
+  "updates": {
+    "e1": "err",
+    "e2": "e2_next",
+    "v1": "v",
+    "v2": "v2_next",
+    "cmd_prev": "cmd"
+  }
+}

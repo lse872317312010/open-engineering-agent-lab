@@ -139,3 +139,34 @@ Hu 的两路子步及原匹配带宽 PI 保留不变。
 `closed_loop_admission=blocked_experimental_binding_only`、
 `scientific_acceptance=not_evaluated`。正式注册前需另行确认论文时序及适用域、
 稳定性/限幅与同带宽基准；本节不变更原模型确认结论。
+
+## 5. 逐篇接入的首批限定候选（2026-12-28）
+
+沿用第 3 节的准入规则，每篇先走已有的 `paper-ingest → generate-algorithm →
+run-algorithm`，再对适用的原生物理对象做独立参考检查。不新增平行求解器、账本或报告系统。
+这些候选的模型范围是**转录或独立修正后的可执行组件**，不是作者原文的完整复现。
+
+| DOI | 已执行的限定范围 | 未解决的问题 |
+| --- | --- | --- |
+| 10.1109/TIE.2025.3567673 | Yuan 零速 q 轴有源电阻递推，300 拍，旧/新状态参考；原生电气植物见证 | 高速旋转因子、PIN 抗饱和、闭环正式准入 |
+| 10.3390/en18164306 | Lan q 轴脉冲差分电感组件，锁轴原生 PMSM、有限电阻偏差与负电感反例 | 作者滤波/脉冲实测、扫频整定与完整闭环 |
+| 10.3390/s26031072 | He 修正后的精确电流预测组件，81 个独立重置速度工况、原生 PMSM、账本与视图投影 | 原文符号与积分项冲突、FFRLS、死区与完整闭环 |
+
+回归入口（仓库根目录，现有依赖即可，无 MATLAB）：
+
+```sh
+PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_yuan_standstill.py'
+PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_lan_lq_pulse.py'
+PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_he_zoh_binding.py'
+PYTHONPATH=src:. python -m benchmarks.he_zoh_binding outputs/paper/he-candidate
+```
+
+其中 He 每行是一个独立重置工况，不是连续时域轨迹。Yuan 的 CLI 输入是合成外部序列，
+不能作为已注册的闭环 study。Lan 估计器出现有限负电感意味着仍需物理有效性检查；
+不因数值运行正常而掩盖失效工况。所有候选保持 `scientific_acceptance=not_evaluated`，
+不得因为编译、模型组件参考或数值吻合就继承 Fang 的独立确认结论。
+
+当前扩展瓶颈不是再写一个仿真器，而是逐类审查并注册控制器端口/状态/时钟/适用域、
+独立确认 profile 和原生 study 的安全绑定。现有标量编译器的单位基底 A/V/s 与固定时钟
+不直接覆盖机械、热、多率调度或神经模型；这些类型应优先复用现有 OEAL 对应物理模型，
+明确缺失参数、数据与证据，不扩大任意代码或任意 verifier 的信任面。

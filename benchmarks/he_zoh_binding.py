@@ -80,6 +80,7 @@ def step(model, i, u, w, h):
 
 
 def printed_step(i, u, w, h):
+    """Eq. 4 with Eq. 5 coefficients, including the minus sign in c = -F e."""
     a, b, c = coefficients(w, h, True)
     return a * i + b * u + c
 
@@ -120,21 +121,28 @@ def probe(source):
         uh = u * cmath.exp(-1j * w * T / 2)
         composed = step(model, half, uh, w, T / 2)
         ref = native(i, u, w)
-        printed = printed_step(i, u, w, T)
+        printed_eq4 = printed_step(i, u, w, T)
         printed_composed = printed_step(printed_step(i, u, w, T / 2), uh, w, T / 2)
-        _, b, c = coefficients(w, T, True)
-        printed_eq4 = (1 - R / L * T) * cmath.exp(-1j * w * T) * i + b * u - c
+        a, b, c = coefficients(w, T, True)
+        # Eq. 6 plus Eq. 7, evaluated at the same parameters in Delta and X.
+        # Only exp(sigma*T) is truncated here. The two +F terms sum to -c.
+        a1 = (1 - R / L * T) * cmath.exp(-1j * w * T)
+        printed_eq67 = a1 * i + b * u - c
         row = [
             w, i.real, i.imag, u.real, u.imag, exact.real, exact.imag, ref.real, ref.imag,
-            abs(exact - ref), abs(exact - composed), abs(printed_composed - printed),
-            abs(printed - printed_eq4), 10 * math.sin(w * T),
+            abs(exact - ref), abs(exact - composed), abs(printed_composed - printed_eq4),
+            abs(2 * c), abs((a - a1) * i), abs(printed_eq4 - printed_eq67),
+            abs(printed_eq4 - exact), printed_eq4.real, printed_eq4.imag,
+            printed_eq67.real, printed_eq67.imag, abs(i) * math.sin(w * T),
         ]
         cases.append(dict(rpm=rpm, case_index=len(rows)))
         rows.append(row)
     columns = (
         "omega_rad_s initial_d_a initial_q_a hold_start_d_v hold_start_q_v corrected_d_a "
         "corrected_q_a native_d_a native_q_a native_error_a composition_error_a "
-        "printed_composition_error_a printed_sign_error_a signed_gate_a"
+        "printed_composition_error_a printed_sign_error_a printed_taylor_error_a "
+        "printed_regression_gap_a printed_input_error_a printed_eq4_d_a printed_eq4_q_a "
+        "printed_eq67_d_a printed_eq67_q_a signed_gate_a"
     ).split()
     replay_columns, run_rows, receipt = run_generated(doc, source, sequence)
     # Compare the actual replay output to the physical witness (sorted output
@@ -144,21 +152,25 @@ def probe(source):
         math.hypot(run[d] - row[5], run[q] - row[6])
         for run, row in zip(run_rows, rows, strict=True)
     )
-    maxima = {columns[j]: max(abs(row[j]) for row in rows) for j in range(9, 14)}
+    maxima = {
+        name: max(abs(row[j]) for row in rows)
+        for j, name in enumerate(columns)
+        if name.endswith(("_error_a", "_gap_a")) or name == "signed_gate_a"
+    }
     passed = (
         maxima["native_error_a"] < 1e-9 and maxima["composition_error_a"] < 1e-12
         and maxima["printed_composition_error_a"] > 1e-3 and maxima["printed_sign_error_a"] > 1
         and min(row[-1] for row in rows) < 0 and replay_error < 1e-12
     )
     evidence = dict(
-        schema="oeal.he-zoh-component-candidate/1", doi=DOI,
+        schema="oeal.he-zoh-component-candidate/2", doi=DOI,
         source_manifest=source, description=doc["description"], pipeline_receipt=receipt,
         binding_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         parameters=dict(R_ohm=R, L_H=L, psi_Wb=PSI, p=P, T_s=T),
         model_scope=DOMAIN, evidence_level="model_simulated",
         scientific_acceptance="not_evaluated", closed_loop_admission="blocked",
         blockers=[
-            "printed Eq. 4–7 inconsistent with stationary hold",
+            "Eq. 5 voltage integral vs Eq. 3 projection; Eq. 4 vs Eq. 6–7 EMF convention",
             "FFRLS and inverter dead-time not implemented",
             "no registered IR study or reviewed confirmation profile",
         ],
@@ -166,7 +178,9 @@ def probe(source):
         cases=cases, metrics=maxima | dict(replay_error_a=replay_error),
         trace=stream(
             columns, rows, "Each row is an independent reset case, NOT a continuous time trace. "
-            "Initial state/voltage at t=0; outputs at T.",
+            "Initial state/voltage at t=0; outputs at T. Eq. 4 vs Eq. 6+7 total gap "
+            "includes Taylor truncation; sign error isolates 2|F e|. Eq. 13 signed probe "
+            "uses initial current norm and Ts=T, without applying any gate.",
         ),
     )
     return doc, sequence, evidence
@@ -186,7 +200,8 @@ def project(ledger, record):
         ],
         _node("native", "component", "Native RK4", "oeal.models.pmsm.state_derivative",
               "prescribed speed", [], []),
-        _node("negative", "component", "Printed alternatives", DOI, "Eq. 4–7 conflicts", [], []),
+        _node("negative", "component", "Printed alternatives", DOI,
+              "Compare Eq. 4/5 and 6/7; signed Eq. 13 probe", [], []),
     ]
     traces = record["trace"]
     signals = []
@@ -195,7 +210,7 @@ def project(ledger, record):
             "negative" if col.startswith(("printed", "signed")) else
             "native" if col.startswith("native") else "component"
         )
-        epoch = "t=0" if col.startswith(("omega", "initial", "hold")) else "T"
+        epoch = "t=0" if col.startswith(("omega", "initial", "hold", "signed")) else "T"
         signals.append(_signal(col, owner, col, unit, epoch))
         next(n for n in nodes if n["id"] == owner)["signals"].append(col)
     return dict(

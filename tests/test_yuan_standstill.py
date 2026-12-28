@@ -81,9 +81,20 @@ class YuanStandstillTests(unittest.TestCase):
             q, previous_command = G * q + D * previous_command, command
             expected = (1 - BETA) * expected + BETA * ref1
             ref1 = ref
-        # Nonzero speed is explicitly outside this verified specialization:
-        # rotated Delta*F differs from unrotated printed Xi in Eqs. 5-6.
-        self.assertGreater(abs(XI * cmath.exp(-2j * 500 * TS) - XI), .06)
+
+    def test_feedback_port_conventions_outside_standstill(self):
+        # Accepted manuscript, Eqs. 5, 6 and 19. The unsaturated scalar -F*i
+        # contribution is rotated together with U_dq1 at the final output.
+        # This checks an identity only, without enabling a rotating model.
+        for w in (-500, 0, 500):
+            delta = D * cmath.exp(-2j * w * TS)
+            direct = delta * RA
+            compensated = delta * cmath.exp(2j * w * TS) * RA
+            self.assertAlmostEqual(abs(compensated - XI), 0, places=14)
+            if w:
+                self.assertGreater(abs(direct - XI), .06)
+            else:
+                self.assertEqual(direct, XI)
 
     def test_native_fixed_speed_plant_witness(self):
         # Native electrical projection only; not an admitted study profile.

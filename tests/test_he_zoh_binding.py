@@ -36,6 +36,53 @@ class HeZohBinding(unittest.TestCase):
             with self.assertRaises(ValueError):
                 coefficients(w, h)
 
+    def test_standstill_has_no_emf_sign_gap(self):
+        trace = self.record["trace"]
+        row = dict(zip(trace["columns"], trace["samples"][40], strict=True))
+        self.assertEqual(row["omega_rad_s"], 0)
+        self.assertEqual(row["printed_sign_error_a"], 0)
+
+    def test_printed_rows_against_real_matrices(self):
+        # Eqs. 2, 4–7, independent of the complex integral implementation.
+        trace = self.record["trace"]
+        sigma, inductance, psi = -.64 / .0055, .0055, .142
+        decay = math.exp(sigma * T)
+
+        def entries(x):
+            c, s = math.cos(x * T), math.sin(x * T)
+            den = inductance * (sigma**2 + x**2)
+            return ((decay * (sigma * c + x * s) - sigma) / den,
+                    (decay * (sigma * s - x * c) + x) / den)
+
+        for rpm in (-4000, -2000, 0, 2000, 4000):
+            row = dict(zip(trace["columns"], trace["samples"][40 + rpm // 100], strict=True))
+            w = 4 * rpm * math.tau / 60
+            cs, sn = math.cos(w * T), math.sin(w * T)
+            m11, m12 = entries(2 * w)
+            f11, f12 = (psi * a for a in entries(w))
+            di, qi = cs + 2 * sn, 2 * cs - sn
+            d4 = decay * di + 10 * m11 - w * f12
+            q4 = decay * qi - 10 * m12 - w * f11
+            delta_d = 10 * (m11 - T / inductance) + w * f12
+            delta_q = -10 * m12 + w * (f11 - psi * T / inductance)
+            d67 = di + delta_d + T * (sigma * di + 10 / inductance)
+            q67 = qi + delta_q + T * (sigma * qi + w * psi / inductance)
+            for name, expected in (
+                ("printed_eq4_d_a", d4), ("printed_eq4_q_a", q4),
+                ("printed_eq67_d_a", d67), ("printed_eq67_q_a", q67),
+                ("printed_regression_gap_a", math.hypot(d67 - d4, q67 - q4)),
+                ("printed_sign_error_a", 2 * abs(w) * math.hypot(f11, f12)),
+                ("printed_taylor_error_a", (decay - 1 - sigma * T) * math.sqrt(5)),
+                ("signed_gate_a", math.sqrt(5) * sn),
+            ):
+                self.assertAlmostEqual(row[name], expected, places=11, msg=(rpm, name))
+            if not rpm:
+                self.assertEqual(row["printed_sign_error_a"], 0)
+                self.assertGreater(row["printed_regression_gap_a"], 0)
+                self.assertLess(row["printed_input_error_a"], 1e-14)
+            elif rpm == 2000:
+                self.assertAlmostEqual(row["printed_input_error_a"], .003299, places=6)
+
     def test_zero_speed(self):
         z = sample(1 + 2j, 10 + 0j, 0, T)
         self.assertAlmostEqual(z["Bi"], 0)

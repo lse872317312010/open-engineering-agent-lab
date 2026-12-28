@@ -148,9 +148,9 @@ run-algorithm`，再对适用的原生物理对象做独立参考检查。不新
 
 | DOI | 已执行的限定范围 | 未解决的问题 |
 | --- | --- | --- |
-| 10.1109/TIE.2025.3567673 | Yuan 零速 q 轴有源电阻递推，300 拍，旧/新状态参考；原生电气植物见证 | 高速旋转因子、PIN 抗饱和、闭环正式准入 |
+| 10.1109/TIE.2025.3567673 | Yuan 零速 q 轴有源电阻递推，300 拍，旧/新状态参考及原生电气植物见证 | 接受稿式 (19) 的输出预旋转可抵消式 (5) 中反馈路径的转角，仍需核实正式版端口、PIN 抗饱和与闭环准入 |
 | 10.3390/en18164306 | Lan q 轴脉冲差分电感组件，锁轴原生 PMSM、有限电阻偏差与负电感反例 | 作者滤波/脉冲实测、扫频整定与完整闭环 |
-| 10.3390/s26031072 | He 修正后的精确电流预测组件，81 个独立重置速度工况、原生 PMSM、账本与视图投影 | 原文符号与积分项冲突、FFRLS、死区与完整闭环 |
+| 10.3390/s26031072 | He 静止坐标电压保持下的独立预测组件，81 个独立重置速度工况、原生 PMSM、账本与视图投影 | 式 (3) 至 (5) 的投影时基、式 (4) 与 (6)–(7) 的反电势约定、FFRLS、死区与完整闭环 |
 
 回归入口（仓库根目录，现有依赖即可，无 MATLAB）：
 
@@ -161,7 +161,9 @@ PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_he_zoh_binding.py
 PYTHONPATH=src:. python -m benchmarks.he_zoh_binding outputs/paper/he-candidate
 ```
 
-其中 He 每行是一个独立重置工况，不是连续时域轨迹。Yuan 的 CLI 输入是合成外部序列，
+He 的每一行都独立重置。组件证据 v2 用 `printed_regression_gap_a` 存放 v1 的
+`printed_sign_error_a` 总差值，另列纯符号差、泰勒项和电压项。式 (13) 的带符号探针
+取初始电流模和 T_s=T，仅作外推诊断。Yuan 的 CLI 输入是合成外部序列，
 不能作为已注册的闭环 study。Lan 估计器出现有限负电感意味着仍需物理有效性检查；
 不因数值运行正常而掩盖失效工况。所有候选保持 `scientific_acceptance=not_evaluated`，
 不得因为编译、模型组件参考或数值吻合就继承 Fang 的独立确认结论。
@@ -170,3 +172,28 @@ PYTHONPATH=src:. python -m benchmarks.he_zoh_binding outputs/paper/he-candidate
 独立确认 profile 和原生 study 的安全绑定。现有标量编译器的单位基底 A/V/s 与固定时钟
 不直接覆盖机械、热、多率调度或神经模型；这些类型应优先复用现有 OEAL 对应物理模型，
 明确缺失参数、数据与证据，不扩大任意代码或任意 verifier 的信任面。
+
+### 5.1 独立来源复核（2026-12-28）
+
+- [Wang 2DOF](https://journal.hep.com.cn/fitee/EN/10.1631/FITEE.1601390)：期刊 PDF
+  第 574 页式 (19) 的分母含与分子相同的 (1-t_1 z^{-1})，参考跟踪可以约分。
+  撤回“多出因子”的旧判断；不能把此约分套用于扰动通道。
+- [Lan](https://www.mdpi.com/1996-1073/18/16/4306)：此前 +4.92% / +7.67% 的
+  有限电阻偏差对应独立归零、正脉冲端点的合成工况。无间隔交替稳态峰峰值会得到
+  不同偏差；未见作者原始 ADC、滤波和取峰定义，不宜将前述偏差归因于论文算法。
+- He 证据 v2 保留原 v1 总差值并重新命名，单列符号项；在零速符号差为零，
+  但整式总差约 0.000937 A。原 v1 证据仍可复读。
+
+### 5.2 相关专利的限定见证（论文仍阻塞）
+
+霍士翔等 DOI 10.15938/j.emc.2024.09.014 的完整论文尚未取得。公开同作者专利
+[CN115395842B](https://patents.google.com/patent/CN115395842B/zh) 的权利要求
+4、5 在 q 轴正切输入上有不同写法。保留两条分支，使用自定义 1 A 输入归一化、
+合成增益及锁轴电压保持条件，比较 12 个独立工况。此处仅计算公开专利的算术
+和 OEAL 原生电气植物中点见证；未获得作者实现、实际采样与 PWM 装载时序，
+不声称论文复现、频宽改善或产品可用。
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.huo_patent_reconstruction outputs/paper/huo-patent
+PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_huo_patent_reconstruction.py'
+```

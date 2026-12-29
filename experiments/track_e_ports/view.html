@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端口如何改变结论 · OEAL / E</title>
+<style>
+:root{--dark:#132d37;--muted:#4e656a;--line:#d7e1df;--jade:#006c65;--rust:#ae421d;--wash:#f3f6f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--dark);font:15px/1.6 system-ui,sans-serif}
+main,.frame{max-width:1180px;margin:auto;padding:0 28px}
+header{background:#122e37;color:white;border-bottom:4px solid #83e1bb}
+.bar,nav,.tools,.keys,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,footer{justify-content:space-between}
+header .bar{color:#b2e0d5;font:13px/1.6 monospace;padding-top:20px;letter-spacing:.06em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,36px);line-height:1.35;margin:17px 0 4px}
+header p{padding:0 0 22px;color:#d7e5e1}h2{font-size:19px;margin:0 0 4px}h3{font-size:16px;margin-bottom:8px}
+a{color:var(--jade);text-underline-offset:4px;overflow-wrap:anywhere}
+button,select{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid #b8ccc8;border-radius:6px;padding:7px 10px;max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e99736;outline-offset:2px}
+button:hover,select:hover{border-color:var(--jade)}
+#papers{gap:7px;margin:20px 0 16px}#papers button{font-weight:650;flex:1 1 21%}
+#papers [aria-pressed=true]{color:#fff;background:var(--dark);border-color:var(--dark)}
+#tabs{gap:26px;border-bottom:1px solid #c1d4d1;margin:15px 0}
+#tabs button{padding:10px 0;border:0;color:var(--muted);background:none;border-radius:0;border-bottom:3px solid transparent}
+#tabs [aria-pressed=true]{color:var(--jade);border-color:var(--jade);font-weight:700}
+#lede{margin:6px 0;color:var(--muted)}
+.box{background:white;border:1px solid var(--line);border-radius:9px;padding:16px 19px;margin-top:12px;min-width:0}
+label,small,.sub,footer,#summary{font-size:13px;color:var(--muted)}
+.tools label{flex:1 1 160px;min-width:0}
+select{width:100%;display:block;color:var(--dark);font-size:15px;margin-top:4px}
+ol,ul{padding-left:22px}li{margin:4px 0}
+#chart{width:100%;height:300px;display:block;cursor:crosshair;touch-action:pan-y}
+.chart{position:relative;margin:12px 0 0}
+#marker{pointer-events:none;position:absolute;background:#253f4985;width:1px;top:12px;bottom:30px}
+#cursor{accent-color:var(--jade);width:100%;margin:4px 0 10px}
+.keys{font-size:14px}.a,.b{font-weight:650}.a{color:var(--jade)}.b{color:var(--rust)}
+.keys span:before{content:"";display:inline-block;width:19px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.keys .b:before{border-top-style:dashed}
+#readout{font-family:monospace;min-height:24px}
+.tools.compact{gap:7px}.compact button{padding:4px 10px;font-size:13px}
+#readout,.scroll,.bar,.keys{font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;margin:6px 0 9px}
+table{border-collapse:collapse;white-space:nowrap;font-size:14px;width:100%}
+th,td{padding:8px 11px;border-bottom:1px solid #e4edeb;text-align:right}
+tr{background:white}th{color:var(--muted);font-weight:550;font-size:13px}
+th:first-child,td:first-child{position:sticky;left:0;background:inherit;text-align:left}
+tr.active{background:#e5f3ef}tr.peer{background:#fff1e6}
+.note{border-left:3px solid var(--jade);padding:1px 12px;margin:5px 0 10px}
+.warn{color:var(--rust)}.ok{color:var(--jade)}.where{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+code,pre{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+pre,.formula{background:#f0f5f4;border-radius:5px;padding:9px 13px}
+.formula{font:14px/1.8 monospace;overflow-wrap:anywhere;margin:8px 0}
+footer{margin:22px 0 35px;padding-top:14px;border-top:1px solid var(--line)}
+footer a,#csv a{margin-right:14px}#plates{width:100%;max-width:605px;display:block;margin:10px auto}
+#source{max-width:100%}
+@media(max-width:710px){main,.frame{padding:0 12px}#papers button{flex-basis:40%;font-size:14px}
+header .bar{font-size:11px;gap:5px}.box{padding:12px}#tabs{gap:5px;justify-content:space-between}
+.tools{gap:6px}.tools label{flex-basis:42%;max-width:100%}.tools label:first-child,.tools label:last-child{flex-basis:100%}.tools select{font-size:14px;padding:6px}
+#chart{height:247px}#readout,.keys{gap:7px;font-size:13px}th,td{padding:7px 9px}h2{font-size:18px}
+}
+</style>
+<header><div class="frame">
+<div class="bar"><span>OEAL &nbsp;/&nbsp; TRACK E</span><span>原生仿真 · 已保留失败分支</span></div>
+<h1>端口如何改变结论</h1>
+<p>把图表读数、控制器指令和机构实际受力分开核对。</p>
+</div></header>
+<main>
+<nav id="papers" aria-label="论文"></nav>
+<div class="bar"><h2 id="title"></h2><a id="doi" target="_blank" rel="noopener"></a></div>
+<p id="lede"></p>
+<nav id="tabs" aria-label="查看层级">
+<button data-page="trace">01 原始波形</button><button data-page="check">02 独立核对</button><button data-page="scope">03 证据边界</button>
+</nav>
+<section id="trace">
+<div class="box">
+<div class="tools"><label>工况<select id="group"></select></label><label>选中分支<select id="first"></select></label><label>对照分支<select id="other"></select></label><label>同一信号<select id="signal"></select></label></div>
+<div class="bar" style="margin-top:15px"><div class="keys" id="keys"></div>
+<div class="tools compact"><button id="delta" aria-pressed="false">查看差值</button>
+<button id="zoom">局部放大</button><button id="reset">完整时窗</button></div></div>
+<div class="chart"><canvas id="chart" role="img" aria-label="轨迹比较"></canvas><div id="marker"></div></div>
+<input type="range" id="cursor" aria-label="原始采样点" step="1">
+<div class="bar"><output id="readout" for="cursor" class="bar"></output><div id="csv"></div></div>
+<p class="sub" id="summary"></p>
+</div>
+<div id="scores"></div>
+</section>
+<section id="check" hidden></section>
+<section id="scope" hidden></section>
+<footer><span>模型级证据 · 未验证作者硬件</span><div>
+<a href="inputs.json">输入</a><a href="results.json">结果</a><a href="manifest.json">SHA-256</a></div></footer>
+</main>
+<script type="application/json" id="data">__STUDY__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), $data=JSON.parse($('data').textContent);
+const info=$data.inputs, result=$data.report;
+const labels={zhang:"Zhang · IPF",liu:"Liu · 滑模",wang:"Wang · ADRC",kahsay:"Kahsay · DOB"};
+const entries=Object.entries(result.by_doi);
+const descriptions={
+ zhang:["从负载速度谷值反查扰动","图 10 只取负载谷值作标定，图 11 沿用同一扰动。反号分支检验负载端口。表 6 分组仅展示扰动增量，时间从 0.3 s 起算。"],
+ liu:["角度误差能否落入表 4–7 的舍入范围","同一载荷边沿切换观测器电流。measured 用实测值，request 用限前命令，accepted 用限后命令。cap 表示 3.821656 A 参考上限，其余为 4 A。"],
+ wang:["限住电机指令，输出轴还会越界吗","107 N·m 约束折算后的电流指令。169 N·m 是表 1 的减速器峰值。柔性、阻尼、母线和初速为工程工况，输出轴与电机之间允许储能和释能。"],
+ kahsay:["图 12 的反转至少需要多大制动","从 +0.5 标幺平衡态起步。limit 和 request 分别用限后、限前扭矩驱动观测器，windup 继续积分。brake 和 aided 是强制制动对照。"]
+};
+let slug,record,findings,spec,group,signal,A,B,t,L,R,delta=false,pos,geometry;
+const fmt=(x,n=4)=>x==null?"—":Number(x).toFixed(n);
+const yes=x=>x?'<span class="warn">是</span>':'否';
+const mark=x=>x?'<span class="ok">窗内</span>':'<span class="warn">窗外</span>';
+const arr=o=>Object.keys(o);
+const box=(title,body,tail="")=>'<div class="box"><h3>'+title+'</h3>'+body+(tail?'<p class="note">'+tail+'</p>':'')+'</div>';
+const formula=s=>'<div class="formula">'+s+'</div>';
+const csv=(k,label)=>'<a href="traces/'+slug+'/'+k+'.csv">'+label+'</a>';
+function table(header,rows,active=false){
+ return '<div class="scroll"><table><thead><tr>'+header.map(c=>'<th>'+c+'</th>').join('')+
+ '</tr></thead><tbody>'+rows.map(row=>{
+ let cls=active?(row[0]===$('first').value?'active':row[0]===$('other').value?'peer':''):'';
+ return '<tr class="'+cls+'">'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div>'
+}
+function options(id,list,value){
+ let e=$(id);e.replaceChildren(...list.map(x=>Array.isArray(x)?new Option(x[1],x[0]):new Option(x,x)));
+ if(list.length&&[...e.options].some(o=>o.value===String(value)))e.value=value;
+}
+function page(name){
+ for(const b of $('tabs').children){
+  let on=b.dataset.page===name;b.setAttribute('aria-pressed',on);$(b.dataset.page).hidden=!on;
+ }
+ if(name==='trace')plot()
+}
+function paper(i){
+ let [doi,r]=entries[i];slug=r.name;record=r;findings=r.findings;spec=info.papers[slug];
+ for(const b of $('papers').children)b.setAttribute('aria-pressed',b.dataset.id===slug);
+ $('title').textContent=descriptions[slug][0];$('lede').textContent=descriptions[slug][1];
+ $('doi').href=r.url;$('doi').textContent=doi;
+ options('group',$data.series[slug].map((g,j)=>[j,g.title]));
+ comparison();checks();scope();page("trace");
+}
+function comparison(){
+ group=$data.series[slug][+$('group').value]; t=decode(group.time);
+ options('first',arr(group.data));peer(true)
+}
+function peer(reset=false){
+ const names=arr(group.data).filter(x=>x!==$('first').value);
+ options('other',names,reset?names[0]:$('other').value);
+ channel(reset)
+}
+function channel(reset=false){
+ let both=arr(group.signals).filter(k=>group.data[$('first').value][k]&&group.data[$('other').value][k]);
+ options('signal',both.map(k=>[k,group.signals[k].label]),reset?both[0]:$('signal').value);
+ select(reset)
+}
+function decode(raw){
+ const chars=atob(raw),v=new Uint8Array(chars.length);
+ for(let i=0;i<v.length;i++)v[i]=chars.charCodeAt(i);
+ return new Float64Array(v.buffer)
+}
+function select(reset=false){
+ const a=$('first').value,b=$('other').value,k=$('signal').value;
+ signal=group.signals[k];A=decode(group.data[a][k]);B=decode(group.data[b][k]);
+ if(reset){[L,R]=group.window;delta=false;pos=peak(L,R)}
+ $('csv').innerHTML=csv(a,'选中 CSV')+csv(b,'对照 CSV');
+ scores();plot()
+}
+function peak(l,r){
+ let i=l;
+ for(let j=l;j<=r;j++){
+   const value=k=>slug==='zhang'&&$('signal').value==='load_speed_rad_s'?-A[k]:Math.abs(A[k]);
+   if(value(j)>value(i))i=j
+ }
+ return i
+}
+function sample(i,which){
+ return signal.scale*(which?B[i]:delta?A[i]-B[i]:A[i])
+}
+function read(){
+ const c=$('cursor');pos=+c.value;
+ let a=sample(pos,0),b=sample(pos,1);
+ $('readout').innerHTML='<b>'+fmt(t[pos],6)+' s</b> <span class="a">'+(delta?'Δ ':'')+fmt(a,7)+'</span>'+
+   (delta?'':' <span class="b">'+fmt(b,7)+'</span>')+' '+signal.unit+' · #'+pos;
+ if(geometry)$('marker').style.left=geometry.x(pos)+'px'
+}
+function guides(){
+ let k=$('signal').value;
+ if(delta)return [];
+ if(slug==='zhang'&&+$('group').value===0&&k.includes("speed"))return [1];
+ if(slug==='liu'&&k==='position_error_rad'){
+    const r=findings.runs[$('first').value];
+    return [Math.sign(r.signed_peak_deg)*(r.printed_peak_deg+.005)]
+ }
+ if(slug==='wang'&&k==='shaft_nm')return [169,-169];
+ if(slug==='kahsay'&&['motor_torque_nm','torque_request_nm'].includes(k))return [-2.5,2.5];
+ return []
+}
+function plot(){
+ if(!$('trace').hidden&&A){
+ let a=$('first').value,b=$('other').value;
+ $('keys').innerHTML='<span class="a">'+a+(delta?' − '+b:'')+'</span>'+
+    (delta?'':'<span class="b">'+b+'</span>')+' '+signal.unit;
+ $('delta').textContent=delta?'返回双线':'查看差值';$('delta').setAttribute('aria-pressed',delta);
+ const c=$('chart'),w=c.clientWidth,h=c.clientHeight,q=window.devicePixelRatio||1;
+ c.width=w*q;c.height=h*q;const g=c.getContext("2d");g.scale(q,q);
+ const l=w<500?63:78,right=w-12,top=12,bot=h-30;
+ let low=Infinity,high=-Infinity;
+ for(let i=L;i<=R;i++)for(let j=0;j<=(delta?0:1);j++){
+   let v=sample(i,j);low=Math.min(low,v);high=Math.max(high,v)
+ }
+ let gap=(high-low)*.1||Math.max(Math.abs(low)*.03,.001);low-=gap;high+=gap;
+ const x=i=>l+(right-l)*(i-L)/(R-L), y=v=>top+(bot-top)*(high-v)/(high-low);
+ geometry={x,l,right};
+ function line(a,b,c,d,color){g.strokeStyle=color;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+ g.font='12px system-ui';g.fillStyle='#4d636b';g.textAlign='right';
+ for(let j=0;j<6;j++){
+   let v=low+(high-low)*j/5;
+   line(l,y(v),right,y(v),'#e1e8e7');
+   g.fillText(Math.abs(v)>=1e4||high-low<.01?v.toExponential(1):fmt(v,high-low>10?1:3),l-7,y(v)+4)
+ }
+ let intervals=w<500?3:6;
+ for(let j=0;j<=intervals;j++){
+   let i=L+Math.round((R-L)*j/intervals);g.textAlign=j===intervals?'right':j===0?'left':'center';
+   g.fillText(fmt(t[i],t[R]-t[L]<.05?5:t[R]-t[L]<1?3:2)+(j===intervals?' s':''),x(i),h-7)
+ }
+ const visible=guides().filter(f=>f>low&&f<high);
+ g.setLineDash([3,4]);for(let f of visible)line(l,y(f),right,y(f),'#866220');
+ // Preserve both extrema in each screen bucket. Cursor addresses all samples.
+ const stride=Math.max(1,Math.floor((R-L)/(right-l)));
+ for(let j=0;j<=(delta?0:1);j++){
+   g.strokeStyle=j?'#b24a1c':'#006d65';g.lineWidth=2;g.setLineDash(j?[6,4]:[]);g.beginPath();
+   g.moveTo(x(L),y(sample(L,j)));
+   for(let i=L;i<=R;i+=stride){
+     let mi=i,ma=i;
+     for(let u=i+1;u<=R&&u<i+stride;u++){
+       if(sample(u,j)<sample(mi,j))mi=u;if(sample(u,j)>sample(ma,j))ma=u
+     }
+     for(let z of mi<ma?[mi,ma]:[ma,mi])g.lineTo(x(z),y(sample(z,j)))
+   }
+   g.lineTo(x(R),y(sample(R,j)));g.stroke()
+ }
+ const c0=$('cursor');c0.min=L;c0.max=R;c0.value=Math.max(L,Math.min(pos,R));read();
+ $('zoom').disabled=R-L<16;
+ $('summary').textContent=(R-L+1).toLocaleString('zh-CN')+' 个采样点 · 波形按像素保留极值，滑条逐点读取。'+
+  (visible.length?'点线标出 '+visible.map(v=>+v.toFixed(4)).join('、')+' '+signal.unit+'。':'')
+ }}
+function scores(){
+ const f=findings,keys=arr(group.data),r=f.cases||f.runs;
+ const summary=(a,b,c)=>box(a,table(b,keys.map(k=>c(k,r[k])),true));
+ let text;
+ if(slug==='zhang')text=summary('所选工况 · 扭矩与矩阵指数对照',
+   ['分支','对抗负载 N·m','轴峰值 N·m','电机峰值 N·m','两侧速度最大残差 rad/s'],
+   (k,v)=>[k,fmt(spec.cases[k].opposing_nm,6),fmt(v.peak_shaft_nm),fmt(v.peak_motor_nm),
+   Math.max(v.expm_defects.motor_speed_rad_s,v.expm_defects.load_speed_rad_s).toExponential(2)]);
+ if(slug==='liu')text=summary('载荷边沿之后 · 未观察到恢复',
+   ['分支','表值 °','有符号峰值 °','首次越界 ms','参考限幅拍数','实际 |iq| 峰值 A','右删失'],
+   (k,v)=>[k,fmt(v.printed_peak_deg,2),fmt(v.signed_peak_deg,6),fmt(v.first_above_rounding_tick*.005,3),
+     v.clipped_ticks,fmt(v.peak_abs_measured_a),yes(v.right_censored)]);
+ if(slug==='wang')text=summary('输出侧峰值 · 160 ms 以内',
+   ['分支','轴峰值 N·m','时刻 ms','超过 169','折算电机峰值 N·m','电压限幅拍数','外载功 J'],
+   (k,v)=>[k,fmt(v.peak_shaft_nm,3),fmt(1000*v.peak_shaft_s,2)+(v.peak_at_end?' 末点':''),
+     yes(v.peak_exceeded),fmt(v.peak_motor_scaled_nm,3),v.voltage_limited_ticks,fmt(v.load_work_j,3)]);
+ if(slug==='kahsay')text=summary('隔离时窗 · 启动取正峰，反转取负峰',
+   ['分支','T₂ s','电机峰值 p.u.','轴峰值 p.u.','负载速度下限 p.u.','限幅拍数','图 12b 命中列 / '+f.checked_ink_columns],
+   (k,v)=>[k,fmt(v.t2_s,3),fmt(v.peak_torque_pu),fmt(v.peak_shaft_pu),fmt(v.min_load_speed_pu),
+    v.clipped_ticks??'—',v.load_columns_hit_2px??'—']);
+ $('scores').innerHTML=text
+}
+function checks(){
+ let html='',f=findings,c=f.cases;
+ if(slug==='zhang'){
+  let p=f.pole_check,v=f.calibration;
+  html=box('同一扰动能否预测另一幅图',
+   formula('−Tᴸ / (Jᴸ ωₐ Δr) = '+fmt(v.normalized_step,7)+'　·　像素扰动试算 '+fmt(v.pixel_grid_min,5)+' 至 '+fmt(v.pixel_grid_max,5))+
+   table(['特征','图示 s','模拟 s','图示 rad/s','模拟 rad/s','Δx px','Δy px','±4 × ±3 px'],
+   f.figures.map(x=>['图 '+x.figure+' · '+({load_dip:'负载谷',motor_dip:'电机谷',load_rebound:'负载回摆',motor_rebound:'电机回摆'})[x.feature],
+   fmt(x.observed_s,3),fmt(x.model_s,3),fmt(x.observed_rad_s,5),fmt(x.model_rad_s,5),fmt(x.dx_px,2),fmt(x.dy_px,2),
+   x.role==='calibration'?'标定':x.role==='near_reference'?'贴近基准线':mark(x.inside)])),
+   '图 10 电机回摆的虚线中断，交叠使峰时读数有歧义。保留原始窗外结果。像素范围是读图检验条件。')+
+   box('同一扰动下，跌落与回摆给出不同判断',
+    table(['通道','IP 跌落','IPF 跌落','IP 回摆','IPF 回摆','跌落差下界','回摆差下界'],
+     Object.entries(f.swing.outputs).map(([k,o])=>{let a=o.nominal.fig10_ip,b=o.nominal.fig11_ipf;
+       return [k==='motor'?'电机':'负载',fmt(a.dip_rad_s,6),fmt(b.dip_rad_s,6),fmt(a.rebound_rad_s,6),
+       fmt(b.rebound_rad_s,6),fmt(o.common_amplitude.dip.lower_rad_s,6),fmt(o.common_amplitude.rebound.lower_rad_s,6)]})),
+     '单位 rad/s。跌落差取 IPF 减 IP，回摆差取 IP 减 IPF。在共同扰动区间上，固定的一个极值样本超过另一条曲线的所有采样值。结论限于 10 ms 采样与理想力矩口，负载跌落差小于读图垂直容差。若 IPF 取区间下端、IP 取上端，负载跌落差变为 '+fmt(f.swing.outputs.load.common_amplitude.dip.independent_corner_gaps_rad_s[0][1],6)+' rad/s，方向反转。')+
+   box('图 5 · 三组阻尼共用一个实极点',
+   '<svg id="plates" viewBox="0 0 900 730" aria-label="极点位置叠图"></svg>'+
+   table(['图','增益来源','命中极点','命中标记','双向最大误差 px'],p.plates.map(x=>[x.figure,
+   ({equations:'方程',kp_only:'只换 Kp',printed:'表 3 全组'})[x.mode],x.matched_roots+' / '+x.root_count,
+   x.matched_markers+' / '+x.marker_count,fmt(x.max_linf_px,2)])),
+   '圆圈为图 5 标记，十字为方程预测。门槛为每轴 4 像素。图 8 仍命中的四个点属于未改动的 IP。')+
+   box('表 1–5 · '+p.tables.length+' 项中的全部超差项',
+   table(['表','R','ζ₁','量','印刷值','按式计算'],p.tables.filter(x=>!x.within_0005).map(x=>
+   [x.table,x.R,x.a??'—',x.key,fmt(x.ink,3),fmt(x.equation,7)])),
+   '统一取绝对差 0.0005。表 2、4 的轻微超差可能与取整方式有关。表 3 的三项差约 1。')+
+   box('表 7 · 假定给定时刻以后仍触及 5% 带边',
+   formula('50 B + D L ≥ 2.5　⇒　早期跌落 ≥ (2.5 − 50 B) g / L − 50 B')+
+   table(['工况','印刷 ms','最早 ms','区间数','扰动下界 N·m','跌落下界 rad/s','图示跌落 rad/s','需反转'],
+   Object.entries(f.recovery.by_case).map(([k,x])=>[k,x.printed_ms,x.earliest_ms,x.subdivisions.length,
+    fmt(x.necessary_load_lower_nm,4),fmt(x.necessary_early_dip_lower_rad_s,3),fmt(x.nominal_axis_dip_rad_s,3),
+    yes(x.requires_reverse)])),
+   'B、L 分别包围两侧残余跟踪误差和单位负载响应的尾部，g 是约 13 ms 时负载侧响应下界。只考察表 6 名义机械参数与理想连续等半径族。图 16 若将 0.1 s 解作 ±50 ms，该精度下无法排除对应模型。');
+ }
+ if(slug==='liu'){
+  html=box('表 4–7 · 任一样本即可否定相应的舍入假设',
+    formula('|位置误差| > 印刷峰值 + 0.005°　·　论文给出的恢复带为 ±0.1°')+
+    table(['分支','表','印刷峰值 °','窗内峰值 °','印刷恢复 s','首次越界 ms','大于舍入上界'],
+     Object.entries(f.runs).map(([k,x])=>[k,x.table,fmt(x.printed_peak_deg,2),fmt(x.window_peak_deg,6),x.printed_settling_s,
+     fmt(x.first_above_rounding_tick*.005,3),yes(x.nearest_rounding_excluded)])),
+   '仅切换载荷边沿后的观测器端口和参考限幅。原模型为刚性转子。5 μs 位置差分，10 kHz 脉宽锁存，每窗 32,000 个状态。窗口末端仍在带外。')+
+   box('表 4 · 限前请求与限后请求从何时开始分离',
+   table(['量','首次分离拍号','距加载 ms'],Object.entries(f.cap_port_first_divergence_ticks).map(([k,i])=>[k,i,fmt(i*.005,3)])),
+   '3.6 N·m 按名义力矩常数折成 3.821656 A 参考限幅。估计量首先分离，物理电流要等实际门极电压分离后才变化。')+
+   box('同一窗内 · 对位移贡献加权的 q 电流',
+   table(['分支','首拍','末拍','实际 A','独立积分 A','必要 A'],
+   Object.entries(f.runs).filter(([,v])=>v.weighted_q).map(([k,v])=>{const x=v.weighted_q;
+     return [k,x.start_tick,x.stop_tick,fmt(x.actual_mean_a,8),fmt(x.independent_mean_a,8),fmt(x.required_mean_a,8)]})),
+   '这里的 60 ms 子窗从请求首次超过 3.821656 A 起算。实际电流的硬上限与命令限幅是两个独立假设。')
+ }
+ if(slug==='wang'){
+  html=box('运动中加载 · 负载始终吸收能量',
+   formula('T轴 = N (K e + D ė)　·　e = θ电机 − N θ输出　·　N = 81')+
+   table(['工况','轴峰值 N·m','指令上限 N·m','输出速度下界 rad/s','负载功 J','稳态所需 V','可用 V'],
+   Object.entries(c).filter(([,v])=>v.rolling).map(([k,v])=>[k,fmt(v.peak_shaft_nm,3),fmt(v.max_scaled_reference_nm,2),
+     fmt(v.rolling.output_floor_rad_s),fmt(v.load_work_j,3),fmt(v.rolling.zero_id_steady_v,3),fmt(v.rolling.dc_limit_v,3)])),
+   '750 rpm 先消除静止加载时的反转影响。1000 rpm 下分别按线电压和相电压解释反电势。稳态电压按 id = 0。')+
+   box('静止加载 · 理想阶跃与真实电流环的差异',
+   table(['工况','理想轴峰值 N·m','原生轴峰值 N·m','首次超限 ms','负载输入正功 J'],
+   Object.entries(c).filter(([,v])=>v.ideal&&!v.rolling).map(([k,v])=>[k,fmt(v.ideal.peak_nm,3),
+    fmt(v.peak_shaft_nm,3),v.first_over_s==null?'—':fmt(v.first_over_s*1000,2),fmt(v.positive_work_j)])),
+   '外载按固定符号施加，反转时对系统做正功。部分闭环分支峰值落在最后一点，不能推断后续安全。')+
+   box('表 2–3 · 若同步取 1 ms 差分，输出端必须有多少变化',
+   formula('|Δω电机 − 81 Δω输出| ≤ 2 E / (21600 × 0.001) rpm')+
+   table(['表与方法','电机半幅 rpm','误差半幅 ″','差分上界 rpm','输出必要 rpm','考虑末位 rpm'],
+   f.table_checks.rows.map(x=>[x.table+' / '+x.law,x.motor_half_rpm,x.error_half_arcsec,fmt(x.max_relative_secant_rpm),
+   fmt(x.min_output_motion_rpm,6),fmt(x.min_with_last_digit_rpm,6)])),
+   '图 13 与 14、16 与 17 的时间窗不重合。表中推论要求同窗、共同参考和同一差分算子。无法将两幅图拼成一个实测样本。')
+ }
+ if(slug==='kahsay'){
+  html=box('图 12b · 由负载速度反推制动力矩',
+   formula('(T₁ + T₂) (ω₀ − ω₂) ≤ U [t − sin(Ωt) / Ω]　·　空载，初始无预扭')+
+   table(['像素容差','证据列 x','最晚 ms','所需 U 下界','图 12c 可见上缘','超过图示范围'],
+   f.required_peak.map(v=>[v.px,v.witness_x,fmt(v.latest_elapsed_s*1000,3),fmt(v.min_reverse_torque_pu,5),
+     fmt(v.visible_12c_peak_upper_pu,5),yes(v.exceeds_visible_12c_peak)])),
+   '4× 惯量，反转前两侧均为 +0.5 p.u.。若助力负载达到 0.65，±2 px 下仍至少需要 '+fmt(f.aided_2px.min_reverse_torque_pu,4)+' p.u.。论文的正峰值不能确定双向限矩。')+
+   box('图 12c–d · 启动与反转的比例',
+    table(['惯量 / 信号','图示正峰','图示负峰','启动差 px','反转差 px','2 倍对称差 px'],
+    f.figure12.map(v=>[v.multiple+'× / '+v.signal,fmt(v.start_pu),v.frame_contact?'触框':fmt(v.reverse_pu),fmt(v.start_error_px,2),
+      fmt(v.reversal_error_px,2),fmt(v.symmetry_gap_px,2)])),
+    '同形线性零预扭增量模型在反转时预期出现 −2 倍启动扭矩。排除触框点，'+f.uncensored_peak_count+' 个可读峰值中有 '+f.peak_hits_2px+' 个落入 ±2 像素。')+
+   box('图 4 · 限幅能暂时掩盖观测器差异',
+    table(['首个饱和拍','接受扭矩首次不同','状态首次不同','估计轴矩最大差','卷积残差'],
+    [[f.hidden.first_saturation_tick,f.hidden.first_different_accepted_tick,f.hidden.first_different_state_tick,
+      fmt(f.hidden.peak_hidden_shaft_gap_pu),f.hidden.independent_convolution_error_pu.toExponential(3)]]),
+    '以式 1 机械核和条件观测器核独立核对。命令整形时间常数沿用早期图 9b 面积假设 0.20 s，图 12 未参与整定。')
+ }
+ $('check').innerHTML=html;
+ if(slug==='zhang'){
+  let points=spec.pole_observations["5"].xy,roots=f.pole_check.plates[0].root_pixels_xy;
+  $('plates').innerHTML='<g transform="translate(-94 -5)"><rect x="114" y="25" width="861" height="682" fill="#f4f7f5" stroke="#aac3bf"/>'+
+    '<path d="M114 366 H975" stroke="#b6c6c5" stroke-dasharray="6 4"/>'+
+    points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#be582c" stroke-width="2.6" fill="none"/>').join('')+
+    roots.map(([x,y])=>'<path d="M'+(x-7)+' '+y+'h14 M'+x+' '+(y-7)+'v14" stroke="#006c65" stroke-width="3"/>').join('')+
+    '<g font-size="21" fill="#4d636b"><text x="121" y="50">Im +1.5</text><text x="121" y="697">Re −1.5</text><text x="896" y="697">Re 0</text></g></g>'
+ }
+}
+function scope(){
+ let r=record;
+ $('scope').innerHTML=box('四维证据与下一道门槛',
+  table(['层级','本次状态'],['方程与数学对照','原生轨迹','作者实验复现','硬件核实'].map((v,i)=>[v,Object.values(r.layers)[i]]))+
+  '<p class="note">'+r.gap+'</p><p>'+spec.source+'</p><p class="where">'+(spec.scope||spec.assumptions||spec.hypothesis)+'</p>')+
+  box('逐条波形 · 原始 CSV 与 SHA-256',
+  table(['文件','行数','步长 μs','首点 s','末点 s','SHA-256'],Object.entries(r.streams).map(([k,x])=>
+   [csv(k,x.csv),x.rows,fmt(x.period_s*1e6,0),fmt(x.start_s,6),fmt(x.last_s,6),'<code>'+x.csv_sha256+'</code>'])))+
+  box('可复算入口','<p class="where">源快照 '+info.base+'<br>运行快照 '+info.checkout.actual_head+
+  '<br>输入 SHA-256 '+result.inputs_sha256+'<br><a href="ledger/'+r.ledger+'.json">证据对象 '+r.ledger+'</a></p>'+
+  '<pre>PYTHONPATH=src:. python -m experiments.track_e_ports fresh-'+slug+' --paper '+slug+'\n'+
+  'PYTHONPATH=src:. python -m experiments.track_e_ports fresh-'+slug+' --verify</pre>'+
+  '<details><summary>本篇输入、模型与条件</summary><pre id="source"></pre></details>')
+ $('source').textContent=JSON.stringify(spec,null,2)
+}
+for(const b of $('tabs').children)b.onclick=()=>page(b.dataset.page);
+$('group').onchange=comparison;$('first').onchange=()=>peer();$('other').onchange=()=>channel();
+$('signal').onchange=()=>select();$('cursor').oninput=read;
+$('chart').onpointerdown=e=>{
+ let v=(e.clientX-$('chart').getBoundingClientRect().left-geometry.l)/(geometry.right-geometry.l);
+ $('cursor').value=L+Math.round(v*(R-L));read()
+};
+$('delta').onclick=()=>{delta=!delta;plot()};
+$('zoom').onclick=()=>{const span=Math.max(8,Math.round((R-L)/5));
+ L=Math.min(R-span,Math.max(L,pos-Math.floor(span/2)));R=L+span;plot()};
+$('reset').onclick=()=>{L=0;R=t.length-1;plot()};
+window.addEventListener("resize",plot);
+entries.forEach(([,r],i)=>{let b=document.createElement('button');b.dataset.id=r.name;
+ b.textContent=labels[r.name];b.onclick=()=>paper(i);$('papers').append(b)});
+paper(0);document.body.dataset.state='ready'
+</script>
+</html>

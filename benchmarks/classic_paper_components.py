@@ -7,13 +7,24 @@ import argparse
 import hashlib
 import json
 import math
+from numbers import Real
 from pathlib import Path
 
 from oeal.algorithm_model import compile_model
-from oeal.paper_source import ingest_source, read_json
+from oeal.paper_source import ingest_source, read_json, validate_anchors
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples" / "paper"
+
+
+# Adapter clocks also bind models without a period_s equation parameter.
+_PERIODS = {
+    "lugre": 1e-4, "briz": 1e-4, "wallscheid": 1.0, "katz_old": 50e-6,
+    "katz_new": 50e-6, "gao": .001, "wensing": .001, "zmood": 50e-6,
+    "zmood_half": 50e-6, "letien": 50e-6, "colgate": .001, "colgate_slow": .01,
+    "deluca": .001, "han_eso": .002, "gao_bandwidth": .001,
+    "kircanski_ports": .001, "kircanski_literal": .001,
+}
 
 
 def load(name, source_name=None):
@@ -24,13 +35,35 @@ def load(name, source_name=None):
         source_kind="transcription",
     )
     spec = read_json(EXAMPLES / f"classic_{name}.json")
-    return compile_model(spec, source)
+    model = compile_model(spec, source)
+    if name not in _PERIODS or spec["period_s"] != _PERIODS[name]:
+        raise ValueError("classic fixture clock mismatch")
+    # Classic transcriptions bind full assignments, unlike general paper excerpts.
+    equations = spec["equations"]
+    excerpts = validate_anchors(source, (eq["anchor"] for eq in equations))
+    if excerpts != [f"{eq['name']} = {eq['expr']}" for eq in equations]:
+        raise ValueError("classic equation differs from its transcription")
+    return model
+
+
+def _real(x):
+    """Normalize real scalar measurements before abs, subtraction or native step."""
+    if isinstance(x, bool) or not isinstance(x, Real):
+        raise ValueError("expected a real scalar")
+    try:
+        x = float(x)
+    except OverflowError as exc:
+        raise ValueError("expected a finite scalar") from exc
+    if not math.isfinite(x):
+        raise ValueError("expected a finite scalar")
+    return x
 
 
 def lugre_features(v, period=0.0001):
     """Return coherent normalized inputs for normalized scalar interpreter."""
-    if not math.isfinite(v) or abs(v) > 0.5:
-        raise ValueError("velocity outside tested range")
+    v, period = _real(v), _real(period)
+    if abs(v) > 0.5 or period != 0.0001:
+        raise ValueError("velocity or clock outside tested range")
     z_scale = 1.5e-5
     g = (1 + 0.5 * math.exp(-(v / 0.001) ** 2)) / 1e5
     rate = abs(v) / g
@@ -43,10 +76,12 @@ def lugre_features(v, period=0.0001):
 
 def thermal_features(speed, coolant_delta, losses=(100.0, 400.0, 150.0, 50.0)):
     """Table I network; boundary deviations from explicitly assumed 25 C."""
-    if not 0 <= speed <= 1 or not math.isfinite(coolant_delta):
+    speed, coolant_delta = _real(speed), _real(coolant_delta)
+    losses = tuple(map(_real, losses))
+    if not 0 <= speed <= 1:
         raise ValueError("invalid speed or coolant state")
     rc = 0.017 * (1 - 0.0066 * coolant_delta)
-    if rc <= 0 or len(losses) != 4 or any(not math.isfinite(p) or p < 0 for p in losses):
+    if rc <= 0 or len(losses) != 4 or any(p < 0 for p in losses):
         raise ValueError("invalid coolant resistance or external loss")
     cap = {"sy": 5590.0, "sw": 2620.0, "st": 2910.0, "pm": 10800.0}
     edges = [
@@ -70,11 +105,9 @@ def thermal_features(speed, coolant_delta, losses=(100.0, 400.0, 150.0, 50.0)):
 
 def gao_features(velocity_deg_s, temp_c, load_permille):
     """Coherent Eq. 16 features; output friction is in rated-output permille."""
-    if (not all(math.isfinite(x) for x in (velocity_deg_s, temp_c, load_permille))
-            or abs(velocity_deg_s) > 100 or not 14 <= temp_c <= 40
-            or abs(load_permille) > 480):
+    v, temp_c, load_permille = map(_real, (velocity_deg_s, temp_c, load_permille))
+    if abs(v) > 100 or not 14 <= temp_c <= 40 or abs(load_permille) > 480:
         raise ValueError("outside tested Gao source domain")
-    v = velocity_deg_s
     return {
         "sgn_v": float((v > 0) - (v < 0)), "temperature_c": float(temp_c),
         "abs_load": abs(float(load_permille)),
@@ -87,17 +120,16 @@ def wensing_features(body_kg, leg_kg, inertia_kg_m2, radius_m, interface_n_m, se
     """Physical SI inputs normalized to reference mass 1 kg; strict fixture bounds."""
     values = (body_kg, leg_kg, inertia_kg_m2, radius_m, interface_n_m, series_nm_rad)
     bounds = ((1, 100), (0.1, 20), (1e-4, 1), (0.01, 1), (1e4, 1e7), (1, 1e6))
-    if any(not math.isfinite(x) or not lo <= x <= hi
-           for x, (lo, hi) in zip(values, bounds, strict=True)):
+    values = tuple(map(_real, values))
+    if any(not lo <= x <= hi for x, (lo, hi) in zip(values, bounds, strict=True)):
         raise ValueError("outside tested Wensing fixture bounds")
-    return {"b": float(body_kg), "ell": float(leg_kg),
-            "j": inertia_kg_m2 / radius_m**2, "ki": float(interface_n_m),
-            "ks": series_nm_rad / radius_m**2}
+    b, ell, inertia, radius, ki, series = values
+    return {"b": b, "ell": ell, "j": inertia / radius**2, "ki": ki, "ks": series / radius**2}
 
 
 def wensing_frequencies(outputs):
     """Stable positive-frequency roots of lambda^2-B*lambda+C; return Hz."""
-    b, c = outputs["sea_b"], outputs["sea_c"]
+    b, c = map(_real, (outputs["sea_b"], outputs["sea_c"]))
     disc = b*b - 4*c
     if not math.isfinite(disc) or disc < 0 or b <= 0 or c <= 0:
         raise ValueError("invalid modal coefficient domain")
@@ -105,9 +137,17 @@ def wensing_frequencies(outputs):
     return math.sqrt(c/high)/math.tau, math.sqrt(high)/math.tau
 
 
+def _require_assertions():
+    """Never emit a diagnostic receipt with numerical guards disabled."""
+    if not __debug__:
+        raise RuntimeError("classic component checks require assertions enabled")
+
+
 def check_mechanical_components():
     """Bounded arithmetic checks; no paper-wide or physical acceptance."""
     import numpy as np
+
+    _require_assertions()
 
     gao, wensing = load("gao"), load("wensing")
     gerr, werr, n = 0.0, 0.0, 0
@@ -154,9 +194,10 @@ def letien_features(joint, measured_speed, motor_torque, observed_transmission, 
     """Table I joint1/2/4/7; torque normalized by 1 Nm, full torque port explicit."""
     cases = {1: (.6504, 700.), 2: (1.2681, 400.),
              4: (.2984, 700.), 7: (.2984, 700.)}
+    measured_speed, motor_torque, observed_transmission, period = map(
+        _real, (measured_speed, motor_torque, observed_transmission, period)
+    )
     if (type(joint) is not int or joint not in cases or period != 50e-6
-            or not all(math.isfinite(x) for x in
-                       (measured_speed, motor_torque, observed_transmission))
             or abs(measured_speed) > 2 or abs(motor_torque) > 200
             or abs(observed_transmission) > 200):
         raise ValueError("outside tested Le Tien source hold fixture")
@@ -167,6 +208,7 @@ def letien_features(joint, measured_speed, motor_torque, observed_transmission, 
 
 def check_observer_components():
     """Exact held-step independent reference; source continuous evidence separate."""
+    _require_assertions()
     omega = math.tau*50
     h = 50e-6
     ose = complex(math.cos(omega*h), -math.sin(omega*h))
@@ -222,7 +264,8 @@ def check_observer_components():
 def colgate_features(angle, stiffness, virtual_damping, physical_damping):
     """Source inside-wall, coherent damping absolute value, bounded numeric fixture."""
     values = (angle, stiffness, virtual_damping, physical_damping)
-    if (not all(math.isfinite(x) for x in values) or abs(angle) > 1
+    angle, stiffness, virtual_damping, physical_damping = map(_real, values)
+    if (abs(angle) > 1
             or not 0 < stiffness <= 1000 or abs(virtual_damping) > 1
             or not 0 < physical_damping <= 1):
         raise ValueError("outside tested Colgate wall fixture")
@@ -232,6 +275,7 @@ def colgate_features(angle, stiffness, virtual_damping, physical_damping):
 
 def check_colgate_component():
     """Exact sample torque and strict passivity margin, not physical stability."""
+    _require_assertions()
     torque_error, margin_error, n = 0., 0., 0
     for T, model in ((.001,"colgate"),(.01,"colgate_slow")):
         m = load(model, "colgate")
@@ -264,6 +308,8 @@ def check_colgate_component():
 def check_momentum_and_eso():
     """Independent exact held integral and vector affine ESO reference."""
     import numpy as np
+
+    _require_assertions()
 
     d, eso = load("deluca"), load("han_eso")
     z, integral, derr = 0., 0., 0.
@@ -301,6 +347,8 @@ def check_momentum_and_eso():
 def check_gao_bandwidth_component():
     """Source Euler component with independently derived affine recurrence."""
     import numpy as np
+
+    _require_assertions()
 
     m = load("gao_bandwidth")
     h, b0, wc, wo = .001, 40., 150., 40.
@@ -349,6 +397,8 @@ def check_quantized_port_energy():
 
     from oeal.multiphysics import rk4
 
+    _require_assertions()
+
     model = load("colgate")
     rows = []
     for T in (.001,.00025):
@@ -395,8 +445,8 @@ def check_quantized_port_energy():
 
 def kircanski_law_features(q, q_rate):
     """Restrained signed direction fixture only; no inferred stiction."""
-    if (not math.isfinite(q) or not math.isfinite(q_rate) or abs(q) > .005
-            or q_rate == 0 or abs(q_rate) > 1.):
+    q, q_rate = map(_real, (q, q_rate))
+    if abs(q) > .005 or q_rate == 0 or abs(q_rate) > 1.:
         raise ValueError("outside tested restrained Kircanski fixture")
     return {"q":float(q), "exp_factor":math.exp(-25*q*q),
             "friction_signed":math.copysign(.4,q_rate)}
@@ -404,6 +454,7 @@ def kircanski_law_features(q, q_rate):
 
 def check_kircanski_components():
     """Independent virtual-work identity and literal law/negative tangent."""
+    _require_assertions()
     ports = load("kircanski_ports","kircanski")
     law = load("kircanski_literal","kircanski")
     pe, qe, le = 0., 0., 0.
@@ -437,6 +488,7 @@ def check_kircanski_components():
 
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
+    _require_assertions()
     lugre = load("lugre")
     z = 0.0
     phys = 0.0
@@ -466,6 +518,8 @@ def check_components():
     kp, ki = 0.0037 * math.tau * 200, 1.1 * math.tau * 200
     expected = z + 1e-4 * complex(ki, omega * kp) * error
     residual = abs(complex(a["state"]["zd"], a["state"]["zq"]) - expected)
+    voltage = complex(a["outputs"]["vd"], a["outputs"]["vq"])
+    residual = max(residual, abs(voltage - (kp * error + z)))
     assert residual < 1e-12
 
     thermal = load("wallscheid")
@@ -522,12 +576,13 @@ def main():
                   "kircanski" if name.startswith("kircanski") else name)
         result = load(name, source)
         model = output / f"{name}.json"
-        model.write_text(json.dumps(result.description, indent=2) + "\n")
+        model.write_text(json.dumps(result.description, indent=2) + "\n",
+                         encoding="utf-8", newline="\n")
     receipt = output / "receipt.json"
     evidence["models"] = {
         q.name: hashlib.sha256(q.read_bytes()).hexdigest() for q in sorted(output.glob("*.json"))
     }
-    receipt.write_text(json.dumps(evidence, indent=2) + "\n")
+    receipt.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(evidence, indent=2))
 
 

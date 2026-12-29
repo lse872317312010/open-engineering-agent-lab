@@ -72,3 +72,82 @@ class TestClassicPaperComponents(unittest.TestCase):
         for args in ((.006,.1),(0.,0.),(float("nan"),.1),(0.,float("inf"))):
             with self.assertRaises(ValueError):
                 kircanski_law_features(*args)
+
+
+    def test_all_classic_assignments_and_clocks(self):
+        from unittest.mock import patch
+
+        from benchmarks import classic_paper_components as c
+
+        expected_names = {
+            p.stem.removeprefix("classic_") for p in c.EXAMPLES.glob("classic_*.json")
+        }
+        self.assertEqual(set(c._PERIODS), expected_names)
+        for name in sorted(expected_names):
+            source_name = next((x for x in ("katz", "zmood", "colgate", "kircanski")
+                                if name.startswith(x)), name)
+            c.load(name, source_name)
+            spec = c.read_json(c.EXAMPLES / f"classic_{name}.json")
+            spec["period_s"] *= 2
+            with self.subTest(name=name), patch.object(c, "read_json", return_value=spec):
+                with self.assertRaises(ValueError):
+                    c.load(name, source_name)
+        spec = c.read_json(c.EXAMPLES / "classic_briz.json")
+        spec["equations"][0]["expr"] = "kp*ed - zd"
+        with patch.object(c, "read_json", return_value=spec):
+            with self.assertRaisesRegex(ValueError, "transcription"):
+                c.load("briz")
+
+    def test_fixed_lugre_period(self):
+        for dt in (-0.0001, 0., float("nan"), float("inf"), 0.0002):
+            with self.assertRaises(ValueError):
+                lugre_features(0.4, dt)
+
+    def test_reject_overflow_and_nonreal_inputs(self):
+        import numpy as np
+
+        for angle in (np.int8(-128), np.complex128(.3 + 1j), np.bool_(True), False, 2**2000):
+            with self.assertRaises(ValueError):
+                colgate_features(angle, 340., .05, .22)
+            with self.assertRaises(ValueError):
+                kircanski_law_features(angle, .25)
+        for val in (np.int8(-128), np.complex128(.3 + 1j), np.bool_(True), False, 2**2000):
+            with self.assertRaises(ValueError):
+                gao_features(val, 25, 0)
+
+    def test_real_array_scalars_pass_native_step(self):
+        import numpy as np
+
+        for real in (np.float64, np.float32):
+            for name, f in (
+                ("gao", gao_features(real(80), real(15), real(450))),
+                ("letien", letien_features(1, real(.25), np.uint8(1), np.uint8(2))),
+                ("lugre", lugre_features(real(.4))),
+                ("wallscheid", thermal_features(real(.2), real(45))[0]),
+                ("wensing", wensing_features(32., 3., real(.01), real(.1), 1e6, real(70))),
+                ("kircanski_literal", kircanski_law_features(real(.001), real(.25))),
+            ):
+                with self.subTest(name=name, real=real):
+                    load(name, "kircanski" if name.startswith("kircanski") else name).step(f)
+                    if name == "letien":
+                        self.assertEqual(f["net"], -1.)
+
+    def test_optimization_disables_diagnostic_receipts(self):
+        import subprocess
+        import sys
+
+        script = """
+from benchmarks import classic_paper_components as c
+for name in dir(c):
+    if name.startswith('check_'):
+        try:
+            getattr(c, name)()
+        except RuntimeError as exc:
+            if 'assertions enabled' not in str(exc):
+                raise
+        else:
+            raise SystemExit(name + ' emitted evidence under -O')
+"""
+        result = subprocess.run([sys.executable, "-O", "-B", "-c", script],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)

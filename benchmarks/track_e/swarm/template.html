@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>__TITLE__ | OEAL 复算</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f3f4ef;--ink:#132e33;--weak:#546668;--accent:#006a68;--warm:#b64c1c;--line:#d2dbd6;--tealwash:#e4f2ed;--blue:#24559a}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+main,header>div,footer{max-width:1240px;margin:auto;padding:0 28px}
+header{background:#123538;color:#fff}
+header>div{padding-top:19px;padding-bottom:23px}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+header a{color:#bce6db}
+.top,.row,.pair,.crumb,.legend,.readouts{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.top,.pair{justify-content:space-between}
+.top{font-size:13px;color:#bce6db}.top b{letter-spacing:.16em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,37px);font-weight:620;letter-spacing:-.03em;margin:12px 0 1px}
+header p{color:#d3e4de}h2{font-size:20px}h3{font-size:16px;margin:10px 0 5px}
+code,pre,.mono,.number{font:13px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+button,select,input{font:inherit;max-width:100%;accent-color:var(--accent)}
+select,button,.btn{color:var(--ink);background:#fff;border:1px solid #bacdc6;border-radius:6px;padding:7px 11px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover,button.active{background:var(--tealwash);border-color:var(--accent);color:var(--accent)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #de8a31;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}.muted,small{color:var(--weak);font-size:13px}
+main{padding-top:17px}.panel,.stats,details.callout{background:white;border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:18px;min-width:0}
+.start{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end}
+.start label,.field{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:13px;color:var(--weak)}
+.start select{width:100%;font-size:15px}.start b{font-size:13px}
+.badge{display:inline-block;border-radius:5px;font-weight:650;padding:6px 9px;line-height:1.5;font-size:13px;white-space:nowrap}
+.ok{background:#dff3ea;color:#04584e}.warn{background:#fbe8ca;color:#7b4b06}.bad{background:#fde4da;color:#922d12}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);padding:12px 0;gap:0}
+.stat{padding:2px 14px;min-width:0}.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(17px,1.6vw,23px);font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+nav{display:flex;gap:7px;align-items:stretch;margin-top:17px;flex-wrap:wrap}
+nav button{border:0;background:transparent;font-weight:600;font-size:16px;border-radius:6px;padding:8px 15px}
+nav button.active{color:white;background:var(--accent)}
+#focus{color:var(--weak);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+#focus button,.crumb button{padding:3px 8px;font-size:13px}
+.legend{gap:16px;margin:6px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.legend i{display:inline-block;width:21px;border-top:3px solid}
+canvas{display:block;width:100%;height:290px;cursor:crosshair;touch-action:pan-y}
+#cursor{flex:1;min-width:90px}#index{width:96px;padding:4px;border:1px solid var(--line);border-radius:4px}
+.readouts{padding:10px 0;gap:18px;align-items:flex-start}.readouts b{font:14px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.readouts>span{max-width:100%}
+.note{border-left:3px solid #91afa5;padding:7px 12px;color:var(--weak);font-size:14px;margin-top:10px;background:#f4f8f6;overflow-wrap:anywhere}
+.note.danger{border-color:#d0673b;color:#8d3413;background:#ffefe9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid .panel{margin:0}
+.scroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px;border-bottom:1px solid #e0e7e4;vertical-align:top;white-space:nowrap}
+th{color:var(--weak);font-weight:570;font-size:13px}tr.here{background:#eef7f4}td button{padding:4px 8px}
+#all td:not(:nth-child(-n+2)),#all th:not(:nth-child(-n+2)){text-align:right}
+pre{white-space:pre-wrap;background:#f3f6f4;padding:12px;margin:5px 0;border:1px solid #dce5df;border-radius:5px;max-height:410px;overflow:auto;color:#173e42}
+pre.source{white-space:pre;background:#18363b;color:#e7f7ef}
+details{min-width:0}summary{cursor:pointer;color:var(--accent);padding:6px 0}
+details[open]>summary{font-weight:620}.callout>summary{padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{font-size:13px;text-align:left;overflow-wrap:anywhere}
+.blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.block{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;background:#f7f9f6}
+.block>button{width:100%;text-align:left;padding:7px;font-size:14px;margin:3px 0;overflow-wrap:anywhere}
+.block .tag{border:none;background:none;color:var(--accent);font-weight:640}
+.block.selected{border-color:#8db8ae}
+#slice{margin-top:10px}#slice svg{display:block;width:100%;min-width:650px;font-size:13px}
+#slice g[data-node],#slice g[data-sig]{cursor:pointer}
+#slice g[data-node]:hover rect,#slice g[data-sig]:hover rect{stroke:#b64c1c;stroke-width:2}
+#slice g[data-node]:focus,#slice g[data-sig]:focus{outline:2px solid #de8a31}
+.crumb{margin:8px 0}
+#wire button{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+#wire td{white-space:normal}
+#wire td:first-child,#wire td:last-child{min-width:120px}
+#wire td:first-child button,#wire td:last-child button{font-family:inherit}
+#wire td:nth-child(2){min-width:170px}
+.formula{padding:12px 15px;background:#edf7f3;color:#064f4b;font:16px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}
+#alert{background:#ffe9dd;color:#812e0e;border:1px solid #eed1bb;padding:12px;overflow-wrap:anywhere}
+footer{padding-top:15px;padding-bottom:26px;color:var(--weak);font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.stats{grid-template-columns:repeat(3,1fr);row-gap:12px}.stat:nth-child(4){border:none}
+.blocks{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}
+.start{grid-template-columns:1fr 1fr}.start .badge{justify-self:start}
+}
+@media(max-width:580px){
+main,header>div,footer{padding-left:13px;padding-right:13px}
+.start{grid-template-columns:1fr;gap:8px}.panel,details.callout{padding:12px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}.stat{padding:2px 10px}
+.stat:nth-child(odd){border:none}.stat:nth-child(4){border-left:1px solid var(--line)}
+nav button{font-size:14px;padding:8px 11px}.legend{gap:8px}canvas{height:240px}
+.blocks{grid-template-columns:1fr 1fr;gap:7px}.block{padding:6px}.block>button{font-size:13px}
+.readouts{gap:9px}.readouts b{font-size:13px}.row>a,.row>button{font-size:13px}
+.stat strong{display:inline-block;font-size:16px}.stat small:first-child{display:block}
+.stat small:last-child{padding-left:4px;font-size:12px}
+#wire td{padding:5px}.top b{font-size:12px}
+}
+</style>
+<header><div>
+<div class="top"><span><b>OEAL</b>　/　TRACK E　/　闭环复算</span><a id="article" rel="noreferrer" target="_blank"></a></div>
+<h1 id="title"></h1><p id="question"></p>
+</div></header>
+<main>
+<noscript>请用支持 JavaScript 和 gzip 解压的离线浏览器打开。完整 CSV 与记录另存于复算包。</noscript>
+<div id="alert" role="alert" hidden></div>
+<div class="start">
+<label for="run">工况与控制器<select id="run"></select></label>
+<label for="signal">当前信号与单位<select id="signal"></select></label>
+<span id="status" class="badge" aria-live="polite"></span>
+</div>
+<section id="stats" class="stats"></section>
+<div class="pair">
+<nav aria-label="模型视图">
+<button data-layer="graph">01　结构</button><button data-layer="settings">02　参数</button><button data-layer="trial">03　实验</button>
+</nav>
+<small>预计算回放 · 合成闭环 · 未经科学验收</small>
+</div>
+<div id="focus"></div>
+<section id="graph" hidden>
+<div class="panel">
+<div class="pair"><h2>信号路径</h2><label><input type="checkbox" id="local" checked> 仅所选块出入端口</label></div>
+<div id="crumb" class="crumb"></div>
+<div class="muted">浅色组框用于导航。选择实际模块后，可沿下方记录的端口查阅相邻模块、方程和波形。</div>
+<div id="blocks" class="blocks"></div>
+<div id="inactive" class="note" hidden></div>
+<div id="slice" class="scroll"></div>
+<div id="port"></div>
+<div id="wire" class="scroll"></div>
+</div>
+</section>
+<section id="settings" hidden>
+<div class="panel">
+<div id="equations"></div>
+<div id="atoms"></div>
+<div id="code"></div>
+<div class="note" id="timing"></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>来源与假设</h2><div id="sources"></div></div>
+<div class="panel"><h2>冻结输入</h2><div id="inputs"></div></div>
+</div>
+</section>
+<section id="trial">
+<div class="panel">
+<div class="pair"><h2 id="chartHeading">原始波形</h2>
+<div class="row"><label><input id="compare" type="checkbox" checked> 同条件对照</label><button id="zoom">游标附近</button><button id="reset">全程</button></div></div>
+<div class="legend" id="legend"></div>
+<canvas id="plot" aria-label="原始样本波形。使用下方滑条定位采样行。"></canvas>
+<div class="row">
+<button id="back" aria-label="上一行">←</button>
+<input id="cursor" type="range" min="0" value="0" step="1" aria-label="原始采样索引">
+<button id="forward" aria-label="下一行">→</button>
+<label class="muted">索引 <input id="index" type="number" min="0" step="1" value="0"></label>
+</div>
+<div id="reading" class="readouts"></div>
+<div id="sampling" class="muted"></div>
+<div id="paired" class="note"></div>
+<div id="compareMetrics" class="scroll"></div>
+<div class="chips" id="quick"></div>
+<details><summary>当前行全部记录</summary><div id="rowValues" class="scroll"></div></details>
+</div>
+<div class="panel">
+<div class="pair"><h2>全部工况</h2><small id="counts"></small></div>
+<div id="criterion" class="note"></div>
+<div id="all" class="scroll"></div>
+<details><summary>当前工况的完整指标与独立检查</summary><pre id="details"></pre></details>
+</div>
+</section>
+<details class="callout" open><summary>来源边界与证据出口</summary>
+<p id="boundary" class="note"></p>
+<p id="clock" class="note"></p>
+<h3>所选工况</h3><div class="row" id="downloads"></div>
+<div class="muted">CSV 与原始结果 JSON 内嵌于本页。冻结输入、账本和 NPZ 链接相对于完整复算包，解压后按目录访问。</div>
+<details><summary>运行 ID、内容摘要与命令</summary><pre id="identity"></pre></details>
+</details>
+</main>
+<footer id="footer"></footer>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+__LOGIC__
+</script>
+</html>

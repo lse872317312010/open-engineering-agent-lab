@@ -117,7 +117,11 @@ def main(argv: list[str] | None = None) -> int:
     identity.add_argument("--citation")
     identity.add_argument(
         "--candidate", nargs=2, metavar=("QUEUE", "DOI"),
-        help="cite a queue entry you matched to the local document",
+        help="attach metadata you matched to this local file. No identity or rights verification",
+    )
+    paper.add_argument(
+        "--match-source", type=Path, metavar="MANIFEST",
+        help="require --candidate to match a prior local paper-source/1 and its DOI",
     )
     paper.add_argument("--source-kind", choices=("paper", "transcription"), default="paper")
     paper.add_argument("--output", type=Path, required=True)
@@ -178,11 +182,22 @@ def main(argv: list[str] | None = None) -> int:
         from oeal.paper_source import ingest_source
 
         if args.candidate:
-            from oeal.paper_queue import candidate_citation
+            from oeal.paper_queue import ingest_candidate
 
-            args.citation = candidate_citation(*args.candidate)
-        source = ingest_source(args.paper, citation=args.citation, source_kind=args.source_kind)
+            source = ingest_candidate(
+                args.paper, *args.candidate, kind=args.source_kind, match=args.match_source
+            )
+        else:
+            if args.match_source is not None:
+                parser.error("--match-source requires --candidate")
+            source = ingest_source(args.paper, citation=args.citation, source_kind=args.source_kind)
         write_manifest(args.output, source)
+        if args.candidate:
+            match = "matched" if args.match_source else "not supplied"
+            print(
+                f"metadata_only (operator selection). Prior manifest {match}. "
+                "Publication identity and reuse rights unverified."
+            )
         print(f"source: {args.output}")
         return 0
     if args.command == "generate-algorithm":

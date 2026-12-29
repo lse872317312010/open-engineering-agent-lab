@@ -1,0 +1,114 @@
+{
+  "wrobel": {
+    "doi": "10.3390/en18236113",
+    "study": "wrobel",
+    "primary": "steps.csv",
+    "label": "Wróbel · 观测器与执行时序",
+    "clock": "合成闭环 5 ms。旧估计选 u、v、v，预测第 1 至 3 步，只施加 u。延迟支路用上一拍指令。",
+    "boundary": "原文采用 500 µs 的 ode1 仿真、显式控制器和三个约束测试。旧图读驱动和本次 5 ms 有限候选闭环均无法确认原控制器性能。",
+    "availability": "原文声明研究贡献包含在文章中，进一步问题可联系通讯作者。未定位有版本和许可的独立原始轨迹或控制器。2025-11-22 记录版，文章 CC BY 4.0。",
+    "missing": [
+      "原测试 1–3 的系统常数、负载指令、噪声和初始时刻定义",
+      "预测采样、增量定义、Q、R、约束索引及显式分区",
+      "式 (19)–(22) 的权重参数、遗忘窗口、零分母处理与原始估计误差",
+      "台架独立时序、实测驱动和转速记录，不能把台架参数直接归给图 4"
+    ],
+    "sources": [
+      "https://www.mdpi.com/1996-1073/18/23/6113",
+      "https://www.mdpi.com/1996-1073/18/23/6113/notes",
+      "https://dona.pwr.edu.pl/szukaj/default.aspx?nrsys=259206"
+    ],
+    "data_audit": {
+      "as_of": "2026-12-29",
+      "exact_raw_bytes_verified": false,
+      "exact_data_license_verified": false,
+      "data_source_status": "article_only_no_raw_series_identified",
+      "release_status": "explicit_mpc_and_fusion_rule_unresolved"
+    }
+  },
+  "yan": {
+    "doi": "10.3390/electronics13040699",
+    "study": "yan",
+    "primary": "trace.csv",
+    "label": "Yan · 饱和磁图与电流导数",
+    "clock": "8 组电流与转速，分别取 α=0 和 0.25。每行是独立代数工作点，行号不代表时间。",
+    "boundary": "已验证正定合成磁共能及原生常电感极限。原文一维静态拟合不足以恢复二维互易磁链面。原样机 2.1% 和 3.2% 的转矩提升仍待复验。",
+    "availability": "数据声明要求向作者合理申请。未取得带版本和许可的实测记录、控制器实现或二维磁图。文章 CC BY 4.0，2024-02-08 记录版，2024-02-17 更新 PDF。",
+    "missing": [
+      "两台样机各自的 100 µs 注入、dq 电压电流、转矩、转速、零偏和死区补偿记录",
+      "分开静止与旋转工况，确认基准点、标称和辨识 Ld、RLS 初始化、更新参数和独立留出集",
+      "用于时域比较的二维交叉饱和磁链面、微分电感、控制环配置与测量不确定度"
+    ],
+    "sources": [
+      "https://www.mdpi.com/2079-9292/13/4/699",
+      "https://www.mdpi.com/2079-9292/13/4/699/notes"
+    ],
+    "data_audit": {
+      "as_of": "2026-12-29",
+      "exact_raw_bytes_verified": false,
+      "exact_data_license_verified": false,
+      "data_source_status": "reasonable_request_to_author",
+      "release_status": "static_fits_only_no_full_measured_map"
+    }
+  },
+  "thermal": {
+    "doi": "10.1016/j.engappai.2022.105537",
+    "study": "thermal",
+    "primary": "holdout.csv",
+    "operator": "tnn",
+    "label": "Kirchgässner · TNN 初始化",
+    "clock": "0.5 s。校准序列独立定标。比较 k+1 的四个内部温度。移位初值另列，不进入严格评分。",
+    "boundary": "只识别已知拓扑的合成热网络。共享两个边界温度。作者 PyTorch 演示从原始第 1 行初始化并先输出，MATLAB 移位到第 2 行后初始化并输出更新值。演示设置不能确定论文训练结果。",
+    "availability": "作者代码 531f2275adcbb9ad562dd59cb1c8043630ae0e11，仓库 MIT，MATLAB 另附许可。作者说明此仓库未提供预训练模型。Kaggle DSV 2161054 入口解析到版本 3，未验证该版原始字节和官方许可。",
+    "missing": [
+      "官方版本文件摘要与当时数据许可。二级目录所报 CC BY-SA 4.0 和第三方文件哈希不能单独证明两者",
+      "作者原始校准、验证与泛化的 profile 清单，两个调参折、随机种子和早停选择记录",
+      "表 III 的 64 参数和 1525 参数模型各自权重及归一化协议。现有演示采用不同缩放和截断长度，不能替代"
+    ],
+    "sources": [
+      "https://arxiv.org/html/2103.16323v2",
+      "https://github.com/wkirgsn/thermal-nn/tree/531f2275adcbb9ad562dd59cb1c8043630ae0e11",
+      "https://github.com/wkirgsn/thermal-nn/issues/10#issuecomment-2479577130",
+      "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/helper/projectStartup.m#L19-L23",
+      "https://www.kaggle.com/dsv/2161054",
+      "https://www.kaggle.com/datasets/wkirgsn/electric-motor-temperature/versions/3"
+    ],
+    "data_audit": {
+      "as_of": "2026-12-29",
+      "exact_raw_bytes_verified": false,
+      "exact_data_license_verified": false,
+      "data_source_status": "dsv_2161054_links_version_3",
+      "release_status": "author_demo_without_pretrained_model",
+      "dataset_doi": "10.34740/KAGGLE/DSV/2161054",
+      "code_commit": "531f2275adcbb9ad562dd59cb1c8043630ae0e11"
+    }
+  },
+  "sheng": {
+    "doi": "10.3390/ai6080173",
+    "study": "thermal",
+    "primary": "holdout.csv",
+    "operator": "oltem",
+    "label": "Sheng · OLTEM 可辨识性",
+    "clock": "0.5 s。校准 12 个热功率脉冲及停歇区间，留出 200 个常功率区间。式 (4) 在 k+1 读出。",
+    "boundary": "只复算热平衡端口。与 TNN 共用合成 Euler 内核，热功率给定时可恢复标度，同时缩放热容、热导和功率则不可区分。没有训练 OLTEM 输出头。",
+    "availability": "文章 CC BY 4.0，2025-07-31 记录版。仅引用 2024-11-02 访问的未锁版本 Kaggle 入口。不能据此指定作者使用了版本 3。未找到可核验的作者权重和独立训练清单。",
+    "missing": [
+      "实际快照、版本许可、样本顺序和留出 profile 编号，图读候选 60、62、74 不是证实的分割",
+      "图 9 的 13 个外部特征和图 15 的 10 个信号如何映射，128 与表 1 的 112 隐层宽度如何对应",
+      "损耗、热容和热导各头的参数、归一化及检查点，确认 200 或 300 次试验和模型选择过程",
+      "图 12 正文与表 3 的四路 MSE 和最大绝对误差均不同。须取得原始输出和评分窗口才能确定参照值"
+    ],
+    "sources": [
+      "https://www.mdpi.com/2673-2688/6/8/173",
+      "https://www.mdpi.com/2673-2688/6/8/173/notes",
+      "https://www.kaggle.com/datasets/wkirgsn/electric-motor-temperature"
+    ],
+    "data_audit": {
+      "as_of": "2026-12-29",
+      "exact_raw_bytes_verified": false,
+      "exact_data_license_verified": false,
+      "data_source_status": "unversioned_kaggle_link_accessed_2024_11_02",
+      "release_status": "no_verified_checkpoint_or_split"
+    }
+  }
+}

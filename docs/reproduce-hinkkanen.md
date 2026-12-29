@@ -196,3 +196,85 @@ queue. The same Python and numerical environment is recommended for byte-level r
 Use each experiment's separate `evidence.json`, `view.json`, `ledger/`, `streams/` and
 run receipts. Model-only confirmation cannot promote a study. Scientific acceptance
 remains `not_evaluated` and full-paper admission stays blocked.
+
+## Design 2 follow-up
+
+With the original four-batch queue in place, run this diagnostic in a fresh folder.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m benchmarks.hinkkanen_design2 outputs/d2-audit \
+  --queue outputs/queue.json
+```
+
+Expect exit 1 with only `appendix_b` false. Inspect `evidence.json`, `view.json`, `streams/`
+and the corresponding controller replay. The prior gains, confirmation profiles and
+thresholds are unchanged. The endpoint probe has no confirmation profile.
+
+### Source reconciliation
+
+The indexed [journal manuscript, Eqs. 19–21](https://aaltodoc.aalto.fi/server/api/core/bitstreams/7dc81815-79ce-475b-9760-fa8f948e8023/content#page=5)
+and [Sec. VI](https://aaltodoc.aalto.fi/server/api/core/bitstreams/7dc81815-79ce-475b-9760-fa8f948e8023/content#page=7)
+specify Ψ = I for Design 2. Write θ = ωT and R(a) for a positive rotation.
+F = I + T Fc and G = T inv(L) R(−θ/2) (θ/2)/sin(θ/2). The
+[2015 workshop, Eq. 25](https://aaltodoc.aalto.fi/bitstreams/6eae1e45-4121-4618-ad53-a3c311de220f/download#page=5)
+and [Awan's thesis, Eq. 3.50](https://aaltodoc.aalto.fi/bitstreams/2c80d702-ec9b-41f9-b570-f6f548b9dc62/download#page=39)
+give the same half-step input rotation in flux coordinates. Multiplying by inv(L)
+moves the input to current coordinates. Fig. 1 and Eqs. 22–24 separately advance
+the inverse Park angle by one full step to compensate the computational delay.
+Use electrical 200 Hz, T = 0.5 ms and α = 2π·100 rad/s. Gains multiply column
+vectors ordered d,q. The old error sum uses A per update. K₂ is dimensionless.
+All 16 entries in each probe are available in `settings.gains`.
+
+Using [Appendix B](https://aaltodoc.aalto.fi/server/api/core/bitstreams/7dc81815-79ce-475b-9760-fa8f948e8023/content#page=11)
+and half a last digit (0.0005 p.u.) for each printed entry gives two independent bounds.
+
+1. Kt = (1−β) inv(G). Its printed first column points at 35.974–36.020°.
+   Eq. 21 would require θ in 71.948–72.039° on the positive sub-Nyquist branch.
+2. From Eqs. 30 and 33, K₂/p is similar to I+F for p = 1−β. Put d = T Rs/Ld
+   and q = T Rs/Lq. The trace gives d+q = 4−tr(K₂)/p. The discriminant gives
+   θ² = (−K₂,dq K₂,qd − (K₂,dd−K₂,qq)²/4)/p² + (d−q)²/4.
+   Since 0 ≤ |d−q| ≤ d+q, θ is confined to 35.902–36.145°, independently of G.
+
+The intervals are disjoint for the stated clock. The scalar bases cancel.
+Changing the angle alone cannot reconcile the equations. The best arbitrary
+permutation of absolute entries still misses by 0.3122 p.u. at the SI point
+(sort both magnitude lists and pair equal ranks). The three printed p.u. variants
+use the frequency base, the pole-pair-adjusted speed base or all rounded clocks.
+
+There is also a test with **no fixed bandwidth**. Keep the Eq. 21 matrix order,
+so G is proportional to inv(L) R(−φ). Then K₂/p equals
+R(φ) diag(2−d, 2−q) R(−φ) − θ J. Rotation preserves J and the diagonal
+term remains symmetric. Thus K₂,dq − K₂,qd = 2pθ and tr(K₂) ≤ 4p.
+Even after rounding, the skew difference is at most 0.340 and the trace is
+at least 1.065. Hence θ ≤ 2 × 0.340 / 1.065 rad, or 36.584° rounded up.
+Equivalently, Eq. 21 and the printed column would require p ≤ 0.135379,
+whereas the trace requires p ≥ 0.26625. This bound uses nonnegative losses,
+diagonal positive inductances and the published d,q convention. Unlike the
+fixed-pole bound above, it requires that specific input-matrix structure.
+
+### What the alternative means
+
+A one-rectangle approximation at τ = 0 in journal Eq. 42 gives
+G ≈ T inv(L) R(−θ). At zero resistance this input is exact, since the two
+rotations inside the integral combine to R(−θ) for every τ. The
+[later Awan et al. model, Eqs. 15–16](https://aaltodoc.aalto.fi/server/api/core/bitstreams/ad15962f-0f07-4af5-9eeb-acfa38dc2081/content#page=5)
+supports that lossless input and uses a corresponding lossless state transition.
+Using both lossless matrices in the 2016 placement leaves 0.7844 p.u. error.
+Mixing Euler F at 0.55 Ω with only the lossless G leaves 0.000866 p.u. and five
+entries outside half a digit. This post hoc hypothesis has no identified author
+implementation or erratum. At 22 ms the predicted q current in p.u. is −0.06967
+for Eq. 21, +0.05803 for Appendix B and +0.05809 for the hypothesis. No raw
+author waveform or verified figure digitization is available to choose among them.
+
+### External voltage cap
+
+The [thesis, Sec. 4.3.3](https://aaltodoc.aalto.fi/bitstreams/2c80d702-ec9b-41f9-b570-f6f548b9dc62/download#page=58)
+reports about 0.9 p.u. as a regulator limit in another experiment. We use that
+radius as a sensitivity probe and two synthetic DC links (360 and 320 V).
+No DC link is attributed to the journal experiment. The OEAL average inverter
+uses the circular radius Vdc/√3. Its synthetic equivalent for 0.9 p.u. is 470.93 V.
+The external clip acts on the issued vector. K₂ uses the previous raw command.
+There is no anti-windup. Commands at ticks 0–318 affect samples through tick 320.
+The first affected current sample must be two ticks after the first clipped issue.
+The reference separately limits dq magnitude and propagates stationary flux basis
+responses. Clipped cases are outside the unsaturated law's confirmation scope.

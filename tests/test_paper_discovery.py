@@ -1,8 +1,10 @@
 """Deterministic offline CLI and synthetic provider boundary checks."""
 
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,6 +23,81 @@ class TestDiscovery(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.out = self.root / "queue.json"
+
+    @patch("oeal.paper_metadata.build_opener", side_effect=AssertionError("offline"))
+    def test_prior_manifest_pins_edition_kind_doi_and_optional_queue(self, network):
+        paper = CASES / "hu_dual.md"
+        doi = "10.1109/TTE.2025.3619989"
+        pin, first = self.root / "pin", self.root / "first"
+        fixtures = ["--offline", str(CASES / "hu-discovery.json")]
+        main(["paper-discover", *fixtures, "--output", str(self.out)])
+        direct = ["paper-ingest", str(paper), "--source-kind", "transcription", "--citation", doi]
+        main([*direct, "--output", str(pin)])
+
+        def select(local=paper, prior=pin, kind="transcription", queue=self.out, dest=first):
+            return main([
+                "paper-ingest", str(local), "--source-kind", kind,
+                "--candidate", str(queue), doi, "--match-source", str(prior), "--output", str(dest)
+            ])
+
+        log = io.StringIO()
+        with redirect_stdout(log):
+            self.assertEqual(select(), 0)
+        self.assertIn("metadata_only", log.getvalue())
+        self.assertIn("rights unverified", log.getvalue())
+        replay = self.root / "replay"
+        self.assertEqual(select(prior=first, dest=replay), 0)
+        self.assertEqual(first.read_bytes(), replay.read_bytes())
+        changed, wrong, fresh = (self.root / n for n in ("changed.md", "wrong", "fresh"))
+        changed.write_bytes(paper.read_bytes() + b"\n")
+        main([*direct[:-1], "10.1000/wrong", "--output", str(wrong)])
+        main(["paper-discover", *fixtures, str(CASES / "motor-control-discovery.json"),
+              "--output", str(fresh)])
+        rebound = self.root / "rebound"
+        self.assertEqual(select(queue=fresh, dest=rebound), 0)
+        self.assertNotEqual(read_json(first)["citation"], read_json(rebound)["citation"])
+        bad = self.root / "bad"
+        tampered = read_json(pin)
+        tampered["pages"][0]["text"] += "!"
+        bad.write_text(json.dumps(tampered))
+        for kwargs in (dict(local=changed), dict(kind="paper"), dict(prior=wrong),
+                       dict(prior=bad), dict(prior=first, queue=fresh),
+                       dict(local=CASES / "hinkkanen_syrm.md")):
+            rejected = self.root / "absent"
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                select(**kwargs, dest=rejected)
+            self.assertFalse(rejected.exists())
+        network.assert_not_called()
+
+    def test_unpinned_selection_is_metadata_only_and_cannot_relabel_reviewed_bytes(self):
+        main(["paper-discover", "--offline", str(CASES / "hu-discovery.json"),
+              str(CASES / "motor-control-discovery.json"), "--output", str(self.out)])
+        out = self.root / "source.json"
+        hu = "10.1109/TTE.2025.3619989"
+        syrm = "10.1109/TIA.2015.2495288"
+
+        def select(local, doi, kind="transcription"):
+            return main(["paper-ingest", str(local), "--candidate", str(self.out), doi,
+                         "--source-kind", kind, "--output", str(out)])
+
+        for name, doi, kind in (("hinkkanen_syrm.md", hu, "transcription"),
+                                ("hinkkanen_syrm.md", syrm, "paper"),
+                                ("fang_mfcc.md", hu, "transcription")):
+            with self.assertRaisesRegex(ValueError, "contradicts reviewed"):
+                select(CASES / name, doi, kind)
+            self.assertFalse(out.exists())
+        unknown = self.root / "other.txt"
+        unknown.write_text("Unrelated notes that cite other papers.")
+        log = io.StringIO()
+        with redirect_stdout(log):
+            self.assertEqual(select(unknown, syrm), 0)
+        self.assertIn("Prior manifest not supplied", log.getvalue())
+        self.assertIn("identity and reuse rights unverified", log.getvalue())
+        self.assertNotIn("model_confirmation", read_json(out))
+        with self.assertRaises(ValueError):
+            main(["generate-algorithm", str(CASES / "hinkkanen_d4.json"), "--paper", str(unknown),
+                  "--source", str(out), "--output", str(self.root / "model")])
+        self.assertFalse((self.root / "model").exists())
 
     @patch("oeal.paper_metadata.build_opener", side_effect=AssertionError("offline"))
     def test_replay_and_select(self, _network):

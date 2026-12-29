@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .ir import canonical, document_hash
 from .paper_metadata import normalize_doi, parse_records, project_record
-from .paper_source import MAX_JSON_BYTES, read_json
+from .paper_source import MAX_JSON_BYTES, ingest_source, read_json, verify_source
 
 _SIGNALS = {
     "motor": r"\b(?:i?pmsms?|spmsms?|bldc|motors?|servo|drives?|actuators?)\b",
@@ -190,3 +190,28 @@ def candidate_citation(path, doi):
         if candidate["doi"] == key:
             return f"{candidate['citation']} [queue sha256={document_hash(queue)}]"
     raise ValueError("DOI absent from queue")
+
+
+def ingest_candidate(paper, queue, doi, *, kind, match=None):
+    """Associate operator-selected metadata. Only a supplied manifest pins an edition."""
+    citation = candidate_citation(queue, doi)
+    source = ingest_source(paper, citation=citation, source_kind=kind)
+    key = normalize_doi(doi)
+    if match is not None:
+        prior = verify_source(read_json(match))
+        # A bare DOI can be bound to a new queue. A prior queue citation pins that queue.
+        if prior["citation"].lower() != key and prior["citation"] != citation:
+            raise ValueError("candidate differs from prior DOI or queue citation")
+        if (prior | {"citation": citation}) != source:
+            raise ValueError("local edition, extraction or source kind differs from prior manifest")
+
+    # Reject contradictions for the two transcriptions already pinned by scoped profiles.
+    # No DOI inference from arbitrary text, bibliographies, titles or filenames.
+    from .hinkkanen_confirmation import SOURCE as syrm
+    from .paper_confirmation import SOURCE as mfcc
+
+    expected = {syrm: "10.1109/tia.2015.2495288", mfcc: "10.3390/en17112649"}
+    pinned = expected.get(source["source_sha256"])
+    if pinned is not None and (key != pinned or kind != "transcription"):
+        raise ValueError("candidate DOI or source kind contradicts reviewed transcription")
+    return source

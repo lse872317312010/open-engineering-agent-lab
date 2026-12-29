@@ -117,6 +117,52 @@ Five CSVs were reproduced, three byte-identical and two with roundoff below
 1.11e-12. These are not author-supplied datasets, trained weights, or hardware
 acceptance.
 
-The C/D and E threads continue separately; this update does not declare
-their new experimental results integrated. New bibliographic leads never
-replace the existing 24-paper coverage or a scientific acceptance gate.
+## E group coupled-loop study and reusable supplement
+
+The E additive workbench now connects four mechanical/electrical papers to the
+existing native OEAL plant with actual current and voltage limits. The verified
+archive contains 45 conditions (Zhang 12, Liu 9, Wang 9, Kahsay 15), 54 CSVs
+and 15 inner-loop NPZs. A separate crosscheck archive contains 168 CSVs.
+Independent archive readback checks all 507 listed files and 45 case metric
+sets, including time grids and comparator pairing. The root ran 30 scoped native
+tests, not the complete historical 34.8-million-tick switching experiment or
+Lean. Preserved failure outcomes include current/voltage saturation, infeasible
+overload, observer guard and bias. No claim of the authors' exact hardware.
+
+Use [the E workbench](../benchmarks/track_e/swarm/README.md) and its checked
+producer receipt from the actual checkout. The exact two-file D2 source overlay
+is reviewed atomically; arbitrary changed native code or fixture bytes remain
+blocked. Old archived report indexes remain separately attributable.
+
+The F supplemental five-CSV witness (820 rows) now has a reusable sibling
+[entrypoint](../experiments/track_f_supplement/README.md) and per-DOI original
+ledger/projection. No large outputs or original paper data are checked in.
+The frozen historical adapter is unchanged; the four supplemental experiments
+remain synthetic and scientifically not evaluated.
+
+## Design 2 follow-up (additional literature candidate)
+
+The [Hinkkanen follow-up](reproduce-hinkkanen.md) is outside the fixed 24. It
+uses nine native feedback cases (2,889 samples) under engineering voltage
+limits, preserving the single expected Appendix B comparison failure. The
+inconsistent angle requirements remain 36.584 degrees or below versus
+71.948 degrees or above under the stated source equation assumptions.
+All ten metadata-source selection negatives and five archive tampering cases
+were rejected. The operator-selected metadata and prior-manifest match do not
+establish publication identity, reuse permission or scientific acceptance.
+
+This integration does not remove the previous A/B exact source inventory pins.
+The new CLI changes its inventory to a third exact reviewed value; previously
+frozen evidence is kept under its original source identity. On the exact
+combined candidate tree, independently regenerated A/B R2 and R3 retain all
+111 and 158 CSVs, respectively; 95 and 142 are byte-identical to the corresponding
+original releases, with only 16 Jiang traces in each differing by floating-point
+roundoff (maximum numeric differences 1.14e-13 and 4.27e-13). Both verifiers and
+all 22 A/B regression tests pass. The native E guard passes on the combined tree
+(9 guard tests, 7 projection tests, 5 Kahsay tests); the F sibling generates and
+verifies all four ledgers, with five CSV files byte-identical to the prior root
+replay. This does not rerun the complete historical E, F or hardware assets.
+
+The C/D threads continue separately; this update does not declare their new
+experimental results integrated. New bibliographic leads never replace the
+existing 24-paper coverage or a scientific acceptance gate.

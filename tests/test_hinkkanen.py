@@ -114,6 +114,97 @@ class Controller(unittest.TestCase):
 
 @unittest.skipUnless(find_spec("scipy"), "requires the existing benchmark SciPy dependency")
 class Integration(unittest.TestCase):
+    def test_design2_distinguishes_input_from_state_rotation(self):
+        from itertools import product
+
+        from benchmarks import hinkkanen_design2 as d
+
+        bounds = d.angles()
+        lower, upper = bounds["euler_step_deg"]
+        self.assertTrue(lower < 36 < upper < bounds["eq21_step_required_deg"][0])
+        # Independently evaluate both eigenvalues for every corner of the K2 rounding box.
+        for signs in product((-1, 1), repeat=4):
+            k2 = d.PRINTED[3] + 0.0005 * np.reshape(signs, (2, 2))
+            roots = np.linalg.eigvals(k2 / (1 - np.exp(-np.pi / 10)))
+            loss = 4 - roots.real.sum()
+            self.assertGreater(loss, 0)
+            self.assertGreaterEqual(np.degrees(abs(roots[0].imag)), lower - 1e-10)
+            self.assertLessEqual(np.degrees(np.hypot(roots[0].imag, loss / 2)), upper + 1e-10)
+        endpoint, rows = d.compare_gains()
+        np.testing.assert_allclose(endpoint, d._endpoint_reference(), rtol=0, atol=1e-9)
+        self.assertGreater(rows["eq21"]["unsigned_permutation_floor_pu"], 0.31)
+        self.assertGreater(rows["lossless_pair"]["max_error_pu"], 0.78)
+        self.assertEqual(rows["endpoint"]["over_half_digit"], 5)
+        for key in ("eq21", "pu_hz_eq21", "pu_rpm_eq21", "pu_rounded_eq21"):
+            self.assertGreater(rows[key]["max_error_pu"], 1.25)
+
+    def test_design2_skew_bound_with_free_bandwidth(self):
+        from itertools import product
+
+        from benchmarks import hinkkanen_design2 as d
+
+        bound = d.angles()
+        self.assertLess(bound["eq21_skew_p_max"], 0.136)
+        self.assertGreater(bound["trace_p_min"], 0.266)
+        for signs in product((-1, 1), repeat=4):
+            k2 = d.PRINTED[3] + 0.0005 * np.reshape(signs, (2, 2))
+            limit = 2 * (k2[0, 1] - k2[1, 0]) / np.trace(k2)
+            self.assertLessEqual(np.degrees(limit), bound["free_pole_step_upper_deg"] + 1e-10)
+        self.assertLess(bound["free_pole_step_upper_deg"], bound["eq21_step_required_deg"][0])
+        # Verify the skew identity on the actual placement well away from the paper clock.
+        for ts, w, alpha in ((0.0004, 550, 111), (0.0008, 1100, 900), (0.0005, -900, 628)):
+            k2 = d.h.gains(2, ts=ts, w=w, alpha=alpha)[3]
+            self.assertAlmostEqual(k2[0, 1] - k2[1, 0], 2 * (1 - np.exp(-alpha * ts)) * w * ts)
+
+    def test_design2_external_caps_and_immutable_failures(self):
+        from benchmarks import hinkkanen_design2 as d
+        from benchmarks import hinkkanen_review as review
+
+        with tempfile.TemporaryDirectory() as name:
+            base = Path(name)
+            root = base / "diagnostics"
+            q = queue(base / "queue.json")
+            self.assertEqual(d.run(root, q), 1)
+            with self.assertRaises(FileExistsError):
+                d.run(root, q)
+            e = review._ledger(root)
+            self.assertEqual([k for k, v in e["checks"].items() if not v], ["appendix_b"])
+            original = e["settings"]["recurrence_only"]
+            self.assertEqual(set(original), {"eq21", "printed"})
+            view = review._projection(root, e)
+            waves, _ = review._streams(root, e, view)
+            self.assertEqual(len(waves), 9)
+            for key, data in waves.items():
+                path = root / key
+                source, model = (read_json(path / f) for f in ("source.json", "model.json"))
+                self.assertEqual(source, read_json(root / "source.json"))
+                run = e["runs"][key]
+                review._trace(path, source, model, run["receipt"])
+                # Duty reconstruction checks the physical hold independently of controller state.
+                phases = data[:-1, 15:18] * run["synthetic_vdc_v"]
+                abc = phases - phases.mean(axis=1, keepdims=True)
+                np.testing.assert_allclose(abc[:, 0], data[1:, 9], atol=1e-10, rtol=0)
+                np.testing.assert_allclose(
+                    (abc[:, 1] - abc[:, 2]) / np.sqrt(3), data[1:, 10], atol=1e-10, rtol=0
+                )
+                np.testing.assert_array_equal(data[1:, 13:15], data[:-1, 5:7])
+                if key.startswith("endpoint"):
+                    with self.assertRaises(ValueError):
+                        confirm_generated(model, source, PROFILE)
+                else:
+                    self.assertEqual(original[key.split("_")[0]]["model_sha256"],
+                                     document_hash(model))
+                if key.endswith("dc360"):
+                    self.assertEqual(run["first_clip_tick"], 80)
+                    self.assertEqual(run["clips_affecting_samples"], 2)
+            self.assertLess(waves["eq21_cap90"][44, 4], 0)
+            self.assertGreater(waves["printed_cap90"][44, 4], 0)
+            self.assertGreater(waves["endpoint_cap90"][44, 4], 0)
+            damaged = root / "streams/endpoint_dc320.csv"
+            damaged.write_bytes(damaged.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "altered raw CSV"):
+                review._streams(root, e, view)
+
     def test_each_plant_and_companion(self):
         from benchmarks.hinkkanen_stability import radii
         from benchmarks.reproduce_hinkkanen import gains, plant

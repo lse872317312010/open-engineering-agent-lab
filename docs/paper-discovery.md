@@ -99,3 +99,24 @@ python -m benchmarks.paper_inventory --doi 10.1109/TIA.2015.2495288
 没有仿真入口的条目只给查询命令。原文、训练数据、独立保留集、版本或权重未核实时，
 应单独停在当前证据层。关于新增同步磁阻电机闭环和固定清单内的 Xiang 辨识部件，
 见[仿真实验及独立核验](reproduce-hinkkanen.md)。实验结论不能从检索排序推断。
+
+### 本地版本复核
+
+`--candidate` 仅记录操作员为本地材料选择的书目信息，保留队列哈希。
+确认原件、版本和使用权限仍需人工核对。未指定比对文件时，普通材料即使选错
+DOI 也可能完成提取。已在两个固定验证配置中锁定字节的 Hinkkanen 和 Fang 转录，
+若 DOI 冲突或被标作原文则拒绝。该检查不解析文件名、题名或参考文献来猜测身份。
+
+若已有独立核对的标准 `oeal.paper-source/1`，可用 `--match-source` 锁定本地版本。
+其 citation 应为裸 DOI（允许大小写变化）或同一队列产生的完整引用。前者允许
+同一篇重新关联新检索批次，后者也锁定队列及其来源。以下复用上文的队列和已核对清单。
+
+```sh
+oeal paper-ingest examples/paper/hu_dual.md --source-kind transcription \
+  --candidate outputs/paper/q.json 10.1109/TTE.2025.3619989 \
+  --match-source outputs/paper/hu-source.json --output outputs/paper/hu-checked.json
+cmp outputs/paper/hu-source.json outputs/paper/hu-checked.json
+```
+
+重读本地材料后比对来源类型、原始散列、提取器、逐页内容及散列。冲突时不写出新清单。
+未审核的清单不能自证正确。该入口不访问外网、不授予全文使用权，也不确认模型或论文结果。

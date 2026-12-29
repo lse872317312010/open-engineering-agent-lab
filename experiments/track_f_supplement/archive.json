@@ -1,0 +1,67 @@
+{
+  "library_file": "OEAL-Track-F-mergefix.zip",
+  "archive_sha256": "50e260b69a4551aff518f70a9dde4b282ed3a00cfd013f97120c3227d3b9d8d0",
+  "source_commit": "1bf3f1ea079cbd3205aa1226185ae7b1dc85e54f",
+  "native_archive_sha256": "e2542778b1e763faf256f67b8fdcfd1a0ca072d2f7cac1178c91d9eff92e997d",
+  "native_archive": "OEAL-Track-F-Native-1bf3f1e.zip",
+  "scripts": {
+    "supplement/wrobel/check.py": "d3db22dbfa92f4211913910d558f20527889478319253e497457e9c74b459686",
+    "supplement/yan/check.py": "bfcdfc31b9c5783fd4eeb06d207effeadf1e7dfc7e91f95a1e00d6b91a262d8e",
+    "supplement/thermal/check.py": "26428aa23d4eb13a50bfd575dd62948a99e7a584374500ca00b62f78a2360178",
+    "supplement/wrobel/test_check.py": "529ef63fde9209611d7f683cb75a76db76ee3392f1350aeac1eb75684e106f28",
+    "checks/recheck_numeric.py": "91bb8a80d32413afd9c1b90dbf13627f64f2c98c1f58bc555c07d553fe05436e"
+  },
+  "csv": {
+    "wrobel/infeasible.csv": {
+      "rows": 50,
+      "sha256": "cd9ebf62394ece5e50837004d11366470d4316fbda39fd6c9b893099254753bc",
+      "columns_units_sha256": "d4ccb13a4c345a3ceb62a3bec7d780b611ac83bc9ea64bcbdb2b290c41cf949d"
+    },
+    "wrobel/steps.csv": {
+      "rows": 542,
+      "sha256": "4761e2aabf1d0ca9f982eb557cab53b89941f193a884f14ea8f552e050cf970f",
+      "columns_units_sha256": "694f8757e0d44e47d188dc2e741b33d6551f667f51b8e8367692c4b675a4fb0e"
+    },
+    "yan/trace.csv": {
+      "rows": 16,
+      "sha256": "00dddca69fb10f8355ff0bc46715b6d4a365c22c8c14ebc38e20dab109a07c99",
+      "columns_units_sha256": "01dda77e8b830ab4d9af784384641386e125be7e2647283864f9b91ac016e7ff"
+    },
+    "thermal/calibration.csv": {
+      "rows": 12,
+      "sha256": "69fa2ea1149e389fdae9b763c7b4d723ee1481f308c15ef4e406d8609711dbe4",
+      "columns_units_sha256": "9973349b0d97bcdcd53171e4742f5b5deae1d407f85047f43f81da51b69bc870"
+    },
+    "thermal/holdout.csv": {
+      "rows": 200,
+      "sha256": "060863029d0aeea00c786465e871dea667e6c93d5f549f1a8f64ce1daba09394",
+      "columns_units_sha256": "fb97169e2de2af1de92ac7e459e4a47a37cd9bf840a34c471c56186074478179"
+    }
+  },
+  "by_doi": {
+    "10.3390/en18236113": {
+      "key": "wrobel",
+      "native_trace_sha256": "1d9b14356989d51343732d80502f11d1417be97375ea0a4a51da6df42185fbd6",
+      "ledger_object_sha256": "7a18366d4d90c6f7bcd8110550374633102d6c389c7a86128aca1ec5fbbc36f5",
+      "html_sha256": "24b07ecfbd2c1eb652decedda721d24fc630d7d8c81f311ea758227859ae6f20"
+    },
+    "10.3390/electronics13040699": {
+      "key": "yan",
+      "native_trace_sha256": "79e97941ad5e1d1d9018cd7b43e878170fe091a96f83023a5d9eb62dea19652f",
+      "ledger_object_sha256": "ea98ea55ff8f0ee7d4449a4d33a581705aebc00a6060f397d94998464b04ebd3",
+      "html_sha256": "7876f04e7c31b694cad5fd09cd941d5ae1bbdc3305259d26f8d7a6d0f9517b63"
+    },
+    "10.1016/j.engappai.2022.105537": {
+      "key": "thermal",
+      "native_trace_sha256": "0413845535fe10e3f36af85c7cfc6578a59c80f3c787c31dde4d60e307ac7051",
+      "ledger_object_sha256": "b3f355f17a7451ea0641ba29b147291612ed8c1f0aeab25148b6f48fbf7780e2",
+      "html_sha256": "fbc7df0dae28ad1d98432137217f11bc8aa473cefd474b0ac2e35e9546653ffa"
+    },
+    "10.3390/ai6080173": {
+      "key": "sheng",
+      "native_trace_sha256": "d8d4e5697070518634e54993905b7eb45adb64f728b8c9547953b3d2c427f488",
+      "ledger_object_sha256": "58ac8eb5c55d524f268251343ebfda0e8cc5afd1928005203ca6c1e6ecbadd74",
+      "html_sha256": "ccdf8201314803ec13a0ef170fc5b44c7ff83ed7bd0941e6dd233566a68fef3f"
+    }
+  }
+}

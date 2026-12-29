@@ -20,6 +20,7 @@ FIXTURES = [
 ]
 SYRM = "10.1109/tia.2015.2495288"
 CLASSIC_ROSTER = ROOT / "docs" / "classic-paper-roster.json"
+FOLLOWUP_LEDGER = ROOT / "docs" / "fixed24-followup-ledger.json"
 CLASSIC_IDS = frozenset(
     f"{section}.{index}"
     for section, indices in (
@@ -38,6 +39,20 @@ CLASSIC_PUBLICATION_GATES = frozenset({
 })
 # Scoped follow-up commands do not replace the original four scientific gates.
 SUPPLEMENTAL = {
+    "10.1016/j.engappai.2022.105537": (
+        "ab8_thermal_clock_alias --output-dir", "thermal-clock-alias",
+        ("summary.json",), "shared conditional thermal clock/input aggregation witness",
+    ),
+    "10.3390/ai6080173": (
+        "ab8_thermal_clock_alias --output-dir", "thermal-clock-alias",
+        ("summary.json",), "shared conditional thermal clock/input aggregation witness",
+    ),
+    "10.3390/en17236096": (
+        'ab8_gier_flux_differential --fem-supplement "$OEAL_GIERCZYNSKI_FEM_SUPPLEMENT" '
+        "--output-dir",
+        "gier-flux-differential", ("summary.json", "refinement.json"),
+        "exact companion FEM interpolation and differential consistency",
+    ),
     "10.3390/machines13110995": (
         "ab8_jiang_load_constraint --output-dir", "jiang-load",
         ("result.json", "feasibility.json"), "conditional load step and voltage feasibility",
@@ -171,8 +186,28 @@ def _next(candidate):
     return "Check authorized full text, equations, motor parameters, timing and comparison data."
 
 
+def fixed_followups(fixed, ledger=FOLLOWUP_LEDGER):
+    """Read supplemental checked receipts without replacing original four gates."""
+    document = json.loads(Path(ledger).read_text(encoding="utf-8"))
+    if document.get("schema") != "oeal.fixed-cohort-followup-ledger/1":
+        raise ValueError("invalid fixed-cohort followup ledger")
+    receipts = {}
+    for row in document["receipts"]:
+        doi = normalize_doi(row["doi"])
+        if doi not in fixed or doi in receipts:
+            raise ValueError("followup must identify one fixed-cohort target")
+        if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) or not row["scope"]:
+            raise ValueError("followup requires exact fingerprint and bounded scope")
+        if (row["scientific_acceptance"] != "not_evaluated"
+                or row["hardware_acceptance"] != "not_evaluated"):
+            raise ValueError("followup ledger cannot grant scientific acceptance")
+        receipts[doi] = row
+    return receipts
+
+
 def inventory():
     fixed = _fixed()
+    followups = fixed_followups(fixed)
     first = load_batches(FIXTURES[:2])
     more = load_batches(FIXTURES[2:])
     original, expansion, all_batches = (
@@ -215,6 +250,8 @@ def inventory():
             supplemental_command="",
             supplemental_evidence="",
             supplemental_scope="",
+            latest_scoped_receipt_sha256="",
+            latest_scoped_followup="",
             observations=" | ".join(b["observed_via"] for b in provenance),
             observed_on=" | ".join(b["observed_on"] for b in provenance),
             source_url=" | ".join(b["url"] for b in provenance),
@@ -223,6 +260,11 @@ def inventory():
         )
         if key in fixed:
             row.update(fixed[key])
+            if key in followups:
+                row.update(
+                    latest_scoped_receipt_sha256=followups[key]["sha256"],
+                    latest_scoped_followup=followups[key]["scope"],
+                )
             if key in SUPPLEMENTAL:
                 module, output, files, scope = SUPPLEMENTAL[key]
                 row.update(
@@ -257,6 +299,8 @@ def inventory():
         result.append(row)
     summary = {
         "fixed": len(fixed),
+        "fixed_with_incremental_receipts": len(followups),
+        "distinct_incremental_receipts": len({r["sha256"] for r in followups.values()}),
         "first": len(old),
         "first_overlap": sorted(old & fixed.keys()),
         "first_additions": len(old - fixed.keys()),
@@ -360,6 +404,45 @@ def export_classic(folder):
     return summary
 
 
+def generate_classic(paper_id, folder):
+    """Compile only the selected reviewed variants; never implies an experiment ran."""
+    from benchmarks.classic_paper_components import load
+
+    rows, summary = classic_inventory()
+    row = next((r for r in rows if r["id"] == paper_id), None)
+    if row is None:
+        raise ValueError("classic paper ID absent from the pinned roster")
+    if not row["model_specs"]:
+        raise ValueError("classic paper is source/model blocked; no generation performed")
+    # Complete every source/anchor/clock check before creating any output.
+    models = {}
+    for path in row["model_specs"]:
+        name = Path(path).stem.removeprefix("classic_")
+        models[name] = load(name).description
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=False)
+    fingerprints = {}
+    for name, desc in models.items():
+        path = folder / f"{name}.json"
+        path.write_text(json.dumps(desc, indent=2) + "\n", encoding="utf-8", newline="\n")
+        fingerprints[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    receipt = dict(
+        schema="oeal.classic-targeted-generation/1",
+        paper_id=paper_id,
+        source_file_sha256=row["source_artifact_sha256"],
+        roster_sha256=summary["roster_sha256"],
+        generated_models=fingerprints,
+        operation="reviewed_spec_generation_only",
+        native_run="not_executed",
+        publication_comparison="not_executed",
+        hardware="not_evaluated",
+        scientific_acceptance="not_evaluated",
+        full_regression_command=summary["command"],
+    )
+    _write_json(folder / "generation-receipt.json", receipt)
+    return receipt
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     target = parser.add_mutually_exclusive_group(required=True)
@@ -367,11 +450,17 @@ if __name__ == "__main__":
     target.add_argument("--doi")
     target.add_argument("--classic-output", type=Path)
     target.add_argument("--classic-id")
+    target.add_argument("--classic-generate", nargs=2, metavar=("ID", "OUTPUT"))
     args = parser.parse_args()
     if args.output:
         data = export(args.output)
     elif args.classic_output:
         data = export_classic(args.classic_output)
+    elif args.classic_generate:
+        try:
+            data = generate_classic(*args.classic_generate)
+        except ValueError as exc:
+            parser.error(str(exc))
     elif args.classic_id:
         data = next((r for r in classic_inventory()[0] if r["id"] == args.classic_id), None)
         if not data:

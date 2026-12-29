@@ -6,7 +6,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmarks.paper_inventory import CLASSIC_ROSTER, SUPPLEMENTAL, classic_inventory, inventory
+from benchmarks.classic_paper_components import load
+from benchmarks.paper_inventory import (
+    CLASSIC_ROSTER,
+    FOLLOWUP_LEDGER,
+    SUPPLEMENTAL,
+    classic_inventory,
+    fixed_followups,
+    generate_classic,
+    inventory,
+)
 
 
 class TestPaperInventory(unittest.TestCase):
@@ -50,9 +59,41 @@ class TestPaperInventory(unittest.TestCase):
         self.assertEqual(summary["fixed"], 24)
         for row in rows:
             if row["doi"] in SUPPLEMENTAL:
+                # Gier already requires external, explicit supplemental file paths.
                 self.assertTrue(row["command"])
                 self.assertTrue(row["supplemental_evidence"].endswith(".json"))
                 self.assertEqual(row["scientific_acceptance"], "not_evaluated")
                 self.assertTrue(row["next_gate"])
             else:
                 self.assertEqual(row["supplemental_command"], "")
+
+    def test_generate_one_paper_uses_same_compiler_no_scientific_claim(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "katz"
+            receipt = generate_classic("8.3", path)
+            self.assertEqual(receipt["native_run"], "not_executed")
+            self.assertEqual(receipt["scientific_acceptance"], "not_evaluated")
+            self.assertEqual(set(receipt["generated_models"]), {"katz_new.json", "katz_old.json"})
+            for name in ("katz_new", "katz_old"):
+                self.assertEqual(
+                    (path / f"{name}.json").read_text(),
+                    json.dumps(load(name).description, indent=2) + "\n",
+                )
+            blocked = Path(folder) / "blocked"
+            with self.assertRaises(ValueError):
+                generate_classic("1.1", blocked)
+            self.assertFalse(blocked.exists())
+
+    def test_followups_keep_distinct_receipts_and_never_admit(self):
+        rows, summary = inventory()
+        self.assertGreater(summary["fixed_with_incremental_receipts"], 0)
+        self.assertLessEqual(summary["distinct_incremental_receipts"],
+                             summary["fixed_with_incremental_receipts"])
+        allowed = {row["doi"] for row in rows if row["in_fixed_24"]}
+        doc = json.loads(FOLLOWUP_LEDGER.read_text())
+        doc["receipts"][0]["scientific_acceptance"] = "passed"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "followups.json"
+            path.write_text(json.dumps(doc))
+            with self.assertRaises(ValueError):
+                fixed_followups(allowed, path)

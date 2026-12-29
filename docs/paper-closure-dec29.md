@@ -639,3 +639,60 @@ reference and port energy. No seven-axis controller, raw servo
 timing, synchronized actual measurements or hardware acceptance.
 Evidence SHA-256
 36dbd9a23c923d96bcf6d47be1a225358fa762e6ea29dcb74345adbe0bbc8af7.
+
+## Targeted generation and shared source-bound thermal witnesses
+
+The classic roster can compile only the selected reviewed variants
+without running unrelated simulations. This uses the same compiler,
+source transcription, anchor and clock checks as the full classic
+component gate; a source-blocked ID fails before creating output.
+Generated-model receipt explicitly marks native/author reproduction
+not executed; no full scientific or hardware acceptance is granted.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.paper_inventory --classic-generate 8.3 outputs/katz
+```
+
+TNN and OLTEM share a conditional source-form thermal-clock alias
+witness. In a synthetic fast node, subframe current ripple invisible
+at the half-second sample endpoints and mean can hide428.544J
+of loss over120s and produce2.333K winding temperature difference.
+Correct RMS heat reduces that winding discrepancy to .00331K,
+but identical mean energy with early/late heating still yields
+1.141K fast-junction difference. Exact elapsed-time hold handles
+known unchanged inputs; unknown hidden changes can cause12.735K
+error. Arbitrary single-Euler step rescale can be unstable.
+2160 alias and900 gap rows were independently replayed. Not
+trained source motor parameters, author dataset or actual clocks.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_thermal_clock_alias --output-dir outputs/thermal-clock-alias
+```
+
+Gierczyński actual official companion FEM S5 maps: both flux and
+differential inductance sheets are available inside the supported
+250A disk. In1860 complete cells and16740 interior points, separate
+bilinear interpolants need not be derivatives of the same flux map.
+Maximum component discrepancy325.957 microhenry and reciprocity
+discrepancy133.216 microhenry. In 1440 conditional applied-voltage
+periods plus refined integrations, independent flux-state inversion
+and the exact bilinear flux Jacobian agree within4 microampere,
+while the separate-L interpolant differs1.28533A. The native split-L
+coarse integration versus refined reference also has residual;
+failed coarse map-kink calculations are preserved. This is an
+interpolation implementation witness, not source FEM error or
+measured dynamic experiment. Source companion ZIP must be supplied,
+SHA/workbook checked before run; no automatic data download.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_gier_flux_differential \
+  --fem-supplement "$OEAL_GIERCZYNSKI_FEM_SUPPLEMENT" --output-dir outputs/gier-flux-differential
+```
+
+The fixed-cohort inventory additionally reads
+`docs/fixed24-followup-ledger.json` to expose independently replayed
+follow-up fingerprints and concise scoped outcomes without altering
+the original four scientific gates. Shared TNN/OLTEM evidence is
+one unique receipt even when linked to both paper identities.
+Unknown or duplicate targets, malformed fingerprints, and spurious
+scientific or hardware acceptance claims are rejected.

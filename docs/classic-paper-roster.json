@@ -1,6 +1,6 @@
 {
   "schema": "oeal.classic-paper-roster/1",
-  "as_of": "2026-12-29T15:39:00Z",
+  "as_of": "2026-12-29T15:48:00Z",
   "scope": "Pinned user-selected classic roster. Public bibliography, scoped status and fingerprints only; no distributed original files, private archive link or full scientific acceptance. Evidence fingerprints identify independently replayed private packages, not downloadable artifacts.",
   "rows": [
     {
@@ -722,9 +722,9 @@
       "publication_gate": "not_evaluated_as_full_original_experiment",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "9组两分辨率、1350采样，独立参考误差≤3.695e-13Nm；35Nm合成碰撞11ms越8Nm阈值，错误端口可能漏检；生成1500拍",
+      "native_scope": "9组两分辨率、1350采样，独立参考误差≤3.695e-13Nm；35Nm合成碰撞11ms越8Nm阈值，错误端口可能漏检；生成1500拍；追加22源图残差区间、2760逆向/2800测量偏差原生步；原图3.58ms/px无法分辨1ms触发",
       "next_gate": "作者七轴机器人、真实重力/科氏矩/传动扭矩及记录；无安全验收",
-      "scoped_evidence_fingerprint": "e198f706bdd7c775fd817a39ec0e92220366000ec407862d69d28c80d52f7644",
+      "scoped_evidence_fingerprint": "931d2007c7ff6357e4703fee068f1cc6720363fdd9ce88d6c906e3d42d5f1e0d",
       "related_evidence": [],
       "supplemental_command": ""
     },
@@ -767,9 +767,9 @@
       "publication_gate": "not_evaluated_as_full_original_experiment",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "18×501公式，18组9000拍、144000 RK4子步；孤立稳定但闭合路径正功，生成900拍",
+      "native_scope": "18×501公式，18组9000拍、144000 RK4子步；孤立稳定但闭合路径正功，生成900拍；32组17600原生可变时钟/量化条件，固定周期无源性条件不能推广到±20%抖动",
       "next_gate": "单边接触、量化、滤波、实际阻尼和原仪器记录",
-      "scoped_evidence_fingerprint": "16f5eedcc3cc659b766e2ff16f4540d6508eec0b93a3b819454ecf3305674ea8",
+      "scoped_evidence_fingerprint": "2adcef7c5c32f9fd6860227e5bce3867b26272af967571e7cf4c83f278becbf7",
       "related_evidence": [],
       "supplemental_command": ""
     },

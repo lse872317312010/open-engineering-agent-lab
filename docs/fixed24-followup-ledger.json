@@ -1,0 +1,119 @@
+{
+  "schema": "oeal.fixed-cohort-followup-ledger/1",
+  "as_of": "2026-12-29T15:50:00Z",
+  "scope": "Incremental independently replayed evidence fingerprints. Fixed cohort original four gates remain unchanged. Shared receipt not counted twice. Fingerprints are identifiers not distributed artifacts.",
+  "receipts": [
+    {
+      "doi": "10.1016/j.engappai.2022.105537",
+      "sha256": "ff3b3ada5d93a35c6dbd3c1f0c1daf12c0d9cf6943c19a0f1cbb95cb5e8e901e",
+      "scope": "Shared 3060 thermal clock/input records; hidden I² heating, missing row input and Euler rescale counterexamples; no author data.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.1016/j.isatra.2024.12.037",
+      "sha256": "7820043d87c60d0802ca66f360261395302ae4f49c413c36ade95e3648eb6055",
+      "scope": "64 reduced EKF runs / 57923 updates; stationary indistinguishable inductance pairs and shrinking posterior covariance; real excitation differs.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.1038/s41598-024-77701-2",
+      "sha256": "89c545e80d4d4abe269bc5cba11901754ef742a55c9557c903364398859459b0",
+      "scope": "39 conditions, 109200 ticks; variable-bandwidth guard can help delayed bus recovery while worsening no-delay counterexample.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.1109/tte.2025.3619989",
+      "sha256": "ee1671000979bbb5097741eb311c7459aa38e80f242cffc0e1cfb4f8b0f7bad8",
+      "scope": "48 switched cases, 403200 voltage events, 3072000 dense phase observations; same-carrier sampling configuration invariant trend, ADC-only greatly understates physical THD; source own THD not reproduced.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.15938/j.emc.2024.09.014",
+      "sha256": "f014d297bb9d69db96561a08209c6629dcd223d67f3f978852392c52758e6c24",
+      "scope": "420 lifted cases, 72 nonunique target-bandwidth fits, 48000 native samples; normalized bandwidth is not absolute tracking or phase.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/ai6080173",
+      "sha256": "ff3b3ada5d93a35c6dbd3c1f0c1daf12c0d9cf6943c19a0f1cbb95cb5e8e901e",
+      "scope": "Shared TNN/OLTEM thermal clock/input witness, same receipt not an additional independent count.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/app15105476",
+      "sha256": "fa573d2a6ba799e86be4931b428d84d148a46778f140293680fbb0bde5ac8f4c",
+      "scope": "160 encoder groups / 64000 sample records, 201490 native intervals; finite encoder/clock and alias counterexamples conditional on stated assumptions.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/electronics13040699",
+      "sha256": "2c4e771fb5992a3b1c5e04d57fa28941b11d496bfb798b881c73ce53c5f592e7",
+      "scope": "128 source-scaled static cases, 7476 conditional ramp algebra records; Fig14 selected raster comparisons support nominal Ld assumption but voltage/current and differential dynamics remain constrained.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/electronics15122722",
+      "sha256": "5d8d4727c5cc78cfee5a29faeeaccd34d8a67a5cadc3b2bc1a7c0b6ddbaf8c8d",
+      "scope": "28 dynamic tests / 18250 samples; unknown series inverter linear drop aliases winding resistance even with ideal nonlinear label compensation.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/en17010147",
+      "sha256": "7e457301cb7be7ee69d64a0f11a60cc59702166b39296e99d55ec10897575449",
+      "scope": "32 cases / 72000 periods; q-deadbeat dwell not necessarily L1 optimum; sampled THD and RMS tradeoffs; redundant zero switching offline optimum.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/en17112649",
+      "sha256": "0ff1771bca1bd774e4125376b5c9e7bfc00b41b1d6120bfb2aa9d9b30c191b56",
+      "scope": "112 conditions / 97600 periods; exact stationary-hold voltage equivalent at high speed can improve a synthetic branch, lower bus counterexample retained.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/en17236096",
+      "sha256": "244807aba1b2578a136acfeded941daeb7fa92b5ccbd83f066f7b3e4111ca646",
+      "scope": "Exact companion FEM S5, 1860 cells/16740 points and refined dynamic paths: independent interpolants need not be derivatives of the same flux map.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/en18164306",
+      "sha256": "ef7b6567110012ec61591ccd5ea5c1e62a6cb5703e4515c1c86d3575f871f571",
+      "scope": "60 settings, 54 same-slope fits, 36000 native samples; phase slope cannot uniquely separate sensor and transport timing.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/machines13070573",
+      "sha256": "4c93a1796f28c46f54e450336c130bfaf164fe7db70a9c4f203d8e9befe8d92c",
+      "scope": "75 mechanical grid rows, 127521 native intervals; source-like IPF nominal advantage remains; frozen gain mismatch can instead increase sensitivity.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/machines13110995",
+      "sha256": "7fd33cc70d034c5387a37d67f6d8793cac825c2d5f5299c596ffbab1597c892b",
+      "scope": "160 cases / 38400 periods; 17A peak versus RMS torque feasibility and low-carrier voltage/timebase sensitivity.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/s26031072",
+      "sha256": "75358ec97b61f855ce6f962b58c1f134a2f201ffff4c65e19c0edcc8b4a6c154",
+      "scope": "128 FFRLS estimators / 153600 records; phase zero crossing gate timing affects usable rows and reverse/zero speed fails under declared hypotheses.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    }
+  ]
+}

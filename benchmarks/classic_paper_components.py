@@ -30,8 +30,16 @@ _PERIODS = {
 }
 
 
+def source_name_for(name):
+    """Resolve the shared transcription for a reviewed model variant."""
+    for stem in ("katz", "zmood", "colgate", "kircanski"):
+        if name == stem or name.startswith(stem + "_"):
+            return stem
+    return name
+
+
 def load(name, source_name=None):
-    source_name = source_name or name
+    source_name = source_name or source_name_for(name)
     path = EXAMPLES / f"classic_{source_name}.md"
     source = ingest_source(
         path, citation=f"Classic paper {source_name}; derived transcription",
@@ -826,11 +834,7 @@ def main():
                  "zmood", "zmood_half", "letien", "colgate", "colgate_slow", "deluca", "han_eso",
                  "gao_bandwidth", "kircanski_ports", "kircanski_literal", "zhu_cogging",
                  "boglietti", "haddadin", "liu_adaline", "ichikawa", "armstrong_delay", "jansen"):
-        source = ("katz" if name.startswith("katz") else
-                  "zmood" if name.startswith("zmood") else
-                  "colgate" if name.startswith("colgate") else
-                  "kircanski" if name.startswith("kircanski") else name)
-        result = load(name, source)
+        result = load(name)
         model = output / f"{name}.json"
         model.write_text(json.dumps(result.description, indent=2) + "\n",
                          encoding="utf-8", newline="\n")

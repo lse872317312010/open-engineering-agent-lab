@@ -134,6 +134,13 @@ producer receipt from the actual checkout. The exact two-file D2 source overlay
 is reviewed atomically; arbitrary changed native code or fixture bytes remain
 blocked. Old archived report indexes remain separately attributable.
 
+The [E crosschecks](../experiments/track_e_crosschecks/README.md) use the same
+checkout guard. Run `python -m experiments.track_e_crosschecks smoke --paper zhang`
+from the repository root. The [DOI index](../experiments/track_e_crosschecks/archive.json)
+keeps the historical synthetic outcomes separate from the four short numerical
+checks. Optional local ZIP inputs enable CSV prefix and Lean receipt comparisons.
+Historical verification uses an isolated local checkout at the original evidence base.
+
 The F supplemental five-CSV witness (820 rows) now has a reusable sibling
 [entrypoint](../experiments/track_f_supplement/README.md) and per-DOI original
 ledger/projection. No large outputs or original paper data are checked in.
@@ -163,6 +170,45 @@ all 22 A/B regression tests pass. The native E guard passes on the combined tree
 verifies all four ledgers, with five CSV files byte-identical to the prior root
 replay. This does not rerun the complete historical E, F or hardware assets.
 
-The C/D threads continue separately; this update does not declare their new
-experimental results integrated. New bibliographic leads never replace the
-existing 24-paper coverage or a scientific acceptance gate.
+## C/D bounded native evidence and independent whole-cohort audit
+
+The [C/D entrypoints](paper-cd-native.md) now add seven independently scoped
+numerical studies and a separate refusal/plant-only preflight for Sun. The
+root verified all 1,338 archive file hashes, re-executed 125 frozen algorithm
+replays (159,751 input rows), audited 797,612 signal rows including the separate
+8,000-row Sun preflight, and performed independent physical and algebraic
+diagnostics. All eight experiment commands were separately rerun on the
+current native source. The 441 CSV layouts matched; 287 files were byte-identical,
+and other differences outside the synthetic Xiang network were below 4.15e-9
+in their respective numerical columns. All scoped check flags and non-admission
+states matched.
+
+Xiang's training is separately environment-sensitive: the same seed and NumPy
+version produced a root-repeatable but different synthetic weight vector (max
+weight difference 7.72e-4), with at most 9.69e-6 V difference on the common
+0–5 A prediction grid. Holdout peak residuals were 7.477 mV versus 7.479 mV,
+and some observer traces differed by up to 0.00760 in mixed column units.
+The original frozen-model replay and the new root training remain distinct.
+Neither set is the author's network; all original failures persist. A new
+weight-frozen replay entrypoint is a separate pending improvement.
+
+The latest independent 24-DOI audit is an external evidence artifact, not a
+replacement implementation for the already integrated groups. Its 448 streams
+(421,072 stored rows, 421 unique CSV hashes), 4,198 per-stream checks and 125
+local predicates were retained. The root independently re-ran its archived
+signal-boundary checks, not the entire historical tens-of-millions-of-ticks
+simulation. The separate audit candidate includes a Hu endpoint fix; this is
+under targeted A/B review to preserve the current source and historical
+failure evidence, not silently merged.
+
+E crosschecks' new short entrypoints were also rerun on actual 7647515: 10
+targeted tests passed, and all nine CSV prefixes (8,516 rows) matched the
+delivered checksums exactly. The optional SciPy-free base tests completed
+with a dependency skip; this root did not run Lean.
+
+All fixed 24 papers have been addressed; 22 controller/model studies have
+scoped actual native evidence, Zhu has representative survey-algorithm
+evidence, and Sun remains source-blocked with zero paper-specific algorithm
+runs. None has achieved full scientific acceptance or independent hardware
+validation. New bibliographic leads never replace the fixed cohort or a
+scientific acceptance gate.

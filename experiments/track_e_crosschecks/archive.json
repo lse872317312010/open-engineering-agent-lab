@@ -1,0 +1,178 @@
+{
+  "main": "1bf3f1ea079cbd3205aa1226185ae7b1dc85e54f",
+  "original_adapter": "2afcdca77f75e93babd9d613a26ef5111f49a2e3",
+  "source_sha256": "5b9bf183db9d220aa55c5fd4111d1e61a649af36fa11b8c5daf8162b28fdd003",
+  "files": {
+    "archive_audit.py": "9707cf548be0a96f9db40ebfbb22e5900d973d7b7366d960bf56a52562fdc701",
+    "original.sha256": "4e547b4c8184489a6e76f372977b681de19e49f99f2b6fb29c96d40d792189a5"
+  },
+  "archives": {
+    "OEAL-E-Crosschecks": {
+      "sha256": "d191aa50af85ce493f841635bb9c9b8fb48f27862913f56c176f4a855c812527",
+      "index": "results.json",
+      "index_sha256": "d1dac376ae166e5a5e5b8f6f95e61d77e6da4809f58fc3d3a256e1032f9775ba",
+      "members": 321
+    },
+    "OEAL-E-Closed": {
+      "sha256": "dc7b3e107eebbf141ee7cbcf3e7ad98b90d7d24d898274dab53e8daddee67bc7",
+      "index": "reports/results.json",
+      "index_sha256": "dd024b5296642d866b964152d01fb942108eddea39afc359cfeacfb0cf665d25",
+      "members": 186
+    }
+  },
+  "by_doi": {
+    "10.3390/machines13070573": {
+      "name": "zhang",
+      "url": "https://www.mdpi.com/2075-1702/13/7/573",
+      "author_reproduction": false,
+      "hardware_experiment": false,
+      "scientific_acceptance": "not_evaluated",
+      "evidence_level": "model_simulated",
+      "closed_loop_admission": "blocked_experimental_binding_only",
+      "crosscheck": {
+        "readme": "zhang/README.md",
+        "summary": "zhang/output/summary.json",
+        "summary_sha256": "726c6f1affd7d41a81eb7548bdb3525e0983ad29e282c42952471afdfd570945",
+        "csv_files": 72,
+        "csv_rows": 378072,
+        "scope": "Ideal torque only. Continuous equal-radius reference bounds, sampled backward-angle speed loop and contour sensitivity.",
+        "limits": "Ideal-torque study only. The rig delay, angle feedback, damping and physical current loop are unidentified."
+      },
+      "synthetic": {
+        "report": "reports/zhang.html",
+        "report_sha256": "73f813b53c74a7f50ef8bb726942b0516756d3ce97bb2eaa5edc15c2e7a80f86",
+        "cli": "benchmarks/track_e/swarm/zhang/closed/run.py",
+        "case_count": 12,
+        "scope": "Synthetic sampled IP vs IPF on the native 9-state joint, average inverter, delayed current PI and two electrical limits. Table 6 mechanics only.",
+        "outcomes": {
+          "equal_ip": "within_5pct_last_50ms",
+          "equal_ipf": "within_5pct_last_50ms",
+          "light_ip": "within_5pct_last_50ms",
+          "light_ipf": "within_5pct_last_50ms",
+          "medium_ip": "within_5pct_last_50ms",
+          "medium_ipf": "within_5pct_last_50ms",
+          "current_ip": "tracking_failure",
+          "current_ipf": "tracking_failure",
+          "high_speed_ip": "tracking_failure",
+          "high_speed_ipf": "tracking_failure",
+          "undervoltage_ip": "tracking_failure",
+          "undervoltage_ipf": "tracking_failure"
+        }
+      }
+    },
+    "10.3390/en17122974": {
+      "name": "liu",
+      "url": "https://www.mdpi.com/1996-1073/17/12/2974",
+      "author_reproduction": false,
+      "hardware_experiment": false,
+      "scientific_acceptance": "not_evaluated",
+      "evidence_level": "model_simulated",
+      "closed_loop_admission": "blocked_experimental_binding_only",
+      "crosscheck": {
+        "readme": "liu/README.md",
+        "summary": "liu/evidence/summary.json",
+        "summary_sha256": "5051605c5da0f18703f3dbf01c21fd45c53245efd56ff9c971b623d3053e124b",
+        "csv_files": 24,
+        "csv_rows": 83214,
+        "scope": "Conditional secant feedback from rest, all twelve primary cases. Ideal two-level PWM and measured iq in Eq. 8. No author samples, code or timing recovery.",
+        "limits": "Backward differences are conditional. Only selected states, gate intervals and diagnostics are retained at full resolution."
+      },
+      "synthetic": {
+        "report": "reports/liu.html",
+        "report_sha256": "093acb7cef85dc25b787b057bc568861630d1a0f7a567cd42508f1e1f8d33f4f",
+        "cli": "benchmarks/track_e/swarm/liu/closed/run.py",
+        "case_count": 9,
+        "scope": "Synthetic closed-loop CTA with native sampled FOC. Nominal move, rapid move and infeasible steady load. Three controllers per input. No author data.",
+        "outcomes": {
+          "nominal_cta": "nominal",
+          "nominal_modified": "nominal",
+          "nominal_standard": "nominal",
+          "overload_cta": "tracking_failure",
+          "overload_modified": "tracking_failure",
+          "overload_standard": "tracking_failure",
+          "rapid_cta": "recovered_after_clipping",
+          "rapid_modified": "recovered_after_clipping",
+          "rapid_standard": "recovered_after_clipping"
+        }
+      }
+    },
+    "10.3390/app15105476": {
+      "name": "wang",
+      "url": "https://www.mdpi.com/2076-3417/15/10/5476",
+      "author_reproduction": false,
+      "hardware_experiment": false,
+      "scientific_acceptance": "not_evaluated",
+      "evidence_level": "model_simulated",
+      "closed_loop_admission": "blocked_experimental_binding_only",
+      "crosscheck": {
+        "readme": "wang/README.md",
+        "summary": "wang/evidence/summary.json",
+        "summary_sha256": "c7a06472870e4823723d324704b8e78d966bd5dac4a767c9db1410e193fd4582",
+        "csv_files": 30,
+        "csv_rows": 11706,
+        "scope": "Conditional packet feedback into synthetic OEAL current FOC. No author ADRC realization, figure reproduction or scientific performance validation.",
+        "limits": "Packet and balanced-input studies cannot establish author gains, Eq. 28 wiring or the vibration response of the six-axis platform."
+      },
+      "synthetic": {
+        "report": "reports/wang.html",
+        "report_sha256": "0cddbb889cc323617ff9b6480f7b6b503772704f7e2be22979c5a275f4139813",
+        "cli": "benchmarks/track_e/swarm/wang/closed/run.py",
+        "case_count": 9,
+        "scope": "Closed synthetic speed controller over native current FOC and flexible joint. Gains, timing, wiring and actuator conventions are experimental.",
+        "outcomes": {
+          "pi_100": "nominal",
+          "oracle_100": "nominal",
+          "printed_100": "nominal",
+          "feed_100": "nominal",
+          "fig6_100": "observer_guard",
+          "compatible_100": "nominal",
+          "pi_1500": "saturated",
+          "compatible_1500": "saturated",
+          "printed_1500": "saturated"
+        }
+      }
+    },
+    "10.3390/en18081914": {
+      "name": "kahsay",
+      "url": "https://www.mdpi.com/1996-1073/18/8/1914",
+      "author_reproduction": false,
+      "hardware_experiment": false,
+      "scientific_acceptance": "not_evaluated",
+      "evidence_level": "model_simulated",
+      "closed_loop_admission": "blocked_experimental_binding_only",
+      "crosscheck": {
+        "readme": "kahsay/README.md",
+        "summary": "kahsay/output/result.json",
+        "summary_sha256": "ee31a4e723bd9b29995b58cc363be79172b2a3bdb5fafea73027e65c1bd1e722",
+        "csv_files": 42,
+        "csv_rows": 252042,
+        "scope": "Conditional controller and command sensitivity. The area calibration uses only Fig. 9b. The exact printed gains and common input assumptions give unresolved Table 3 and 4 discrepancies. No author waveform or performance validation.",
+        "limits": "Command derived from Fig. 9b. This panel is excluded from held-out comparisons. The observer and comparator gains are hypotheses."
+      },
+      "synthetic": {
+        "report": "reports/kahsay.html",
+        "report_sha256": "ed64300ab9a6d3b026b71ffbb20dfc1255981a058e1837f40a9cdd34eac64a76",
+        "cli": "benchmarks/track_e/swarm/kahsay/closed/run.py",
+        "case_count": 15,
+        "scope": "Synthetic sampled speed PI + feedback, native FOC and PMSM joint. The PMSM, limits, scheduling, anti-windup and test stimuli are research choices. No physical test, BiOA rerun or author performance validation.",
+        "outcomes": {
+          "nominal": "nominal",
+          "direct": "nominal",
+          "two_x": "nominal",
+          "two_x_direct": "nominal",
+          "three_x": "nominal",
+          "three_x_direct": "nominal",
+          "clipped": "recovered_after_clipping",
+          "clipped_direct": "recovered_after_clipping",
+          "overload": "torque_shortfall",
+          "overload_direct": "torque_shortfall",
+          "low_bus": "voltage_shortfall",
+          "low_bus_direct": "voltage_shortfall",
+          "step": "recovered_after_clipping",
+          "step_direct": "recovered_after_clipping",
+          "drawn": "observer_bias"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/audit/liu_pwm.py
++++ b/audit/liu_restart.py
+@@ -139,7 +139,7 @@
+     rows, switches = [], []
+     pulse = mode.startswith("pulse")
+     secant = mode.endswith("secant")
+-    previous = None
++    previous = x['previous_angle_rad'][0] if secant else None
+     worst_voltage = worst_flux = worst_mechanical = 0.
+     for i, t in enumerate(x["time_s"]):
+         load = x["load_nm"][i]

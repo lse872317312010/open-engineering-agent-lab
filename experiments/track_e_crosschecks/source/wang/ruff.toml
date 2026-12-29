@@ -1,0 +1,5 @@
+# Preserve the imports used when this standalone study was archived.
+extend = "../../../../pyproject.toml"
+
+[lint.isort]
+known-third-party = ["benchmarks", "oeal"]

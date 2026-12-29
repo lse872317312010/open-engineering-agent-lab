@@ -1,0 +1,116 @@
+--- a/audit/liu_drive.py
++++ b/audit/liu_sensed.py
+@@ -1,4 +1,4 @@
+-"""Liu §4 supplementary two-level simulation. Direct speed, Eq. 8, Fig. 5–6 inputs.
++"""Liu §4 supplementary two-level simulation. Secant speed, Eq. 8, Fig. 5–6 inputs.
+
+ This module only schedules the existing OEAL plant and controller primitives.
+ The switch latch and ideal gates are conditional choices. No author waveforms
+@@ -9,6 +9,7 @@
+ import math
+ import struct
+ from concurrent.futures import ProcessPoolExecutor
++from dataclasses import replace
+ from pathlib import Path
+
+ from liu_pwm import BUS, COLUMNS, D, N, audit_schedule, balances, preflight, require, schedule
+@@ -24,7 +25,8 @@
+ from oeal.transforms import inverse_park
+
+ HZ = liu.HZ
+-COLS = [*COLUMNS, "position_error_rad", "speed_error_rad_s", "rho_rad_s2", "voltage_limited"]
++COLS = [*COLUMNS, "position_error_rad", "speed_error_rad_s", "rho_rad_s2", "voltage_limited",
++        "previous_angle_rad"]
+ GATES = "time_s duration_s qa qb qc edge_alpha_v edge_beta_v".split()
+ PACK = struct.Struct(f"<{len(COLS)}d").pack
+ PACK_GATE = struct.Struct("<7d").pack
+@@ -33,7 +35,7 @@
+
+ def sources():
+     files = {name: hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest()
+-             for name in ("liu_pwm.py", "liu_drive.py")}
++             for name in ("liu_pwm.py", "liu_sensed.py")}
+     return dict(scripts=files, native_and_adapter=document_hash(provenance("liu")))
+
+
+@@ -60,7 +62,9 @@
+     state, pi, memories = PMSMState(), CurrentPIState(), (0., 0., 0.)
+     digest, gate_digest = hashlib.sha256(), hashlib.sha256()
+     samples, edges = {}, []
+-    peak = max_current = None
++    peak = peak_early = max_current = worst_readout = None
++    previous_angle = 0.  # zero angle and stationary at startup, no later resets
++    squared_readout = 0.
+     upper, inside = [None, None], [None, None]
+     max_voltage_err = max_flux = max_torque = 0.
+     min_gate_s = math.inf
+@@ -72,9 +76,11 @@
+         load = low if k < event else high
+         ref = liu.reference(case, k)
+         angle, speed = state.mechanical_angle_rad, state.mechanical_speed_rad_s
+-        e, v = ref[0]-angle, ref[1]-speed
+-        iq, rates = liu.control(state, ref, memories, law)
+-        fd, fq = decoupling_voltage(liu.NOM, state)
++        measured = (angle - previous_angle)/D
++        sensed = replace(state, mechanical_speed_rad_s=measured)
++        e, v = ref[0]-angle, ref[1]-measured
++        iq, rates = liu.control(sensed, ref, memories, law)
++        fd, fq = decoupling_voltage(liu.NOM, sensed)
+         cmd = current_control_step(
+             liu.PI, pi, reference_d_a=0., reference_q_a=iq, measured_d_a=state.id_a,
+             measured_q_a=state.iq_a, period_s=D, feedforward_d_v=fd, feedforward_q_v=fq,
+@@ -101,9 +107,14 @@
+         rho = ((3*motor.flux_linkage_wb*state.iq_a -
+                 motor.viscous_friction_nms*speed-load)/motor.inertia_kg_m2
+                - liu.ALPHA*state.iq_a+liu.BETA*speed)
+-        row = (t, load, *ref, state.id_a, state.iq_a, speed, angle, speed, *memories, iq,
++        row = (t, load, *ref, state.id_a, state.iq_a, speed, angle, measured, *memories, iq,
+                pi.integral_d_v, pi.integral_q_v, cmd.vd_v, cmd.vq_v, a, b, *latched, *duties,
+-               e, v, rho, float(cmd.voltage_limited))
++               e, v, rho, float(cmd.voltage_limited), previous_angle)
++        previous_angle = angle
++        err = abs(measured-speed)
++        squared_readout += err*err
++        if worst_readout is None or err > worst_readout[0]:
++            worst_readout = err, k, row
+         digest.update(PACK(*row))
+         if save and (not phase or k < 240 or k >= stop-N or
+                      any(-20 <= k-change < 220 for change in changes)):
+@@ -116,6 +127,8 @@
+         if k >= event:
+             if peak is None or abs(e) > peak[0]:
+                 peak = abs(e), k, row
++            if k < next_edge and (peak_early is None or abs(e) > peak_early[0]):
++                peak_early = abs(e), k, row
+             for idx in ((0, 1) if k < next_edge else (0,)):
+                 if abs(e) > band:
+                     upper[idx], inside[idx] = (k, row), None
+@@ -137,7 +150,8 @@
+         pi = cmd.next_state
+     require(max(max_flux, max_torque) < 1e-5, "integrated flux or momentum defect")
+     require(all(math.isfinite(x) for x in (*memories, *state.as_array())), "bad endpoint")
+-    for pair in [max_current[1:], peak[1:] if peak else None, *upper, *inside]:
++    for pair in [max_current[1:], peak[1:] if peak else None,
++                 peak_early[1:] if peak_early else None, worst_readout[1:], *upper, *inside]:
+         if pair is not None:
+             samples[pair[0]] = pair[1]
+     trace = stream(COLS, [samples[i] for i in sorted(samples)], "solver_samples")
+@@ -154,6 +168,9 @@
+         **config, start_s=0., stop_exclusive_s=stop/HZ, ticks=stop, carrier_cycles=stop//N,
+         gate_intervals=n_edges, native_substeps=substeps, min_gate_interval_s=min_gate_s,
+         post_event_peak_deg=math.degrees(peak[0]), peak_time_s=peak[1]/HZ,
++        pre_edge_peak_deg=math.degrees(peak_early[0]), pre_edge_peak_time_s=peak_early[1]/HZ,
++        max_sensor_error_rad_s=worst_readout[0], max_sensor_error_time_s=worst_readout[1]/HZ,
++        rms_sensor_error_rad_s=math.sqrt(squared_readout/stop),
+         peak_current_a=max_current[0], peak_current_time_s=max_current[1]/HZ,
+         above_nominal_current_ticks=nominal, voltage_limited_ticks=stiff,
+         settling_s=settling(0), settling_before_next_edge_s=settling(1),
+@@ -180,7 +197,7 @@
+ if __name__ == "__main__":
+     ap = argparse.ArgumentParser(description=__doc__)
+     ap.add_argument("work", type=Path)
+-    ap.add_argument("--workers", type=int, default=3)
++    ap.add_argument("--workers", type=int, default=2)
+     ap.add_argument("--only", choices=KEYS, action="append")
+     args = ap.parse_args()
+     preflight()

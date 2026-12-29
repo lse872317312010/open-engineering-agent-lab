@@ -215,7 +215,9 @@ PYTHONPATH=src:. python -m unittest discover -s tests -p 'test_huo_patent_recons
 
 Huo 官方 PDF 可选传入 `--pdf`，只校验源内容及页锚点，不将全文入库。
 Gierczyński 的官方 supplement 文件同样只在本地读取，账本仅保存其来源、执行和结果哈希。
-Track E 的固定原生源哈希仍是复现边界，后续原生变更需重新核对；可选 SciPy 仅作独立矩阵指数对照。
+Track E 的原生源摘要仍是复现边界，后续变更需重新核对。
+[采样闭环](../benchmarks/track_e/swarm/README.md) 和[独立复核](../experiments/track_e_crosschecks/README.md)
+共用检出检查。复核入口可按 DOI 运行短试验，核对外部归档时保留原基准、失败工况和论文适用范围。
 
 ```sh
 PYTHONPATH=src:. python -m benchmarks.huo_paper_binding --pdf /path/to/article.pdf outputs/paper/huo
@@ -224,4 +226,5 @@ PYTHONPATH=src:. python -m benchmarks.jiang_inverse_binding outputs/paper/jiang
 PYTHONPATH=src:. python -m benchmarks.gierczynski_identification /path/to/supplement.zip \
   outputs/paper/gier.json --ledger outputs/paper/gier-ledger
 PYTHONPATH=src:. python -m benchmarks.track_e outputs/paper/track-e
+PYTHONPATH=src:. python -m experiments.track_e_crosschecks smoke --doi 10.3390/machines13070573
 ```

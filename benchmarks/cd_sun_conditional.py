@@ -15,6 +15,7 @@ from oeal.foc import FOCConfig
 from oeal.models import MotorParameters
 from oeal.multiphysics import InverterParameters, ThermalParameters, inverter_voltage
 from oeal.transforms import inverse_park
+
 T = 0.0001
 A = 3500.0
 B1 = 10000.0

@@ -19,6 +19,58 @@ FIXTURES = [
     for topic in ("hu", "motor-control", "drive-control", "drive-observers")
 ]
 SYRM = "10.1109/tia.2015.2495288"
+CLASSIC_ROSTER = ROOT / "docs" / "classic-paper-roster.json"
+CLASSIC_IDS = frozenset(
+    f"{section}.{index}"
+    for section, indices in (
+        (1, (1, 2, 3, 4)), (2, (1, 3, 4)), (3, (1, 2, 3)),
+        (4, (1, 2, 3, 4)), (5, (1, 2, 3, 4, 5)),
+        (6, (1, 2, 3, 4)), (7, (1, 2, 3, 4, 5)),
+        (8, (1, 2, 3, 5, 6, 7)), (9, (1, 2)),
+    )
+    for index in indices
+)
+CLASSIC_PUBLICATION_GATES = frozenset({
+    "not_evaluated_as_full_original_experiment",
+    "analytical_figure_points_matched_experiment_open",
+    "conditional_sparse_figure_features_matched",
+    "printed_simulation_plot_matched_experiment_open",
+})
+# Scoped follow-up commands do not replace the original four scientific gates.
+SUPPLEMENTAL = {
+    "10.3390/machines13110995": (
+        "ab8_jiang_load_constraint --output-dir", "jiang-load",
+        ("result.json", "feasibility.json"), "conditional load step and voltage feasibility",
+    ),
+    "10.3390/en17010147": (
+        "ab8_dong_rotating_switching --output-dir", "dong-switching",
+        ("result.json", "switch-audit.json"), "conditional dual-vector cost and switching effort",
+    ),
+    "10.15938/j.emc.2024.09.014": (
+        "ab8_huo_lift --output-dir", "huo-lift", ("grid.json", "fits.json", "native.json"),
+        "conditional dual-update sample-phase and bandwidth identifiability",
+    ),
+    "10.3390/en17112649": (
+        "ab8_fang_pwm_epoch --output-dir", "fang-epoch",
+        ("result.json", "extra.json"), "conditional PWM epoch and stationary-hold voltage",
+    ),
+    "10.3390/electronics15122722": (
+        "cd5_xiang_voltage_identifiability", "xiang-voltage",
+        ("results.json", "supplement.json"),
+        "conditional winding resistance versus inverter voltage identifiability",
+    ),
+    "10.1038/s41598-024-77701-2": (
+        "cd5_choi_recovery", "choi-recovery", ("results.json",), "bounded sag and recovery",
+    ),
+    "10.3390/s26031072": (
+        "cd5_he_zero_gate", "he-zero-gate", ("results.json",), "conditional polarity and FFRLS",
+    ),
+    "10.1016/j.isatra.2024.12.037": (
+        "cd5_zwerger_observability", "zwerger-observability", ("results.json",),
+        "conditional physical observability versus posterior covariance",
+    ),
+}
+
 # A path means an expected artifact after that command, never a claim it ran.
 # Shared group commands run once each. Keep blocked work distinct from experiments.
 COMMANDS = {
@@ -160,6 +212,9 @@ def inventory():
             command="",
             evidence="",
             lookup=lookup,
+            supplemental_command="",
+            supplemental_evidence="",
+            supplemental_scope="",
             observations=" | ".join(b["observed_via"] for b in provenance),
             observed_on=" | ".join(b["observed_on"] for b in provenance),
             source_url=" | ".join(b["url"] for b in provenance),
@@ -168,6 +223,13 @@ def inventory():
         )
         if key in fixed:
             row.update(fixed[key])
+            if key in SUPPLEMENTAL:
+                module, output, files, scope = SUPPLEMENTAL[key]
+                row.update(
+                    supplemental_command=f"python -m benchmarks.{module} outputs/{output}",
+                    supplemental_evidence=" | ".join(f"{output}/{name}" for name in files),
+                    supplemental_scope=scope,
+                )
             if key == "10.3390/electronics15122722":
                 row.update(
                     command="python -m benchmarks.xiang_dft outputs/xiang",
@@ -227,14 +289,93 @@ def export(folder):
     return summary
 
 
+def classic_inventory(roster=CLASSIC_ROSTER):
+    """Validate the independent classic roster without inventing scientific admission."""
+    document = json.loads(Path(roster).read_text(encoding="utf-8"))
+    rows = document.get("rows")
+    if document.get("schema") != "oeal.classic-paper-roster/1" or not isinstance(rows, list):
+        raise ValueError("invalid classic paper roster")
+    if len(rows) != len(CLASSIC_IDS) or {r.get("id") for r in rows} != CLASSIC_IDS:
+        raise ValueError("classic roster must retain all 36 unique source identities")
+    mapped = set()
+    for row in rows:
+        if row["publication_gate"] not in CLASSIC_PUBLICATION_GATES:
+            raise ValueError("unknown classic publication evidence level")
+        if (row["scientific_acceptance"] != "not_evaluated"
+                or row["hardware_gate"] != "not_evaluated"):
+            raise ValueError("classic roster is not a scientific or hardware acceptance authority")
+        status = row["source_status"]
+        names = row["model_specs"]
+        if status == "exact_pdf_verified":
+            if not re.fullmatch(r"[0-9a-f]{64}", row["source_artifact_sha256"]):
+                raise ValueError("missing exact source digest")
+        elif status == "exact_source_pending":
+            if (row["source_artifact_sha256"] or names
+                    or row["publication_gate"] != "not_evaluated_as_full_original_experiment"):
+                raise ValueError("blocked exact source cannot have an admitted model or comparison")
+        else:
+            raise ValueError("invalid exact source status")
+        if names:
+            if (row["algorithm_gate"] != "bounded_projection_verified"
+                    or row["native_gate"] != "scoped_native_validation"
+                    or not re.fullmatch(r"[0-9a-f]{64}", row["scoped_evidence_fingerprint"])):
+                raise ValueError("generated component lacks scoped evidence")
+        elif row["algorithm_gate"] != "not_evaluated" or row["native_gate"] != "not_evaluated":
+            raise ValueError("unbound classic model must not advertise a passed gate")
+        for path in names:
+            if not re.fullmatch(r"examples/paper/classic_[a-z0-9_]+\.json", path):
+                raise ValueError("invalid classic model path")
+            if path in mapped or not (ROOT / path).is_file():
+                raise ValueError("missing or duplicate classic model")
+            mapped.add(path)
+        for related in row["related_evidence"]:
+            if (related["type"] != "related_patent_not_target_paper"
+                    or not re.fullmatch(r"[0-9a-f]{64}", related["sha256"])):
+                raise ValueError("related source is not an exact target paper")
+    actual = {
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "examples/paper").glob("classic_*.json")
+    }
+    if mapped != actual:
+        raise ValueError("classic model roster differs from source-bound specs")
+    summary = dict(
+        total=len(rows),
+        exact_sources=sum(r["source_status"] == "exact_pdf_verified" for r in rows),
+        source_pending=sum(r["source_status"] == "exact_source_pending" for r in rows),
+        scoped_model_papers=sum(bool(r["model_specs"]) for r in rows),
+        specs=len(mapped),
+        full_scientific_acceptance=0,
+        hardware_acceptance=0,
+        roster_sha256=hashlib.sha256(Path(roster).read_bytes()).hexdigest(),
+        command="python -m benchmarks.classic_paper_components outputs/classic",
+        scope=document["scope"],
+    )
+    return rows, summary
+
+
+def export_classic(folder):
+    rows, summary = classic_inventory()
+    folder.mkdir(parents=True, exist_ok=False)
+    _write_json(folder / "classic-roster.json", {"rows": rows, "summary": summary})
+    return summary
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--output", type=Path)
     target.add_argument("--doi")
+    target.add_argument("--classic-output", type=Path)
+    target.add_argument("--classic-id")
     args = parser.parse_args()
     if args.output:
         data = export(args.output)
+    elif args.classic_output:
+        data = export_classic(args.classic_output)
+    elif args.classic_id:
+        data = next((r for r in classic_inventory()[0] if r["id"] == args.classic_id), None)
+        if not data:
+            parser.error("classic ID absent from pinned roster")
     else:
         data = next((r for r in inventory()[0] if r["doi"] == normalize_doi(args.doi)), None)
         if not data:

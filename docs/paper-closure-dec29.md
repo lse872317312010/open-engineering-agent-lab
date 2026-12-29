@@ -408,3 +408,234 @@ adapter inputs; the output directory must not exist. It does not rerun the
 longer independent plant experiments indexed above. The native traces and
 independent reference experiments are retained separately. No new solver,
 external dependencies, imported originals or CI workflow are introduced.
+
+## Pinned classic roster and fixed-cohort replay index
+
+The separate 36-paper roster is now machine-readable at
+`docs/classic-paper-roster.json`. It records exact-source identity,
+source readiness, source-bound generated spec paths, scoped native
+validation, selected publication comparisons, hardware gate and next
+blocker. Evidence fingerprints identify existing private packages,
+not public download artifacts. Related patents remain distinct.
+All 24 classic specification files are uniquely bound to the roster.
+The fixed 24-paper inventory keeps its original four gates and lists
+the later deep witnesses as supplemental commands, not replacements.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.paper_inventory --classic-id 6.1
+PYTHONPATH=src:. python -m benchmarks.paper_inventory --classic-output outputs/classic-index
+PYTHONPATH=src:. python -m benchmarks.paper_inventory --doi 10.3390/s26031072
+```
+
+This is a status and replay index, not another simulation engine.
+
+## Additional source protocol and voltage-boundary witnesses
+
+Liu 2011 source Fig. 7 is approximately 157 rad/s electrical (300
+rpm for five pole pairs), not the 400 rpm motor rating. The source
+83.3 us clock may denote 12 kHz: 624 periods give 52 ms, with 24
+periods discarded and 600 used for Data1. Literal clock results
+51.9792/1.9992/49.98 ms. Separate source-count native test: 17
+cases, 35088 controller periods with voltage limits and mechanics;
+4 whole-path held-voltage independent DOP853 reference cases.
+Current convergence at 2 ms is not guaranteed across tested
+synthetic gains, yet exact optimistic voltage-circle transition
+can be .456 ms. A.10–13 estimates depend strongly on prior-applied
+versus newly issued voltage. Source Fig. 7 baseline q voltage
+approx 13.5 V agrees with 300 rpm comparator 13.446 V, but d-axis
+voltage and Table I estimates do not all match simultaneously.
+Unknown original gains, filter, timing, coupled mechanics and raw
+data remain explicit. Evidence fingerprint
+add40ab5d24e85037a0a7ae2baacb2d739b692a052ae12b43c2be99e4cdba55d.
+
+With a locally provided exact authorized manuscript (SHA is checked):
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.classic_liu_pulse \
+  --source-pdf "$OEAL_LIU_PDF" --output-dir outputs/liu-pulse
+```
+
+Xiang fixed-cohort Eq. 22 calibration/DFT, DOI 10.3390/electronics15122722.
+Unmodeled linear inverter drop is indistinguishable from winding
+resistance using the same reference voltage/current even over
+multiple frequencies. In the synthetic .1 ohm residual case the
+same reference vectors for actual 2 and 2.1 ohm windings return
+2.100941 ohm after ideal nonlinear label compensation. Actual
+terminal voltage would separate the two. The 28 dynamic fixtures,
+18250 raw samples, 14 indistinguishable pairs and 120 zero-sequence
+comparisons passed independent exact/FFT and root replay. The ideal
+5V, 200Hz residual voltage phasor bound .117697 V is conditional
+on fixed current, phase and source error targets, not a general
+noise or inverter guarantee. This is not the author FFNN or
+author experimental reproduction.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.cd5_xiang_voltage_identifiability outputs/xiang-voltage
+```
+
+## Additional source numerical comparisons
+
+Katz 2018 Appendix p102 printed model plot corresponds to 25 us
+(approx 24.44 us first stair jump), rather than the separate C.4
+50 us code example. For wc=pi/10, selected eight plateau amplitudes
+agree with the exact cancellation model within .002781; computed
+crossover 12618.63 rad/s and Nyquist 125663.71 rad/s, PM80.9626deg,
+GM16.0776dB match printed 12600/126000rad/s, 81deg,16.1dB. The
+plant parameters are not uniquely implied by that plot. The actual
+Fig.2-14 probe response remains unresolved: explicit raster
+10–90% rise ~65.05/130.69us, caption 75/110us (definition unknown).
+No one of 1674 paired engineering sensitivity cases matches all
+eight selected probe features. Old versus literal update-first
+zero and corrected equivalent update are separate. This is a
+printed simulation model comparison, not hardware validation.
+Archive SHA-256
+3efada086afcfb872c2677463c52b27cf3dda4495bd8a8022370f54f5969462d.
+
+Ichikawa additional 36000 native current periods and 72000 RLS/LPF
+records replayed independently. Source Fig.4 electrical period
+consistent with 500rpm and two pole pairs. Source Table II 5kHz
+200us, 12bit ADC; unknown actual injection sequence, range and
+feedback parameters remain hypotheses. Synthetic phase-shifted
+PRBS regressors show min singular value about 3.70, same-sequence
+regressors about .002527 despite full rank. Initial ill-conditioned
+normal-equation comparison failure retained; stable SVD reference
+agrees recursive RLS. Fig.11 R trace cannot be explained by a
+standard 10s exponential LPF if the raw value is bounded by1.1
+ohm, but author raw estimates could overshoot, so not a paper error.
+Known-speed Eq.11 observer is not adaptive sensorless control.
+Archive SHA-256
+26278737360c9ed358c44bfef5630b57e1fd8395230aebe5f554de9345648e0e.
+
+## Fang applied-voltage epoch deep replay
+
+For source plant R=1.6 ohm, L=9mH, flux .006Wb and 10kHz,
+the exact stationary-hold voltage contribution at the end of a
+sample differs from an Euler voltage term by rotation and scale.
+An endpoint-equivalent engineering hypothesis stages angle
+theta[k]+2*omega*T and scales by G/Q; reconstructing the limited
+actual equivalent requires physical R/L/speed and cannot be assumed
+to be the author's model-free code. Across 112 synthetic cases and
+97600 native periods, at 4000rad/s, inductance ratio2.5, 200V and
+.2A command, tail RMS changes from 2.959A (issue/raw) to .009243A
+(endpoint-equivalent), with no clipping. But at48V, an equilibrium
+feasible same-ratio case gives 1.0148A endpoint-equivalent versus
+.04037A endpoint/raw in the finite test. Neither a universal
+saturation remedy nor original controller proof. Source data and
+actual PWM clock remain missing. Evidence archive SHA-256
+0ff1771bca1bd774e4125376b5c9e7bfc00b41b1d6120bfb2aa9d9b30c191b56.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_fang_pwm_epoch \
+  --output-dir outputs/fang-epoch --grid all
+```
+
+## Huo lifted timing and source bandwidth nonuniqueness
+
+The reviewed journal transcription reports 1370Hz simulation
+and 1250Hz measured bandwidth. Original PI, R/L/flux, increments
+and actual latch timing are incomplete. In 420 exact lifted
+conditional PI/PWM timing fixtures, 72 stable distinct combinations
+match one of those normalized closed-loop magnitude bandwidths.
+Native 24×2000 periods match the exact local response to 1.04e-7;
+four target-fitted hypotheses return gains near .707107 at the
+reference frequencies with phase differences of about 9–10deg.
+The printed Eq.8 literal under the tested same-reference timing
+lacks unity DC gain (1-y/2); normalized bandwidth alone is not
+absolute tracking or proof of phase margin. An additional synthetic
+reconstruction does not guarantee a wider loop at fixed PI gain.
+Source firmware and hardware measurements not reproduced.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_huo_lift --output-dir outputs/huo-lift
+```
+
+Wensing Fig.11 fixed test-machine proxy: the reported 100N
+step, driver-current rise .875ms and foot rise3.38ms are separate
+responses; .35/rise-time is an estimated bandwidth, not measured
+FRF. In 18 branches and30618 native periods, a 3.407ms proxy rise
+produces208.683N first peak and2.769N trough versus source raster
+150.82N and54.03N. No tested force peak/trough matches two-pixel
+allowance, and two bilateral fixture cases produce negative
+force. Exact independent force difference2.62e-6N and energy
+residual2.69e-10J validate the numerical fixture only.
+Archive SHA-256
+0bbb12e7981551aa99d0bf77c3c76cf60c9f54f7c2b29eb609da939043414900.
+
+Wallscheid 2016 Fig.7: five source15min stable windows enable
+conditional total-energy storage and boundary-flow comparisons,
+not exact copper/iron loss-map identification. Under assumed
+25C reference and bounded raster uncertainty, mean heat totals
+727/447/858/853/-90W; final negative nominal preserved because
+its interval also includes nonnegative heat. Under explicit
+normalized source k1/k2 and unknown current hypotheses, two
+source-form heat allocations can have the same total but yield
+7.246K different PM temperature after 15min. 12 native held-mean
+cases (10800 steps) agree independently within1.32e-7K. Exact
+all-node temperatures/derivatives with known parameters could
+determine instantaneous losses; this is missing-input and raster
+uncertainty, not universal structural unobservability. Newer
+52kW public dataset is not the original60kW machine.
+Archive SHA-256
+c6e269050ab267170f8c93528fde53c862efd948682be33c45a5ed57d5221264.
+
+## Dong rotating dual-vector objective and redundant states
+
+At the reported Fig.6 speed/torque, the true flux, DC bus, sample
+period, current rating convention and FFT measurement window are
+missing. Under explicitly synthetic choices, 32 native branches and
+72000 periods pass independent rotating-hold exact checks. A sampled
+THD 4.178% near the source hardware value 4.17% is coincidental, not
+a numerical reproduction. A different same-pair finite dwell L1
+minimizer can reduce dq RMS 2.18→1.455A yet increase THD
+4.178→5.236%. The q-deadbeat candidate misses the quantized same-pair
+L1 objective in6599 steady decisions; first-vector pruning loses
+2346 comparisons across the grid. For the same physical voltage
+word sequence, redundant zero choices 000/111 permit up to17.73%
+fewer leg toggles with an offline dynamic-programming witness;
+causal greedy is reported separately. No original switching loss
+or hardware claim. Evidence archive SHA-256
+7e457301cb7be7ee69d64a0f11a60cc59702166b39296e99d55ec10897575449.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_dong_rotating_switching \
+  --output-dir outputs/dong-switching
+```
+
+## Jiang source-scaled load constraint witness
+
+Fig.15 reports a 47→119 Nm load and 370rpm/2kHz. Under fixed
+speed and id=0 equivalent electrical torque, q references are
+7.912→20.034A. A 17A peak current circle permits at most101.518Nm
+by independent analytic and numeric MTPA, while17Arms yields
+144.309Nm. The paper rating convention and actual overload capability
+are unknown. For the high target, exact steady stationary-hold
+endpoint needs347.529V of bus at2kHz versus339.793V at1kHz;340V
+is a synthetic bus probe, not the source test. 160×240 native
+periods independently replayed (38400 total). At2kHz/340V nominal
+printed/corrected branches give RMS5.883/6.695A, exact radial2.279A
+and nominal endpoint optimizer1.805A. At1kHz/340V/controller flux
++20%, nominal optimum actually worsens error8.971→9.244A; not
+universal or source implementation. Original speed loop, measured
+bus and current convention, timing and experiment are missing.
+Evidence archive SHA-256
+7fd33cc70d034c5387a37d67f6d8793cac825c2d5f5299c596ffbab1597c892b.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_jiang_load_constraint \
+  --output-dir outputs/jiang-load
+```
+
+## Additional Le Tien source plateau observer comparison
+
+Original Fig.7/8/9 and Table I: selected14 plateau windows across
+seven joints; nominal Coulomb and viscous model agrees with the
+visible green torque median under the coarse raster envelope in14
+of14 windows. Red observer median is not an independent measured
+friction truth. Source Fig.9 median absolute observer error smaller
+in14 windows does not certify peaks or full dynamics. The 28
+synthetic single-axis plateau cases (56000 steps) compare torque
+measurement bias with matched ports, independent exponential
+reference and port energy. No seven-axis controller, raw servo
+timing, synchronized actual measurements or hardware acceptance.
+Evidence SHA-256
+36dbd9a23c923d96bcf6d47be1a225358fa762e6ea29dcb74345adbe0bbc8af7.

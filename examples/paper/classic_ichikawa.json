@@ -1,0 +1,64 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "ichikawa-2006-euler-invariant-sorted",
+  "source_sha256": "d01c030a9a8e96d9bbc4923cae8e996cfb655d45ec89258c866a5b11b6751338",
+  "period_s": 0.0002,
+  "assumptions": [
+    "source Euler fit; host computes coherent trace/norm invariants, not arbitrary ZOH input",
+    "positive M1-M3 gate; sorted inductances not axis certainty",
+    "200us source fixture, no observer, full identification or machine verification"
+  ],
+  "inputs": {
+    "m1": "A/V",
+    "m2": "1",
+    "m3": "A/V"
+  },
+  "parameters": {
+    "period_s": {
+      "unit": "s",
+      "value": 0.0002
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "r_est",
+      "unit": "V/A",
+      "expr": "-m2/m1",
+      "anchor": {
+        "page": 1,
+        "start": 906,
+        "end": 920,
+        "sha256": "29d15155c8325a8e2ad2406f0d4d65267e2f4ee49bd92a9f9acd2a9c76891361"
+      }
+    },
+    {
+      "name": "l_min",
+      "unit": "V*s/A",
+      "expr": "2*period_s/(m1+m3)",
+      "anchor": {
+        "page": 1,
+        "start": 921,
+        "end": 947,
+        "sha256": "a324a1d710a78a91eec8682f085cf86aa8a770ab67b3237963279edfd8f75146"
+      }
+    },
+    {
+      "name": "l_max",
+      "unit": "V*s/A",
+      "expr": "2*period_s/(m1-m3)",
+      "anchor": {
+        "page": 1,
+        "start": 948,
+        "end": 974,
+        "sha256": "45981a2a182b388d43a80daaf555209e3e3015845f5b3fb97ccdb3f0a69be231"
+      }
+    }
+  ],
+  "outputs": {
+    "r_est": "r_est",
+    "l_min": "l_min",
+    "l_max": "l_max"
+  },
+  "updates": {}
+}

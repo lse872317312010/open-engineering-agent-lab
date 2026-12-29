@@ -1,0 +1,93 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "boglietti-2009-local-thermal-ports",
+  "source_sha256": "f6be9d65dde3e99f569c1108f4fb84c6df9ae378fea84d74c440c2916b561aba",
+  "period_s": 1.0,
+  "assumptions": [
+    "source Eq1\u20134 local thermal transfer, SI numeric scales separately declared",
+    "temperature inputs must be absolute K; host bounds, factored equal-temperature limit",
+    "algebraic component only, synthetic 1s readout, no source machine fit"
+  ],
+  "inputs": {
+    "length": "1",
+    "area": "1",
+    "k": "1",
+    "t_hot": "1",
+    "t_cold": "1",
+    "emissivity": "1",
+    "view_factor": "1",
+    "h_conv": "1"
+  },
+  "parameters": {
+    "sigma": {
+      "unit": "1",
+      "value": 5.669e-08
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "r_cond",
+      "unit": "1",
+      "expr": "length/(k*area)",
+      "anchor": {
+        "page": 1,
+        "start": 717,
+        "end": 741,
+        "sha256": "29450f0ba4404402fe1e10bc352aee3e847e3db76e34e44dde57fbe69174bd80"
+      }
+    },
+    {
+      "name": "h_rad",
+      "unit": "1",
+      "expr": "sigma*emissivity*view_factor*(t_hot**2+t_cold**2)*(t_hot+t_cold)",
+      "anchor": {
+        "page": 1,
+        "start": 742,
+        "end": 814,
+        "sha256": "6fffeb31c1e79cafea2bb4e797e8a549e9f677e64b9d6b478725545436dd1d78"
+      }
+    },
+    {
+      "name": "r_rad",
+      "unit": "1",
+      "expr": "1/(h_rad*area)",
+      "anchor": {
+        "page": 1,
+        "start": 815,
+        "end": 837,
+        "sha256": "66031f45c0a1a962e2d38e372082cf4d75e8da1b85c9b0654c05b3341a54653b"
+      }
+    },
+    {
+      "name": "r_conv",
+      "unit": "1",
+      "expr": "1/(h_conv*area)",
+      "anchor": {
+        "page": 1,
+        "start": 838,
+        "end": 862,
+        "sha256": "ab1f85106b6a1d54cc17115edf53150b44f8096d752efaebaa6dc70c17b93945"
+      }
+    },
+    {
+      "name": "q_rad",
+      "unit": "1",
+      "expr": "(t_hot-t_cold)/r_rad",
+      "anchor": {
+        "page": 1,
+        "start": 863,
+        "end": 891,
+        "sha256": "780e6e10ff013630e993fc2d85d97c4cdbcc10372676f78fd51fab07ca5011e5"
+      }
+    }
+  ],
+  "outputs": {
+    "r_cond": "r_cond",
+    "h_rad": "h_rad",
+    "r_rad": "r_rad",
+    "r_conv": "r_conv",
+    "q_rad": "q_rad"
+  },
+  "updates": {}
+}

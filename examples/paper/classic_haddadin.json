@@ -1,0 +1,74 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "haddadin-2017-pure-force-line",
+  "source_sha256": "03acbd0e152da1190a7e2efa1089f98df04059a4ed1b044069a5fd32cfcb375b",
+  "period_s": 0.0001,
+  "assumptions": [
+    "source Eq63/64 pure-force minimum-distance point, force/moment same frame",
+    "1N,1Nm,1m numeric scales; host checks nonzero pure force",
+    "synthetic readout only; line location remains unobservable without contact constraints"
+  ],
+  "inputs": {
+    "fx": "1",
+    "fy": "1",
+    "fz": "1",
+    "mx": "1",
+    "my": "1",
+    "mz": "1"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "f_squared",
+      "unit": "1",
+      "expr": "fx**2+fy**2+fz**2",
+      "anchor": {
+        "page": 1,
+        "start": 722,
+        "end": 751,
+        "sha256": "0585d74df7ba9eec306d8cd5ff43d35b17d3366c9d74c578438e5fc6ac25841c"
+      }
+    },
+    {
+      "name": "rx",
+      "unit": "1",
+      "expr": "(fy*mz-fz*my)/f_squared",
+      "anchor": {
+        "page": 1,
+        "start": 752,
+        "end": 780,
+        "sha256": "4708f6720f70cb47d681ac5eac691eb2b8c97ca0b81ceb2b2a98f0816411dc2f"
+      }
+    },
+    {
+      "name": "ry",
+      "unit": "1",
+      "expr": "(fz*mx-fx*mz)/f_squared",
+      "anchor": {
+        "page": 1,
+        "start": 781,
+        "end": 809,
+        "sha256": "fcb74aaa09b90a3018b9cd13232cd711534239b9b214a93ec81504098ead486a"
+      }
+    },
+    {
+      "name": "rz",
+      "unit": "1",
+      "expr": "(fx*my-fy*mx)/f_squared",
+      "anchor": {
+        "page": 1,
+        "start": 810,
+        "end": 838,
+        "sha256": "15618b6bb3407f28628292318633ccb02783c899aaadc3c612e2e52803dccf69"
+      }
+    }
+  ],
+  "outputs": {
+    "f_squared": "f_squared",
+    "rx": "rx",
+    "ry": "ry",
+    "rz": "rz"
+  },
+  "updates": {}
+}

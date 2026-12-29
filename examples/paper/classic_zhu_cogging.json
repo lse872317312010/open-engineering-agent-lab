@@ -1,0 +1,51 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "zhu-howe-2000-three-harmonic",
+  "source_sha256": "1da5c009588e416d9cec227f2f4685107b070a7febff4f56b771f503731180cf",
+  "period_s": 5e-05,
+  "assumptions": [
+    "three-harmonic source Eq1/2 finite projection; uniform continuously distributed centered skew",
+    "coherent host sin/sinc features derived from integer slots/poles and mechanical angle",
+    "explicit synthetic amplitude 1Nm normalization, no original amplitude or FEM claim; evaluation clock synthetic"
+  ],
+  "inputs": {
+    "k1": "1",
+    "k2": "1",
+    "k3": "1",
+    "s1": "1",
+    "s2": "1",
+    "s3": "1"
+  },
+  "parameters": {
+    "t1": {
+      "unit": "1",
+      "value": 0.02
+    },
+    "t2": {
+      "unit": "1",
+      "value": 0.01
+    },
+    "t3": {
+      "unit": "1",
+      "value": 0.005
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "torque_norm",
+      "unit": "1",
+      "expr": "t1*k1*s1+t2*k2*s2+t3*k3*s3",
+      "anchor": {
+        "page": 1,
+        "start": 805,
+        "end": 845,
+        "sha256": "d103124813e209bb8b0b8c749449214fcf710d7a8125e5e42087c8811bfec33d"
+      }
+    }
+  ],
+  "outputs": {
+    "torque_norm": "torque_norm"
+  },
+  "updates": {}
+}

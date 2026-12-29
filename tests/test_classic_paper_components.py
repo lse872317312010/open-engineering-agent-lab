@@ -3,15 +3,20 @@
 import unittest
 
 from benchmarks.classic_paper_components import (
+    boglietti_features,
     check_components,
     colgate_features,
     gao_features,
+    haddadin_line_features,
+    ichikawa_euler_features,
     kircanski_law_features,
     letien_features,
+    liu_pair_features,
     load,
     lugre_features,
     thermal_features,
     wensing_features,
+    zhu_cogging_features,
 )
 
 
@@ -151,3 +156,31 @@ for name in dir(c):
         result = subprocess.run([sys.executable, "-O", "-B", "-c", script],
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_cogging_invalid_geometry_and_angles(self):
+        for args in ((12,5,0.,0.),(True,4,0.,0.),(12,4,1.01,0.),
+                     (12,4,0.,float("nan")),(12,4,0.,7.)):
+            with self.assertRaises(ValueError):
+                zhu_cogging_features(*args)
+
+
+    def test_survey_negative_ports(self):
+        for t_hot in (80.,0.,float("nan")):
+            with self.assertRaises(ValueError):
+                boglietti_features(.001,.02,2.5,t_hot,298.15,.85,.8,100.)
+        for f,m in (((0.,0.,0.),(0.,0.,0.)),((1.,0.,0.),(1.,0.,0.))):
+            with self.assertRaises(ValueError):
+                haddadin_line_features(f,m)
+
+
+    def test_identification_missing_excitation_or_bad_clock(self):
+        for args in ((3.34,3.46,0,1,2,3,4,200,200),
+                     (3.34,3.46,-2,1,2,3,4,200,201),
+                     (3.34,3.337003299,-.1,1,2,3,4,200,200)):
+            with self.assertRaises(ValueError):
+                liu_pair_features(*args)
+        for args in ((.9,.9,.02,0.,0.,0.),(.9,.9,.02,0.,0.,.02,.001),
+                     (.9,.9,.02,.1,0.,.02)):
+            with self.assertRaises(ValueError):
+                ichikawa_euler_features(*args)

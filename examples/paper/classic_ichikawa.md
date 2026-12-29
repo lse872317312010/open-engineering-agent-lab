@@ -1,0 +1,6 @@
+# Ichikawa et al 2006 Euler fitted-matrix parameter invariants
+DOI 10.1109/TIE.2006.870875, official PDF SHA256 3663a8ca10c4205bcb190a5ce27801d8eaab63f96e0fc63b595a482e44ebd998, p367–368 Eq20–25. Independent transcription. A is dimensionless current transition matrix, B maps applied voltage to next sampled current, A/V; M1=trace(B), M2=trace(A)-2, M3=norm([B11-B22,B12+B21]), computed coherently in host. Inputs are invariants of the source forward-Euler assumed model, not exact ZOH without conversion. M1>M3≥0; strict positive denominator host gate. Period 200us source fixture. Since M3 is nonnegative norm, returned Lmin/Lmax are sorted, not physical d/q labels without prior. Eq16's printed positive J sign conflicts with Eq1 using J=[[0,-1],[1,0]] and remains a documented negative variant. Source Eq24–25 uses trace and symmetric invariants, so this sign does not directly change these equations.
+r_est = -m2/m1
+l_min = 2*period_s/(m1+m3)
+l_max = 2*period_s/(m1-m3)
+No assumption that a fitted matrix implies sufficient excitation, validated speed observer or true motor parameter identification. Separate source-parameter steps in retrospective evidence, no hardware or full sensorless experiment.

@@ -1,0 +1,112 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "liu-2011-equal-speed-pair-direct-oracle",
+  "source_sha256": "999e9be70950bacc6921b9d627f0aafa9e4270604fb9e2066ef05cb4077e3d8e",
+  "period_s": 8.33e-05,
+  "assumptions": [
+    "Eq5/App A7\u201313 equal electrical speed and unchanged non-salient local parameters",
+    "Data0 id=0, Data1 nonzero; direct algebraic comparator, not trained Adaline",
+    "host finite nonzero D guard, synthetic source timebase; no actual experiment"
+  ],
+  "inputs": {
+    "iq0": "A",
+    "iq1": "A",
+    "id1": "A",
+    "ud0": "V",
+    "ud1": "V",
+    "uq0": "V",
+    "uq1": "V",
+    "omega": "1/s"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "I",
+      "unit": "A",
+      "expr": "iq1+id1**2/iq1",
+      "anchor": {
+        "page": 1,
+        "start": 885,
+        "end": 903,
+        "sha256": "627af16f8c4214ecb4a94eab26acbd1d16967cae6cd2605fb82eb3f030337f61"
+      }
+    },
+    {
+      "name": "U",
+      "unit": "V",
+      "expr": "ud1*id1/iq1+uq1",
+      "anchor": {
+        "page": 1,
+        "start": 904,
+        "end": 923,
+        "sha256": "e12b6c6152ad07fe3d20fddee4841f6faa7f2d71eaec87b289b8829b3acdc1af"
+      }
+    },
+    {
+      "name": "D",
+      "unit": "A",
+      "expr": "iq0-I",
+      "anchor": {
+        "page": 1,
+        "start": 924,
+        "end": 933,
+        "sha256": "3855d13d009734e0e91002a39a7928458c9fea0c14e72600a72209d787710842"
+      }
+    },
+    {
+      "name": "r_est",
+      "unit": "V/A",
+      "expr": "(uq0-U)/D",
+      "anchor": {
+        "page": 1,
+        "start": 934,
+        "end": 951,
+        "sha256": "afaa41a50ed7c98487ceaee495271dc3abc4e634ea386a01f911dd04bbd08c54"
+      }
+    },
+    {
+      "name": "lq0",
+      "unit": "V*s/A",
+      "expr": "-ud0/(omega*iq0)",
+      "anchor": {
+        "page": 1,
+        "start": 952,
+        "end": 974,
+        "sha256": "768ff7093921f03ac481ff50b0acc0beb91d8243e75087ffc301b9d3ee1f7cb8"
+      }
+    },
+    {
+      "name": "ld",
+      "unit": "V*s/A",
+      "expr": "(uq1-uq0-r_est*(iq1-iq0))/(omega*id1)",
+      "anchor": {
+        "page": 1,
+        "start": 975,
+        "end": 1017,
+        "sha256": "4e956b2fa5dfcefdeb6c6b68899b980652de9d40ddedf6d99602aed8db7deff3"
+      }
+    },
+    {
+      "name": "psi",
+      "unit": "V*s",
+      "expr": "(uq0-r_est*iq0)/omega",
+      "anchor": {
+        "page": 1,
+        "start": 1018,
+        "end": 1045,
+        "sha256": "a1c3b2a58c05d2830d1f6c873ce19e4039291169d1dfb5421ff67ace86e0cb32"
+      }
+    }
+  ],
+  "outputs": {
+    "I": "I",
+    "U": "U",
+    "D": "D",
+    "r_est": "r_est",
+    "lq0": "lq0",
+    "ld": "ld",
+    "psi": "psi"
+  },
+  "updates": {}
+}

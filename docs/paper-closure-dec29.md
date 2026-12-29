@@ -200,6 +200,76 @@ Wrong gear ratio comparison retained. The two generated diagnostics
 cover 500 port maps and 1000 literal-law points (including negative
 tangent), not the full nonlinear joint or original experimental setup.
 
+### Zhu and Howe 2000 cogging torque harmonic projection
+
+[Paper DOI](https://doi.org/10.1109/60.900501).
+Source PDF SHA-256 0b0d96cee6828b13c12757af3fca65808f3d6fafd069be89e3a1683adfde95db,
+Eq. 1–3 and 7, Tables I–II. Fundamental order is lcm(slots,poles),
+the goodness factor is gcd(slots,poles); empirical amplitude trend,
+not a formal field-amplitude model. For ideal uniformly distributed
+centered continuous skew, the source harmonic multiplier is sinc
+of the harmonic order times skew/slot pitch; all harmonics vanish
+at the first common-period shift. Explicit synthetic amplitudes
+0.02/0.01/0.005 Nm only. Independent 64-point Gauss integration
+agrees within 4.23e-17 Nm. Two midpoint slices at identical total
+skew retain an even harmonic, so a finite stepped magnet is not
+a continuous skew by default.
+
+Native joint speed fixture, four slot/pole pairs, 12 runs,
+72000 RK4 steps, independent DOP853 state residual under 3.06e-10.
+For synthetic 9/8, tail motor speed peak-to-peak reduces from
+0.12315 to 0.002822 rad/s, remaining initial mechanical transient.
+Generated finite harmonic projection evaluated at synthetic 50us,
+independent 48-node Gauss quadrature; no original amplitude/FEM,
+machine bandwidth or hardware acceptance.
+
+### Representative survey components (not original experiments)
+
+Boglietti 2009, DOI 10.1109/TIE.2008.2011622, institutional PDF SHA-256
+6ae2b3747513e57b13c220f65058351ff282827a772127233e70502bdc87e30c.
+Eq. 1–4 local heat transfer: absolute-temperature radiation secant
+is factored continuously as equal temperatures approach. 48 source
+formula comparisons. Independent synthetic square winding 12 steady
+cases and 2400 native thermal integration steps, Fourier/eigen reference;
+20W at equal wall mean75 C yields different hotspots 129.018 C and
+78.046 C with different source distributions. No original mesh or
+author experimental accuracy claim.
+
+Haddadin 2017 survey, exact PDF SHA-256
+9c77965309d17cb2e4c1a5ae9b6975af47e539fdd86141886f20ea551dcf7d7f.
+Eq. 63–64 pure-force minimum-distance line projection, nonzero force
+and orthogonal moment only. 300 independent pseudoinverse comparisons.
+Separate frozen synthetic 6R geometry and six native elastic axis banks,
+1800 rows, ideal external generalized torque recovery max 5.51e-14 Nm;
+near-singular and multiple-contact ambiguities, 10N unobservable axial
+wrench and incorrect last-link attribution preserved. Contact line is not
+a unique point. No true robot-wide observer or safety validation.
+
+### Classic parameter-identification comparator components
+
+Liu 2011, DOI 10.1109/TIE.2010.2054055, accepted-manuscript digest
+e339efb216a6a3a749e80cbe289913ddb115b83257989a96976008460ff0d6a5.
+Eq. 5 and Appendix A.7–A.13 paired steady algebra fixed point:
+equal speed and unchanged local non-salient parameters, nonzero
+negative id and explicit denominator guards. Source Fig. 14(b)
+labels omega*iq rather than omega*id in A.13; retain alternative
+negative evidence. Nine conditional native electrical fixtures,
+11208 records and 108000 LMS steps; independent exact integration
+current difference <7.13e-13 A. Weak injection, speed mismatch and
+parameter-change witnesses preserved. Generated direct comparator is
+not original Adaline training, full motor system or source data.
+
+Ichikawa 2006, DOI 10.1109/TIE.2006.870875, publisher PDF SHA
+3663a8ca10c4205bcb190a5ce27801d8eaab63f96e0fc63b595a482e44ebd998.
+Eq. 24–25 invariants recover R and sorted inductances from an
+assumed Euler model. The source Eq. 16 sign conflict with Eq. 1
+does not alone alter trace/symmetric invariants. Exact-ZOH data
+cannot silently enter the Euler parameter formula, and full
+rank alone does not ensure the correct clock or parameter model.
+Seven synthetic native electrical fixtures, 14000 steps, independent
+reference; 200us at 500rpm Euler mismatch R .31409 vs .3 ohm.
+No original observer and experiment claim.
+
 The current compiler deliberately does not implement arbitrary function calls,
 mechanical dimensions or continuous solvers. Normalized states and explicitly
 declared physical conversion factors plus deterministic feature adapters
@@ -214,7 +284,7 @@ implementations, scoped test fixtures and source identifiers belong here.
 
 ## Re-run the binding gate
 
-The exact reviewed transcriptions and seventeen specifications (Katz has two distinct
+The exact reviewed transcriptions and twenty-two specifications (Katz has two distinct
 state orderings, Zmood two explicit gain normalizations, Colgate two clocks) are stored in `examples/paper/classic_*.md/json`. Use the
 existing compiler and source manifest, either through the paper CLI or:
 

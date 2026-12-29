@@ -23,7 +23,9 @@ _PERIODS = {
     "katz_new": 50e-6, "gao": .001, "wensing": .001, "zmood": 50e-6,
     "zmood_half": 50e-6, "letien": 50e-6, "colgate": .001, "colgate_slow": .01,
     "deluca": .001, "han_eso": .002, "gao_bandwidth": .001,
-    "kircanski_ports": .001, "kircanski_literal": .001,
+    "kircanski_ports": .001, "kircanski_literal": .001, "zhu_cogging": 50e-6,
+    "boglietti": 1., "haddadin": .0001,
+    "liu_adaline": 83.3e-6, "ichikawa": .0002,
 }
 
 
@@ -486,6 +488,175 @@ def check_kircanski_components():
                 kircanski_nonlinear_plant_gate="not_passed")
 
 
+def zhu_cogging_features(qs, poles, alpha, theta):
+    """Coherent finite harmonic projection; no machine-specific torque fit."""
+    alpha, theta = map(_real, (alpha, theta))
+    if (type(qs) is not int or type(poles) is not int or not 3 <= qs <= 120
+            or not 2 <= poles <= 120 or poles % 2 or not 0 <= alpha <= 1
+            or abs(theta) > math.tau):
+        raise ValueError("outside tested cogging harmonic domain")
+    nc = math.lcm(qs, poles)
+    result = {}
+    for i in (1,2,3):
+        x = i*nc*math.pi*alpha/qs
+        result[f"k{i}"] = math.sin(x)/x if x else 1.
+        result[f"s{i}"] = math.sin(i*nc*theta)
+    return result
+
+
+def check_zhu_cogging_component():
+    """Independent continuous-slice integral and finite-step counterexample."""
+    import numpy as np
+
+    _require_assertions()
+    m = load("zhu_cogging")
+    nodes, weights = np.polynomial.legendre.leggauss(48)
+    harmonics = np.arange(1,4)
+    amps = np.array([.02,.01,.005])
+    err, zero, two_slice, samples = 0., 0., 0., 0
+    for qs,poles in ((12,4),(6,4),(9,8),(12,10)):
+        nc = math.lcm(qs,poles)
+        optimum = qs/nc
+        assert qs*poles//nc == math.gcd(qs,poles)
+        for alpha in (0.,.37*optimum,optimum,.995*optimum):
+            for angle in np.linspace(0,math.tau/nc,101):
+                got = m.step(zhu_cogging_features(qs,poles,alpha,angle),{})["outputs"]
+                skew = math.tau*alpha/qs
+                ph = (angle+nodes[:,None]*skew/2)*harmonics*nc
+                ref = float(np.sum(weights[:,None]*amps*np.sin(ph))/2)
+                err = max(err,abs(got["torque_norm"]-ref))
+                samples += 1
+                if alpha == optimum:
+                    zero = max(zero,abs(got["torque_norm"]))
+                    mid = np.array([angle-skew/4,angle+skew/4])[:,None]
+                    two_slice = max(two_slice,abs(float(np.sum(
+                        amps*np.sin(mid*harmonics*nc))/2)))
+    assert err < 1e-12 and zero < 1e-12 and two_slice > .009
+    return dict(zhu_cogging_generated_samples=samples,zhu_cogging_integral_error_nm=err,
+                zhu_cogging_uniform_zero_nm=zero,zhu_cogging_two_slice_peak_nm=two_slice,
+                zhu_cogging_amplitude_gate="not_evaluated")
+
+
+def boglietti_features(length,area,k,t_hot,t_cold,emissivity,view_factor,h_conv):
+    """Explicit SI scalar features; radiating temperatures are absolute Kelvin."""
+    names = ("length","area","k","t_hot","t_cold","emissivity","view_factor","h_conv")
+    vals = tuple(map(_real,(length,area,k,t_hot,t_cold,emissivity,view_factor,h_conv)))
+    limits = ((1e-6,1.),(1e-8,1.),(.01,1000.),(150.,1000.),(150.,1000.),
+              (.0001,1.),(.0001,1.),(.01,1e5))
+    if any(not lo<=v<=hi for v,(lo,hi) in zip(vals,limits,strict=True)):
+        raise ValueError("outside tested thermal feature bounds; absolute Kelvin required")
+    return dict(zip(names,vals,strict=True))
+
+
+def haddadin_line_features(force,moment):
+    """Finite pure-force wrench in a common basis, physical SI normalized."""
+    fx,fy,fz = map(_real,force)
+    mx,my,mz = map(_real,moment)
+    fn = math.hypot(fx,fy,fz)
+    mn = math.hypot(mx,my,mz)
+    if not 1e-6<=fn<=1000. or mn>100. or abs(fx*mx+fy*my+fz*mz)>1e-9*max(1.,fn*mn):
+        raise ValueError("force-free or nonpure/out-of-range wrench")
+    return dict(fx=fx,fy=fy,fz=fz,mx=mx,my=my,mz=mz)
+
+
+def check_survey_projections():
+    """Finite source-formula checks, not closed-loop or paper acceptance."""
+    import numpy as np
+
+    _require_assertions()
+    t = load("boglietti")
+    c = load("haddadin")
+    tr,cr,n = 0.,0.,0
+    for t1 in (250.,298.15,353.15,500.):
+        for t2 in (250.,298.15,353.15,500.):
+            for em in (.25,.85,1.):
+                f = boglietti_features(.001,.02,2.5,t1,t2,em,.8,100.)
+                out = t.step(f,{})["outputs"]
+                ref = 5.669e-8*em*.8*.02*(t1**4-t2**4)
+                tr = max(tr,abs(out["q_rad"]-ref))
+                assert abs(out["r_cond"]-.02)<1e-12
+                assert abs(out["r_conv"]-.5)<1e-12
+    rng = np.random.default_rng(2248)
+    for _ in range(300):
+        f = rng.uniform(-10,10,3)
+        m = np.cross(rng.uniform(-.2,.2,3),f)
+        out = c.step(haddadin_line_features(f,m),{})["outputs"]
+        fx,fy,fz = f
+        skew = np.array([[0.,-fz,fy],[fz,0.,-fx],[-fy,fx,0.]])
+        ref = np.linalg.pinv(skew.T)@m
+        r = np.array([out["rx"],out["ry"],out["rz"]])
+        cr = max(cr,float(np.max(np.abs(ref-r))))
+        assert abs(r@f)<1e-12
+        n += 1
+    assert tr<1e-10 and cr<1e-12
+    return dict(boglietti_heat_transfer_points=48,boglietti_direct_radiation_error_w=tr,
+                haddadin_pure_force_points=n,haddadin_pinv_line_error_m=cr,
+                survey_scope="representative components; not original experimental reproduction")
+
+
+def liu_pair_features(iq0,iq1,id1,ud0,ud1,uq0,uq1,w0,w1):
+    """Data0 id=0 and equal-speed direct algebra; host weak-excitation guard."""
+    iq0,iq1,id1,ud0,ud1,uq0,uq1,w0,w1 = map(
+        _real,(iq0,iq1,id1,ud0,ud1,uq0,uq1,w0,w1))
+    if (w0!=w1 or not 1<=abs(w0)<=1e5 or min(abs(iq0),abs(iq1),abs(id1))<.05
+            or max(abs(iq0),abs(iq1),abs(id1))>100
+            or max(abs(ud0),abs(ud1),abs(uq0),abs(uq1))>1000):
+        raise ValueError("outside equal-speed paired-source conditions")
+    if abs(iq0-iq1-id1**2/iq1)<.05:
+        raise ValueError("weak paired resistance denominator")
+    return dict(iq0=iq0,iq1=iq1,id1=id1,ud0=ud0,ud1=ud1,uq0=uq0,uq1=uq1,omega=w0)
+
+
+def ichikawa_euler_features(a11,a22,b11,b12,b21,b22,period=.0002):
+    """Coherent Euler matrix trace and symmetric norm, no axis-label assumption."""
+    a11,a22,b11,b12,b21,b22,period = map(_real,(a11,a22,b11,b12,b21,b22,period))
+    m1 = b11+b22
+    m2 = a11+a22-2
+    m3 = math.hypot(b11-b22,b12+b21)
+    if (period!=.0002 or not m1>m3+1e-12 or m1>100
+            or abs(m2)>100 or abs(b12-b21)>1e-9):
+        raise ValueError("invalid source Euler invariant domain")
+    return dict(m1=m1,m2=m2,m3=m3)
+
+
+def check_identification_projections():
+    """Independent parameter recovery on explicit source-bounded model hypotheses."""
+    import numpy as np
+
+    _require_assertions()
+    liu,ich = load("liu_adaline"),load("ichikawa")
+    max_pair,max_iv,n,p = 0.,0.,0,0
+    for r in (.373,.787):
+        for inductance in (.00324,.007):
+            for psi in (.0776,.1):
+                for w in (-200.,200.,500.):
+                    iq0,iq1,id1 = 3.34,3.46,-2.
+                    ud0,uq0=-w*inductance*iq0,r*iq0+w*psi
+                    ud1,uq1=r*id1-w*inductance*iq1,r*iq1+w*(inductance*id1+psi)
+                    f=liu_pair_features(iq0,iq1,id1,ud0,ud1,uq0,uq1,w,w)
+                    y=liu.step(f,{})["outputs"]
+                    max_pair=max(max_pair,abs(y["r_est"]-r),abs(y["lq0"]-inductance),
+                                 abs(y["ld"]-inductance),abs(y["psi"]-psi))
+                    n+=1
+    dt=.0002
+    for r in (.3,.6):
+        for ld,lq in ((.01,.018),(.018,.01),(.01,.01)):
+            for t in (0.,.3,.8,math.pi/2):
+                q=np.array([[math.cos(t),-math.sin(t)],[math.sin(t),math.cos(t)]])
+                b=q@np.diag([dt/ld,dt/lq])@q.T
+                a=q@np.array([[1-r*dt/ld,200*lq/ld*dt],
+                              [-200*ld/lq*dt,1-r*dt/lq]])@q.T
+                f=ichikawa_euler_features(a[0,0],a[1,1],b[0,0],b[0,1],b[1,0],b[1,1])
+                y=ich.step(f,{})["outputs"]
+                max_iv=max(max_iv,abs(y["r_est"]-r),abs(y["l_min"]-min(ld,lq)),
+                           abs(y["l_max"]-max(ld,lq)))
+                p+=1
+    assert max_pair<1e-10 and max_iv<1e-10
+    return dict(liu_pair_oracle_points=n,liu_pair_oracle_max_numeric_error=max_pair,
+                ichikawa_invariant_points=p,ichikawa_invariant_max_numeric_error=max_iv,
+                identification_original_experiment_gate="not_evaluated")
+
+
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
     _require_assertions()
@@ -558,7 +729,8 @@ def check_components():
                 **check_mechanical_components(), **check_observer_components(),
                 **check_colgate_component(), **check_momentum_and_eso(),
                 **check_gao_bandwidth_component(), **check_quantized_port_energy(),
-                **check_kircanski_components())
+                **check_kircanski_components(), **check_zhu_cogging_component(),
+                **check_survey_projections(), **check_identification_projections())
 
 
 def main():
@@ -569,7 +741,8 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing",
                  "zmood", "zmood_half", "letien", "colgate", "colgate_slow", "deluca", "han_eso",
-                 "gao_bandwidth", "kircanski_ports", "kircanski_literal"):
+                 "gao_bandwidth", "kircanski_ports", "kircanski_literal", "zhu_cogging",
+                 "boglietti", "haddadin", "liu_adaline", "ichikawa"):
         source = ("katz" if name.startswith("katz") else
                   "zmood" if name.startswith("zmood") else
                   "colgate" if name.startswith("colgate") else

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from benchmarks.paper_inventory import FIXTURES, SYRM, export, inventory
+from benchmarks.paper_inventory import FIXTURES, SYRM, _fixed, export, inventory
 from oeal.cli import main
 from oeal.hinkkanen_confirmation import PROFILE, SOURCE
 from oeal.ir import document_hash
@@ -57,7 +57,23 @@ class PaperJoin(unittest.TestCase):
         for row in rows.values():
             self.assertEqual(row["scientific_acceptance"], "not_evaluated")
             self.assertTrue(row["next_gate"])
-        self.assertEqual(rows["10.1109/tie.2025.3552258"]["scope"], "blocked_authorized_full_text")
+        sun_doi = "10.1109/tie.2025.3552258"
+        sun = rows[sun_doi]
+        self.assertEqual(
+            sun["scope"], "exact_source_verified_scoped_math_and_conditional_native_witness"
+        )
+        self.assertEqual(
+            sun["latest_scoped_receipt_sha256"],
+            "fa8bab727f8ef0ceb32f917078827848e4deee9e1e5c92251fc4c9f618935c18",
+        )
+        self.assertEqual(
+            sun["native_conditional_receipt_sha256"],
+            "07f8266fdcabec7dbcffcb1e82c1552dc85357cf1020b4726baa5f5f2d94eaa4",
+        )
+        historical = _fixed()[sun_doi]
+        for gate in ("algorithm", "integration", "publication", "hardware"):
+            self.assertEqual(sun[gate], historical[gate])
+        self.assertEqual(sun["scientific_acceptance"], "not_evaluated")
         self.assertEqual(rows["10.1109/access.2021.3072959"]["scope"], "review_only")
         self.assertIn("weights", rows["10.3390/electronics15122722"]["scope"])
         self.assertEqual(rows["10.3390/ai6080173"]["scope"], "synthetic_only")

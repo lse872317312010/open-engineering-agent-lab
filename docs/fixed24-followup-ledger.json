@@ -1,12 +1,12 @@
 {
   "schema": "oeal.fixed-cohort-followup-ledger/1",
-  "as_of": "2026-12-29T15:50:00Z",
+  "as_of": "2026-12-29T16:13:00Z",
   "scope": "Incremental independently replayed evidence fingerprints. Fixed cohort original four gates remain unchanged. Shared receipt not counted twice. Fingerprints are identifiers not distributed artifacts.",
   "receipts": [
     {
       "doi": "10.1016/j.engappai.2022.105537",
       "sha256": "ff3b3ada5d93a35c6dbd3c1f0c1daf12c0d9cf6943c19a0f1cbb95cb5e8e901e",
-      "scope": "Shared 3060 thermal clock/input records; hidden I² heating, missing row input and Euler rescale counterexamples; no author data.",
+      "scope": "Shared 3060 thermal clock/input records; hidden I\u00b2 heating, missing row input and Euler rescale counterexamples; no author data.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     },
@@ -25,6 +25,13 @@
       "hardware_acceptance": "not_evaluated"
     },
     {
+      "doi": "10.1109/tie.2025.3567673",
+      "sha256": "59f40b891f2f8cc670e6e55053655fade7a9fc17794bc895f924dd43b706cce2",
+      "scope": "96 conditions / 67704 native periods; severe mismatch and hypothesized speed ramp; stale angle gives true-frame error despite stale-frame convergence.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
       "doi": "10.1109/tte.2025.3619989",
       "sha256": "ee1671000979bbb5097741eb311c7459aa38e80f242cffc0e1cfb4f8b0f7bad8",
       "scope": "48 switched cases, 403200 voltage events, 3072000 dense phase observations; same-carrier sampling configuration invariant trend, ADC-only greatly understates physical THD; source own THD not reproduced.",
@@ -35,6 +42,13 @@
       "doi": "10.15938/j.emc.2024.09.014",
       "sha256": "f014d297bb9d69db96561a08209c6629dcd223d67f3f978852392c52758e6c24",
       "scope": "420 lifted cases, 72 nonunique target-bandwidth fits, 48000 native samples; normalized bandwidth is not absolute tracking or phase.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.1631/fitee.1601390",
+      "sha256": "a139692b143fa8ef3fb0a9661cb4dd7efef9a312eebac6dad132743217e46542",
+      "scope": "52 native trajectories / 153207 records; 1536 latency and 320 parameter-convention cases. Conditional actual R+40%, L-40% at 800 Hz yields radius 1.04776, not established publication error.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     },
@@ -81,6 +95,13 @@
       "hardware_acceptance": "not_evaluated"
     },
     {
+      "doi": "10.3390/en17122974",
+      "sha256": "958b2df75ed2af177fc49a0ba90f94c0fefe2aca2dc8022273434cc221bd680d",
+      "scope": "420 instantaneous voltage-tangent cases, 96000 native integration intervals and 101352 observer rows; sufficient derivative condition, not full CTA proof.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
       "doi": "10.3390/en17236096",
       "sha256": "244807aba1b2578a136acfeded941daeb7fa92b5ccbd83f066f7b3e4111ca646",
       "scope": "Exact companion FEM S5, 1860 cells/16740 points and refined dynamic paths: independent interpolants need not be derivatives of the same flux map.",
@@ -88,9 +109,23 @@
       "hardware_acceptance": "not_evaluated"
     },
     {
+      "doi": "10.3390/en18081914",
+      "sha256": "41a357567a5b8da6f38eccb24394b6fed937f97b62a2fb209a48b9049ca2cb0a",
+      "scope": "180 conditional disturbance branches / 89700 samples; command vs actual torque and sensor lag change shaft estimate independently of speed tracking.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
       "doi": "10.3390/en18164306",
       "sha256": "ef7b6567110012ec61591ccd5ea5c1e62a6cb5703e4515c1c86d3575f871f571",
       "scope": "60 settings, 54 same-slope fits, 36000 native samples; phase slope cannot uniquely separate sensor and transport timing.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/en18236113",
+      "sha256": "db5abbd7b55ebbb222241727e46a19ec064f755bc2d51f4af3bb8b39a2448db4",
+      "scope": "162 constructed intersample shaft-limit witnesses and 324 exact horizon rankings; endpoint checks do not ensure intersample constraint satisfaction.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     },
@@ -112,6 +147,13 @@
       "doi": "10.3390/s26031072",
       "sha256": "75358ec97b61f855ce6f962b58c1f134a2f201ffff4c65e19c0edcc8b4a6c154",
       "scope": "128 FFRLS estimators / 153600 records; phase zero crossing gate timing affects usable rows and reverse/zero speed fails under declared hypotheses.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.3390/wevj14030064",
+      "sha256": "6bddf15942ef25594ef5a861dc077237860305407f2873d0772ff04e2cc7aaf1",
+      "scope": "12 ideal switching scenarios,10800 switched segments,108000 current samples; equal edge count does not establish equal weighted switching exposure or hardware losses.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     }

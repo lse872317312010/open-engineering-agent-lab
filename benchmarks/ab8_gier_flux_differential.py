@@ -475,6 +475,127 @@ def refine_dynamics(m, out):
     print("MAX refined J vs flux", max(x["j_dop853_vs_fluxstate_dop853_max_a"] for x in result))
 
 
+def verify_static_cells(m, points, loops, declared):
+    """Reconstruct every retained static row and aggregate from the pinned map.
+
+    Use independent vectorized tensor-product interpolation and in-cell numerical
+    flux differences, not the producer's lookup, Jacobian, or reported metrics.
+    """
+    if not __debug__:
+        raise ValueError("Gier benchmark requires assertions enabled for verifier")
+    nodes = np.asarray(src.AXIS, dtype=float)
+    offsets = np.array([[0., 0.], [10., 0.], [10., 10.], [0., 10.]])
+    origins = np.stack(np.meshgrid(nodes[:-1], nodes[:-1], indexing="ij"), axis=-1).reshape(-1, 2)
+    corners = origins[:, None, :] + offsets
+    origins = origins[np.max(np.linalg.norm(corners, axis=2), axis=1) <= DISK]
+    corners = origins[:, None, :] + offsets
+    inner = np.stack(np.meshgrid([1., 5., 9.], [1., 5., 9.], indexing="ij"), axis=-1)
+    queries = (origins[:, None, :] + inner.reshape(1, 9, 2)).reshape(-1, 2)
+    assert points.shape == (len(queries), 10) and loops.shape == (len(origins), 6)
+    assert np.isfinite(points).all() and np.isfinite(loops).all()
+    np.testing.assert_array_equal(points[:, :2], queries, err_msg="static point identity")
+    np.testing.assert_array_equal(loops[:, :2], origins, err_msg="static loop identity")
+    tables = np.stack([m[name] for name in src.MAPS], axis=-1)
+
+    def interpolate(i):
+        i = np.asarray(i)
+        assert np.isfinite(i).all() and np.all(abs(i) <= 280)
+        cell = np.clip(np.searchsorted(nodes, i, side="right") - 1, 0, len(nodes) - 2)
+        fraction = (i - nodes[cell]) / 10
+        d, q = cell.T
+        u, v = fraction.T
+        values = tables[d[:, None, None] + np.arange(2)[None, :, None],
+                        q[:, None, None] + np.arange(2)[None, None, :]]
+        return np.einsum("ni,nj,nijk->nk", np.stack([1-u, u], axis=1),
+                         np.stack([1-v, v], axis=1), values)
+
+    def matrix(values):
+        return values[:, [2, 4, 4, 3]].reshape(-1, 2, 2)
+
+    values = interpolate(queries)
+    # The nearest chosen query is 1 A from a cell boundary, so +/-0.25 A
+    # probes stay in the same cell; bilinear flux is affine in each coordinate.
+    steps = .25 * np.eye(2)
+    jacobian = np.stack([(interpolate(queries + h)[:, :2]
+                          - interpolate(queries - h)[:, :2]) / .5 for h in steps], axis=2)
+    delta = (jacobian - matrix(values)).reshape(-1, 4)
+    reciprocal = jacobian[:, 0, 1] - jacobian[:, 1, 0]
+    determinant = np.linalg.det(jacobian)
+    eig_min = np.linalg.eigvalsh((jacobian + jacobian.transpose(0, 2, 1)) / 2)[:, 0]
+    torques = 1.5 * P * (values[:, 0] * queries[:, 1] - values[:, 1] * queries[:, 0])
+    torque_gap = torques - values[:, 5]
+    expected = np.column_stack([delta, reciprocal, determinant, eig_min, torque_gap])
+    for col, tol in enumerate([5e-13] * 5 + [5e-15, 5e-13, 1e-10]):
+        np.testing.assert_allclose(points[:, col + 2], expected[:, col], rtol=0, atol=tol,
+                                   err_msg=f"static point property column {col + 2}")
+
+    paths = np.concatenate([corners, corners[:, :1]], axis=1)
+    corner_values = interpolate(paths.reshape(-1, 2)).reshape(-1, 5, 6)
+    corner_l = matrix(corner_values.reshape(-1, 6)).reshape(-1, 5, 2, 2)
+    di = np.diff(paths, axis=1)
+    flux = corner_values[:, :, :2]
+    l_edges = np.einsum("ncij,ncj->nci", .5 * (corner_l[:, :-1] + corner_l[:, 1:]), di)
+    drift = l_edges - np.diff(flux, axis=1)
+    coenergy = .5 * np.sum((flux[:, :-1] + flux[:, 1:]) * di, axis=(1, 2))
+    l_loop = l_edges.sum(axis=1)
+    loop_expected = np.column_stack([coenergy, l_loop, np.max(abs(drift), axis=(1, 2))])
+    np.testing.assert_allclose(loops[:, 2:], loop_expected, atol=1e-12, rtol=0,
+                               err_msg="static loop properties")
+
+    def check_metric(key, data, tol=5e-13):
+        item = declared[key]
+        for name, expected_value in (("max", np.max(abs(data))),
+                                     ("rms", np.sqrt(np.mean(data * data)))):
+            assert abs(item[name] - expected_value) <= tol, f"static summary {key}.{name}"
+
+    assert declared["cells"] == len(origins) and declared["interior_points"] == len(queries)
+    for k, values_k in enumerate(delta.T):
+        for name, expected_value in (("max", np.max(abs(values_k))),
+                                     ("rms", np.sqrt(np.mean(values_k * values_k)))):
+            assert abs(declared["jacobian_L_component_differences_h"][k][name]
+                       - expected_value) <= 5e-13, "static summary Jacobian/L difference"
+    check_metric("jacobian_cross_reciprocity_h", reciprocal)
+    assert abs(declared["minimum_det_J_h2"] - determinant.min()) <= 5e-15
+    assert abs(declared["minimum_sym_J_eig_h"] - eig_min.min()) <= 5e-13
+    check_metric("cell_unscaled_coenergy_j", coenergy, 1e-12)
+    check_metric("cell_integrated_L_loop_wb", l_loop, 1e-12)
+    check_metric("edge_L_vs_actual_flux_delta_error_wb", drift, 1e-12)
+    check_metric("flux_torque_vs_direct_torque_interpolation_nm", torque_gap, 1e-10)
+
+    # Independently reconstruct the four wider path summaries, with each edge
+    # split at every grid node and exact linear trapezoids within each segment.
+    wide = [(-200, 20, -100, 140), (-120, -100, 100, 100),
+            (-220, -50, -160, 100), (-80, 140, 30, 220)]
+    assert len(declared["wide_paths"]) == len(wide)
+
+    def path_integral(vertices):
+        points_on_path = []
+        for a, b in zip(vertices[:-1], vertices[1:], strict=True):
+            n = int(np.max(abs(b-a)) / 10)
+            points_on_path.extend(np.linspace(a, b, n+1)[:-1])
+        points_on_path.append(vertices[-1])
+        path = np.asarray(points_on_path)
+        v = interpolate(path)
+        increments = np.diff(path, axis=0)
+        ll = matrix(v)
+        return (np.einsum("nij,nj->i", .5 * (ll[:-1]+ll[1:]), increments),
+                .5 * np.sum((v[:-1, :2]+v[1:, :2])*increments))
+
+    for (d0, q0, d1, q1), case in zip(wide, declared["wide_paths"], strict=True):
+        corners = np.array([[d0, q0], [d1, q0], [d1, q1], [d0, q1]])
+        np.testing.assert_array_equal(case["corners_a"], corners)
+        va, wa = path_integral(corners[:3])
+        vb, wb = path_integral(corners[[0, 3, 2]])
+        endpoint = np.diff(interpolate(corners[[0, 2]])[:, :2], axis=0)[0]
+        for key, expected_value in (("true_endpoint_flux_delta_wb", endpoint),
+                                    ("path_d_then_q_error_wb", va-endpoint),
+                                    ("path_q_then_d_error_wb", vb-endpoint),
+                                    ("integral_l_path_difference_wb", va-vb),
+                                    ("flux_coenergy_loop_unscaled_j", wa-wb)):
+            np.testing.assert_allclose(case[key], expected_value, rtol=0, atol=1e-12,
+                                       err_msg=f"static wide path {key}")
+
+
 def verify(m, out):
     """Independently recompute Green-theorem and reported trajectory checks."""
     r = json.loads((out / "summary.json").read_text())
@@ -482,6 +603,7 @@ def verify(m, out):
     loop = np.loadtxt(out / "cell_loops.csv", delimiter=",", skiprows=1)
     t = np.loadtxt(out / "dynamic_trace.csv", delimiter=",", skiprows=1)
     assert len(d) == 16740 and len(loop) == 1860 and len(t) == 1440
+    verify_static_cells(m, d, loop, r["static"])
     # Green's theorem on each independently bilinear cell: area times center curl.
     e = 0.0
     e2 = 0.0

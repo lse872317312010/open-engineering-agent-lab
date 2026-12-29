@@ -63,3 +63,15 @@ class TestClassicCIScope(unittest.TestCase):
         for patterns in generic:
             self.assertTrue(selected(patterns, classic))
             self.assertTrue(selected(patterns, ["tests/test_classic_ci_scope.py"]))
+
+    def test_isolated_thermal_clock_benchmark_does_not_trigger_physical_evidence(self):
+        standalone = ["benchmarks/ab8_thermal_clock_alias.py"]
+        physical = ["src/oeal/models/pmsm.py"]
+        for name in ("coupling-evidence", "energy-evidence", "p6-evidence",
+                     "refined-models", "thermal-endurance", "unified-design"):
+            for patterns in path_lists(name):
+                self.assertFalse(selected(patterns, standalone), name)
+                self.assertTrue(selected(patterns, physical), name)
+                self.assertTrue(selected(patterns, standalone + physical), name)
+        for patterns in path_lists("ci"):
+            self.assertTrue(selected(patterns, standalone))

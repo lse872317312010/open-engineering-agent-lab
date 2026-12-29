@@ -31,6 +31,92 @@ CLASSIC_IDS = frozenset(
     )
     for index in indices
 )
+# Independent reviewed identity binding. The inventory document is not its own authority.
+# Source SHA is the exact raw PDF; model names bind the reviewed derived transcriptions.
+# Promoting a pending source requires a deliberate reviewed change here and in the roster.
+CLASSIC_REVIEWED_BINDINGS = {
+    "2.3": (
+        "c0c5c00c4618ad30c16d5a1b217e4089aa1a1176638a82ed44c5e1821b1ee030",
+        ("gao_bandwidth",),
+    ),
+    "2.4": (
+        "998033a7bb6c45cc25f52f9181d655ad678179b810473bfd318934c42c282e51",
+        ("han_eso",),
+    ),
+    "3.2": (
+        "e339efb216a6a3a749e80cbe289913ddb115b83257989a96976008460ff0d6a5",
+        ("liu_adaline",),
+    ),
+    "3.3": (
+        "3663a8ca10c4205bcb190a5ce27801d8eaab63f96e0fc63b595a482e44ebd998",
+        ("ichikawa",),
+    ),
+    "4.2": (
+        "b3bd83b4040d0365fec30c6e0639ee3ff6f18f476f517ad80fe70dc6a874221d",
+        ("zmood", "zmood_half"),
+    ),
+    "4.4": (
+        "0b0d96cee6828b13c12757af3fca65808f3d6fafd069be89e3a1683adfde95db",
+        ("zhu_cogging",),
+    ),
+    "5.1": (
+        "4a9eceec77308795d1db86506f5a90f2777018a0abeff42d375c64e1dd56aa10",
+        ("briz",),
+    ),
+    "5.5": (
+        "a65b45673db477028f89ed7462e42df3d7ab91af99f7b11b8cab1fab580f0c34",
+        ("jansen",),
+    ),
+    "6.1": (
+        "f9916aa030348ae2eb2a42b29b05b179f9a89a8eda47881f7ef26136fe5cfc7a",
+        ("lugre",),
+    ),
+    "6.2": (
+        "bd60e493be864429e03e7c77d7dd1b153e536d1012dac8e7b3f0541093ac4313",
+        ("gao",),
+    ),
+    "6.3": (
+        "b132990f09161b9caa83f6066db9834ff670de3232b7027c015d6f5c12b86105",
+        ("armstrong_delay",),
+    ),
+    "6.4": (
+        "1e30d6505df0dcaf8c68d7fefc80a8f96ff0a5275c1636b6f4a429b9a044646f",
+        ("letien",),
+    ),
+    "7.4": (
+        "8c6b837c727dfae9ad005ba7f00b4d56cf3e84de5b38713d5d15921b99de76c6",
+        ("kircanski_literal", "kircanski_ports"),
+    ),
+    "8.1": (
+        "9c77965309d17cb2e4c1a5ae9b6975af47e539fdd86141886f20ea551dcf7d7f",
+        ("haddadin",),
+    ),
+    "8.2": (
+        "839c9d00d293c638494e612e9e4e88d4c704a636a171a0804f59be575ebdf3f4",
+        ("wensing",),
+    ),
+    "8.3": (
+        "be6bf4780645b138c1a32fda45fb207ce1546ded4b8f7e6d3d7f326ea47ad8d1",
+        ("katz_old", "katz_new"),
+    ),
+    "8.5": (
+        "af39f2424cf90ab87cebc397d0f8c6c6954b5feb2f98eac0bb3d4f08b3f424db",
+        ("deluca",),
+    ),
+    "8.7": (
+        "7d49a321b762d768ce32530d3a62813fcbbdb9b18e31ae7631dbcf0d050c0ee2",
+        ("colgate", "colgate_slow"),
+    ),
+    "9.1": (
+        "4f4ac5ba2c9c5b22d7607039f34188729837f42bd90939309a33fd998c294006",
+        ("wallscheid",),
+    ),
+    "9.2": (
+        "6ae2b3747513e57b13c220f65058351ff282827a772127233e70502bdc87e30c",
+        ("boglietti",),
+    ),
+}
+
 CLASSIC_PUBLICATION_GATES = frozenset({
     "not_evaluated_as_full_original_experiment",
     "analytical_figure_points_matched_experiment_open",
@@ -39,6 +125,21 @@ CLASSIC_PUBLICATION_GATES = frozenset({
 })
 # Scoped follow-up commands do not replace the original four scientific gates.
 SUPPLEMENTAL = {
+    "10.3390/en18164306": (
+        "ab8_lan_filter_delay --output-dir", "lan-filter-delay",
+        ("sweep.json", "native.json", "tuning.json"),
+        "conditional sensor-filter and transport-delay decomposition",
+    ),
+    "10.3390/en18236113": (
+        'ab8_wrobel_intersample --source-pdf "$OEAL_WROBEL_PDF" --output-dir',
+        "wrobel-intersample", ("witnesses.csv", "horizon.csv", "summary.json"),
+        "conditional intersample shaft constraints and horizon ranking",
+    ),
+    "10.1109/tie.2025.3567673": (
+        'ab8_yuan_speed_epoch --source-pdf "$OEAL_YUAN_PDF" --output-dir',
+        "yuan-speed-epoch", ("result.json", "provenance.json"),
+        "source-scaled severe mismatch and conditional angle epoch geometry",
+    ),
     "10.1016/j.engappai.2022.105537": (
         "ab8_thermal_clock_alias --output-dir", "thermal-clock-alias",
         ("summary.json",), "shared conditional thermal clock/input aggregation witness",
@@ -341,6 +442,8 @@ def classic_inventory(roster=CLASSIC_ROSTER):
         raise ValueError("invalid classic paper roster")
     if len(rows) != len(CLASSIC_IDS) or {r.get("id") for r in rows} != CLASSIC_IDS:
         raise ValueError("classic roster must retain all 36 unique source identities")
+    from benchmarks.classic_paper_components import source_name_for
+
     mapped = set()
     for row in rows:
         if row["publication_gate"] not in CLASSIC_PUBLICATION_GATES:
@@ -350,11 +453,17 @@ def classic_inventory(roster=CLASSIC_ROSTER):
             raise ValueError("classic roster is not a scientific or hardware acceptance authority")
         status = row["source_status"]
         names = row["model_specs"]
+        if not isinstance(names, list) or not all(isinstance(p, str) for p in names):
+            raise ValueError("invalid classic model list")
+        reviewed = CLASSIC_REVIEWED_BINDINGS.get(row["id"])
         if status == "exact_pdf_verified":
-            if not re.fullmatch(r"[0-9a-f]{64}", row["source_artifact_sha256"]):
-                raise ValueError("missing exact source digest")
+            if reviewed is None or row["source_artifact_sha256"] != reviewed[0]:
+                raise ValueError("classic raw source identity lacks a reviewed binding")
+            expected = {f"examples/paper/classic_{name}.json" for name in reviewed[1]}
+            if set(names) != expected or len(names) != len(expected):
+                raise ValueError("classic model paths differ from reviewed paper identity")
         elif status == "exact_source_pending":
-            if (row["source_artifact_sha256"] or names
+            if (reviewed is not None or row["source_artifact_sha256"] or names
                     or row["publication_gate"] != "not_evaluated_as_full_original_experiment"):
                 raise ValueError("blocked exact source cannot have an admitted model or comparison")
         else:
@@ -364,13 +473,23 @@ def classic_inventory(roster=CLASSIC_ROSTER):
                     or row["native_gate"] != "scoped_native_validation"
                     or not re.fullmatch(r"[0-9a-f]{64}", row["scoped_evidence_fingerprint"])):
                 raise ValueError("generated component lacks scoped evidence")
-        elif row["algorithm_gate"] != "not_evaluated" or row["native_gate"] != "not_evaluated":
-            raise ValueError("unbound classic model must not advertise a passed gate")
+        elif (row["algorithm_gate"] != "not_evaluated" or row["native_gate"] != "not_evaluated"
+              or row["publication_gate"] != "not_evaluated_as_full_original_experiment"):
+            raise ValueError("unbound classic model must not advertise a passed gate or comparison")
         for path in names:
             if not re.fullmatch(r"examples/paper/classic_[a-z0-9_]+\.json", path):
                 raise ValueError("invalid classic model path")
             if path in mapped or not (ROOT / path).is_file():
                 raise ValueError("missing or duplicate classic model")
+            name = Path(path).stem.removeprefix("classic_")
+            source_path = ROOT / "examples/paper" / f"classic_{source_name_for(name)}.md"
+            transcription = source_path.read_bytes()
+            raw_sha = row["source_artifact_sha256"].encode("ascii")
+            if not re.search(rb"(?<![0-9a-fA-F])" + raw_sha + rb"(?![0-9a-fA-F])", transcription):
+                raise ValueError("classic transcription lacks the reviewed raw source digest token")
+            spec = json.loads((ROOT / path).read_text(encoding="utf-8"))
+            if spec.get("source_sha256") != hashlib.sha256(transcription).hexdigest():
+                raise ValueError("classic spec differs from its derived transcription digest")
             mapped.add(path)
         for related in row["related_evidence"]:
             if (related["type"] != "related_patent_not_target_paper"

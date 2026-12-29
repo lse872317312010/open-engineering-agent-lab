@@ -696,3 +696,115 @@ the original four scientific gates. Shared TNN/OLTEM evidence is
 one unique receipt even when linked to both paper identities.
 Unknown or duplicate targets, malformed fingerprints, and spurious
 scientific or hardware acceptance claims are rejected.
+
+The fixed 24 cohort now has 22 primary-paper scoped followup entries
+(21 distinct evidence archives, as the thermal receipt is shared).
+These are incremental native/independent experiments, not full
+paper reproduction or hardware acceptance. The remaining source
+blocked primary paper is Sun; Zhu is a survey rather than an
+independent controller.
+
+Wang RST 2DOF: all 52 native trajectories (153,207 records), four
+result JSON files and replay logs matched under separate replay.
+Across 1,536 latency cases and 320 parameter convention cases, all
+160 controller-estimate perturbations remain stable; six actual
+plant cases are unstable. The conditional 800 Hz 2DOF-2 +40% R,
+-40% L actual plant has spectral radius 1.04776; 207 records were
+retained before the declared 20 A stop. The source's perturbation
+convention and source waveform are not fully established. This is
+a conditional result, not proof of a publication error.
+
+Zhu's published identification review informs six OEAL-specific
+metadata contracts and 11 passing decision examples; these are
+engineering rules, not verbatim prescriptions from the review.
+An independently replayed 144-point equilibrium experiment
+with exact rational normal equations on all 432 diagnostic rows
+shows that a historically full-rank fit can have effectively
+zero residual despite hidden parameter drift at all 72 identical
+snapshots. Current-epoch rank rejects these. Fresh independent
+excitation recovers a fit with holdout residual below 1.78e-15 V
+instead of 0.46 V stale error. The known epoch labels, window and
+conditioning cutoff are synthetic example choices; this is not
+a dynamic online drift detector or actual hardware result.
+The metadata gate trusts the caller's input flags, not independently
+established method-specific provenance. Private archive fingerprint:
+8f7f65f8df1467888e0f31276adfe7ad27b475ed48e7aeb88520ebe122ad3423.
+
+Portable source-verified followups, using the exact locally available
+PDFs (not fetched automatically):
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_wrobel_intersample \
+  --source-pdf "$OEAL_WROBEL_PDF" --output-dir outputs/wrobel-intersample
+PYTHONPATH=src:. python -m benchmarks.ab8_yuan_speed_epoch \
+  --source-pdf "$OEAL_YUAN_PDF" --output-dir outputs/yuan-speed-epoch
+```
+
+Wrobel has 162 constructed near-boundary shaft constraint cases
+and 324 finite-grid ranking cases. Endpoint checking cannot
+certify an intersample constraint; no claim about population
+statistics or original hardware. Yuan severe mismatch: six source
+pins, 96 traces and corrected result replayed (67,704 periods).
+Conditional 100 ms versus 0.1 ms rotor ramp may lead to .0074 A
+versus 4.40 A peak current error; a stale 100 us angle at 900 rpm
+can cause about .11309 A true-frame error despite measured-frame
+convergence. Exact author ramp and waveform remain open.
+
+The classic roster is bound per source rather than by global set
+coverage: raw reviewed PDF digest and each reviewed model identity
+must match, derived transcription must embed that exact source
+digest, and the actual model digest must match its transcription.
+Source/model swaps, digest replacement and unsupported publication
+gate assertions are rejected.
+
+Gier static verification independently recomputes the supported
+grid and each flux/inductance/derivative cell record, loop closure
+and summary. In a preserved negative-only mutation, the old
+verifier accepted all 16,740 static rows with physical fields
+zeroed. The corrected verifier rejects them and accepts the exact
+official FEM supplement plus original trace. Interpolation model
+limits remain unchanged; no hardware claim.
+
+Classic scope updates retain the earlier failed records and all
+historical fingerprints in the versioned roster history:
+* Gao 2003 PD: 56 runs / 336,000 ticks, with independently
+  verified 33,600 decimated rows (maximum difference 1.375e-12).
+  20 of 56 conditional cases match selected coarse transient and
+  steady features; actual noise and normalized/physical bandwidth
+  semantics remain open. The earlier LADRC damping failure persists.
+* Han: 80 branches / 14,435 native held steps and 468 oracle ticks.
+  For the declared h=r=1, target 2.5, the printed branch takes
+  five steps and overshoots 4.22%; a feasible four-step rest-to-rest
+  trajectory exists. This is a conditional counterexample; the
+  exact source PDF previously verified is temporarily unavailable
+  for a fresh strict source-bound portable CLI run, so that
+  command remains outside this batch. Archive and numeric
+  reconstruction matched all three recorded output files.
+* Gao 2017: 16 x 500 native steps; six coarse Fig5b
+  load-slope raster fits differ from the Table II parameter-derived
+  fit under the chosen conditions. Signed instead of absolute
+  load is a conditional nonpassive counterexample, not the
+  published model. Original data/parameter pairing remain open.
+* Kircanski: 4 conditional nonlinear-spring runs / 100,000 RK4
+  steps, verified against independent integration. Source Fig12
+  envelope does not match the chosen integral-of-stiffness
+  interpretation. Unconfirmed stiffness scaling/pairings remain.
+* Le Tien: selected green computed analytical curves, not raw
+  experiment, inform the scoped figure comparison. Wensing:
+  30,618 records correspond to 30,600 integration steps.
+
+Lan's conditional analog sensor-filter and transport-delay
+decomposition is reproducible with the existing source-bound
+model and native solver:
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_lan_filter_delay --output-dir outputs/lan-filter-delay
+PYTHONPATH=src:. python -m benchmarks.ab8_lan_filter_delay --verify-only outputs/lan-filter-delay
+```
+
+60 sweep and 102 retuning cases, 36,000 samples across six
+native traces, and all ten historical outputs match. The
+conditional native/reference maximum gap is 3.52552e-9 A.
+FRF phase slope alone does not identify sensor delay separately
+from PWM transport; this is not a reproduction of the physical
+instrument or author's real sampling chain.

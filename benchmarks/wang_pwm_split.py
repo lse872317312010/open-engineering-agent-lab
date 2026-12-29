@@ -221,9 +221,12 @@ def probe():
 
 
 if __name__ == "__main__":
-    import sys
+    import argparse
 
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
     result = probe()
-    with Path(sys.argv[1]).open("x") as out:
+    with args.output.open("x") as out:
         json.dump(result, out, indent=2, allow_nan=False)
     print(json.dumps(result["metrics"], indent=2))

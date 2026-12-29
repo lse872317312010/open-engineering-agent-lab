@@ -179,13 +179,20 @@ def excitation(pairs, rpm, mode):
         a = np.tile(a[:2], (len(rows) // 2, 1))
     b = a / np.where(np.linalg.norm(a, axis=0) == 0, 1.0, np.linalg.norm(a, axis=0))
     s = np.linalg.svd(b, compute_uv=False)
+    scaled = np.linalg.svd(a, compute_uv=False)
+    # The information matrix is parameter-sized. A single accepted half or a
+    # single full-period average supplies only two rows for three parameters.
+    # Compact SVD omits the null direction of this wide design.
+    if len(s) < a.shape[1]:
+        s = np.pad(s, (0, a.shape[1] - len(s)))
+        scaled = np.pad(scaled, (0, a.shape[1] - len(scaled)))
     return dict(
         rows=len(a),
         normalized_sv=s.tolist(),
         rank=int(sum(s > s[0] * he.RANK_RTOL)),
         min_normalized_gram=float(s[-1] ** 2),
-        min_scaled_info=float(np.linalg.svd(a, compute_uv=False)[-1] ** 2),
-        inverse_condition=float(s[-1] / s[0]),
+        min_scaled_info=float(scaled[-1] ** 2),
+        inverse_condition=float(s[-1] / s[0]) if s[0] else 0.0,
     )
 
 

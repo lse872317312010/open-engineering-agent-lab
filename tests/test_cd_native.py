@@ -29,6 +29,32 @@ def source(module):
 
 
 class SampleEpoch(unittest.TestCase):
+    def test_he_one_pair_cannot_identify_three_parameters_from_two_rows(self):
+        pairs, _, _ = h.acquire(2000, 0.5, 16)
+        pair = next(p for p in pairs if all(half[-1] for half in p))
+        for mode in ("first_h", "single_T"):
+            with self.subTest(mode=mode):
+                result = h.excitation([pair], 2000, mode)
+                self.assertEqual((result["rows"], result["rank"]), (2, 2))
+                self.assertEqual(len(result["normalized_sv"]), 3)
+                self.assertEqual(result["normalized_sv"][-1], 0.0)
+                for name in ("min_normalized_gram", "min_scaled_info", "inverse_condition"):
+                    self.assertEqual(result[name], 0.0)
+        dual = h.excitation([pair], 2000, "dual")
+        self.assertEqual((dual["rows"], dual["rank"]), (4, 3))
+        self.assertGreater(dual["min_normalized_gram"], 0.0)
+        with self.assertRaisesRegex(ValueError, "no accepted rows"):
+            h.excitation([], 2000, "dual")
+
+    def test_he_zero_input_standstill_is_uninformative(self):
+        point = (0j, 0j, 0j, (0, 0, 0), 0, True)
+        with np.errstate(all="raise"):
+            for mode in ("dual", "single_T", "first_h", "frozen"):
+                result = h.excitation([(point, point)], 0, mode)
+                self.assertEqual(result["normalized_sv"], [0.0, 0.0, 0.0])
+                self.assertEqual(result["rank"], 0)
+                self.assertEqual(result["inverse_condition"], 0.0)
+
     def test_actual_bus_epoch_and_gate(self):
         pairs, raw, check = h.acquire(2000, 0.5, 60)
         r = np.array(raw)

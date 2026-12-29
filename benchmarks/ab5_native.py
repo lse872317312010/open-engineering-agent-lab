@@ -27,7 +27,9 @@ from oeal.paper_pipeline import _write_json
 from oeal.paper_source import read_json
 
 BASE = "f84cd00b226294a5c8d50afad767a129e7cb7adf"
-INPUTS = "a539827951354758ca1835fdbc376ead03ce7c198fbfeb50dc363484ca78db8b"
+# Verify pre-CLI archives at b0d3cea. Only INPUTS is accepted in this tree.
+B0D3CEA_INPUTS = "a539827951354758ca1835fdbc376ead03ce7c198fbfeb50dc363484ca78db8b"
+INPUTS = "c03327b983b24e6db261602ff9c9457f05ba886ea3deeea524a1fe4aeade7bf2"
 LAYOUT = "66e9df14302025f2a5b26a1af58b19dac16f06554b2cd565e77e9e6d02ca4256"
 NOTES = "docs/ab5-comparison.md"
 SHARED = ("Fang", "Yuan", "Wang")

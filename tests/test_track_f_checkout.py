@@ -201,5 +201,8 @@ class TrackFRelease(unittest.TestCase):
                   if (gate.ROOT/p).exists() or (gate.ROOT/p).is_symlink()}
         expected = gate.SOURCES if gate.SOURCES.keys() & tracked.keys() else {}
         self.assertEqual(actual, expected)
-        if gate._git(gate.ROOT, "rev-parse", "--is-shallow-repository") == "false":
-            self.assertEqual(gate.review()["synthetic_benchmark"], bool(expected))
+        # Clean historical acceptance belongs to the pinned historical runner;
+        # current native source must never pass the old Track F source gate.
+        with self.assertRaisesRegex(ValueError,
+                                    "native revision|native or fixture bytes|no reviewed ancestor"):
+            gate.review()

@@ -26,7 +26,8 @@ from oeal.paper_pipeline import _write_json
 from oeal.paper_source import read_json
 
 BASE = "4189811326f10cad50785f13413a60c90e13894a"
-INPUTS = "5f46282db82834cf453d08ff7d325bbee7c659fded1717943d38cba856af0b5c"
+HISTORICAL_INPUTS_6E5247F0 = "5f46282db82834cf453d08ff7d325bbee7c659fded1717943d38cba856af0b5c"
+INPUTS = "14277205fb5f26da00cea3c814b92ac2cbf15f184e1b1726e6b685fd4779602d"
 DOC = "docs/ab7-source-holdouts.md"
 EXTRA = (
     DOC,

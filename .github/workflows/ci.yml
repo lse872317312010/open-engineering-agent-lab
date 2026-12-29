@@ -16,6 +16,14 @@ on:
       - '!**/*.md'
       - '!**/LICENSE'
       - '!**/LICENSE.*'
+      # Historical protected non-Python files are relevant to their source locks.
+      - 'LICENSE'
+      - 'benchmarks/track_e/**'
+      - 'experiments/track_e_crosschecks/**'
+      - 'experiments/track_f/**'
+      - 'examples/paper/track_e_*.md'
+      - 'docs/track-f*.md'
+      - 'docs/historical-validation.md'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
@@ -31,6 +39,14 @@ on:
       - '!**/*.md'
       - '!**/LICENSE'
       - '!**/LICENSE.*'
+      # Historical protected non-Python files are relevant to their source locks.
+      - 'LICENSE'
+      - 'benchmarks/track_e/**'
+      - 'experiments/track_e_crosschecks/**'
+      - 'experiments/track_f/**'
+      - 'examples/paper/track_e_*.md'
+      - 'docs/track-f*.md'
+      - 'docs/historical-validation.md'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
 
@@ -70,6 +86,7 @@ jobs:
         run: |
           set -eu
           run=true
+          historical=true
           if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0{40}$ ]]; then
             if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
               if git diff --quiet "$BASE_SHA" HEAD -- \
@@ -79,9 +96,37 @@ jobs:
                 reports/p6-dashboard.html .github/workflows/ci.yml; then
                 run=false
               fi
+              # Historical acceptance depends on these native, adapter and fixture paths.
+              # Unknown diffs or dispatch leave historical=true.
+              if git diff --quiet "$BASE_SHA" HEAD -- \
+                src/ benchmarks/track_e/ benchmarks/track_f_synthetic.py \
+                benchmarks/validate_open_models.py benchmarks/verify_historical_lanes.py \
+                'benchmarks/*requirements*.txt' experiments/track_e_crosschecks/ \
+                experiments/track_f/ experiments/track_f_checkout.py \
+                'tests/test_track_e*.py' 'tests/test_track_f*.py' tests/test_pmsm.py \
+                tests/test_refined_thermal.py tests/test_native_voltage_epochs.py \
+                tests/test_historical_lanes.py docs/historical-validation.md \
+                examples/foc_step.json examples/studies/native_joint_v1.json \
+                'examples/paper/track_e_*' reports/p6-dashboard.html LICENSE \
+                'docs/track-f*' pyproject.toml .github/workflows/ci.yml; then
+                historical=false
+              fi
             fi
           fi
           printf 'run=%s\n' "$run" >> "$GITHUB_OUTPUT"
+          printf 'historical=%s\n' "$historical" >> "$GITHUB_OUTPUT"
+      - name: Verify immutable Track E/F source and test lanes
+        if: matrix.python-version == '3.12' && steps.native_view_changes.outputs.historical == 'true'
+        shell: bash
+        run: |
+          set -eu
+          pin=6e5247f0914b468192044b80c56b49ba6027d1d5
+          if ! git cat-file -e "${pin}^{commit}" 2>/dev/null ||
+             ! git merge-base --is-ancestor a452ca6c10ff8b83d24365778fbc82b0a61644bc "$pin" ||
+             ! git merge-base --is-ancestor 1bf3f1ea079cbd3205aa1226185ae7b1dc85e54f "$pin"; then
+            git fetch --no-tags --depth=100 origin "$pin"
+          fi
+          python benchmarks/verify_historical_lanes.py
       - name: Exercise native FOC evidence in Chromium
         if: matrix.python-version == '3.12' && steps.native_view_changes.outputs.run == 'true'
         env:

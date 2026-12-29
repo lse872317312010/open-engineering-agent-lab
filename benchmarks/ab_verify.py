@@ -22,6 +22,8 @@ REVIEWED_BASE_SOURCES = {
     "d4f450b61c9d364883952907ada58e577d712641c0175b6262c595a9ca3b4bb0",
     # Hu full-delay public benchmark on the D2 CLI inventory.
     "2ac90b364a0685af01d2dec39f59cd48f40c6024829c78ddc2e0ca8c4bda438f",
+    # Native FOC duty/angle consistency gate; exact source inventory.
+    "51071660f1dfbe400a4c46a26bd37eafac0acb508b6c171813c48dc885b2b473",
 }
 
 

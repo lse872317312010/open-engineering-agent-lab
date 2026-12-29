@@ -31,7 +31,8 @@ from oeal.paper_source import read_json
 BASE = "30abaff790eed971b60a5e7352f8bc27dfbc9502"
 # Verify pre-CLI archives at b0d3cea. Only INPUTS is accepted in this tree.
 B0D3CEA_INPUTS = "2a3595b4ca4f940fbdc05ca62bbd8402111006c34b57f350eea32e45e39dea5d"
-INPUTS = "a76f900e2916d114eb7dd24261808a9118fc0fce76240456645d2d599fb8266a"
+HISTORICAL_INPUTS_6E5247F0 = "a76f900e2916d114eb7dd24261808a9118fc0fce76240456645d2d599fb8266a"
+INPUTS = "8b3591540be462c9b7faafd0046c574da802b2182873eaf935f2154f1e4fe23b"
 LAYOUT = "82d045ec0bd06b46033aa298ba40b3f4511c59d558f38ee2fc39908e27a5329a"
 DOC = "docs/ab6-mechanisms.md"
 EXTRA = (

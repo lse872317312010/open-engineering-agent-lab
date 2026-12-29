@@ -69,6 +69,21 @@ are not distributed here. A declared 1-second steady-window gate found zero
 qualifying windows; the data is power characterization, not phase-current
 bandwidth or PWM measurement. This does not close the original experiment gate.
 
+A later independent replay of the exact author lookup/CSV and thesis
+figure yields 81 of 85 declared local half-stroke rectangular boxes
+containing zero input power, with four misses (minimum absolute residuals
+0.53847, 0.94585, 0.68541 and 0.00366 W). This is local non-exclusion,
+not curve accuracy, exact zero-locus agreement, or an independent
+coverage rate. Of 67,320 raw records, 61,174 are inside the map domain;
+clock-reset blocks have bus-voltage medians 22.355 and 25.514 V, not a
+constant 22 V. The source map preprocessing/voltage calibration is not
+established and the raw data were not held out from map fitting.
+The example energy-balance residual of -2.720188 J remains visible.
+The source numerical power comparison neither validates the phase-current
+loop nor closes a scientific or hardware gate. Latest archive SHA-256
+3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353.
+
+
 
 ### Le Tien printed Eq. (18) identity check
 
@@ -234,6 +249,30 @@ cases and 2400 native thermal integration steps, Fourier/eigen reference;
 20W at equal wall mean75 C yields different hotspots 129.018 C and
 78.046 C with different source distributions. No original mesh or
 author experimental accuracy claim.
+
+A subsequent independent author numerical comparison uses the exact 2009
+survey and the related [2010 Mejuto thesis](https://era.ed.ac.uk/items/d0268e23-3af7-44f0-a059-a8141cf73056),
+PDF SHA-256 f69c153a6f44a7a4e030b5355722aa9e9fc40bd4f12cee0a927a19e2fa9b2b16.
+The single-node 60.5 K is winding-center rise, not mean; the survey's
+corrected mean is 20.2 K. The related thesis specifies 1500 W, ambient
+0 C, 10x10 model mean 17.71 K and FEA mean 17.07 K. Calibrating only
+one 60.5 K center value and testing two geometry hypotheses produces
+22 native cases, 13,392 numerical relaxation steps and 20 held-out
+mesh predictions, compared against two related figures (40 plotted
+comparisons, all within the declared pixel tolerances; not 40 independent
+experiments). Independent native/reference max residual 4.41e-13 K.
+The two 10x10 estimates exceed the thesis FEA mean by 0.585/0.620 K;
+peak gaps to the survey's numerical 35.8 K are -0.420/-0.540 K, and
+to its 37.2 K FEA peak are -1.820/-1.940 K. The initial horizon-36
+relaxation failure is retained; extending to 64 is numerical convergence,
+not a physical transient. For thesis Table 5.3, two calibration rows
+and eight holdouts produce max mean errors 0.350/0.325 K; all-ten fit
+compatibility is a separate, not held-out result. These are author
+numerical predictions, not measured thermal accuracy. The physical
+conductance/depth allocation, full Portunus/FEA model, airflow and
+hardware experiment remain unresolved. Latest archive SHA-256
+44a1567138dee62266eb4778871c576fd911f98d70f401314bf02de1e4af0293.
+
 
 Haddadin 2017 survey, exact PDF SHA-256
 9c77965309d17cb2e4c1a5ae9b6975af47e539fdd86141886f20ea551dcf7d7f.

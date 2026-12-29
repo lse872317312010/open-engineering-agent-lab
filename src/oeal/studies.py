@@ -13,7 +13,7 @@ import numpy as np
 from jsonschema import Draft202012Validator
 
 from oeal.foc import FOCConfig, simulate_foc
-from oeal.foc_io import COLUMNS
+from oeal.foc_io import COLUMNS, validate_native_voltage_epochs
 from oeal.ir import document_hash
 from oeal.models import MotorParameters
 
@@ -466,6 +466,13 @@ def recompute(document, result):
         data[:, 0], control_times, atol=1e-12, rtol=0
     ):
         raise ValueError("control stream does not cover the protected clock")
+    if document["model"]["profile"] == "native_foc_v1":
+        if names != COLUMNS:
+            raise ValueError("native FOC control columns mismatch")
+        config = FOCConfig(**{key: s[key] for key in FOC_FIELDS})
+        motor = MotorParameters(**model_parameters(document["model"]))
+        validate_native_voltage_epochs(data, motor, config,
+                                       config.delay_samples * config.control_period_s)
     current_peak = float(np.hypot(data[:, names.index("id_a")],
                                   data[:, names.index("iq_a")]).max())
     if "waveforms" in signals:

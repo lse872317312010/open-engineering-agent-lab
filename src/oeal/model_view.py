@@ -10,7 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from oeal.foc import FOCConfig
-from oeal.foc_io import COLUMNS
+from oeal.foc_io import COLUMNS, validate_native_voltage_epochs
 from oeal.metrics import b1_passes, current_step_metrics
 from oeal.models import MotorParameters, PMSMState
 
@@ -218,6 +218,7 @@ def project_native_foc(config_path: Path, trace_path: Path, summary_path: Path, 
     carry_from = 10 if fractional else 5
     if rows[-1][carry_from:] != rows[-2][carry_from:]:
         raise ValueError("FOC endpoint carry mismatch")
+    validate_native_voltage_epochs(rows, motor, c, delay)
     # Recompute existing metrics, never invent a new acceptance criterion.
     metrics = current_step_metrics(rows, c.step_time_s, c.iq_reference_a,
                                    c.vdc_v/math.sqrt(3))

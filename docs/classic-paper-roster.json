@@ -699,9 +699,9 @@
       "publication_gate": "printed_simulation_plot_matched_experiment_open",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "12000拍；3000配对时序的等价增益验证；参考误差≤3.01e-7A；新1674配对参数网格，原图全部8项探头特征无同组匹配。附录p102 25µs离散响应8阶和裕度通过数值对照，非实际电机实验",
-      "next_gate": "原实际R/L、相电流探头/指令同步、PWM时序、相位、母线及采样定义；附录仿真图非硬件频响",
-      "scoped_evidence_fingerprint": "3efada086afcfb872c2677463c52b27cf3dda4495bd8a8022370f54f5969462d",
+      "native_scope": "12000拍；3000配对时序的等价增益验证；参考误差≤3.01e-7A；新1674配对参数网格，原图全部8项探头特征无同组匹配。附录p102 25µs离散响应8阶和裕度通过数值对照，非实际电机实验；作者功率图/查表及测功机数据独立复算：67320原始点/61174域内点，Fig图零输入功率线85个局部误差盒81含零/4不含零（不是曲线准确率），两记录块母线中位22.355/25.514V非恒22V，能量平衡残差−2.720188J保留",
+      "next_gate": "原实际R/L、相电流探头/指令同步、PWM时序、相位、母线及采样定义；附录仿真图非硬件频响；作者功率图预处理/标定、独立留出数据与硬件闭环仍缺",
+      "scoped_evidence_fingerprint": "3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353",
       "related_evidence": [],
       "supplemental_command": ""
     },
@@ -813,9 +813,9 @@
       "publication_gate": "not_evaluated_as_full_original_experiment",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "12稳态、2400原生步；同20W及平均壁温75°C热点129.02 vs78.05°C；48生成点",
-      "next_gate": "原几何/网格/边界系数/分布损耗和作者 FEA/测量",
-      "scoped_evidence_fingerprint": "21e280ba35e2d76a03049c838c0148b29f5a21649f2dbac1c8236f065a320fb5",
+      "native_scope": "12稳态、2400原生步；同20W及平均壁温75°C热点129.02 vs78.05°C；48生成点；2009综述及相关2010 Mejuto论文作者数值结果（非实测）：1×1中心60.5K、校正均温20.2K；22组13392数值松弛步独立参考误差≤4.41e-13K，20留出预测对两关联图40次比较均满足条件像素容差；Table5.3两行标定、8留出最大误差0.350/0.325K；FEA/峰值偏差及36时间单位松弛失败保留",
+      "next_gate": "原几何/网格/边界系数/分布损耗和作者 FEA/测量；相关论文非独立硬件证据，原Portunus模型缩放/损耗分配/网格/气流与实验历程仍缺",
+      "scoped_evidence_fingerprint": "44a1567138dee62266eb4778871c576fd911f98d70f401314bf02de1e4af0293",
       "related_evidence": [],
       "supplemental_command": ""
     }

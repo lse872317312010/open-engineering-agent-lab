@@ -320,9 +320,9 @@
       "publication_gate": "not_evaluated_as_full_original_experiment",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "12组72000拍、独立DOP853≤3.052e-10；连续理想消零，两段斜极仍有偶次；1616生成点",
+      "native_scope": "12组72000拍、独立DOP853≤3.052e-10；连续理想消零，两段斜极仍有偶次；1616生成点；后续源图限定拟合固定α0，12/4和6/4失败保留，9/8的39校准点、30波形点、9峰值点含2个歧义和7个已识别点；非有限元或硬件",
       "next_gate": "原磁场分布、齿槽转矩谐波系数、有限元与实测",
-      "scoped_evidence_fingerprint": "95728784b845e48e5f0c779841ebb5eb0c3e2cb2392ddefae2b086ebe928dd77",
+      "scoped_evidence_fingerprint": "ec297bfed68904fd7211329c75fef1ff9a1f3cd3f272dae33266dff222814e29",
       "related_evidence": [],
       "supplemental_command": ""
     },
@@ -699,9 +699,9 @@
       "publication_gate": "printed_simulation_plot_matched_experiment_open",
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
-      "native_scope": "12000拍；3000配对时序的等价增益验证；参考误差≤3.01e-7A；新1674配对参数网格，原图全部8项探头特征无同组匹配。附录p102 25µs离散响应8阶和裕度通过数值对照，非实际电机实验；作者功率图/查表及测功机数据独立复算：67320原始点/61174域内点，Fig图零输入功率线85个局部误差盒81含零/4不含零（不是曲线准确率），两记录块母线中位22.355/25.514V非恒22V，能量平衡残差−2.720188J保留",
+      "native_scope": "12000拍；3000配对时序的等价增益验证；参考误差≤3.01e-7A；新1674配对参数网格，原图全部8项探头特征无同组匹配。附录p102 25µs离散响应8阶和裕度通过数值对照，非实际电机实验；作者功率图/查表及测功机数据独立复算：67320原始点/61174域内点，Fig图零输入功率线85个局部误差盒81含零/4不含零（不是曲线准确率），两记录块母线中位22.355/25.514V非恒22V，能量平衡残差−2.720188J保留；后续非零功率源图56个已绑定组件中52个至少一段被排除、4个未观察到排除不等于通过；49条未解路径归属48组件、另有21个未配对标签，旧4个红色零线失败保留；3种数量/单位区分，非拓扑或硬件验证",
       "next_gate": "原实际R/L、相电流探头/指令同步、PWM时序、相位、母线及采样定义；附录仿真图非硬件频响；作者功率图预处理/标定、独立留出数据与硬件闭环仍缺",
-      "scoped_evidence_fingerprint": "3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353",
+      "scoped_evidence_fingerprint": "bad758e48fa3f9693569b601d0d8fed3c1e224b0f3808f5739619a23ebc09ad9",
       "related_evidence": [],
       "supplemental_command": "python -m benchmarks.classic_katz_author_data --source-pdf \"$OEAL_KATZ_PDF\" --author-repo \"$OEAL_KATZ_AUTHOR_REPO\" --output-dir outputs/katz-author-data"
     },

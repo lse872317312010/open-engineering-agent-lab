@@ -736,12 +736,16 @@ one unique receipt even when linked to both paper identities.
 Unknown or duplicate targets, malformed fingerprints, and spurious
 scientific or hardware acceptance claims are rejected.
 
-The fixed 24 cohort now has 22 primary-paper scoped followup entries
-(21 distinct evidence archives, as the thermal receipt is shared).
-These are incremental native/independent experiments, not full
-paper reproduction or hardware acceptance. The remaining source
-blocked primary paper is Sun; Zhu is a survey rather than an
-independent controller.
+At the prior checkpoint, the fixed 24 cohort had 22 primary-paper scoped
+followup entries (21 distinct evidence archives, as the thermal receipt
+is shared). The formerly source-blocked Sun paper now has a verified final
+issue PDF and independently checked narrow mathematical compiler witness.
+The ledger therefore has 23 scoped entries and 22 distinct archive
+fingerprints; the added Sun entry is mathematical, not a new complete
+native controller. Original Round-2 four gates and their historical
+source-blocked observations remain unchanged. Zhu is a survey rather
+than an independent controller. No full paper reproduction or hardware
+acceptance is granted. See [Sun exact-source math](paper-sun-source-math.md).
 
 Wang RST 2DOF: all 52 native trajectories (153,207 records), four
 result JSON files and replay logs matched under separate replay.
@@ -918,3 +922,36 @@ in an isolated temporary directory. A different-byte numerical environment
 requires separate versioned independent review. No full original experiment or
 hardware/scientific admission; the finite-step counterexample and printed versus
 dimensional branches are explicitly conditional and retained.
+
+## Additional independently checked source evidence (separate scope)
+
+The fixed24 primary ledger still contains 23 scoped entries and 22 distinct
+primary archive fingerprints. Sun's conditional native fingerprint is a
+separate field, not a replacement or additional primary count; the five
+source mathematical models and all four historical gates remain unchanged.
+See [Sun native followup limitations](paper-sun-source-math.md#separately-reviewed-conditional-native-followup).
+
+Gier Eq13 supplemental numerical evidence fingerprint
+`1938f1a682b491fe85b8de38aea9f9c2abe7fbe53e3e2ecb6569f1dc5e2a28c3`
+(2,084 data points, 31,260 cells, 12,504 evaluations): average resistance
+gives RMS 1.55007 rather than preceding 1.52457, but lowers worst error
+to 4.866 from 7.003, with 1,424 pointwise improvements. After-resistance
+RMS 2.23489, fixed 73 RMS 3.46615, bare 43.6 RMS 30.50403, retrospective
+fit RMS 1.49988 incorporates lookahead and is not a valid online predictor.
+Ten post-minus-pre resistance differences are nonpositive; this does not
+mean negative resistance values. The actual pre/post current and acquisition
+clock are missing. No publication or hardware admission. The earlier
+official FEM S5 differential-interpolation archive
+`244807aba1b2578a136acfeded941daeb7fa92b5ccbd83f066f7b3e4111ca646`
+(1,860 cells/16,740 points and refined dynamic paths) and its inconsistent
+independent interpolant witness are retained separately.
+
+Classic Zhu and Howe 2000 (4.4, not the fixed24 identification review):
+new narrowly checked source-plot evidence archive
+`ec297bfed68904fd7211329c75fef1ff9a1f3cd3f272dae33266dff222814e29`.
+With alpha0 frozen, the 12/4 and 6/4 anchors fail and are retained.
+The 9/8 case contains 39 calibration, 30 waveform and nine peak points;
+two peak comparisons are ambiguous and seven identified. This is source
+plot evidence, not source FEM computation or hardware. Historical 12-case
+72,000-step harmonic projection fingerprint remains
+`95728784b845e48e5f0c779841ebb5eb0c3e2cb2392ddefae2b086ebe928dd77`.

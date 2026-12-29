@@ -174,3 +174,81 @@ class TestPaperInventory(unittest.TestCase):
             path.write_text(json.dumps(doc))
             with self.assertRaises(ValueError):
                 fixed_followups(allowed, path)
+
+
+    def test_sun_conditional_native_is_separate_and_keeps_historical_gates(self):
+        from benchmarks.paper_inventory import _fixed
+
+        rows, summary = inventory()
+        doi = "10.1109/tie.2025.3552258"
+        sun = next(row for row in rows if row["doi"] == doi)
+        self.assertEqual(summary["fixed_with_incremental_receipts"], 23)
+        self.assertEqual(summary["distinct_incremental_receipts"], 22)
+        self.assertEqual(
+            sun["latest_scoped_receipt_sha256"],
+            "fa8bab727f8ef0ceb32f917078827848e4deee9e1e5c92251fc4c9f618935c18",
+        )
+        self.assertEqual(
+            sun["native_conditional_receipt_sha256"],
+            "07f8266fdcabec7dbcffcb1e82c1552dc85357cf1020b4726baa5f5f2d94eaa4",
+        )
+        self.assertIn("9 guard stops", sun["native_conditional_scope"])
+        self.assertIn("ab8_sun_native_conditional", sun["native_conditional_command"])
+        self.assertTrue(sun["native_conditional_evidence"].endswith("execution-provenance.json"))
+        self.assertIn("conditional_native_witness", sun["scope"])
+        self.assertTrue(all(
+            not row["native_conditional_command"] for row in rows if row is not sun
+        ))
+        for key in ("algorithm", "integration", "publication", "hardware"):
+            self.assertEqual(sun[key], _fixed()[doi][key])
+        original = json.loads(FOLLOWUP_LEDGER.read_text())
+        allowed = {row["doi"] for row in rows if row["in_fixed_24"]}
+        for case in (
+            "malformed", "missing_scope", "missing_hash", "same_primary", "wrong_target",
+            "both_null", "blank_scope", "wrong_hash_type", "wrong_scope_type", "null_wrong_target",
+        ):
+            doc = copy.deepcopy(original)
+            row = next(r for r in doc["receipts"] if r["doi"] == doi)
+            if case == "malformed":
+                row["native_conditional_receipt_sha256"] = "bad"
+            elif case == "missing_scope":
+                del row["native_conditional_scope"]
+            elif case == "missing_hash":
+                del row["native_conditional_receipt_sha256"]
+            elif case == "same_primary":
+                row["native_conditional_receipt_sha256"] = row["sha256"]
+            elif case == "both_null":
+                row["native_conditional_receipt_sha256"] = None
+                row["native_conditional_scope"] = None
+            elif case == "blank_scope":
+                row["native_conditional_scope"] = "  "
+            elif case == "wrong_hash_type":
+                row["native_conditional_receipt_sha256"] = 1
+            elif case == "wrong_scope_type":
+                row["native_conditional_scope"] = ["scope"]
+            elif case == "null_wrong_target":
+                doc["receipts"][0]["native_conditional_receipt_sha256"] = None
+                doc["receipts"][0]["native_conditional_scope"] = None
+            else:
+                other = doc["receipts"][0]
+                for field in ("native_conditional_receipt_sha256", "native_conditional_scope"):
+                    other[field] = row.pop(field)
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "followup.json"
+                path.write_text(json.dumps(doc))
+                with self.subTest(case=case), self.assertRaises(ValueError):
+                    fixed_followups(allowed, path)
+
+    def test_new_classic_receipts_do_not_promote_publication_or_hardware(self):
+        rows = {row["id"]: row for row in classic_inventory()[0]}
+        for paper, fingerprint, publication in (
+            ("4.4", "ec297bfed68904fd7211329c75fef1ff9a1f3cd3f272dae33266dff222814e29",
+             "not_evaluated_as_full_original_experiment"),
+            ("8.3", "bad758e48fa3f9693569b601d0d8fed3c1e224b0f3808f5739619a23ebc09ad9",
+             "printed_simulation_plot_matched_experiment_open"),
+        ):
+            row = rows[paper]
+            self.assertEqual(row["scoped_evidence_fingerprint"], fingerprint)
+            self.assertEqual(row["publication_gate"], publication)
+            self.assertEqual(row["hardware_gate"], "not_evaluated")
+            self.assertEqual(row["scientific_acceptance"], "not_evaluated")

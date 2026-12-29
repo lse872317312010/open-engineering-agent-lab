@@ -30,3 +30,17 @@ python -m benchmarks.classic_katz_author_data \
 The six original derived files are `NOTE.md`, `spec.json`, `result.json`, `source_label_comparison.csv`, `source_zero_contour.csv`, and `author_example_energy.csv`. `replay_receipt.json` is the seventh, new deterministic file. Verification checks exact fixed hashes, receipt scope, actual execution checkout identity and inventory, not a user-supplied checksum list. Verify the receipt with the same execution checkout HEAD; for an updated checkout, generate a fresh output directory rather than relabeling an old receipt. It is a reference replay gate under a trusted interpreter/environment, not a general adversarial-host attestation.
 
 The original source vector comparison has 85 unique red zero-contour vertices, only 81 rectangle allowances contain zero, and four misses remain (maximum 0.946 W). Numerical agreement is conditional. Label centers are approximate, not original contour points. Raw characterization contains 67,320 rows and one clock reset; 61,174 rows are within the lookup domain. Unknown flags and original filtering/calibration remain unresolved, and those raw rows are not independent holdout data. The author-script example's 999 native integration intervals preserve the separately fitted map energy residual, not force balance. This does not reproduce original hardware, acquisition pipeline, physical motor dynamics, or control bandwidth.
+
+## Subsequent nonzero source geometry review
+
+New archive fingerprint `bad758e48fa3f9693569b601d0d8fed3c1e224b0f3808f5739619a23ebc09ad9`:
+Of 56 geometry-bound components, 52 have at least one excluded segment;
+the other four have no observed exclusion, which is not proof of passage.
+49 unresolved paths belong to 48 components, with 21 unpaired labels;
+the four earlier red zero-contour failures remain. Three quantity/unit
+distinctions are retained; the nonzero evidence does not prove map
+topology or actual hardware. The earlier author numerical replay
+fingerprint `3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353`
+and its six sealed historical files remain the exact scope of the
+existing CLI above. The new fingerprint is not an output identity of
+that CLI. No original plots or raw author data are distributed.

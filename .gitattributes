@@ -1,3 +1,5 @@
 /examples/paper/classic_*.md text eol=lf
 
 /benchmarks/classic_katz_author_note.md text eol=lf
+
+/examples/paper/sun_scoped_math.md text eol=lf

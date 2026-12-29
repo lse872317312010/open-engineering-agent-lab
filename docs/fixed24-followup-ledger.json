@@ -1,6 +1,6 @@
 {
   "schema": "oeal.fixed-cohort-followup-ledger/1",
-  "as_of": "2026-12-29T16:13:00Z",
+  "as_of": "2026-12-29T17:58:00Z",
   "scope": "Incremental independently replayed evidence fingerprints. Fixed cohort original four gates remain unchanged. Shared receipt not counted twice. Fingerprints are identifiers not distributed artifacts.",
   "receipts": [
     {
@@ -103,8 +103,8 @@
     },
     {
       "doi": "10.3390/en17236096",
-      "sha256": "244807aba1b2578a136acfeded941daeb7fa92b5ccbd83f066f7b3e4111ca646",
-      "scope": "Exact companion FEM S5, 1860 cells/16740 points and refined dynamic paths: independent interpolants need not be derivatives of the same flux map.",
+      "sha256": "1938f1a682b491fe85b8de38aea9f9c2abe7fbe53e3e2ecb6569f1dc5e2a28c3",
+      "scope": "Exact companion FEM S5 differential interpolation witness retained; newer Eq13 resistance reconstruction uses 2084 data points, 31260 cells and 12504 evaluations. Average resistance raises RMS to 1.55007 vs 1.52457 before but lowers worst error to 4.866 vs 7.003; 1424 improvements. Ten nonpositive post-minus-pre resistance differences (not negative resistance values), actual pre/post current and clock unknown; retrospective fit is lookahead, not an admissible predictor. See docs/paper-closure-dec29.md for historical fingerprint.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     },
@@ -154,6 +154,15 @@
       "doi": "10.3390/wevj14030064",
       "sha256": "6bddf15942ef25594ef5a861dc077237860305407f2873d0772ff04e2cc7aaf1",
       "scope": "12 ideal switching scenarios,10800 switched segments,108000 current samples; equal edge count does not establish equal weighted switching exposure or hardware losses.",
+      "scientific_acceptance": "not_evaluated",
+      "hardware_acceptance": "not_evaluated"
+    },
+    {
+      "doi": "10.1109/tie.2025.3552258",
+      "sha256": "fa8bab727f8ef0ceb32f917078827848e4deee9e1e5c92251fc4c9f618935c18",
+      "scope": "Exact final issue source verified (PDF SHA 9e562b6b8589a6cb19a5e3810696e619e611f8c278230b65d8c9c73399258d17); five scoped mathematical compiler models, 7200 observer branch evaluation steps and independent equation references; Eq14 versus Fig2 sign, Eq26/31 singular sector centers, near-singular sensitivity and HP-product counterexamples. Native full controller, author numerical experiment and hardware not admitted.",
+      "native_conditional_receipt_sha256": "07f8266fdcabec7dbcffcb1e82c1552dc85357cf1020b4726baa5f5f2d94eaa4",
+      "native_conditional_scope": "Independent conditional native closed-loop witness: 15 cases and 983 periods, 6 complete and 9 guard stops. Three positive-Eq14 constant-dq target cases, two arbitrary PI cases and one severe alpha-beta case complete. Source LPF/VSI nonlinear compensation not applied; 13 clipping and 15 geometry-invalid events retained. Staged voltage becomes active next epoch. Not the full author controller or experiment.",
       "scientific_acceptance": "not_evaluated",
       "hardware_acceptance": "not_evaluated"
     }

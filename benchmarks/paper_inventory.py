@@ -179,6 +179,11 @@ SUPPLEMENTAL = {
     "10.1038/s41598-024-77701-2": (
         "cd5_choi_recovery", "choi-recovery", ("results.json",), "bounded sag and recovery",
     ),
+    "10.1109/tie.2025.3552258": (
+        'ab8_sun_source_math --source-pdf "$OEAL_SUN_PDF" --output-dir',
+        "sun-source-math", ("scoped-witness.json",),
+        "exact source verified; scoped mathematical compiler only",
+    ),
     "10.3390/s26031072": (
         "cd5_he_zero_gate", "he-zero-gate", ("results.json",), "conditional polarity and FFRLS",
     ),
@@ -211,7 +216,10 @@ COMMANDS = {
         "zwerger/zwerger_results.json",
     ),
     "10.1038/s41598-024-77701-2": ("choi_sign_witness --output choi", "choi/choi_results.json"),
-    "10.1109/tie.2025.3552258": ("", "blocked_authorized_full_text"),
+    "10.1109/tie.2025.3552258": (
+        'ab8_sun_source_math --source-pdf "$OEAL_SUN_PDF" --output-dir sun-source-math',
+        "sun-source-math/scoped-witness.json",
+    ),
     "10.1109/access.2021.3072959": ("", "review_only"),
     "10.3390/machines13070573": ("track_e e", "e/results.json"),
     "10.3390/en17122974": ("track_e e", "e/results.json"),
@@ -303,6 +311,15 @@ def fixed_followups(fixed, ledger=FOLLOWUP_LEDGER):
         if (row["scientific_acceptance"] != "not_evaluated"
                 or row["hardware_acceptance"] != "not_evaluated"):
             raise ValueError("followup ledger cannot grant scientific acceptance")
+        native_hash = row.get("native_conditional_receipt_sha256")
+        native_scope = row.get("native_conditional_scope")
+        if "native_conditional_receipt_sha256" in row or "native_conditional_scope" in row:
+            if (doi != "10.1109/tie.2025.3552258"
+                    or not isinstance(native_hash, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", native_hash)
+                    or native_hash == row["sha256"]
+                    or not isinstance(native_scope, str) or not native_scope.strip()):
+                raise ValueError("conditional native followup requires a distinct fingerprint")
         receipts[doi] = row
     return receipts
 
@@ -354,6 +371,10 @@ def inventory():
             supplemental_scope="",
             latest_scoped_receipt_sha256="",
             latest_scoped_followup="",
+            native_conditional_receipt_sha256="",
+            native_conditional_scope="",
+            native_conditional_command="",
+            native_conditional_evidence="",
             observations=" | ".join(b["observed_via"] for b in provenance),
             observed_on=" | ".join(b["observed_on"] for b in provenance),
             source_url=" | ".join(b["url"] for b in provenance),
@@ -366,6 +387,10 @@ def inventory():
                 row.update(
                     latest_scoped_receipt_sha256=followups[key]["sha256"],
                     latest_scoped_followup=followups[key]["scope"],
+                    native_conditional_receipt_sha256=followups[key].get(
+                        "native_conditional_receipt_sha256", ""
+                    ),
+                    native_conditional_scope=followups[key].get("native_conditional_scope", ""),
                 )
             if key in SUPPLEMENTAL:
                 module, output, files, scope = SUPPLEMENTAL[key]
@@ -374,6 +399,32 @@ def inventory():
                     supplemental_evidence=" | ".join(f"{output}/{name}" for name in files),
                     supplemental_scope=scope,
                 )
+            if key == "10.1109/tie.2025.3552258":
+                # Keep the Round-2 four fields as verbatim historical observations.
+                # Current source and narrow compiler status are a separate layer.
+                row.update(
+                    scope="exact_source_verified_scoped_math_compiled_only",
+                    next_gate=(
+                        "Resolve Eq14 vs Fig2 voltage sign, Eq20 frame and one-step port "
+                        "epochs, Eq26 normalization and Eq31 singular denominator, LPF, "
+                        "Eq32 applied compensation sign/limits; then independently "
+                        "validate full controller and author raw experiment."
+                    ),
+                    source_note=row["source_note"] + " | docs/paper-sun-source-math.md",
+                )
+                if row["native_conditional_receipt_sha256"]:
+                    row.update(
+                        scope="exact_source_verified_scoped_math_and_conditional_native_witness",
+                        native_conditional_command=(
+                            'python -m benchmarks.ab8_sun_native_conditional '
+                            '--source-pdf "$OEAL_SUN_PDF" '
+                            '--output-dir outputs/sun-native-conditional'
+                        ),
+                        native_conditional_evidence=(
+                            "sun-native-conditional/summary.json | "
+                            "sun-native-conditional/execution-provenance.json"
+                        ),
+                    )
             if key == "10.3390/electronics15122722":
                 row.update(
                     command="python -m benchmarks.xiang_dft outputs/xiang",

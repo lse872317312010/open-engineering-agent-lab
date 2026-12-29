@@ -1,0 +1,53 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "letien-2008-held-measurement",
+  "source_sha256": "c488fe247a3659f7bc9b1d663c68f934e224d42a896fcdc6f761b6650112bd4f",
+  "period_s": 5e-05,
+  "assumptions": [
+    "fixed 50us hold of measured motor speed and actual net torque; old-state estimate",
+    "normalized torque scale 1Nm, adapter computes coherent L*J*w and gain=1-exp(-L*h)",
+    "full observed transmission torque required; no sampled passivity proof or seven-axis model"
+  ],
+  "inputs": {
+    "m": "1",
+    "net": "1",
+    "gain": "1"
+  },
+  "parameters": {},
+  "states": {
+    "z": {
+      "unit": "1",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "friction_norm",
+      "unit": "1",
+      "expr": "z-m",
+      "anchor": {
+        "page": 1,
+        "start": 482,
+        "end": 501,
+        "sha256": "b327cb256927ade2e22265a38c65f61f379920360d612d1d930a52e9ffe07fff"
+      }
+    },
+    {
+      "name": "z_next",
+      "unit": "1",
+      "expr": "z + gain*(m+net-z)",
+      "anchor": {
+        "page": 1,
+        "start": 502,
+        "end": 529,
+        "sha256": "90f50a05f31495ac6d5c3afec3955aeef63b3214a460acc4272046c4dd72636d"
+      }
+    }
+  ],
+  "outputs": {
+    "friction_norm": "friction_norm"
+  },
+  "updates": {
+    "z": "z_next"
+  }
+}

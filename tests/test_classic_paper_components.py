@@ -4,7 +4,9 @@ import unittest
 
 from benchmarks.classic_paper_components import (
     check_components,
+    colgate_features,
     gao_features,
+    letien_features,
     lugre_features,
     thermal_features,
     wensing_features,
@@ -33,3 +35,15 @@ class TestClassicPaperComponents(unittest.TestCase):
                        (32, 3, .01, .1, 1e6, float("nan"))):
             with self.assertRaises(ValueError):
                 wensing_features(*values)
+
+    def test_invalid_observer_inputs(self):
+        for values in ((3, 0, 0, 0), (1, 2.1, 0, 0), (1, 0, 201, 0),
+                       (1, 0, 0, float("nan")), (1, 0, 0, 0, 1e-4)):
+            with self.assertRaises(ValueError):
+                letien_features(*values)
+
+    def test_invalid_wall_inputs(self):
+        for values in ((2,1,0,.22), (0,0,0,.22), (0,1,2,.22),
+                       (0,1,0,0), (float("nan"),1,0,.22)):
+            with self.assertRaises(ValueError):
+                colgate_features(*values)

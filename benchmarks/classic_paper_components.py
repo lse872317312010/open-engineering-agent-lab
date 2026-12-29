@@ -150,6 +150,117 @@ def check_mechanical_components():
                 wensing_rigid_printed_value_gate="not_passed")
 
 
+def letien_features(joint, measured_speed, motor_torque, observed_transmission, period=50e-6):
+    """Table I joint1/2/4/7; torque normalized by 1 Nm, full torque port explicit."""
+    cases = {1: (.6504, 700.), 2: (1.2681, 400.),
+             4: (.2984, 700.), 7: (.2984, 700.)}
+    if (type(joint) is not int or joint not in cases or period != 50e-6
+            or not all(math.isfinite(x) for x in
+                       (measured_speed, motor_torque, observed_transmission))
+            or abs(measured_speed) > 2 or abs(motor_torque) > 200
+            or abs(observed_transmission) > 200):
+        raise ValueError("outside tested Le Tien source hold fixture")
+    j, rate = cases[joint]
+    return {"m": rate*j*measured_speed, "net": float(motor_torque-observed_transmission),
+            "gain": -math.expm1(-rate*period)}
+
+
+def check_observer_components():
+    """Exact held-step independent reference; source continuous evidence separate."""
+    omega = math.tau*50
+    h = 50e-6
+    ose = complex(math.cos(omega*h), -math.sin(omega*h))
+    pr_volt_err, pr_state_err, dob_err, source_identity = 0., 0., 0., 0.
+    for factor, name in ((2, "zmood"), (1, "zmood_half")):
+        pr = load(name, "zmood")
+        z = complex(.3, -.1)
+        state = dict(z1=z.real, z2=z.imag)
+        for k in range(1000):
+            e = 3*math.cos(omega*k*h) + (1 if k >= 500 else 0)
+            result = pr.step({"e": e}, state)
+            volts = 200*(.1*e + factor*10/omega*z.imag)
+            pr_volt_err = max(pr_volt_err, abs(result["outputs"]["voltage"] - volts))
+            z = e + (z-e)*ose
+            state = result["state"]
+            pr_state_err = max(pr_state_err, abs(complex(state["z1"], state["z2"])-z))
+    assert pr_volt_err < 1e-8 and pr_state_err < 1e-8
+
+    dob = load("letien")
+    for joint, j, rate, fc, fv in ((1,.6504,700.,1.503,5.64),
+                                    (2,1.2681,400.,6.731,24.22),
+                                    (4,.2984,700.,4.446,3.82),
+                                    (7,.2984,700.,4.106,1.77)):
+        z = 0.
+        what = 0.
+        for k in range(1000):
+            w = .5*math.sin(omega*k*h)
+            true_net = 3.*math.cos(omega*k*h)
+            result = dob.step(letien_features(joint, w, true_net, 0.), {"z": z})
+            dob_err = max(dob_err, abs(result["outputs"]["friction_norm"]-rate*j*(what-w)))
+            target = w + true_net/(rate*j)
+            what = target + (what-target)*math.exp(-rate*h)
+            z = result["state"]["z"]
+            dob_err = max(dob_err, abs(z-rate*j*what))
+        for w in (-2., -.3, 0., .3, 2.):
+            for nu in (-2., -.3, 0., .3, 2.):
+                for estimate in (-fc, 0., fc):
+                    actual = math.copysign(fc,w) if w else 0.
+                    direct = w*(estimate-actual+fv*(nu-w)) + fv*nu*(w-nu)
+                    corrected = w*(estimate-actual) - fv*(w-nu)**2
+                    source_identity = max(source_identity, abs(direct-corrected))
+                    assert corrected <= 1e-12
+    assert dob_err < 1e-8 and source_identity < 1e-10
+    # Case joint1, velocity=filtered velocity=1, Coulomb estimate exact:
+    # printed Eq18 -2 fv is not the direct storage derivative (zero).
+    return dict(zmood_voltage_error_v=pr_volt_err, zmood_state_error_a=pr_state_err,
+                letien_held_error_nm=dob_err,
+                letien_corrected_passivity_error_w=source_identity,
+                letien_printed_steady_residual_w=-11.28,
+                letien_corrected_steady_residual_w=0.0)
+
+
+def colgate_features(angle, stiffness, virtual_damping, physical_damping):
+    """Source inside-wall, coherent damping absolute value, bounded numeric fixture."""
+    values = (angle, stiffness, virtual_damping, physical_damping)
+    if (not all(math.isfinite(x) for x in values) or abs(angle) > 1
+            or not 0 < stiffness <= 1000 or abs(virtual_damping) > 1
+            or not 0 < physical_damping <= 1):
+        raise ValueError("outside tested Colgate wall fixture")
+    return {"angle": float(angle), "k": float(stiffness), "B": float(virtual_damping),
+            "b": float(physical_damping), "abs_b_virtual": abs(float(virtual_damping))}
+
+
+def check_colgate_component():
+    """Exact sample torque and strict passivity margin, not physical stability."""
+    torque_error, margin_error, n = 0., 0., 0
+    for T, model in ((.001,"colgate"),(.01,"colgate_slow")):
+        m = load(model, "colgate")
+        for B in (-.05,0.,.05):
+            b = .22
+            for factor in (.8,1.,1.2):
+                k = factor*2*(b-abs(B))/T
+                prev = 0.
+                for x in (-.001, .0003, .001, -.002, 0.)*10:
+                    out = m.step(colgate_features(x,k,B,b),{"prev":prev})
+                    outputs = out["outputs"]
+                    expected = -k*x - B*(x-prev)/T
+                    margin = b-k*T/2-abs(B)
+                    torque_error = max(torque_error, abs(outputs["torque_norm"]-expected))
+                    margin_error = max(margin_error, abs(outputs["margin"]-margin))
+                    assert out["state"]["prev"] == x
+                    if factor == .8:
+                        assert outputs["margin"] > 0
+                    elif factor == 1.2:
+                        assert outputs["margin"] < 0
+                    else:
+                        assert abs(outputs["margin"]) < 1e-15
+                    prev = x
+                    n += 1
+    assert torque_error < 1e-12 and margin_error < 1e-12
+    return dict(colgate_finite_ticks=n, colgate_normalized_torque_error=torque_error,
+                colgate_normalized_margin_error_s=margin_error)
+
+
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
     lugre = load("lugre")
@@ -215,7 +326,9 @@ def check_components():
     return dict(lugre_force_error_n=lerr, briz_voltage_error_v=residual,
                 thermal_step_error_k=terr, katz_old_zero=a,
                 katz_new_literal_zero=1 / (1 + ki),
-                scientific_validation="not_evaluated", **check_mechanical_components())
+                scientific_validation="not_evaluated",
+                **check_mechanical_components(), **check_observer_components(),
+                **check_colgate_component())
 
 
 def main():
@@ -224,8 +337,11 @@ def main():
     output = parser.parse_args().output
     evidence = check_components()
     output.mkdir(parents=True, exist_ok=False)
-    for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing"):
-        source = "katz" if name.startswith("katz") else name
+    for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing",
+                 "zmood", "zmood_half", "letien", "colgate", "colgate_slow"):
+        source = ("katz" if name.startswith("katz") else
+                  "zmood" if name.startswith("zmood") else
+                  "colgate" if name.startswith("colgate") else name)
         result = load(name, source)
         model = output / f"{name}.json"
         model.write_text(json.dumps(result.description, indent=2) + "\n")

@@ -55,6 +55,11 @@ implementations; no full paper-level or hardware acceptance is claimed.
 | Katz 2018 ([MIT](https://hdl.handle.net/1721.1/118671)) | Appendix C exact scalar RL and distinct old vs updated integrator timing. 48 cases 12000 native ticks, independent exact ZOH residual 3.01e-7 A; 3000 paired trajectories with equivalent linear new-state gains. | Actual PWM, clamp semantics and measured bandwidth, no deployed code defect claim. |
 | Gao et al., IROS 2017 | Eq. 16, Tables I/II, source 334 permille example independently regenerated as 333.58668. 364 generated/direct cases, 12 synthetic native mechanical closed-loop cases, 6000 ticks, independent DOP853 speed error 4.34e-9 rad/s. | Table III source data and calibrated output torque scale; static law does not model zero-speed stick/slip. |
 | Wensing et al. (10.1109/TRO.2016.2640183) | Fig. 3/4 and Eq. 8, 13, 17–20. 9 rigid and 9 SEA ideal-spring cases, 23375 native RK4 ticks; analytical and independent matrix ODE force residuals 1.34e-5 N and 9.50e-6 N. Generated normalized coefficients checked on 36 conditions against physical generalized modes. | SEA low 13.4742 Hz vs 13.5 Hz printed; rigid 79.8806 Hz vs 79.7 Hz failed the initial ±0.1 Hz gate, source parameters approximate. No unilateral contact, complete robot or hardware bandwidth validation. |
+| Zmood/Holmes PR (10.1109/TPEL.2003.810852) | Table I analog current loop projected into native scalar RL model, 12 cases/144000 RK4 ticks, independent adaptive residual 7.98e-4 A. At synthetic sensor 100 us, sensed complex amplitude residual 3.15e-8 A vs physical current residual .314159 A. Exact held-error resonator verified for factor 1/2 gain-normalization variants, 1000 ticks each. | Source Eq4 half-shift/Eq7 normalization, Fig7 sensor port/time constant, actual PWM and three-phase measurement. No source gain/port error conclusion. |
+| Le Tien et al. (10.1109/IROS.2008.4651049) | Table I four parameter sets, 300 independent passivity formula cases and 12 native joint cases/48000 ticks, independent residual at most 4e-11 rad/s and 1.46e-8 Nm. Generated held measured-speed/actual-torque observer 4000 ticks. | Measured elastic vs total torque incl. damping, stiction/energy guard, original seven-axis MIMO controller, experiments and hardware. |
+
+| Colgate/Brown (10.1109/ROBOT.1994.351077) | Eq2–4 strict ideal in-wall passivity b > KT/2+abs(B), 18 formula/closed prescribed path checks and 18 isolated bilateral native cases, 9000 ticks /144000 RK4 substeps, independent exact state residual below 3.13e-7 relative. Two above-bound cases isolated stable yet positive closed-path work. 900 generated ticks over 1ms/10ms sample settings. | Actual unilateral contact, human/operator dynamics, encoder quantization and filtering, measured hardware. Isolated stability is not passivity. |
+
 
 Katz original dynamometer CSV and 100x100 lookup maps were separately
 identified at [author commit de121f7](https://github.com/bgkatz/actuator/tree/de121f7d1f2b97f93e59c13f808778333ce42d49).
@@ -63,6 +68,49 @@ Raw CSV SHA-256 c6b5fea82d6ff438903ee2eff99c66e2af761a643cbdf1bc6e22fa5189fe68fd
 are not distributed here. A declared 1-second steady-window gate found zero
 qualifying windows; the data is power characterization, not phase-current
 bandwidth or PWM measurement. This does not close the original experiment gate.
+
+
+### Le Tien printed Eq. (18) identity check
+
+Official [DLR paper](https://elib.dlr.de/55742/) PDF SHA-256
+1e30d6505df0dcaf8c68d7fefc80a8f96ff0a5275c1636b6f4a429b9a044646f,
+printed p.3791 visually checked. Direct differentiation of the storage
+in Eq. (16) using Eq. (14) gives the viscous contribution
+`-fv*(w-nu)^2`, whereas the printed Eq. (18) shows the two separate
+negative squares. The cross term from differentiation is necessary:
+with Table I joint1 fv=5.640 and w=nu=1, exact Coulomb estimate,
+the corrected residual is zero W whereas the literal expression is -11.28 W.
+The corrected total remains nonpositive under the stated Coulomb and
+viscous conditions; this is not a rejection of the paper's conclusion.
+A synthetic incomplete elastic-only torque port produced peak positive
+augmented power .05693 W and .00767 J accumulated; stiction produced
+.27708 W and .00307 J peak. These are independent fixtures, not source
+measurement statistics. The source explicitly recognizes stiction
+limitations and the proposed energy-monitor response. The generated
+held-speed observer is not a proof of sampled-system passivity.
+
+### Zmood/Holmes physical vs sensor-current port
+
+Official source SHA-256
+b3bd83b4040d0365fec30c6e0639ee3ff6f18f476f517ad80fe70dc6a874221d,
+p.817 Fig.7 and p.820 Table I. At ideal resonant frequency the
+feedback-sensed current tends to reference. With a first-order sensor
+time constant tau, physical current phasor tends to
+`(1+j*omega*tau)*reference`; 10 A, 50 Hz, 100 us gives a .314159 A
+complex difference. Actual sensor tau and source PWM unknown, so do
+not equate zero sensor error to zero physical error or infer a defect
+in the source hardware. The 50 us held-error PR is a separate
+discretization fixture and not the paper's analog implementation.
+
+### Hori related IEEJ source (not target IEEE 1999)
+
+Official free-access [1997 precursor](https://doi.org/10.1541/ieejias.117.50),
+exact PDF SHA-256 3f43ca3923ebb335a51178e47bdc9b2bdc23509aa8c30cfd158f6462d308accf.
+Twenty normalized Eq. (13–15) combinations, intersection error below
+8e-15; nine nominal native two-inertia cases, 72000 ticks,
+independent load-speed numerical residual 1.55e-9. The 1999 IEEE original
+(10.1109/41.744407) remains unavailable; no target-paper credit, no
+parameter mismatch, backlash, limit, or hardware validation.
 
 
 The current compiler deliberately does not implement arbitrary function calls,
@@ -79,8 +127,8 @@ implementations, scoped test fixtures and source identifiers belong here.
 
 ## Re-run the binding gate
 
-The exact reviewed transcriptions and seven specifications (Katz has two distinct
-state orderings) are stored in `examples/paper/classic_*.md/json`. Use the
+The exact reviewed transcriptions and twelve specifications (Katz has two distinct
+state orderings, Zmood two explicit gain normalizations, Colgate two clocks) are stored in `examples/paper/classic_*.md/json`. Use the
 existing compiler and source manifest, either through the paper CLI or:
 
 ```bash

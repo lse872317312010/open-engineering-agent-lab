@@ -1,0 +1,84 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "colgate-wall-hold-colgate",
+  "source_sha256": "ad57bf29b396cafb95052bb9dcfb7016614e9c7425a20d4afd603898b70c8d49",
+  "period_s": 0.001,
+  "assumptions": [
+    "virtual wall linear inside-contact; backward difference and ideal hold only",
+    "normalized torque 1Nm, radians dimensionless, damping normalized seconds; coherent abs of B from adapter",
+    "margin > 0 strict passivity, not isolated stability or hardware safety"
+  ],
+  "inputs": {
+    "angle": "1",
+    "k": "1",
+    "B": "s",
+    "b": "s",
+    "abs_b_virtual": "s"
+  },
+  "parameters": {
+    "period_s": {
+      "unit": "s",
+      "value": 0.001
+    }
+  },
+  "states": {
+    "prev": {
+      "unit": "1",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "velocity",
+      "unit": "1/s",
+      "expr": "(angle-prev)/period_s",
+      "anchor": {
+        "page": 1,
+        "start": 632,
+        "end": 664,
+        "sha256": "67c5286f3a739766151f2cc1322778d201c06259521cef4db0e6cde6f67d9a13"
+      }
+    },
+    {
+      "name": "torque_norm",
+      "unit": "1",
+      "expr": "-k*angle - B*velocity",
+      "anchor": {
+        "page": 1,
+        "start": 665,
+        "end": 700,
+        "sha256": "30cf9ed52347bcafba2c65703b4139cf21f16845718eed09a7fa335526a29c20"
+      }
+    },
+    {
+      "name": "margin",
+      "unit": "s",
+      "expr": "b - k*period_s/2 - abs_b_virtual",
+      "anchor": {
+        "page": 1,
+        "start": 701,
+        "end": 742,
+        "sha256": "1bfcabf75ca2aa71414f94363f0c04582f84736dfbfd3743962cd4c18e5bfb0a"
+      }
+    },
+    {
+      "name": "angle_next",
+      "unit": "1",
+      "expr": "angle",
+      "anchor": {
+        "page": 1,
+        "start": 743,
+        "end": 761,
+        "sha256": "20a8fe39bce591b36bb7f479b7b1e582584a8af0a51eaf59fdf2dd9dbe462e2d"
+      }
+    }
+  ],
+  "outputs": {
+    "torque_norm": "torque_norm",
+    "margin": "margin",
+    "velocity": "velocity"
+  },
+  "updates": {
+    "prev": "angle_next"
+  }
+}

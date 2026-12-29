@@ -1,0 +1,84 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "zmood-pr-held-1",
+  "source_sha256": "780d07da08ebacdda3d635eaba2d22108ffdcd06a541a23d43a41e715c06a384",
+  "period_s": 5e-05,
+  "assumptions": [
+    "ideal PR with 50Hz fixed resonance, 50us synthetic held-error tick; old-state output",
+    "resonant numerator factor 1 is explicit normalization, no actual source PWM or saturation",
+    "voltage normalized gains from Table I and Vdc; exact hold is not source analog implementation"
+  ],
+  "inputs": {
+    "e": "A"
+  },
+  "parameters": {
+    "kp": {
+      "unit": "V/A",
+      "value": 20.0
+    },
+    "kr": {
+      "unit": "V/A",
+      "value": 6.366197723675813
+    },
+    "cos_step": {
+      "unit": "1",
+      "value": 0.9998766324816606
+    },
+    "sin_step": {
+      "unit": "1",
+      "value": 0.015707317311820675
+    }
+  },
+  "states": {
+    "z1": {
+      "unit": "A",
+      "initial": 0.0
+    },
+    "z2": {
+      "unit": "A",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "voltage",
+      "unit": "V",
+      "expr": "kp*e + kr*z2",
+      "anchor": {
+        "page": 1,
+        "start": 666,
+        "end": 688,
+        "sha256": "734e3526df64fbadb5c96333d61f74083317c703d75282d95711c7dd73dd0739"
+      }
+    },
+    {
+      "name": "z1_next",
+      "unit": "A",
+      "expr": "e + cos_step*(z1-e) + sin_step*z2",
+      "anchor": {
+        "page": 1,
+        "start": 689,
+        "end": 732,
+        "sha256": "eba08c3bea343d8870ec4a1d70b8c61c0a04b196a1075622703385fd7eea5b7c"
+      }
+    },
+    {
+      "name": "z2_next",
+      "unit": "A",
+      "expr": "cos_step*z2 - sin_step*(z1-e)",
+      "anchor": {
+        "page": 1,
+        "start": 733,
+        "end": 772,
+        "sha256": "2c31176e5bb7e413a46d0e44b5ea3b759948325907690073ad680a401ad8768a"
+      }
+    }
+  ],
+  "outputs": {
+    "voltage": "voltage"
+  },
+  "updates": {
+    "z1": "z1_next",
+    "z2": "z2_next"
+  }
+}

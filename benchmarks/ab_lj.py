@@ -5,7 +5,6 @@ import math
 from dataclasses import replace
 
 import numpy as np
-from scipy.linalg import expm
 
 from benchmarks import jiang_inverse_binding as j
 from benchmarks import lan_adc as adc
@@ -114,6 +113,8 @@ def _lan():
 
 def _flow(m, w):
     """Parameterize round2_b.jiang's exact stationary hold for the actual plant."""
+    from scipy.linalg import expm
+
     d, q, r = m.d_inductance_h, m.q_inductance_h, m.stator_resistance_ohm
     return expm(j.H*np.array([
         [-r/d, w*q/d, 1/d, 0, 0],

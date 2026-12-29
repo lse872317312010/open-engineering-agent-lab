@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OEAL · 既有合成基准复查</title>
+<style><!-- STYLE --></style>
+<main>
+ <div class="bar"><a href="../index.html">← OEAL / TRACK F</a><span>1bf3f1ea07 · 合成基准</span></div>
+ <h1>原有合成实验的逐拍复算</h1>
+ <p class="intro">这里使用仓库原有夹具。参数、时间步长和激励可能与逐篇实验不同。
+  所有数据来自仿真，不能据此认定论文性能已复现。</p>
+ <section class="panel">
+  <div class="controls">
+   <label>原有实验<select id="group">
+    <option value="mpc">双层观测器与有限集 MPC</option>
+    <option value="heat">TNN 与 OLTEM 热算子</option>
+    <option value="magnetic">MTPA 静态磁图</option>
+   </select></label>
+   <label id="speedlabel">机械转速<select id="speed">
+    <option value="50">50 rad/s</option>
+    <option value="300">300 rad/s</option>
+    <option value="900">900 rad/s</option>
+   </select></label>
+   <label>对照量<select id="plot"></select></label>
+   <button id="save" type="button">下载复算 CSV</button>
+  </div>
+  <div class="plot"><svg id="chart" viewBox="0 0 960 310" role="img"
+     aria-label="按时刻或电流半径对齐的复算曲线"></svg></div>
+  <label>移动读数线<input id="cursor" type="range" min="0" value="0"></label>
+  <output id="reading"></output><div id="values"></div>
+ </section>
+ <section class="notes"><p id="scope"></p><p id="time"></p></section>
+ <section class="panel">
+  <h2>逐项查证</h2>
+  <div class="stamp"><code id="digest"></code><code id="ledger"></code></div>
+  <details><summary>指标、单位与独立检查</summary><pre id="evidence"></pre></details>
+  <div class="links" id="links"></div>
+  <div class="links"><a href="reference/summary.json">原始摘要</a>
+   <a href="reference/mechanical.csv">原始闭环</a><a href="reference/magnetic.csv">原始磁图</a>
+   <a href="index.json">基准索引</a></div>
+ </section>
+</main>
+<script id="data" type="application/json"><!-- DATA --></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),all=JSON.parse(el("data").textContent);
+const colors=["#006f69","#ac4c0b","#5754ae","#9e285b"];
+<!-- P6 -->
+const scope={
+ mpc:"原有参数和融合规则下的闭环。每 5 ms 枚举 25 对指令，预测三步，执行第一步。余量为负表示越界。旧状态、预测和实际到达分别记录。论文的代价矩阵与融合参数仍缺失。",
+ heat:"原生六节点零阶保持与两个四状态 Euler 算子共用热输入。每步 0.5 s，TNN 在此采用 100 °C 归一化。两者的离散误差和初值扰动均可复核。没有使用训练权重。",
+ magnetic:"每条曲线固定一种机械转速。横轴是电流半径，连线只用于阅读。48 V 母线下电压余量为负的点不可稳态实现。这里没有动态电机轨迹。"
+};
+let key,d,cols,samples,series,unit,coord,filtered;
+function draw(){
+ const k=+el("cursor").value,x=series[0].data[k][0],u=d.report.audit.units[coord];
+ chart("chart",series,u,unit,x);
+ el("reading").textContent=coord+" = "+Number(x.toPrecision(9))+" "+u+
+   "　·　CSV 数据行 "+(filtered[k]+1)+" / "+samples.length;
+ el("values").replaceChildren();
+ series.forEach((s,i)=>{
+  const box=document.createElement("div"),value=document.createElement("b");
+  box.style.borderColor=colors[i];box.textContent=s.name;
+  value.textContent=Number(s.data[k][1].toPrecision(9))+" "+unit;
+  box.append(value);el("values").append(box);
+ });
+}
+function update(){
+ const p=d.plots[+el("plot").value];
+ coord=p[1];unit=d.report.audit.units[p[2][0]];
+ filtered=samples.map((s,k)=>k).filter(k=>key!=="magnetic"||
+     samples[k][cols.indexOf("omega_rad_s")]===+el("speed").value);
+ series=p[2].map((name,j)=>({name,dash:j>0,
+  data:filtered.map(i=>[samples[i][cols.indexOf(coord)],samples[i][cols.indexOf(name)]])}));
+ el("cursor").max=filtered.length-1;draw();
+}
+function activate(){
+ key=el("group").value;d=all[key];
+ el("scope").textContent=scope[key];el("time").textContent=d.report.audit.time_semantics;
+ el("speedlabel").style.display=key==="magnetic"?"grid":"none";
+ el("evidence").textContent=JSON.stringify(d.report.audit,null,2);
+ el("digest").textContent="CSV SHA-256　"+d.trace_sha256;
+ el("ledger").textContent="Ledger　"+d.ledger_object_sha256;
+ const rows=d.csv.trim().split(/\r?\n/);cols=rows.shift().split(",");
+ samples=rows.map(x=>x.split(",").map(Number));
+ el("links").replaceChildren();
+ for(const [title,href] of [["账本",d.ledger],["逐项结果",key+"/result.json"],
+        ...Object.keys(d.report.files).map(x=>[x,key+"/"+x])]){
+  const link=document.createElement("a");link.textContent=title;link.href=href;el("links").append(link);
+ }
+ el("plot").replaceChildren();d.plots.forEach((p,i)=>el("plot").add(new Option(p[0],i)));
+ el("cursor").value=0;update();
+}
+el("group").onchange=activate;el("speed").onchange=el("plot").onchange=update;
+el("cursor").oninput=draw;el("save").onclick=()=>download(d.csvPath,d.csv,"text/csv;charset=utf-8");
+activate();
+</script>
+</html>

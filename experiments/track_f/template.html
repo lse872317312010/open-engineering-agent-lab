@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OEAL · Track F | 四篇论文的组件复现</title>
+<style>
+:root{--ink:#193142;--soft:#536978;--line:#d7e0e1;--teal:#006d65;--blue:#3358ad;--amber:#a44612;--purple:#704f93}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px 32px}header,.row,.controls,.tags{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header,.row{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,31px)}h2{font-size:20px}h3{font-size:16px}
+code,pre,output,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+pre{font-size:13px;white-space:pre-wrap;background:#f3f7f8;padding:14px;max-height:420px;overflow:auto}
+button,select{font:inherit;color:var(--ink);border:1px solid #bccccc;border-radius:6px;padding:7px 12px;background:white;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--teal)}button[aria-pressed=true],button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e69636;outline-offset:3px}
+a{color:var(--teal)}small,.note,label{font-size:13px;color:var(--soft)}label{display:flex;flex-direction:column;gap:4px}
+.kicker{font-weight:650;letter-spacing:.1em;color:var(--teal);font-size:13px}.warning{color:#8e3d0b;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0}
+nav button{padding:12px 16px;text-align:left}nav strong{font-size:17px;display:block}nav span{font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px;min-width:0}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:16px 0 8px}
+.tile{border-left:3px solid var(--line);padding-left:12px}.tile b{font-size:21px;display:block;font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(255px,1fr);gap:14px}
+#description,#scope,#timing,#equation,#limits,.controls,.tags{margin-top:10px}
+#signal{width:min(345px,100%)}.controls label{min-width:0;max-width:100%}.controls select{font-family:ui-monospace,monospace}
+svg{display:block;width:100%;margin:16px 0 8px}svg text{font:12px ui-monospace,monospace;fill:var(--soft)}
+.gridline{stroke:var(--line);stroke-width:1}.cursor{stroke:var(--amber);stroke-width:1.5;stroke-dasharray:4 3}
+input[type=range]{width:100%;accent-color:var(--teal)}output{display:block;font-size:13px;margin:5px 0}
+.tags{gap:6px}.tags button{font-size:13px;overflow-wrap:anywhere;text-align:left}
+#origin{overflow-wrap:anywhere;margin:8px 0}#values>div{border-left:4px solid;padding:2px 9px;overflow-wrap:anywhere}
+#values{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}#values b{display:block;font:14px ui-monospace,monospace}
+ul{padding-left:20px;margin:8px 0}li{margin-bottom:6px}summary{cursor:pointer;font-weight:600;padding:9px 0}
+details+details{border-top:1px solid var(--line)}[hidden]{display:none!important}footer{font-size:13px;color:var(--soft)}
+@media(max-width:820px){main{padding:18px 12px}.panel{padding:14px}.split{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr}nav button{padding:9px 12px}nav strong{font-size:15px}.tiles{grid-template-columns:1fr 1fr}.tile:last-child{grid-column:1/-1}.tile b{font-size:17px}svg text{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="kicker">OEAL / TRACK F · 组件基线</div><h1>论文复现 · 组件实验记录</h1></div>
+<div class="warning">尚未完成科学验证 · 禁止闭环接入</div></header>
+<nav id="papers" aria-label="论文"></nav>
+<section class="panel">
+<div class="row"><h2 id="title"></h2><a id="link" target="_blank" rel="noopener noreferrer"></a></div>
+<p id="description"></p><div id="tiles" class="tiles"></div>
+<div class="row"><small id="status"></small><small id="identity"></small></div>
+</section>
+<div class="split">
+<section class="panel">
+<div class="row"><h3>记录信号</h3><small id="epoch"></small></div>
+<div class="controls">
+<label>信号与单位<select id="signal"></select></label>
+<label id="motorBox" hidden>样机<select id="motor"><option value="1">1</option><option value="2">2</option></select></label>
+<label id="lawBox" hidden>指令方案<select id="law"><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
+</div>
+<svg id="plot" role="img" aria-label="所选信号的记录曲线" viewBox="0 0 850 300"></svg>
+<div id="values"></div><output id="reading" for="cursor"></output>
+<input type="range" min="0" id="cursor" step="1" aria-label="查阅样本">
+<p id="timing" class="note"></p>
+</section>
+<aside class="panel">
+<h3>模型与来源</h3><div id="nodes" class="tags"></div>
+<p class="mono" id="equation"></p><p class="note mono" id="origin"></p>
+<details><summary>参数、连接与锚点</summary><pre id="structure"></pre></details>
+<h3 id="limits" class="warning">仍需核实</h3><ul id="missing"></ul>
+</aside>
+</div>
+<section class="panel">
+<div class="row"><h3>逐项证据</h3><button class="primary" id="csv">下载主记录 CSV</button></div>
+<p class="note" id="scope"></p><div id="downloads" class="tags"></div>
+<details><summary>论文对照与差异</summary><pre id="comparison"></pre></details>
+<details><summary>数值检查、独立复算与 Lean 范围</summary><pre id="checks"></pre></details>
+<details><summary>来源笔记与使用假设</summary><pre id="source"></pre></details>
+<details><summary>输入、单位与文件哈希</summary><pre id="inputs"></pre></details>
+</section>
+<footer>只读离线报告 · 所有图线来自已保存的数值记录，连线仅供阅读。主记录下载包含该论文的全部工况。热实验的原始摘录只用于特征、输入和单步符号检查。
+<details><summary>出处与许可</summary><pre id="licenses"></pre></details></footer>
+</main>
+<script type="application/json" id="data"><!-- EVIDENCE --></script>
+<script>
+"use strict";
+const el = id=>document.getElementById(id);
+const colors = ["var(--teal)","var(--blue)","var(--purple)","var(--amber)"];
+/* OEAL_P6 */
+const D=JSON.parse(el("data").textContent), cfg={
+ wrobel:["Wróbel","双质量观测器","single_w2_pu","以试验台参数和读图阶跃为条件，重放三个一层观测器的误差。表 2 的四项单观测器误差均超出印刷舍入区间。若无噪声、无重置且权重非负并归一，两层负载误差下界也超出表 2 上限。未恢复 MPC。"],
+ yan:["Yan","磁饱和 MTPA","torque_nm","两台样机、三种指令法。全部指令均用同一磁饱和模型计算转矩。图 10c、16c 的端点与模型有差异。图 15b 的端点落在读图误差带内。图 14 的红色轨迹更接近标称电感，主计算仍采用辨识值。"],
+ thermal:["Kirchgässner","热神经网络","cell_next_junction_c","在 OEAL 合成热网络上测试式 (8) 的四状态递推。数据检查另存为本地汇总。缺少完整数据及训练权重，无法复算论文误差。"],
+ sheng:["Sheng","OLTEM 热模型","junction_rollout_next_c","在 OEAL 合成热网络上测试式 (4) 的单步与递推更新。本页不含测量行。表 3 和图 12 的结果有冲突，缺少权重与数据划分。"]
+};
+const write=(id,v)=>{el(id).textContent=typeof v==="string"?v:JSON.stringify(v,null,2)};
+const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+const button=(parent,title,fn)=>{const b=add(parent,"button",title);b.onclick=fn;return b};
+const number=n=>n===0?"0":Math.abs(n)<.001?n.toExponential(3):String(+n.toPrecision(7));
+let key,study,result,view,signal,lines,xs,indices,xname;
+function tiles(){
+ const r=result.implementation,m=r.metrics,b=r.source_comparison;
+ let rows;
+ if(key==="wrobel") rows=[["表 2 单观测器吻合项",result.csv_recheck.table2_single_matches+" / 4"],["两层负载 MAE 下界 / 表 2 上限",number(b.convex_ml_bounds.lower_two_layer_ml_mae.pu)+" / "+b.convex_ml_bounds.upper_printed_two_layer_ml_mae.pu+" p.u."],["独立递推最大偏差",number(m.test1_peak_error_recurrence_pu)+" p.u."]];
+ if(key==="yan") rows=[["样机 1 · 12 A",number(m.motor1_rated_nm)+" N·m"],["样机 2 · 4 A",number(m.motor2_rated_nm)+" N·m"],["超出共同拟合区间",m.outside_overlap_count+" / "+result.sample_count]];
+ if(key==="thermal") rows=[["合成热网络速率残差",number(m.max_rate_error_k_s)+" K/s"],["100 s 时偏差超 10 K",m.states_outside_10k_at_100s+" / 4"],["按表 2 计算的参数量 / 报告值",b.interpreted_total+" / "+b.reported_only.hpo.n_parameters]];
+ if(key==="sheng") rows=[["合成热网络增量残差",number(m.step_max_residual_k)+" K"],["首步结温差",number(m.first_junction_zoh_gap_k)+" K"],["步长减半收敛比",number(m.end_error_halving_ratio)]];
+ el("tiles").replaceChildren();
+ for(const [name,value] of rows){const box=add(el("tiles"),"div","");box.className="tile";add(box,"small",name);add(box,"b",value)}
+}
+function choose(k){
+ key=k;study=D.studies[k];view=JSON.parse(study.files["view.json"]);result=JSON.parse(study.files["result.json"]);
+ const r=result.implementation,c=cfg[k],checks=Object.values(r.checks);
+ for(const b of el("papers").children)b.setAttribute("aria-pressed",b.dataset.key===key);
+ write("title",view.nodes[0].label);write("description",c[3]);tiles();
+ write("link",result.doi+" ↗");el("link").href=result.public_text;
+ write("status","组件检查通过 "+checks.filter(Boolean).length+" / "+checks.length+" · 主记录 "+result.sample_count+" 行");
+ write("identity",result.lean_status==="checked"?"Lean 已检查 "+result.lean_theorems.length+" 个有理数命题":"本次未运行 Lean");
+ el("missing").replaceChildren();for(const note of r.missing)add(el("missing"),"li",note);
+ write("scope",r.scope);write("source",study.files["source.md"]);
+ write("comparison",{...r.source_comparison,reported:r.reported_only,differences:r.reported_ablation_minus_full,measured_minimum:r.measured_minimum});
+ write("checks",{checks:r.checks,metrics:r.metrics,independent_csv:result.csv_recheck,lean:result.lean_status,theorems:result.lean_theorems});
+ write("inputs",{inputs:view.settings,units:r.units,base:result.base_commit,ledger:result.ledger_object_sha256,source_sha256:result.source_sha256,input_sha256:result.input_sha256,files:result.files});
+ el("nodes").replaceChildren();el("signal").replaceChildren();
+ for(const node of view.nodes){
+  const b=button(el("nodes"),node.label,()=>{el("signal").value=node.signals[0];selectSignal()});b.dataset.node=node.id;
+  const group=add(el("signal"),"optgroup","");group.label=node.label;
+  for(const id of node.signals){const s=view.signals.find(v=>v.id===id);add(group,"option",s.column+" ["+s.unit+"]").value=id}
+ }
+ for(const id of ["motorBox","lawBox"])el(id).hidden=k!=="yan";
+ el("motor").value="1";el("law").value="3";
+ const save=name=>download(key+"-"+name,study.files[name],name.endsWith(".csv")?"text/csv":name.endsWith(".json")?"application/json":"text/markdown");
+ el("csv").onclick=()=>save("trace.csv");el("downloads").replaceChildren();
+ for(const name of Object.keys(study.files))if(name!=="trace.csv")button(el("downloads"),name,()=>save(name));
+ el("signal").value="primary."+c[2];selectSignal();
+}
+function selectSignal(){
+ signal=view.signals.find(s=>s.id===el("signal").value);
+ const node=view.nodes.find(n=>n.id===signal.node_id),raw=study.streams[signal.stream],cols=raw.columns;
+ for(const b of el("nodes").children)b.setAttribute("aria-pressed",b.dataset.node===node.id);
+ write("origin",node.source);write("equation",node.equation);
+ write("structure",{parameters:view.nodes[0].parameters,edges:view.edges,anchor:node.anchor});
+ write("epoch",signal.origin+" · "+signal.epoch);write("timing",raw.sample_semantics);
+ const end=signal.epoch==="k+1";
+ xname=key==="yan"?"phase_peak_a":key==="thermal"?(end?"end_s":"t_s"):key==="sheng"&&end?"next_time_s":"time_s";
+ indices=raw.samples.map((_,i)=>i).filter(i=>key!=="yan"||(raw.samples[i][cols.indexOf("motor")]===+el("motor").value&&raw.samples[i][cols.indexOf("scheme")]===+el("law").value));
+ xs=indices.map(i=>raw.samples[i][cols.indexOf(xname)]);
+ const companions={single_w2_pu:["bank1_w2_pu","bank3_w2_pu"],torque_nm:["equation17_nm"],cell_next_junction_c:["native_next_junction_c"],junction_rollout_next_c:["junction_native_next_c","junction_eq4_next_c"]};
+ const names=[signal.column,...(companions[signal.column]||[])];
+ lines=names.map((name,j)=>({name,dash:j>0,data:indices.map((i,l)=>[xs[l],raw.samples[i][cols.indexOf(name)]])}));
+ el("cursor").max=xs.length-1;el("cursor").value=key==="yan"?xs.length-1:0;plot();
+}
+function plot(){
+ const i=+el("cursor").value,xunit=key==="yan"?"A":"s";
+ chart("plot",lines,xname+" ["+xunit+"]",signal.unit,xs[i]);
+ write("reading",(i+1)+" / "+xs.length+"   ·   "+xname+" = "+xs[i]+" "+xunit+"   ·   CSV #"+(indices[i]+1));
+ el("values").replaceChildren();lines.forEach((s,k)=>{const box=add(el("values"),"div",s.name);box.style.borderColor=colors[k];add(box,"b",number(s.data[i][1])+" "+signal.unit)});
+}
+write("licenses","Electric Motor Temperature · Kirchgässner, Wallscheid & Böcker · 10.34740/KAGGLE/DSV/2161054. No sensor records bundled. Optional local check only.\n\n"+D.license+"\n\n"+D.authorLicense);
+for(const k of Object.keys(D.studies)){
+ const b=button(el("papers"),"",()=>choose(k));b.dataset.key=k;add(b,"strong",cfg[k][0]);add(b,"span",cfg[k][1])
+}
+for(const name of ["signal","law","motor"])el(name).onchange=selectSignal;
+el("cursor").oninput=plot;choose(Object.keys(D.studies)[0]);
+</script>
+</body>
+</html>

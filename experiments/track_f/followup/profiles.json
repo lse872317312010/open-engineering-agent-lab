@@ -1,0 +1,347 @@
+{
+  "wrobel": {
+    "doi": "10.3390/en18236113",
+    "title": "Wróbel · Two-layer observer",
+    "public_text": "https://www.mdpi.com/1996-1073/18/23/6113",
+    "source_sha256": "e85ebf59b7c7093de92ccebd0c8bfebec8f277823620daff47b96b5c264f9fc7",
+    "input_sha256": "da2b0be9da3c53fc0e840d9c1e3175929b8b730089495d3ccd006ac203f46a0d",
+    "proof_sha256": "4d6ecddd8637195e1a116735bbeeb10fb0b8af080106985aef4351f41373c90b",
+    "theorems": [
+      "TrackFFollowup.Wrobel.normalize",
+      "TrackFFollowup.Wrobel.endpoints",
+      "TrackFFollowup.Wrobel.convexAbs",
+      "TrackFFollowup.Wrobel.forceBound",
+      "TrackFFollowup.Wrobel.bankLine",
+      "TrackFFollowup.Wrobel.percentage"
+    ],
+    "anchors": {
+      "Ink ranges and integral balance": {
+        "page": 1,
+        "start": 625,
+        "end": 3189,
+        "sha256": "64d41036e25c07dd81b49d01f4d054487254e9d8bb0c0b5b858f228a334fc632"
+      },
+      "Native plant, timing and constraints": {
+        "page": 1,
+        "start": 3191,
+        "end": 6763,
+        "sha256": "0ffe13c3ccd9cf6d1f51d88c801f72f79e7a278ec2728619b12f0a49ed04ef4f"
+      },
+      "Table arithmetic": {
+        "page": 1,
+        "start": 6765,
+        "end": 7597,
+        "sha256": "ef905ed480ace533e8191a6508da7edc994361806e042dbd0b461e825c54510a"
+      },
+      "Conditional time-constant-independent test": {
+        "page": 1,
+        "start": 7599,
+        "end": 12364,
+        "sha256": "b1ad5e3750a2607d32b1f5229dfad577a61f03f4c3227c9c350f6b3505f1317d"
+      }
+    },
+    "assets": {
+      "fig4.json": "5a447c4368f517591274511fb3928b1c05eb228183f4dfc410e2136991d2a2ff"
+    },
+    "primary": {
+      "file": "trace.csv",
+      "column_units_sha256": "eab2c067feb0c1c304bc866a6165ab43a1a88d53f3c51dee47311d07307243eb",
+      "rows": 717
+    },
+    "native": {
+      "file": "native.csv",
+      "column_units_sha256": "5ccda472803332be1dbd98e33440405285ffab3e7ff077ca67a494c6ace7f82d",
+      "rows": 6000
+    },
+    "files": [
+      "bounds.json",
+      "constraint_windows.csv",
+      "graph_balance.csv",
+      "graph_boxes.csv",
+      "graph_mae.csv",
+      "horizon.csv",
+      "kernels.csv",
+      "native.csv",
+      "observer.json",
+      "ratio_witnesses.json",
+      "release.csv",
+      "table_ratios.csv",
+      "trace.csv"
+    ],
+    "checks": [
+      "adjacent_integer_endpoints",
+      "bank_affine_center",
+      "forced_kernel_convolution",
+      "generated_vs_dual",
+      "interval_kernel_recheck",
+      "native_affine_columns",
+      "native_forecast_vs_closed_form",
+      "native_graph_vs_closed_form",
+      "native_one_second_analytic",
+      "stale_command_changes_estimate",
+      "table_percentage_coverage"
+    ]
+  },
+  "yan": {
+    "doi": "10.3390/electronics13040699",
+    "title": "Yan · Saturation-aware MTPA",
+    "public_text": "https://www.mdpi.com/2079-9292/13/4/699",
+    "source_sha256": "b8c76ca835a356d6525d8936eede1843e34e213e4a6e0181795e0a96f6eefab4",
+    "input_sha256": "87daf5315753fe010fa8508baede9210a2db71d81b285723ca53dba3eabc2b2b",
+    "proof_sha256": "90e00e7ec7e942a5f9d361ccfaeee9f14df0e01535a08adaed927c373ee6443d",
+    "theorems": [
+      "TrackFFollowup.Yan.power",
+      "TrackFFollowup.Yan.fixedRatio",
+      "TrackFFollowup.Yan.freezeDerivative",
+      "TrackFFollowup.Yan.circle",
+      "TrackFFollowup.Yan.coefficients"
+    ],
+    "anchors": {
+      "What is fixed in scheme 1?": {
+        "page": 1,
+        "start": 441,
+        "end": 2805,
+        "sha256": "5fa771def850bc36097fbd7557b35b93fb12511cf389ed09c7fe775af8958528"
+      },
+      "Continuous bound and independent check": {
+        "page": 1,
+        "start": 2807,
+        "end": 5313,
+        "sha256": "d5ba5e7ed942e7ac9ca0788217c9281656158c401c3bf106affa526827563c47"
+      },
+      "Re-reading the graphics": {
+        "page": 1,
+        "start": 5315,
+        "end": 9200,
+        "sha256": "f4a3c5fb0f0bd0564962d4eec23cb816d50066b0ed1f3b732149ed281fa0ecc1"
+      },
+      "Separate rated-speed diagnostic": {
+        "page": 1,
+        "start": 9202,
+        "end": 10281,
+        "sha256": "2cafc01599f66f560fdfed897f4dfe0417ddf50dd64959be73a6d2fd486eae04"
+      },
+      "Synthetic native current-loop experiment": {
+        "page": 1,
+        "start": 10283,
+        "end": 16019,
+        "sha256": "0465e7972aa5720ca23c17d832926100146a72d92b9200f0c9cfb667393fd31c"
+      }
+    },
+    "assets": {},
+    "primary": {
+      "file": "trace.csv",
+      "column_units_sha256": "6ddb31983b21d91e71a9f439c874dc9e874d7a8f89b01a1c30ad6f9cc103ba88",
+      "rows": 446
+    },
+    "native": {
+      "file": "native_foc.csv",
+      "column_units_sha256": "f71a62b18d2831f70fdc9588116deca3b2078811408ad94c779aa2b962ad9e62",
+      "rows": 3618
+    },
+    "files": [
+      "bounds.csv",
+      "fig14.csv",
+      "native_cases.csv",
+      "native_configs.json",
+      "native_foc.csv",
+      "panels.csv",
+      "ratings.csv",
+      "trace.csv"
+    ],
+    "checks": [
+      "ceiling_voltage",
+      "native_current_progression",
+      "native_duty_reconstruction",
+      "native_fixture_drift",
+      "native_hold_residual",
+      "native_voltage_limits",
+      "native_wrong_frame_control",
+      "native_wrong_tick_control",
+      "oeal_torque_vs_eq17",
+      "positive_coefficient_enclosures",
+      "power_identity",
+      "shared_ld_negative_control",
+      "svpwm_duty_and_clip"
+    ]
+  },
+  "thermal": {
+    "doi": "10.1016/j.engappai.2022.105537",
+    "title": "Kirchgässner · Thermal neural networks",
+    "public_text": "https://arxiv.org/html/2103.16323v2",
+    "source_sha256": "8ed135cb8a758ae0173757655156a33062c2fe65feabc5225f7a40daa00a1781",
+    "input_sha256": "a362a6f3567c213253edab2fab458f4dba1ecc4ed194b50cd640866f0953d4a2",
+    "proof_sha256": "35a775cd7a2ec40e52ab364d8fc2097a1f2dd6e9941d247ecc03ac7b0f344149",
+    "theorems": [
+      "TrackFFollowup.Thermal.minima",
+      "TrackFFollowup.Thermal.hpo",
+      "TrackFFollowup.Thermal.compactActive",
+      "TrackFFollowup.Thermal.compactUpperTriangle",
+      "TrackFFollowup.Thermal.compactPruned"
+    ],
+    "anchors": {
+      "What follows from the dimensions": {
+        "page": 1,
+        "start": 748,
+        "end": 4467,
+        "sha256": "5ea58e0266793a5f2931ee36a0de3d1684af904398059aadd141d005803ecbd2"
+      },
+      "Figure 10 check": {
+        "page": 1,
+        "start": 4469,
+        "end": 6247,
+        "sha256": "0f75cbfd85d7902dafb9f932f47dad3cb3577ba12c1e7754821193f5e7d62ff8"
+      },
+      "Exchange probe with observed values": {
+        "page": 1,
+        "start": 6249,
+        "end": 8698,
+        "sha256": "26dbf2cb0352a73e5ab7a9eaec8edf75af3d877e3970cd980cf722332ec4c10c"
+      },
+      "Raw epoch alignment at author commit 531f2275": {
+        "page": 1,
+        "start": 8700,
+        "end": 12166,
+        "sha256": "6c3f273b3de8ee20ee054c2dff8cada5397de898a79fc233f97b5c40c6254ee4"
+      },
+      "Native timing and scale controls": {
+        "page": 1,
+        "start": 12168,
+        "end": 14872,
+        "sha256": "11d92ae50fe5024cee72fb97a891fa0625770966346ff4e8387ebc1f867964fa"
+      },
+      "Optional aggregate-only validation": {
+        "page": 1,
+        "start": 14874,
+        "end": 15999,
+        "sha256": "bd4f0a3646ddb0339b989ed53ae7c241ed8807b99a5e0bee7349b584306ad974"
+      },
+      "Recheck": {
+        "page": 1,
+        "start": 16001,
+        "end": 17433,
+        "sha256": "f28f5b94b5b8f17362d849c7aec76ad1460a2fed423e9888297e8f00d932a662"
+      }
+    },
+    "assets": {
+      "MATLAB-LICENSE.txt": "f3b299a672cd27bda9ca7c91d6edeac7c25c1ecfc232631fd3a702b7d27c7f48"
+    },
+    "primary": {
+      "file": "trace.csv",
+      "column_units_sha256": "899ea157cb9ff815faee78ee2175dd941b2d7575a6ebda4e23a179db63c898c6",
+      "rows": 201
+    },
+    "native": {
+      "file": "native_alignment.csv",
+      "column_units_sha256": "2cc381762d21ab968c4df79dd5a97237916bca3bac65b93a7a19c069ce9d204b",
+      "rows": 200
+    },
+    "files": [
+      "architecture.csv",
+      "epochs.csv",
+      "figure10.csv",
+      "native_alignment.csv",
+      "scalers.csv",
+      "trace.csv"
+    ],
+    "checks": [
+      "active_minima",
+      "column_readback",
+      "compact_enumeration",
+      "demo_summaries",
+      "exchange_equivalence",
+      "heldout_scaling_effect",
+      "hpo_unresolved",
+      "native_first_updates",
+      "omitted_link_bound",
+      "post_equals_next_pre",
+      "reciprocal_balance",
+      "red_ring_readback",
+      "reported_ops_separate",
+      "seed_response",
+      "torch_initial_epoch"
+    ]
+  },
+  "sheng": {
+    "doi": "10.3390/ai6080173",
+    "title": "Sheng · OLTEM",
+    "public_text": "https://www.mdpi.com/2673-2688/6/8/173",
+    "source_sha256": "f7069bf9807b4efdabc38f60faabe7a4e3cd3af5638eac13ae530c1b92d22a1e",
+    "input_sha256": "e4da58615fdfdde9dfdd4293468e9f8dc21528e7ee0d81e9c857f2c4999b00ef",
+    "proof_sha256": "53fc14d7fcd8e0e01bdf49c58e8c1c78ee45246194686a82273c7f8bad5269c3",
+    "theorems": [
+      "TrackFFollowup.Sheng.separationBound",
+      "TrackFFollowup.Sheng.robustOrder",
+      "TrackFFollowup.Sheng.reciprocalCut"
+    ],
+    "anchors": {
+      "Synthetic native drive and heat windows": {
+        "page": 1,
+        "start": 432,
+        "end": 4942,
+        "sha256": "09d66406ecd1ba9eb840f66b8f23f1eb36b6ee0abee86d7ebd60b60c85f2b91d"
+      },
+      "What the article resolves": {
+        "page": 1,
+        "start": 4944,
+        "end": 6483,
+        "sha256": "a6b7514d7c8612bdd30641cf5898e6c4f990965b2391029f390a892f6c9ae3c3"
+      },
+      "Candidate profile order from measured curves": {
+        "page": 1,
+        "start": 6485,
+        "end": 9429,
+        "sha256": "89c268e6d7e83b1e34fb091d5a60f8a483f23c76df7b00b2edb527a01724dd10"
+      },
+      "Measured versus predicted marks": {
+        "page": 1,
+        "start": 9431,
+        "end": 11565,
+        "sha256": "28b9840e80eb03a6e5c6b1dedc3172e297f667054de3dfc95db5e2fdc74c8bcc"
+      },
+      "Source check and rights": {
+        "page": 1,
+        "start": 11567,
+        "end": 12607,
+        "sha256": "f532f1a8ace45d61ebc1e08c147ec929c441dd91f42c8d1511c4049ff13c1284"
+      }
+    },
+    "assets": {
+      "anchors.csv": "df6a7766276c9241c7097ad21da2b2e7399ef46833dd8603ddfa884bb1458b9d",
+      "pairs.csv": "9ced98111974a8066eef1c4ee355441dc78b535c58cac2686dec17725356a64a"
+    },
+    "primary": {
+      "file": "trace.csv",
+      "column_units_sha256": "73d30f5c3deae1428f512040104f65b9acac61095d60442d1232f3fe52aafa6b",
+      "rows": 145
+    },
+    "native": {
+      "file": "native.csv",
+      "column_units_sha256": "756f1fbab174a66544f6f3abbdaad7999c3dce869019e595211ba88abb5113d4",
+      "rows": 8
+    },
+    "files": [
+      "labels.csv",
+      "native.csv",
+      "native_control.csv",
+      "orders.csv",
+      "peaks.csv",
+      "spans.csv",
+      "trace.csv",
+      "widths.csv"
+    ],
+    "checks": [
+      "common_anchor_counts",
+      "display_bounds",
+      "independent_fig12_labels",
+      "native_clock",
+      "native_integral",
+      "native_loss_law",
+      "native_rate_check",
+      "native_reciprocal_cut",
+      "native_state_conditioning",
+      "native_storage_crosscheck",
+      "panel_and_feature_order"
+    ]
+  }
+}

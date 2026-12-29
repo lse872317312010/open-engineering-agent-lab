@@ -7,7 +7,6 @@ import platform
 from pathlib import Path
 
 import numpy as np
-import scipy
 
 from benchmarks import ab_fy, ab_hd, ab_hw, ab_lj
 from benchmarks.paper_replay_evidence import PAPER, digest, replay
@@ -34,6 +33,8 @@ SOURCES = dict(Fang="fang_mfcc", Yuan="yuan_pin_probe yuan_rotating", Hu="hu_dua
 
 
 def export(root, name, item, hashes):
+    import scipy
+
     folder = root / name
     ledger = folder / "ledger"
     ledger.mkdir(parents=True)

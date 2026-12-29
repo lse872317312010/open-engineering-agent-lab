@@ -1,0 +1,62 @@
+{
+  "doi": "10.3390/en18236113",
+  "paper_inputs": "../../wrobel/input.json",
+  "rules": {
+    "primary": "closed nearest half-last-place intervals",
+    "alternative": "closed positive truncation intervals",
+    "scale": 10000000000000,
+    "alignment_start_ticks": [0, 1],
+    "windows": [[0, 2000], [1, 2000], [0, 2001]],
+    "nominal_first_change_tick": 1000,
+    "horizon_probe_only": "same clock as Euler, last command held",
+    "figure4_axis_time_s": [0, 1],
+    "figure4_ref_pu": "0.5"
+  },
+  "chart": {
+    "left_px": [
+      54,
+      377,
+      701
+    ],
+    "top_px": [
+      44,
+      292,
+      540,
+      788
+    ],
+    "width_px": 241,
+    "height_px": 164,
+    "crop_pad_px": 2,
+    "threshold": 80,
+    "pad_sensitivity_px": [
+      0,
+      1,
+      2
+    ],
+    "columns": "min/max absolute pixel y of each state w1,w2,ms,me at x=left+1 through left+240",
+    "target": "ideal magenta",
+    "derived_ranges": "fig4.json"
+  },
+  "table1_columns": ["test", "state", "single", "multi", "ideal", "single_pct", "multi_pct"],
+  "table1": [
+    [1,"w1","0.0289","0.0292","0.0301","96.1","97.1"],
+    [1,"w2","0.0378","0.0326","0.0324","116.7","100.6"],
+    [1,"ms","0.244","0.198","0.187","130.4","105.8"],
+    [1,"me","0.434","0.440","0.411","105.5","107.0"],
+    [2,"w1","0.0444","0.0461","0.0518","85.7","88.9"],
+    [2,"w2","0.0486","0.0445","0.0483","100.7","92.1"],
+    [2,"ms","0.191","0.157","0.154","123.9","101.8"],
+    [2,"me","0.447","0.528","0.465","96.1","113.3"],
+    [3,"w1","0.0745","0.0319","0.0331","225.1","96.2"],
+    [3,"w2","0.0752","0.0330","0.0337","222.9","97.9"],
+    [3,"ms","0.384","0.180","0.180","213.6","100.2"],
+    [3,"me","0.546","0.390","0.385","141.7","101.2"]
+  ],
+  "table2_columns": ["state", "single", "multi", "single_pct"],
+  "table2": [
+    ["w1","0.000724","0.000513","141.1"],
+    ["w2","0.0099","0.00470","212.1"],
+    ["ms","0.0321","0.0167","192.2"],
+    ["ml","0.111","0.048","231.6"]
+  ]
+}

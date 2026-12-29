@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- AUTHOR --> · <!-- TITLE --> | OEAL</title>
+<style><!-- STYLE --></style>
+<main>
+  <div class="bar"><a href="../index.html">← OEAL / TRACK F</a>
+    <span><!-- AUTHOR -->　·　<!-- PIN --></span>
+    <a href="https://doi.org/<!-- DOI -->"><!-- DOI --></a></div>
+  <h1><!-- TITLE --></h1>
+  <p class="intro"><!-- SUMMARY --> 共 <!-- ROWS --> 行原生记录。证据限于模型仿真，论文级性能未验收。</p>
+  <section class="stats"><!-- STATS --></section>
+  <section class="panel">
+    <div class="controls"><label>工况<select id="case"></select></label>
+      <label>对照量<select id="plot"></select></label>
+      <label>查看单个原始字段<select id="field"></select></label>
+      <button type="button" id="save">下载原生 CSV</button></div>
+    <div class="plot"><svg viewBox="0 0 960 310" id="chart" role="img" aria-label="按秒对齐的仿真曲线"></svg></div>
+    <label>移动读数线<input type="range" min="0" id="cursor" value="0"></label>
+    <output id="reading"></output><div id="values"></div>
+  </section>
+  <section class="notes"><!-- NOTES --></section>
+  <section class="panel">
+    <h2>复算路径</h2>
+    <div class="stamp"><small id="status"></small>
+      <code>CSV SHA-256　<!-- DIGEST --></code><code>Ledger　<!-- LEDGER --></code></div>
+    <details><summary>独立复算与实现检查</summary><pre id="checks"></pre></details>
+    <details><summary>输入时点、信号来源与模型节点</summary><pre id="map"></pre></details>
+    <details><summary>补充实验、剩余缺口与证据范围</summary><pre id="report"></pre></details>
+    <details><summary>原始仿真输出和输入证据</summary><div class="links"><!-- LINKS --></div></details>
+    <div class="links"><a href="result.json">逐篇结论</a><a href="view.json">视图定义</a>
+      <a href="../ledger/<!-- LEDGER -->.json">证据账本</a>
+      <a href="../baseline/index.html">组件基线</a><a href="../provenance.json">环境与证明</a>
+      <!-- RELATED --></div>
+  </section>
+</main>
+<script id="payload" type="application/json"><!-- DATA --></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const d=JSON.parse(el("payload").textContent),r=d.info,imp=r.implementation;
+const colors=["#006f69","#ac4c0b","#5754ae","#9e285b"];
+<!-- P6 -->
+const rows=d.csv.trim().split(/\r?\n/), cols=rows.shift().split(",");
+const series=rows.map(x=>x.split(",").map(Number));
+const pretty=n=>Number(n.toPrecision(8)).toString();
+const write=(id,x)=>{el(id).textContent=typeof x==="string"?x:JSON.stringify(x,null,2)};
+const add=(id,name,value)=>el(id).add(new Option(name,value));
+d.cases.forEach((s,i)=>add("case",s,i+1));
+d.plots.forEach((p,i)=>add("plot",p[0],i));
+add("field","按对照量显示","");
+cols.forEach(name=>add("field",name+" · "+d.units[name],name));
+el("save").onclick=()=>download(r.key+"_"+d.file,d.csv,"text/csv;charset=utf-8");
+write("status",(r.component_checks_passed?"组件检查通过":"组件检查失败")+" · "+
+ (r.lean_status==="checked"?r.lean_theorems.length+" 个局部命题已检查":"未运行 Lean"));
+write("checks",{independent:r.csv_recheck,checks:imp.checks,theorems:r.lean_theorems});
+write("report",{scope:r.scope,remaining:imp.missing,details:imp});
+let selectedRows,lines,times,clock,unit;
+function draw(){
+ const k=+el("cursor").value;
+ chart("chart",lines,"s",unit,times[k]);
+ write("reading",clock+" = "+pretty(times[k])+" s　·　工况内 "+(k+1)+" / "+times.length+
+   "　·　CSV 数据行 "+(selectedRows[k]+1));
+ el("values").replaceChildren();
+ lines.forEach((l,j)=>{
+   const box=document.createElement("div"),val=document.createElement("b");
+   box.style.borderColor=colors[j%colors.length];box.textContent=l.name;
+   val.textContent=pretty(l.data[k][1])+" "+unit;box.append(val);el("values").append(box);
+ });
+}
+function update(){
+ let [_,x,names]=d.plots[+el("plot").value];
+ const f=el("field").value;
+ if(f){
+   names=[f];
+   const sig=d.view.signals.find(s=>s.id==="native."+f);
+   x=["k+1","window k"].includes(sig.epoch)&&cols.includes("next_time_s")?"next_time_s":"time_s";
+ }
+ selectedRows=series.map((s,i)=>i).filter(i=>!d.group||series[i][cols.indexOf(d.group)]===+el("case").value);
+ times=selectedRows.map(i=>series[i][cols.indexOf(x)]);
+ clock=x;unit=d.units[names[0]];
+ lines=names.map((name,j)=>({name,dash:j>0,
+   data:selectedRows.map((i,k)=>[times[k],series[i][cols.indexOf(name)]])}));
+ el("cursor").max=times.length-1;el("cursor").value=Math.min(+el("cursor").value,times.length-1);
+ write("map",{timing:d.timing,
+   fields:d.view.signals.filter(s=>s.stream==="native"&&names.includes(s.column)),
+   edges:d.view.edges,nodes:d.view.nodes});
+ draw();
+}
+el("plot").onchange=()=>{el("field").value="";update()};
+el("case").onchange=el("field").onchange=update;
+el("cursor").oninput=draw;
+update();
+</script>
+</html>

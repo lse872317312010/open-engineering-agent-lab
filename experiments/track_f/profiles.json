@@ -1,0 +1,160 @@
+{
+  "wrobel": {
+    "doi": "10.3390/en18236113",
+    "title": "Wróbel · Two-layer observer",
+    "public_text": "https://www.mdpi.com/1996-1073/18/23/6113",
+    "disposition": "Conditional observer replay. Table 2 mismatch. Full MPC blocked.",
+    "source_sha256": "938eab651bfded60a23be27e12ff1544ce01c18f62b4d174ccb54d63bf600b91",
+    "input_sha256": "635f9aa20323605fe36a5c14deed90996550cc31f3902fafbc97507c13e7abcb",
+    "column_unit_sha256": "36f2b96136e23752b255e550dbfad33a4378fd858ee4ca11da4d4a15ddd4e7bd",
+    "anchors": {
+      "State and clock": {
+        "page": 1,
+        "start": 290,
+        "end": 1887,
+        "sha256": "64dd529ee1c006e9f5f7b2f708f338f9901eb4191d19ec5ecf56e0794f58beb7"
+      },
+      "Two layers and prediction boundary": {
+        "page": 1,
+        "start": 1889,
+        "end": 4182,
+        "sha256": "803b019d7d329ea92f7285f8d7da433625396e0325fd0871ac3d469e10f1c457"
+      },
+      "Checks fixed before implementation": {
+        "page": 1,
+        "start": 4184,
+        "end": 5079,
+        "sha256": "b2e8c5ed4f71097b5f429548d675bff889bd3dd54884e60050f8cd239705f86c"
+      },
+      "Additional graphical diagnostic": {
+        "page": 1,
+        "start": 5081,
+        "end": 5877,
+        "sha256": "5526dbd6a0d511129bf7b6eb0339924b4360ce6d8d2b90367919fc7396495038"
+      },
+      "Post-hoc conditional bounds on Table 2": {
+        "page": 1,
+        "start": 5879,
+        "end": 8847,
+        "sha256": "da6de2cb8c3a460b76005faaa47d3116b4a01f0bbfbb5f405d26e295cb3e7eea"
+      }
+    }
+  },
+  "yan": {
+    "doi": "10.3390/electronics13040699",
+    "title": "Yan · Saturation-aware MTPA",
+    "public_text": "https://www.mdpi.com/2079-9292/13/4/699",
+    "disposition": "Static current map. Experimental trajectories disagree.",
+    "source_sha256": "35595b3d598a248481ebc12a3a1af40898a5071908cf665715d697afad40d399",
+    "input_sha256": "d372cddbed8339bd392dec6c2ed7d920bf4c37a3002c629ae7812ef9013781f3",
+    "column_unit_sha256": "6419c0ac6ccfc0af72651d26b67cc5d69a332ab06e524e96984043b8bd2c05fe",
+    "anchors": {
+      "Identification anchors": {
+        "page": 1,
+        "start": 385,
+        "end": 1990,
+        "sha256": "b715f87b3feeb49b408e4b08e37498733d81d23c40251904c8e2dffabbd8d32b"
+      },
+      "Static model and independent tests": {
+        "page": 1,
+        "start": 1992,
+        "end": 4098,
+        "sha256": "5752abcd5301deeaa2d44268c7e4930c9466eee468def258179d45c953f2dbcf"
+      },
+      "Figure evidence": {
+        "page": 1,
+        "start": 4100,
+        "end": 5745,
+        "sha256": "46ce1bcd83ac35aa47450420f33df6780fbedf5d838f79de7f9c8ad40d1b5d49"
+      },
+      "Post-hoc continuous maximum check": {
+        "page": 1,
+        "start": 5747,
+        "end": 8019,
+        "sha256": "e6e9b9601c602a2f54cad39faec82a077782531bbd89298e32f27c67c538644e"
+      },
+      "Additional Fig. 14 diagnostic after the initial mismatch": {
+        "page": 1,
+        "start": 8021,
+        "end": 9270,
+        "sha256": "1016f3206146af13ad00a1615f3dbb7a14d6e2e6f43d2588b49f3ae7ef648d7f"
+      }
+    }
+  },
+  "thermal": {
+    "doi": "10.1016/j.engappai.2022.105537",
+    "title": "Kirchgässner · Thermal neural networks",
+    "public_text": "https://arxiv.org/html/2103.16323v2",
+    "disposition": "Four-state cell. No paper checkpoint or complete dataset replay.",
+    "source_sha256": "2f3d4a54983566ff6445d49450082c559c4c6fc9b28b5fbe3a822ce6dfc35db5",
+    "input_sha256": "b09b99afef6750c1e0aeba9a66680d41d31adada56d9078818b2d01d311885f9",
+    "column_unit_sha256": "4abcb4f24c1bdfb997d0f9cf350678dcc31f5bb3d8fb86cfc5990c9746c2b2a0",
+    "anchors": {
+      "Primary sources and binding": {
+        "page": 1,
+        "start": 245,
+        "end": 3149,
+        "sha256": "5be990db5e6333aafc6d85face72022c7bc7ce8d5d1fc309ed4afc57682372e3"
+      },
+      "Separate inputs and limits": {
+        "page": 1,
+        "start": 3151,
+        "end": 5554,
+        "sha256": "6d01595ee56d7583e6bb0cfaec94a6aa9e5eae6245837de3ee786b6fb4a7028a"
+      },
+      "Checks fixed before implementation": {
+        "page": 1,
+        "start": 5556,
+        "end": 6345,
+        "sha256": "dae125c160e45e73bdeee8adc9955714c44e54a98325f66b80b60124ee5f32c8"
+      },
+      "Additional predeclared check of initial-state sensitivity": {
+        "page": 1,
+        "start": 6347,
+        "end": 7308,
+        "sha256": "4a417a0cbfd753cf744aafde5013f7637ebb78cae1a0d839e4dde55a919c3dbe"
+      },
+      "Independent source check and profile interface": {
+        "page": 1,
+        "start": 7310,
+        "end": 8642,
+        "sha256": "b15cfc4c9d3a2b250c02a470ad45531423db8794d67f63e0537eea5aa0b00005"
+      },
+      "Post-hoc minimum-temperature sign check": {
+        "page": 1,
+        "start": 8644,
+        "end": 10295,
+        "sha256": "355d666faf741b1e58ebff5c0a762a100f160cc2c77b9b2c502b40db8a42034b"
+      }
+    }
+  },
+  "sheng": {
+    "doi": "10.3390/ai6080173",
+    "title": "Sheng · OLTEM",
+    "public_text": "https://www.mdpi.com/2673-2688/6/8/173",
+    "disposition": "Component tests. Architecture conflicts and missing trained maps.",
+    "source_sha256": "557b8fee75f4b15493b434f17a9eee4d6ac1d6b595f5e5a7a5bbcc6313f0dffc",
+    "input_sha256": "dddbef1a941c9f9bda54e372c347a732329af948bc62c524a539735fdde5fd27",
+    "column_unit_sha256": "86584b8d78a08c25834c869b66546bf0fa8f6274f67705d397c3f55d5ed9d1dd",
+    "anchors": {
+      "Contract from the paper": {
+        "page": 1,
+        "start": 333,
+        "end": 2663,
+        "sha256": "dc05bec7d359a3d9b56def8a878d3f4257ff2ec84b8db1892e231e91f489289a"
+      },
+      "Independent inputs and checks fixed before implementation": {
+        "page": 1,
+        "start": 2665,
+        "end": 6857,
+        "sha256": "2c9a27ccb4b6a5fc7838018676f20578a0b5b06d9329040b33ffbde5ec086632"
+      },
+      "Post-hoc minimum-temperature sign check": {
+        "page": 1,
+        "start": 6859,
+        "end": 8509,
+        "sha256": "d9f64bd172e3a426fb4f7523c718aaea8cc794ac6fbead3ab3b4a680f15032ff"
+      }
+    }
+  }
+}

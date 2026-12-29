@@ -1,0 +1,235 @@
+{
+  "doi": "10.3390/ai6080173",
+  "reported_only": {
+    "order": [
+      "pm",
+      "stator_yoke",
+      "stator_tooth",
+      "stator_winding"
+    ],
+    "fig12": {
+      "mse_c2": [
+        3.63,
+        0.84,
+        1.94,
+        3.74
+      ],
+      "max_abs_c": [
+        5.83,
+        4.34,
+        6.02,
+        8.21
+      ]
+    },
+    "table3_without_sc_se": {
+      "mse_c2": [
+        3.94,
+        1.52,
+        2.4,
+        4.08
+      ],
+      "max_abs_c": [
+        6.4,
+        4.4,
+        6.4,
+        7.9
+      ]
+    },
+    "table3_without_enhanced_loss": {
+      "mse_c2": [
+        4.58,
+        1.99,
+        3.04,
+        4.37
+      ],
+      "max_abs_c": [
+        6.3,
+        5.1,
+        6.2,
+        8.6
+      ]
+    },
+    "table3": {
+      "mse_c2": [
+        3.77,
+        0.91,
+        2.11,
+        3.31
+      ],
+      "max_abs_c": [
+        5.7,
+        5.4,
+        7.3,
+        9.1
+      ]
+    }
+  },
+  "rounded_author_excerpt": {
+    "dataset_doi": "10.34740/KAGGLE/DSV/2161054",
+    "notebook_blob": "4b9f3eb2ba92bb36b91028bca45cd93c080028ca",
+    "columns": [
+      "row",
+      "profile_id",
+      "u_q",
+      "coolant",
+      "u_d",
+      "motor_speed",
+      "i_d",
+      "i_q",
+      "ambient",
+      "torque",
+      "pm",
+      "stator_yoke",
+      "stator_tooth",
+      "stator_winding"
+    ],
+    "indices": [
+      0,
+      1,
+      2,
+      1330813,
+      1330814,
+      1330815
+    ],
+    "rows_sha256_float_json": "772b71f8ce8678f2fe7bb4571bc9d42c96384ac683547b2024591f9d99b3157c"
+  },
+  "synthetic_attention_probe": {
+    "channels_hwc": [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    ],
+    "state": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "gate_rule": "(channel means + final two state values) / 10",
+    "expected_gates": [
+      0.7,
+      0.9
+    ]
+  },
+  "synthetic_fig9_probe": {
+    "xi": [
+      -2,
+      2,
+      -3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": [
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "operator": "route first four inputs and state, pad or crop, gate by state twice, project [-h0, h1, h2, h7]"
+  },
+  "native_fixture": {
+    "order": [
+      "winding",
+      "core",
+      "case",
+      "junction",
+      "board",
+      "sink"
+    ],
+    "period_s": 0.5,
+    "ambient_c": 25,
+    "first_interval_substeps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "initial_c": [
+      90,
+      80,
+      50,
+      110,
+      60,
+      40
+    ],
+    "powers_w": [
+      [
+        20,
+        5,
+        2,
+        15,
+        0,
+        0
+      ],
+      [
+        20,
+        5,
+        2,
+        15,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

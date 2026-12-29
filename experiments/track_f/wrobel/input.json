@@ -1,0 +1,42 @@
+{
+  "doi": "10.3390/en18236113",
+  "period_s": 0.0005,
+  "stand": {"t1_s": 0.203, "t2_s": 0.203, "tc_s": 0.0026, "j_kg_m2": 0.0044, "speed_rpm": 1450},
+  "test1": {
+    "a": 0.7, "p_per_s": 120, "N": 3, "Nc": 2,
+    "initial_pu": [0, 0, -1.25, -1.25],
+    "bank_initial_pairs_pu": [-3, 0, 3], "classic_index": 1,
+    "speed_bound_pu": 1.5, "torque_bounds_tests_1_to_3_pu": [[3, 3], [3, 1.5], [1.5, 1.5]],
+    "fig4_reading": {
+      "duration_s": 1, "jump_s": 0.5, "post_load_pu": 0.75,
+      "url": "https://mdpi-res.com/energies/energies-18-06113/article_deploy/html/images/energies-18-06113-g004.png",
+      "rendered_size_px": [952, 1000],
+      "rendered_sha256": "e2bb68e6207c984a59f7f4ab04e8598e98a0e0b263679048c5333e5e7e6d4d41",
+      "frame_left_right_top_bottom_px": [54, 295, 540, 704],
+      "approx_step_x_pre_y_post_y_px": [175, 656, 602]
+    },
+    "fig5_green_initial": {
+      "url": "https://mdpi-res.com/energies/energies-18-06113/article_deploy/html/images/energies-18-06113-g005.png",
+      "rendered_size_px": [1000, 748],
+      "rendered_sha256": "3a7664cfd3f5f422cce5a781fed016c54229952c1fb3958b4b7aaf0ba7c9d7dd",
+      "window_s": 0.06,
+      "frames_left_right_top_bottom_px": [[107,441,56,307], [651,992,58,307], [77,441,427,678], [613,977,427,678]],
+      "symmetric_limits_pu": [0.03, 0.3, 2.5, 2.5],
+      "green_top_bottom_px": [[127,220], [136,282], [520,614], [508,634]]
+    },
+    "table2_single_mae_pu": [0.000724, 0.0099, 0.0321, 0.111],
+    "table2_single_half_ulp_pu": [0.0000005, 0.00005, 0.00005, 0.0005],
+    "table2_multi_ml_half_ulp_pu": 0.0005,
+    "table2_multi_mae_pu": [0.000513, 0.00470, 0.0167, 0.048]
+  },
+  "stand_simulation": {
+    "a": 0.7, "p_per_s": 75, "N": 10, "Nc": 2,
+    "initial_pu": [0, 0, 0, 0],
+    "bank_initial_pairs_pu": [-1.5, 1.5, 2], "classic_index": 1
+  },
+  "synthetic_component_only": {
+    "native_ticks": 200, "drive_pu": 0,
+    "fusion_power": 1, "forgetting": 0,
+    "forecast_moves_in_limit_fractions": [-1, 0, 1]
+  }
+}

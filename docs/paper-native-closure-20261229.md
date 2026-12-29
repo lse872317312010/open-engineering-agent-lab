@@ -15,7 +15,10 @@ interchangeable. Keep every failure and distinct operating condition.
 
 ## Fixed-cohort A/B experiments
 
-Run from the repository root with a fresh output directory:
+Run from the repository root with a fresh output directory. The complete A/B
+research replay requires SciPy for its independent numerical reference;
+use the existing research requirements (see `benchmarks/p6-requirements.txt`).
+The eight A/B regression tests and evidence verifier do not require SciPy:
 
 ```sh
 PYTHONPATH=src:. python -m benchmarks.ab_native outputs/paper-ab
@@ -34,6 +37,15 @@ original base and source hashes. The root verifies DOI, source inventory, raw tr
 timestamped slots, bounds and content-addressed ledgers using the existing
 pipeline. Output is local and includes `index.html`; no paper originals or run
 artifacts are placed in the repository.
+
+The hosted base CI and ARM regression initially failed during collection because
+`ab_native` eagerly imported SciPy, which is not a base dependency. The research
+imports are now deferred to execution. All eight A/B regression tests run with
+SciPy absent; the complete SciPy-backed replay and verifier also pass. Compared
+with the previous run, 95 of 111 CSVs match exactly and the 16 Jiang CSVs differ
+only at floating-point roundoff (maximum voltage difference 1.14e-13 V, maximum
+current difference 1.78e-14 A); layouts and discrete decisions are unchanged.
+Both original ledgers remain distinct.
 
 | Paper | Scoped result | Unresolved |
 | --- | --- | --- |
@@ -73,6 +85,38 @@ bytes and exact DOI-set/evidence-reference checks matched, while environment
 and derived ledger IDs are separately recorded. Live Crossref attempts failed.
 Offline provenance does not prove full-text access or rights.
 
-The C/D, E and F threads continue separately; this commit does not declare
+## Independently replayed R3 additions
+
+All eight A/B papers now have a third bounded native evidence pass. Source-level
+and numeric confirmation do not change their scientific-admission states.
+The root replay on the combined discovery source rechecked 158 CSVs and eight
+ledgers: 142 CSVs match the delivered run exactly; 16 Jiang traces differ only
+at floating-point roundoff (maximum issued/held voltage difference 4.27e-13 V,
+current difference 4.98e-14 A). All 22 A/B regression tests pass without SciPy
+and with SciPy installed. See [AB R3](ab3-replay.md) for figure and protocol
+details, the independent references and all negative tests.
+
+## Track F native replay
+
+The four F studies now use the reviewed descendant preflight documented in
+[Track F checkout](track-f-checkout.md). The root reconstructed the exact public
+main tree and verified the actual reviewed ancestor and all protected source and
+fixture bytes, including the three added modules and two dispatcher changes.
+The entire fresh F replay and its verifier pass on these actual sources:
+54 CSV layouts match, 45 files are byte-identical to the earlier replay, and
+nine differ only at floating-point roundoff (maximum absolute numeric difference
+1.70e-12). All 14 checkout regression tests pass. Lean receipts from the
+historical child run are preserved; this root replay did not run Lean.
+
+Separate, independently rerun supplemental synthetic experiments remain in the
+delivered F merge-fix ZIP, not part of the frozen adapter: Yan's constitutive
+Hessian check (frozen-parameter derivative error up to 1391.7 A/s); Wróbel's
+sample-delay infeasibility at tick 21; and the shared thermal identification
+holdout (measured initialization ~0.731 K, blind initialization ~25.936 K).
+Five CSVs were reproduced, three byte-identical and two with roundoff below
+1.11e-12. These are not author-supplied datasets, trained weights, or hardware
+acceptance.
+
+The C/D and E threads continue separately; this update does not declare
 their new experimental results integrated. New bibliographic leads never
 replace the existing 24-paper coverage or a scientific acceptance gate.

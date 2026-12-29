@@ -1,0 +1,509 @@
+{
+  "doi": "10.1016/j.engappai.2022.105537",
+  "paper": "https://arxiv.org/html/2103.16323v2",
+  "design": {
+    "demo_pi": [
+      9,
+      16,
+      4
+    ],
+    "demo_gamma": [
+      9,
+      2,
+      15
+    ],
+    "unpruned_min": 60,
+    "pruned_min": 50,
+    "hidden_max": 128,
+    "hpo_flops": 2816,
+    "small_flops": 149
+  },
+  "figure11_dashed": [
+    "PM-SY",
+    "PM-ST",
+    "PM-SW",
+    "SW-A",
+    "SW-C"
+  ],
+  "exchange": {
+    "experiment_id": 85223,
+    "seed": 7,
+    "temperature_scale_c": 200,
+    "period_s": 0.5,
+    "source_cells": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      10
+    ]
+  },
+  "data_terms": "The optional sensor notebook is supplied locally by the caller. Replay contains no measurement rows. Published median statistics are from wkirgsn/diss-wk (GPL-3.0), saved aggregate outputs only.",
+  "sources": {
+    "pareto.png": {
+      "url": "https://arxiv.org/html/2103.16323v2/pareto.png",
+      "sha256": "4f22ed20db346b6a15ed5622760a1504eae4bb2a85aeb0384aee635f071afac6"
+    },
+    "ThermalNeuralNetworks.ipynb": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/f9a1441d12a439c2a1e57fe298859bb4d4142513/ThermalNeuralNetworks.ipynb",
+      "sha256": "e80100696384065e9ac5c67e8f589f3db995254b6da5f39c43abbe0bdb9fa6a3"
+    },
+    "ThermalNeuralNetworks_tf2.ipynb": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/62699bc99ce6a6a8170136e32f11a4a34f4503a4/ThermalNeuralNetworks_tf2.ipynb",
+      "sha256": "c7689e6cbf799ec400cac6f75d9553f2f6a012b834280937db80686694ec27c5"
+    },
+    "config.py": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/62699bc99ce6a6a8170136e32f11a4a34f4503a4/aux/config.py",
+      "sha256": "39c67181cb4437b46d5e09ef20d5ae35e02b75fb769eff539323fcece10d2ed6"
+    },
+    "lptn_model.py": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/62699bc99ce6a6a8170136e32f11a4a34f4503a4/aux/lptn_model.py",
+      "sha256": "1861217ed13ea89ec015fad27187e984f7449211acdebad9ffede01baa915795"
+    },
+    "7.1-diss_tnn_therm_props.ipynb": {
+      "url": "https://github.com/wkirgsn/diss-wk/blob/f70aa4a4c0a66a6aa828dff67760c54caa83aa60/notebooks/7.1-diss_tnn_therm_props.ipynb",
+      "sha256": "1391c03b0a4dc0bf67fa5b2bc783489471f6b8bfaa53788ed66bf67131716a99"
+    },
+    "diss_data.py": {
+      "url": "https://github.com/wkirgsn/diss-wk/blob/f70aa4a4c0a66a6aa828dff67760c54caa83aa60/src/mawkutils/data.py",
+      "sha256": "e69b8b6a83262f17572c439893babe46995b5c335d70fc9511608c34a08de9ef"
+    },
+    "topology.py": {
+      "url": "https://github.com/wkirgsn/diss-wk/blob/f70aa4a4c0a66a6aa828dff67760c54caa83aa60/src/mawkutils/topology.py",
+      "sha256": "2b6cc31cf957a4103f4975e3b670bba5e833f4d251bf824583c17b6f196a2ad8"
+    },
+    "TNN_pytorch.ipynb": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/TNN_pytorch.ipynb",
+      "sha256": "82fbcd40ad88ac38932698fcbe42eb8abab56e82703ceb0320513dd878d005f4"
+    },
+    "generate_tensor.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/helper/generate_tensor.m",
+      "sha256": "4d346ac9c8539d3ac33c6a34ce8b6b560b37ff0202f50bd4dd10d1e2ae89e9a9"
+    },
+    "TNN_matlab.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/TNN_matlab.m",
+      "sha256": "626b6aae1ef61f1ca3459ac307b39b0c22cf0df8d11df01a95bce16352c09a43"
+    },
+    "optimizedTNNLayer.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/optimizedTNNLayer.m",
+      "sha256": "1d7745f68260ce05ab9bf8f8fb272cab4872b016d01e930c04372a28e630b20a"
+    },
+    "tnnWithBackward.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/tnnWithBackward.m",
+      "sha256": "5a88bf0805d1cde11c14c1eb42d5a47f75c4a450048f1c7d4cacf5b6e4762b36"
+    },
+    "TNNCell.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/TNNCell.m",
+      "sha256": "f223a35d626e6ad24a6dc90db316334d0d36da73dc383b48bf74f1377539451b"
+    },
+    "DiffEqLayer.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/DiffEqLayer.m",
+      "sha256": "54d12794f4c3ad0fd6cbd6edcf0d49881fc2be5faf5605526ca0ff4e9e07de8d"
+    },
+    "generatePlots.m": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/src/helper/generatePlots.m",
+      "sha256": "cd1d23089ec2d4f91e7b505c179da2c71d4049c414323820ca405375bc25c664"
+    },
+    "license.txt": {
+      "url": "https://github.com/wkirgsn/thermal-nn/blob/531f2275adcbb9ad562dd59cb1c8043630ae0e11/matlab/license.txt",
+      "sha256": "c34a6d1e5922ac8888f4eaa386be20c1e43540ea859138656d1e051aec0555d4"
+    }
+  },
+  "observations": {
+    "demo_trainable_counts": [
+      [
+        297,
+        297,
+        297
+      ],
+      [
+        297,
+        297,
+        297
+      ]
+    ],
+    "optional_drop_masks": [
+      [
+        "PM-SY",
+        "PM-ST",
+        "PM-SW",
+        "SW-A",
+        "SW-C",
+        "A-C"
+      ],
+      [
+        "PM-SY",
+        "PM-ST",
+        "PM-SW",
+        "SW-A",
+        "SW-C",
+        "A-C"
+      ]
+    ],
+    "order": [
+      "PM-SY",
+      "PM-ST",
+      "PM-SW",
+      "PM-A",
+      "PM-C",
+      "SY-ST",
+      "SY-SW",
+      "SY-A",
+      "SY-C",
+      "ST-SW",
+      "ST-A",
+      "ST-C",
+      "SW-A",
+      "SW-C"
+    ],
+    "medians": {
+      "PM-A": 0.4454260468482971,
+      "PM-C": 0.03713080286979675,
+      "PM-ST": 0.8308894634246826,
+      "PM-SW": 5.960464477539063e-08,
+      "PM-SY": 0.056393206119537354,
+      "ST-A": 0.01903197169303894,
+      "ST-C": 0.07986554503440857,
+      "ST-SW": 3.863351821899414,
+      "SW-A": 0.0,
+      "SW-C": 5.960464477539063e-08,
+      "SY-A": 0.8394796848297119,
+      "SY-C": 7.616391658782959,
+      "SY-ST": 8.044950485229492,
+      "SY-SW": 0.32093140482902527
+    },
+    "figure10": {
+      "x_tick_ink": [
+        [
+          246,
+          [
+            0,
+            18,
+            119,
+            217,
+            204,
+            78,
+            0
+          ]
+        ],
+        [
+          606,
+          [
+            0,
+            128,
+            210,
+            217,
+            76,
+            4,
+            0
+          ]
+        ],
+        [
+          964,
+          [
+            0,
+            0,
+            107,
+            215,
+            213,
+            114,
+            0
+          ]
+        ]
+      ],
+      "y_tick_ink": [
+        [
+          396,
+          [
+            0,
+            0,
+            106,
+            217,
+            217,
+            101,
+            12,
+            0,
+            0
+          ]
+        ],
+        [
+          301,
+          [
+            0,
+            0,
+            94,
+            196,
+            217,
+            133,
+            12,
+            0,
+            0
+          ]
+        ],
+        [
+          206,
+          [
+            0,
+            0,
+            59,
+            199,
+            217,
+            189,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          111,
+          [
+            0,
+            0,
+            0,
+            217,
+            217,
+            189,
+            34,
+            0,
+            0
+          ]
+        ],
+        [
+          16,
+          [
+            0,
+            0,
+            20,
+            159,
+            217,
+            185,
+            72,
+            0,
+            0
+          ]
+        ]
+      ],
+      "columns_green_blue": [
+        [
+          136,
+          [
+            0,
+            5522,
+            13871,
+            17124,
+            18536,
+            19140,
+            18991,
+            17719,
+            16677,
+            11499,
+            140
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          164,
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            47
+          ],
+          [
+            0,
+            3174,
+            13934,
+            17778,
+            18042,
+            18170,
+            18176,
+            18063,
+            17959,
+            17235,
+            4541,
+            147
+          ]
+        ],
+        [
+          175,
+          [
+            47,
+            23646,
+            30094,
+            30972,
+            31816,
+            31917,
+            31530,
+            30559,
+            27319,
+            12940,
+            0,
+            0
+          ],
+          [
+            147,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          187,
+          [
+            2819,
+            12109,
+            17458,
+            18805,
+            19481,
+            19463,
+            18581,
+            17674,
+            12956,
+            1696
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          197,
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5386,
+            17785,
+            18390,
+            18441,
+            18483,
+            18466,
+            18423,
+            18361,
+            17556,
+            2309,
+            0
+          ]
+        ],
+        [
+          214,
+          [
+            0,
+            0,
+            7902,
+            21994,
+            24520,
+            24554,
+            25271,
+            25034,
+            23430,
+            21575,
+            12926,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            131,
+            244,
+            242,
+            271,
+            379,
+            553,
+            1843,
+            16853
+          ]
+        ]
+      ],
+      "red_count_sumx_sumy": [
+        344,
+        231944,
+        123267
+      ]
+    }
+  },
+  "demo": {
+    "repo": "wkirgsn/thermal-nn",
+    "commit": "531f2275adcbb9ad562dd59cb1c8043630ae0e11",
+    "test_profiles": [
+      60,
+      62,
+      74
+    ],
+    "dt_s": 0.5,
+    "temperature_scale_c": 200,
+    "native_train_profiles": [
+      1
+    ],
+    "native_holdout_profiles": [
+      0
+    ],
+    "native_roles": [
+      "winding",
+      "core",
+      "junction",
+      "board",
+      "case",
+      "sink"
+    ]
+  },
+  "optional_notebook": {
+    "source": "https://github.com/wkirgsn/diss-wk/blob/f70aa4a4c0a66a6aa828dff67760c54caa83aa60/notebooks/5.0-datasets_comp_diss_plots.ipynb",
+    "sha256": "17f42e1cd19f78f0ae76be1bf0ccec209b6ada86a577f02964b40a2d1e2927f0",
+    "display_sha256": "461796396db8eba027cc93ce9646fd6346650c91c20dce172fbcfaaa07a3b296",
+    "source_cell": 2,
+    "dataset_doi": "10.34740/KAGGLE/DSV/2161054"
+  }
+}

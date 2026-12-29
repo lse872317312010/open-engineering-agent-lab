@@ -1,0 +1,131 @@
+{
+  "doi": "10.1016/j.engappai.2022.105537",
+  "period_s": 0.5,
+  "folds": {
+    "V1": [
+      4,
+      67,
+      71,
+      78
+    ],
+    "V2": [
+      10,
+      48,
+      63
+    ],
+    "G": [
+      60,
+      62,
+      74
+    ]
+  },
+  "table2_interpretation": {
+    "loss_widths": [
+      9,
+      109,
+      3,
+      4
+    ],
+    "loss_activations": [
+      "relu",
+      "sigmoid",
+      "sigmoid"
+    ],
+    "conductance_widths": [
+      9,
+      2,
+      2,
+      15
+    ],
+    "conductance_activations": [
+      "tanh",
+      "sinus",
+      "biased_elu"
+    ],
+    "log_capacities": 4
+  },
+  "table3_reported_only": {
+    "hpo": {
+      "n_parameters": 1525,
+      "mse_k2": 2.87,
+      "max_error_k": 6.02
+    },
+    "small": {
+      "n_parameters": 64,
+      "mse_k2": 3.18,
+      "max_error_k": 5.84
+    }
+  },
+  "author_cell": {
+    "url": "https://github.com/wkirgsn/thermal-nn/blob/62699bc99ce6a6a8170136e32f11a4a34f4503a4/aux/lptn_model.py",
+    "sha256": "1861217ed13ea89ec015fad27187e984f7449211acdebad9ffede01baa915795"
+  },
+  "native_component": {
+    "source": "benchmarks/validate_open_models.py:146-156",
+    "initial_c": [
+      90,
+      80,
+      50,
+      110,
+      60,
+      40
+    ],
+    "powers_w": [
+      20,
+      5,
+      2,
+      15,
+      0,
+      0
+    ],
+    "ambient_c": 25,
+    "duration_s": 100,
+    "native_period_s": 0.1
+  },
+  "feature_excerpt": {
+    "dataset_doi": "10.34740/KAGGLE/DSV/2161054",
+    "source": "https://github.com/wkirgsn/diss-wk/blob/f70aa4a4c0a66a6aa828dff67760c54caa83aa60/notebooks/5.0-datasets_comp_diss_plots.ipynb",
+    "source_sha256": "17f42e1cd19f78f0ae76be1bf0ccec209b6ada86a577f02964b40a2d1e2927f0",
+    "source_blob": "4b9f3eb2ba92bb36b91028bca45cd93c080028ca",
+    "cell_2_plain_text_sha256": "461796396db8eba027cc93ce9646fd6346650c91c20dce172fbcfaaa07a3b296",
+    "attribution": "Electric Motor Temperature, Kirchgässner, Wallscheid & Böcker (2021). Optional local notebook check only. No sensor rows included.",
+    "columns": [
+      "index",
+      "profile_id",
+      "ambient_c",
+      "coolant_c",
+      "u_d_v",
+      "u_q_v",
+      "i_d_a",
+      "i_q_a",
+      "speed_rpm",
+      "pm_c",
+      "yoke_c",
+      "tooth_c",
+      "winding_c"
+    ],
+    "indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      1330806,
+      1330807,
+      1330808,
+      1330809,
+      1330810,
+      1330811,
+      1330812,
+      1330813,
+      1330814,
+      1330815
+    ],
+    "rows_sha256_float_json": "d008aabd43d61e173baebf1a428d5f6affa082bd39459837d5714491f2cdaa89"
+  }
+}

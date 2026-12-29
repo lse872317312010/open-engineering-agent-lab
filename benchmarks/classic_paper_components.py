@@ -261,6 +261,179 @@ def check_colgate_component():
                 colgate_normalized_margin_error_s=margin_error)
 
 
+def check_momentum_and_eso():
+    """Independent exact held integral and vector affine ESO reference."""
+    import numpy as np
+
+    d, eso = load("deluca"), load("han_eso")
+    z, integral, derr = 0., 0., 0.
+    gain = -math.expm1(-.025)
+    for k in range(1500):
+        pm = 4.0*math.sin(k*.057) + (0.02*k if k < 500 else 10.)
+        torque = 3.*math.cos(k*.013) + (35. if 500 <= k < 750 else 0.)
+        step = d.step({"p_scaled": 25*pm, "tau": torque}, {"z": z})
+        derr = max(derr, abs(step["outputs"]["residual_norm"] - 25*(pm-integral)))
+        integral = (1-gain)*integral + gain*(pm+torque/25)
+        z = step["state"]["z"]
+        derr = max(derr, abs(z-25*integral))
+    assert derr < 1e-9
+    h = .002
+    L = np.array([1., 1/(3*h), 2/(64*h*h)])
+    A = np.array([[1.,h,0.],[0.,1.,h],[0.,0.,1.]])
+    F = A - np.outer(L,[1.,0.,0.])
+    assert max(abs(np.linalg.eigvals(F))) < 1
+    ref = np.zeros(3)
+    state = dict(z1=0.,z2=0.,z3=0.)
+    eerr = 0.
+    for k in range(4000):
+        y = math.sin(.01*k) + (1. if k >= 2000 else 0.)
+        acc = 7.*math.cos(.024*k)
+        step = eso.step({"y": y,"acc": acc},state)
+        eerr = max(eerr,abs(step["outputs"]["disturbance"]-ref[2]))
+        ref = F@ref + L*y + np.array([0.,h*acc,0.])
+        state = step["state"]
+        eerr = max(eerr,float(np.max(np.abs(np.array(list(state.values()))-ref))))
+    assert eerr < 1e-7
+    return dict(deluca_held_error_nm=derr, han_linear_eso_error=eerr,
+                deluca_samples=1500, han_eso_samples=4000)
+
+
+def check_gao_bandwidth_component():
+    """Source Euler component with independently derived affine recurrence."""
+    import numpy as np
+
+    m = load("gao_bandwidth")
+    h, b0, wc, wo = .001, 40., 150., 40.
+    L = np.array([3*wo, 3*wo**2, wo**3])
+    U = np.array([-wc**2, -2*wc, -1.])/b0
+    B = np.array([0., b0, 0.])
+    F = np.array([[0.,1.,0.],[0.,0.,1.],[0.,0.,0.]])-np.outer(L,[1.,0.,0.])
+    Q = np.eye(3)+h*(F+np.outer(B,U))
+    state = dict(z1=0., z2=0., z3=0.)
+    ref = np.zeros(3)
+    errors = np.zeros(4)
+    for k in range(5000):
+        r = min(1., k*.001)
+        y = .7*r+.01*math.sin(.03*k)
+        out = m.step({"r":r,"y":y},state)
+        voltage = float(U@ref + wc**2*r/b0)
+        errors[0] = max(errors[0],abs(out["outputs"]["voltage"]-voltage))
+        ref = Q@ref + h*(L*y+B*wc**2*r/b0)
+        state = out["state"]
+        errors[1:] = np.maximum(errors[1:],np.abs(list(state.values())-ref))
+    assert max(errors) < 1e-7
+    # Independent continuous five-state model: do not silently promote a
+    # stable observer component to stable robust plant control.
+    for damping in (-30.,1.41,30.):
+        A = np.array([[0.,1.],[0.,-damping]])
+        G = np.array([0.,23.2])
+        J = np.block([[A,np.outer(G,U)],[np.outer(L,[1.,0.]),F+np.outer(B,U)]])
+        real_max = max(np.linalg.eigvals(J).real)
+        rho = max(abs(np.linalg.eigvals(np.eye(5)+h*J)))
+        if damping == -30.:
+            assert real_max > 0 and rho > 1
+            unstable_real, unstable_rho = float(real_max), float(rho)
+        else:
+            assert real_max < 0 and rho < 1
+    return dict(gao_ladrc_samples=5000, gao_ladrc_voltage_error_v=float(errors[0]),
+                gao_ladrc_z1_error=float(errors[1]), gao_ladrc_z2_error_s=float(errors[2]),
+                gao_ladrc_z3_error_s2=float(errors[3]),
+                gao_ladrc_negative_damping_real_per_s=unstable_real,
+                gao_ladrc_negative_damping_euler_spectral_radius=unstable_rho,
+                gao_ladrc_robust_gate="not_passed")
+
+
+def check_quantized_port_energy():
+    """Abbott and Okamura Eq3 related fixture; true displacement, not encoder work."""
+    import numpy as np
+    from oeal.multiphysics import rk4
+
+    model = load("colgate")
+    rows = []
+    for T in (.001,.00025):
+        for label, delta, K, fc in (
+            ("baseline",100e-6,300.,.01),
+            ("unquantized",0.,300.,.01),
+            ("finer_encoder",50e-6,300.,.01),
+            ("half_stiffness",100e-6,150.,.01),
+            ("finer_with_half_friction",50e-6,300.,.005),
+        ):
+            b = .2
+            endpoints = (99e-6,101e-6,99e-6)
+            state = np.array([0.,0.,0.])  # spring, Coulomb, viscous delivered work
+            oracle = 0.
+            prev = endpoints[0]
+            for x0,x1 in zip(endpoints[:-1],endpoints[1:],strict=True):
+                xq = x0 if delta == 0. else delta*math.floor(x0/delta)
+                torque = -K*max(0.,xq)
+                if T == .001:
+                    cmd = model.step(colgate_features(xq,K,0.,b),{"prev":prev})
+                    assert abs(cmd["outputs"]["torque_norm"]-torque) < 1e-15
+                    prev = xq
+                dx = x1-x0
+                oracle += torque*dx - fc*abs(dx) - (6/5)*b*dx**2/T
+                def power(t,_state):
+                    u = t/T
+                    v = dx/T*6*u*(1-u)
+                    return np.array([torque*v,-fc*abs(v),-b*v*v])
+                dt = T/128
+                for i in range(128):
+                    state = rk4(power,i*dt,state,dt)
+            got = float(sum(state))
+            assert abs(got-oracle)<1e-15
+            if label in ("baseline","finer_with_half_friction"):
+                assert got>0
+            else:
+                assert got<0
+            rows.append(dict(clock_s=T,case=label,work_out_j=got,exact_j=oracle,
+                             sampled_limit_nm_rad=2*b/T,
+                             quantized_limit_nm_rad=2*fc/delta if delta else None))
+    return dict(quantized_port_energy_cases=rows,
+                quantized_port_energy_scope="prescribed ideal held spring, not free motion")
+
+
+def kircanski_law_features(q, q_rate):
+    """Restrained signed direction fixture only; no inferred stiction."""
+    if (not math.isfinite(q) or not math.isfinite(q_rate) or abs(q) > .005
+            or q_rate == 0 or abs(q_rate) > 1.):
+        raise ValueError("outside tested restrained Kircanski fixture")
+    return {"q":float(q), "exp_factor":math.exp(-25*q*q),
+            "friction_signed":math.copysign(.4,q_rate)}
+
+
+def check_kircanski_components():
+    """Independent virtual-work identity and literal law/negative tangent."""
+    ports = load("kircanski_ports","kircanski")
+    law = load("kircanski_literal","kircanski")
+    pe, qe, le = 0., 0., 0.
+    for i in range(500):
+        theta = .2*math.sin(i*.01)
+        qc = .002*math.cos(i*.02)
+        wm = 4*math.cos(i*.03)
+        wc = .05*math.sin(i*.02)
+        tau = 5*math.sin(i*.04)
+        out = ports.step(dict(rotor_angle=theta,load_angle=qc,rotor_speed=wm,
+                              load_speed=wc,sensor_tau=tau),{})["outputs"]
+        qe = max(qe,abs(out["torsion"]-(theta-51*qc)/50))
+        pe = max(pe,abs(tau*out["torsion_rate"]-
+                         (out["motor_torque"]*wm-out["load_torque"]*wc)))
+        for v in (-.1,.1):
+            q = theta/50
+            got = law.step(kircanski_law_features(q,v),{})["outputs"]
+            expected = q*(6.61*q*q+5.27-7.8*math.exp(-25*q*q))
+            le = max(le,abs(got["elastic"]-expected),
+                     abs(got["torque"]-expected-math.copysign(.4,v)))
+    assert qe < 1e-12 and pe < 1e-12 and le < 1e-12
+    ep = law.step(kircanski_law_features(1e-7,.1),{})["outputs"]["elastic"]
+    em = law.step(kircanski_law_features(-1e-7,.1),{})["outputs"]["elastic"]
+    tangent = (ep-em)/(2e-7)
+    assert tangent < 0 and abs(tangent+2.53) < 1e-9
+    return dict(kircanski_port_samples=500,kircanski_law_samples=1000,
+                kircanski_torsion_error_rad=qe,kircanski_virtual_work_error_w=pe,
+                kircanski_law_error_nm=le,kircanski_literal_tangent_nm_rad=tangent,
+                kircanski_nonlinear_plant_gate="not_passed")
+
+
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
     lugre = load("lugre")
@@ -328,7 +501,9 @@ def check_components():
                 katz_new_literal_zero=1 / (1 + ki),
                 scientific_validation="not_evaluated",
                 **check_mechanical_components(), **check_observer_components(),
-                **check_colgate_component())
+                **check_colgate_component(), **check_momentum_and_eso(),
+                **check_gao_bandwidth_component(), **check_quantized_port_energy(),
+                **check_kircanski_components())
 
 
 def main():
@@ -338,10 +513,12 @@ def main():
     evidence = check_components()
     output.mkdir(parents=True, exist_ok=False)
     for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing",
-                 "zmood", "zmood_half", "letien", "colgate", "colgate_slow"):
+                 "zmood", "zmood_half", "letien", "colgate", "colgate_slow", "deluca", "han_eso",
+                 "gao_bandwidth", "kircanski_ports", "kircanski_literal"):
         source = ("katz" if name.startswith("katz") else
                   "zmood" if name.startswith("zmood") else
-                  "colgate" if name.startswith("colgate") else name)
+                  "colgate" if name.startswith("colgate") else
+                  "kircanski" if name.startswith("kircanski") else name)
         result = load(name, source)
         model = output / f"{name}.json"
         model.write_text(json.dumps(result.description, indent=2) + "\n")

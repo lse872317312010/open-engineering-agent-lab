@@ -1,0 +1,57 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "deluca-2006-held-momentum",
+  "source_sha256": "1d5493c86a9286d1e4eb330519ab5963d5767c13edbe071e4f2679aa18d0aa1d",
+  "period_s": 0.001,
+  "assumptions": [
+    "scalar ideal link momentum and actual modeled link torque held at 1ms",
+    "1Nm normalization and KI=25/s, zero relative initial momentum",
+    "result is old-state observer estimate, not collision reaction or safety qualification"
+  ],
+  "inputs": {
+    "p_scaled": "1",
+    "tau": "1"
+  },
+  "parameters": {
+    "gain": {
+      "unit": "1",
+      "value": 0.024690087971667333
+    }
+  },
+  "states": {
+    "z": {
+      "unit": "1",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "residual_norm",
+      "unit": "1",
+      "expr": "p_scaled-z",
+      "anchor": {
+        "page": 1,
+        "start": 570,
+        "end": 596,
+        "sha256": "43fa9c94acdd451f2ca5450081e3322de9269591a7e53568ed43726de6016f9a"
+      }
+    },
+    {
+      "name": "z_next",
+      "unit": "1",
+      "expr": "z + gain*(p_scaled+tau-z)",
+      "anchor": {
+        "page": 1,
+        "start": 597,
+        "end": 631,
+        "sha256": "d63d8e207618397efe2456a36c763c8ad370cb09c18f64657220316712b41f93"
+      }
+    }
+  ],
+  "outputs": {
+    "residual_norm": "residual_norm"
+  },
+  "updates": {
+    "z": "z_next"
+  }
+}

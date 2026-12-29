@@ -1,0 +1,82 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "kircanski-1997-f-grounded-ports",
+  "source_sha256": "193be9ac0d161e2604c79a8185b4231b7a0db4e6926eab961d64f0d6eabf95df",
+  "period_s": 0.001,
+  "assumptions": [
+    "source F-end-grounded kinematic and torque projection, N=50",
+    "angles dimensionless rad, tau normalized to 1Nm; physical C-end torque distinct",
+    "1ms readout chosen for fixture, not source clock nor state update"
+  ],
+  "inputs": {
+    "rotor_angle": "1",
+    "load_angle": "1",
+    "rotor_speed": "1/s",
+    "load_speed": "1/s",
+    "sensor_tau": "1"
+  },
+  "parameters": {
+    "N": {
+      "unit": "1",
+      "value": 50.0
+    },
+    "nprime": {
+      "unit": "1",
+      "value": 1.02
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "torsion",
+      "unit": "1",
+      "expr": "rotor_angle/N-nprime*load_angle",
+      "anchor": {
+        "page": 1,
+        "start": 443,
+        "end": 484,
+        "sha256": "ac3baf212aaafeb4e98a8d0a3f490605ef76d433feaec41fa5126a6e16d0bfdd"
+      }
+    },
+    {
+      "name": "torsion_rate",
+      "unit": "1/s",
+      "expr": "rotor_speed/N-nprime*load_speed",
+      "anchor": {
+        "page": 1,
+        "start": 485,
+        "end": 531,
+        "sha256": "ca2fdca4a633dcd19db771ba3594082bcd8c667d4ab2c70eb974df88e3cf613c"
+      }
+    },
+    {
+      "name": "motor_torque",
+      "unit": "1",
+      "expr": "sensor_tau/N",
+      "anchor": {
+        "page": 1,
+        "start": 532,
+        "end": 559,
+        "sha256": "149a5d1fb0f8b47a4308f4d3abcc877be9fc658db59c806a1dcd755e05c6c7f5"
+      }
+    },
+    {
+      "name": "load_torque",
+      "unit": "1",
+      "expr": "nprime*sensor_tau",
+      "anchor": {
+        "page": 1,
+        "start": 560,
+        "end": 591,
+        "sha256": "a5cdc32f604154457065d0093b87a9197b846d2412d6be94ba22bc842bef61e0"
+      }
+    }
+  ],
+  "outputs": {
+    "torsion": "torsion",
+    "torsion_rate": "torsion_rate",
+    "motor_torque": "motor_torque",
+    "load_torque": "load_torque"
+  },
+  "updates": {}
+}

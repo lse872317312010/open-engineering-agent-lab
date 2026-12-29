@@ -113,6 +113,93 @@ independent load-speed numerical residual 1.55e-9. The 1999 IEEE original
 parameter mismatch, backlash, limit, or hardware validation.
 
 
+### De Luca 2006 momentum residual (scalar projection)
+
+Original PDF SHA-256 af39f2424cf90ab87cebc397d0f8c6c6954b5feb2f98eac0bb3d4f08b3f424db,
+source Eq. 22 and reported 25/s, 1 ms. Nine native elastic-joint fixture
+cases at two RK4 resolutions; maximum continuous-reference discrepancy
+3.695e-13 Nm. At synthetic 35 Nm contact, 8 Nm threshold crossed after
+11 ms; a motor-command substitution can miss the crossing. This is a
+model/port witness, not the seven-axis author experiment or collision safety
+validation. The new compiler specification is an exact held scalar observer
+step, not the author's unspecified discretization. A separate 1,500-step
+held-momentum test gives 8.32e-13 Nm maximum error.
+
+### Han 2009 linear ESO (not complete ADRC)
+
+[Paper DOI](https://doi.org/10.1109/TIE.2008.2011621);
+PDF SHA-256 998033a7bb6c45cc25f52f9181d655ad678179b810473bfd318934c42c282e51.
+Eq. 22 / 24 discrete linear gains; 4,000-step independent matrix recurrence
+matches each normalized state to 1.42e-11 or better in its declared unit.
+Separate synthetic generic second-order RK4 tests evaluated 24 cases and
+60,000 steps, plus 100,000 ESO stress steps. Eq. 11 literally uses
+d=h0*r0^2; dimensionally consistent alternative h0^2*r0 is retained
+separately, not declared the author's implementation. The complete nonlinear
+ADRC and original-paper reproduction remain unconfirmed.
+
+### Gao 2003 bandwidth parameterization (distinct from Gao friction)
+
+Source PDF SHA-256 c0c5c00c4618ad30c16d5a1b217e4089aa1a1176638a82ed44c5e1821b1ee030,
+Example 4.1, Eq. 3.10 and 4.5–4.10. The source uses 1 ms ode1 and
+reports b=23.2, estimated b0=40, final observer/controller bandwidths
+40/150 rad/s. Scalar normalized displacement; 18 paired 6000-tick
+Euler and native RK4 cases, independently compared to affine/exact
+held-state references. Positive damping position residual below
+4e-11; the literal synthetic negative damping -30 condition gives
+continuous maximum real pole +5.754/s and Euler spectral radius 1.00648
+for 40/150. The initial overall absolute-error gate failed on
+divergent cases; the negative witness is not a scientific claim about
+the original implementation. Author command filtering, noise realization,
+trapezoid, limiter policy and damping interpretation remain unresolved.
+The source-bound fixed 1 ms old-state LADRC command/observer component
+matches 5000-step independent affine recurrence to 4.55e-12 V and
+1.79e-10 normalized z3 units; not an original-paper experiment or robust
+plant admission.
+
+### Related quantized virtual-wall transfer witness
+
+[Abbott & Okamura 2005](https://doi.org/10.1109/TRO.2005.851377), author-lab
+[PDF](https://mmrobotics.mech.utah.edu/wp-content/uploads/2023/01/Abbott_TRO05.pdf#page=3),
+p.954 Eq.3: for their ideal held unilateral spring with
+physical Coulomb+viscous friction, K <= min(2b/T, 2Fc/Delta).
+A separate prescribed smooth rotary cycle 99→101→99 microrad,
+same endpoint kinetic and stored spring energy, K=300 Nm/rad,
+b=.2 Nm s/rad, Fc=.01 Nm, quantizer step 100 microrad,
+yields +18.08 nJ work output at T=1 ms, +12.32 nJ at .25 ms.
+The same trajectory without quantization is dissipative. Halving
+encoder step or stiffness makes this witness dissipative; idealized
+half-Coulomb compensation at the finer step restores positive work.
+The native RK4 integral of applied held torque times true velocity
+and dissipative terms is independently checked against analytical
+work. No autonomous instability, hardware acceptance, full passivity
+proof or extra classic-target acquisition is inferred.
+
+### Kircanski & Goldenberg 1997 harmonic transmission diagnostics
+
+Source PDF SHA-256 8c6b837c727dfae9ad005ba7f00b4d56cf3e84de5b38713d5d15921b99de76c6,
+pp. 226–228, 234–235, 238. Eq. 4 prose selects signed Coulomb
+friction, avoiding double negation. The literal saturation prose Eq. 8
+and conventional torque clamp are distinct. In Eq. 26–27, the
+declared coordinate scaling gives N² times both inertia and viscous
+friction; printed Eq. 27 gives N times viscous friction (N=50:
+.032 versus 1.6 Nm s/rad). No claim about original implementation.
+Restrained Eq. 29 with literal printed SI coefficients gives
+negative origin tangent -2.53 Nm/rad; approximated Fig. 11 measured
+joint stiffness is positive and Fig. 12 torque endpoint differs.
+Units/scale/port identification and critical transmitting torque
+curve remain unresolved. No nonlinear plant admission.
+
+F-end-grounded Eq. 22–24 source port map requires model ratio N+1
+and C-end torque (N+1)/N times flexspline sensor torque. Synthetic
+linear limit with positive local stiffness from approximate Fig. 11,
+source motor/load inertia and viscous damping; 8 cases, 64000 native
+RK4 steps and independent held-input exact reference, max state
+residual 1e-9, power identity error 2.36e-16 W. Stiffness is an
+explicit approximation, Coulomb and sensor compliance omitted.
+Wrong gear ratio comparison retained. The two generated diagnostics
+cover 500 port maps and 1000 literal-law points (including negative
+tangent), not the full nonlinear joint or original experimental setup.
+
 The current compiler deliberately does not implement arbitrary function calls,
 mechanical dimensions or continuous solvers. Normalized states and explicitly
 declared physical conversion factors plus deterministic feature adapters
@@ -127,7 +214,7 @@ implementations, scoped test fixtures and source identifiers belong here.
 
 ## Re-run the binding gate
 
-The exact reviewed transcriptions and twelve specifications (Katz has two distinct
+The exact reviewed transcriptions and seventeen specifications (Katz has two distinct
 state orderings, Zmood two explicit gain normalizations, Colgate two clocks) are stored in `examples/paper/classic_*.md/json`. Use the
 existing compiler and source manifest, either through the paper CLI or:
 

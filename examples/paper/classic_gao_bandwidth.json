@@ -1,0 +1,124 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "gao-2003-ladrc-euler",
+  "source_sha256": "65b212c1b153f75b86188f24f75570d70aa0ea75d84756e1ebe5b62e8cc83962",
+  "period_s": 0.001,
+  "assumptions": [
+    "Example 4.1 normalized displacement, h=1ms, b0=40; old-state command and Euler update",
+    "wo=40, wc=150 rad/s source final bandwidth pair",
+    "unclipped requested voltage only; no global plant stability or original experiment claim"
+  ],
+  "inputs": {
+    "y": "1",
+    "r": "1"
+  },
+  "parameters": {
+    "period_s": {
+      "unit": "s",
+      "value": 0.001
+    },
+    "kp": {
+      "unit": "1/s**2",
+      "value": 22500.0
+    },
+    "kd": {
+      "unit": "1/s",
+      "value": 300.0
+    },
+    "b0": {
+      "unit": "1/(s**2*V)",
+      "value": 40.0
+    },
+    "beta1": {
+      "unit": "1/s",
+      "value": 120.0
+    },
+    "beta2": {
+      "unit": "1/s**2",
+      "value": 4800.0
+    },
+    "beta3": {
+      "unit": "1/s**3",
+      "value": 64000.0
+    }
+  },
+  "states": {
+    "z1": {
+      "unit": "1",
+      "initial": 0.0
+    },
+    "z2": {
+      "unit": "1/s",
+      "initial": 0.0
+    },
+    "z3": {
+      "unit": "1/s**2",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "error",
+      "unit": "1",
+      "expr": "y-z1",
+      "anchor": {
+        "page": 1,
+        "start": 576,
+        "end": 588,
+        "sha256": "3406a62c8fd1b1a12fa36d7d89111d6540c82552b1b4d20ab7ae744b7c7fe14c"
+      }
+    },
+    {
+      "name": "voltage",
+      "unit": "V",
+      "expr": "(kp*(r-z1)-kd*z2-z3)/b0",
+      "anchor": {
+        "page": 1,
+        "start": 589,
+        "end": 622,
+        "sha256": "59f5c8f9d6fd5279c49e026cb59be1615b4be7bb40d8465ce423582dbe0a88e2"
+      }
+    },
+    {
+      "name": "z1_next",
+      "unit": "1",
+      "expr": "z1 + period_s*(z2+beta1*error)",
+      "anchor": {
+        "page": 1,
+        "start": 623,
+        "end": 663,
+        "sha256": "831b851f344ccbaa68be9132248539229c608c716233a3b57559bbd74a1a53d7"
+      }
+    },
+    {
+      "name": "z2_next",
+      "unit": "1/s",
+      "expr": "z2 + period_s*(z3+b0*voltage+beta2*error)",
+      "anchor": {
+        "page": 1,
+        "start": 664,
+        "end": 715,
+        "sha256": "d2515e77d3fc0e39c4c4b5ed76de97b4d363a05017e79a67b09cc46ab89c2b91"
+      }
+    },
+    {
+      "name": "z3_next",
+      "unit": "1/s**2",
+      "expr": "z3 + period_s*beta3*error",
+      "anchor": {
+        "page": 1,
+        "start": 716,
+        "end": 751,
+        "sha256": "caac1260c348393be4c790f31b99401edfdb356860e903c523f6ec2161271cb0"
+      }
+    }
+  ],
+  "outputs": {
+    "voltage": "voltage"
+  },
+  "updates": {
+    "z1": "z1_next",
+    "z2": "z2_next",
+    "z3": "z3_next"
+  }
+}

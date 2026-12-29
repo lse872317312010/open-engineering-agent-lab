@@ -1,0 +1,60 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "kircanski-1997-restrained-literal-diagnostic",
+  "source_sha256": "193be9ac0d161e2604c79a8185b4231b7a0db4e6926eab961d64f0d6eabf95df",
+  "period_s": 0.001,
+  "assumptions": [
+    "source restrained Eq29, signed friction per prose Eq4; literal reported SI values",
+    "observed small angular interval, normalized torque 1Nm and external coherent exponential",
+    "negative small-angle tangent preserved as diagnostic; forbidden to treat as admitted nonlinear plant"
+  ],
+  "inputs": {
+    "q": "1",
+    "exp_factor": "1",
+    "friction_signed": "1"
+  },
+  "parameters": {
+    "a1": {
+      "unit": "1",
+      "value": 6.61
+    },
+    "a2": {
+      "unit": "1",
+      "value": 5.27
+    },
+    "ksw": {
+      "unit": "1",
+      "value": 7.8
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "elastic",
+      "unit": "1",
+      "expr": "a1*q**3+a2*q-ksw*exp_factor*q",
+      "anchor": {
+        "page": 1,
+        "start": 1156,
+        "end": 1195,
+        "sha256": "bf06fe1d0f553d8e4f39e59ccbfed586a80ce6edb15e68619dd19f822c6d6caf"
+      }
+    },
+    {
+      "name": "torque",
+      "unit": "1",
+      "expr": "elastic+friction_signed",
+      "anchor": {
+        "page": 1,
+        "start": 1196,
+        "end": 1228,
+        "sha256": "88b2802b6b6d8378711040c4a933dc12e224543fc2032426a16feb8bbb290366"
+      }
+    }
+  ],
+  "outputs": {
+    "elastic": "elastic",
+    "torque": "torque"
+  },
+  "updates": {}
+}

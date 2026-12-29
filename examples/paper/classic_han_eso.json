@@ -1,0 +1,112 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "han-2009-linear-eso",
+  "source_sha256": "10f355f7a88262761de9a040f964f6240cd187328d8ac6d07dad8877102dfcf4",
+  "period_s": 0.002,
+  "assumptions": [
+    "synthetic 2ms discrete linear ESO only, explicit old-state updates",
+    "normalized displacement and acceleration units, discrete gains Eq24",
+    "no nonlinear ESO or tracking differentiator claim; not full ADRC"
+  ],
+  "inputs": {
+    "y": "1",
+    "acc": "1/s**2"
+  },
+  "parameters": {
+    "period_s": {
+      "unit": "s",
+      "value": 0.002
+    },
+    "beta1": {
+      "unit": "1",
+      "value": 1.0
+    },
+    "beta2": {
+      "unit": "1/s",
+      "value": 166.66666666666666
+    },
+    "beta3": {
+      "unit": "1/s**2",
+      "value": 7812.5
+    }
+  },
+  "states": {
+    "z1": {
+      "unit": "1",
+      "initial": 0.0
+    },
+    "z2": {
+      "unit": "1/s",
+      "initial": 0.0
+    },
+    "z3": {
+      "unit": "1/s**2",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "error",
+      "unit": "1",
+      "expr": "z1-y",
+      "anchor": {
+        "page": 1,
+        "start": 657,
+        "end": 669,
+        "sha256": "7083356859835168f6de06debdd2f48f05808cc5c729ec9eb9f7aa2b8c8f6aa9"
+      }
+    },
+    {
+      "name": "z1_next",
+      "unit": "1",
+      "expr": "z1 + period_s*z2 - beta1*error",
+      "anchor": {
+        "page": 1,
+        "start": 670,
+        "end": 710,
+        "sha256": "22261021dc98d9578f6adc2289955c50996e68e986b72b3aee61a9d2dae9172a"
+      }
+    },
+    {
+      "name": "z2_next",
+      "unit": "1/s",
+      "expr": "z2 + period_s*(z3+acc) - beta2*error",
+      "anchor": {
+        "page": 1,
+        "start": 711,
+        "end": 757,
+        "sha256": "70a07f4f97bdabb4d2d7b2569db2f6a528498f63c77a768ae3d89573339650a7"
+      }
+    },
+    {
+      "name": "z3_next",
+      "unit": "1/s**2",
+      "expr": "z3 - beta3*error",
+      "anchor": {
+        "page": 1,
+        "start": 758,
+        "end": 784,
+        "sha256": "4eaf6082828e8e27797cd98799bc7e6dcfbd1d5d57b62ca9bbfca8b20198bb72"
+      }
+    },
+    {
+      "name": "disturbance",
+      "unit": "1/s**2",
+      "expr": "z3",
+      "anchor": {
+        "page": 1,
+        "start": 785,
+        "end": 801,
+        "sha256": "75935faf3d2cb3bdfbe9b83bc96dd2dd972a73aa02eb0ab5545db4e66f9b8171"
+      }
+    }
+  ],
+  "outputs": {
+    "disturbance": "disturbance"
+  },
+  "updates": {
+    "z1": "z1_next",
+    "z2": "z2_next",
+    "z3": "z3_next"
+  }
+}

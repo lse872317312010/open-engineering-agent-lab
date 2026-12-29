@@ -1,0 +1,182 @@
+[
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi sensorless observer robustness induction motor resistance estimation",
+    "url": "https://research.aalto.fi/en/publications/reduced-order-flux-observers-with-stator-resistance-adaptation-fo/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TPEL.2009.2039650",
+        "title": "Reduced-order flux observers with stator-resistance adaptation for speed-sensorless induction motor drives",
+        "year": 2010
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi sensorless observer robustness induction motor resistance estimation",
+    "url": "https://research.aalto.fi/en/publications/signal-injection-assisted-full-order-observer-with-parameter-adap-2/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TIA.2014.2304588",
+        "title": "Signal-injection-assisted full-order observer with parameter adaptation for synchronous reluctance motor drives",
+        "year": 2014
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:researchportal.tuni.fi sensorless motor drives observer permanent magnet",
+    "url": "https://researchportal.tuni.fi/fi/publications/model-based-smc-strategy-for-speed-control-with-a-sensorless-load/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/ACCESS.2026.3710117",
+        "title": "Model-Based SMC Strategy for Speed Control with a sensorless Load-Torque SM Observer: Analysis and Experimental Validation Using an IM",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi robustness parameter errors sensorless control speed observer synchronous motors",
+    "url": "https://research.aalto.fi/en/publications/comparison-of-a-reduced-order-observer-and-a-full-order-observer-/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TIA.2012.2226200",
+        "title": "Comparison of a reduced-order observer and a full-order observer for sensorless synchronous motor drives",
+        "year": 2012
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM online parameter identification recursive least squares motor",
+    "url": "https://www.mdpi.com/1424-8220/26/3/1072",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/s26031072",
+        "title": "Online Multi-Parameter Identification for PMSM Parameter Monitoring Based on a ZOH Model and Dual-Sampling Strategy",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM online parameter identification recursive least squares motor",
+    "url": "https://www.mdpi.com/2073-8994/17/11/1929",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/sym17111929",
+        "title": "Mechanical Parameter Identification of Permanent Magnet Synchronous Motor Based on Symmetry",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com encoderless synchronous motor estimation high frequency injection",
+    "url": "https://www.mdpi.com/2079-9292/13/6/1131",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/electronics13061131",
+        "title": "Sensorless Control of Surfaced-Mounted Permanent Magnet Synchronous Motor in a Wide-Speed Range",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com encoderless synchronous motor estimation high frequency injection",
+    "url": "https://www.mdpi.com/2032-6653/15/11/506",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/wevj15110506",
+        "title": "FPGA-Based High-Frequency Voltage Injection Sensorless Control with Novel Rotor Position Estimation Extraction for Permanent Magnet Synchronous Motor",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com encoderless synchronous motor estimation high frequency injection",
+    "url": "https://www.mdpi.com/2411-5134/5/3/24",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/inventions5030024",
+        "title": "Wide-Speed Range Sensorless Control of an IPM Motor for Multi-Purpose Applications",
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com encoderless synchronous motor estimation high frequency injection",
+    "url": "https://www.mdpi.com/1996-1073/12/24/4776",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en12244776",
+        "title": "High Frequency Square-Wave Voltage Injection Scheme-Based Position Sensorless Control of IPMSM in the Low- and Zero- Speed Range",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com robust sensorless control motor parameters mismatch observer",
+    "url": "https://www.mdpi.com/1996-1073/13/22/5991",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en13225991",
+        "title": "Sliding Mode Observer with Adaptive Parameter Estimation for Sensorless Control of IPMSM",
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com robust sensorless control motor parameters mismatch observer",
+    "url": "https://www.mdpi.com/1996-1073/19/1/213",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en19010213",
+        "title": "Research on Robust Low-Delay PMSM Sensorless Control Method Based on Improved QPLL and Inductance Observation",
+        "year": 2026
+      }
+    ]
+  }
+]

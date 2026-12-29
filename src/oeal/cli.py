@@ -103,9 +103,22 @@ def main(argv: list[str] | None = None) -> int:
     joint = commands.add_parser("simulate-joint", help="run a P6 coupled joint study")
     joint.add_argument("config", type=Path)
     joint.add_argument("--output", type=Path, required=True)
+    discover = commands.add_parser("paper-discover", help="queue DOI metadata for review")
+    mode = discover.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--offline", type=Path, nargs="+", help="recorded batches or queues")
+    mode.add_argument(
+        "--crossref", action="append", metavar="QUERY", help="public search (repeat up to 8 times)"
+    )
+    discover.add_argument("--limit", type=int, help="live rows per query (1-100, default 20)")
+    discover.add_argument("--output", type=Path, required=True)
     paper = commands.add_parser("paper-ingest", help="extract local paper text with source hashes")
     paper.add_argument("paper", type=Path)
-    paper.add_argument("--citation", required=True)
+    identity = paper.add_mutually_exclusive_group(required=True)
+    identity.add_argument("--citation")
+    identity.add_argument(
+        "--candidate", nargs=2, metavar=("QUEUE", "DOI"),
+        help="cite a queue entry you matched to the local document",
+    )
     paper.add_argument("--source-kind", choices=("paper", "transcription"), default="paper")
     paper.add_argument("--output", type=Path, required=True)
     generated = commands.add_parser("generate-algorithm", help="compile source-bound equations")
@@ -123,7 +136,9 @@ def main(argv: list[str] | None = None) -> int:
     confirmation.add_argument("model", type=Path)
     confirmation.add_argument("--source", type=Path, required=True)
     confirmation.add_argument("--paper", type=Path, required=True)
-    confirmation.add_argument("--profile", choices=("fang-mfcc-fixed-recurrence",), required=True)
+    confirmation.add_argument(
+        "--profile", choices=("fang-mfcc-fixed-recurrence", "hinkkanen-syrm-eq24"), required=True
+    )
     confirmation.add_argument("--output", type=Path, required=True)
     confirmation.add_argument("--ledger-dir", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -137,10 +152,35 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"scoped confirmation: {path}")
         return 0
+    if args.command == "paper-discover":
+        from oeal.paper_metadata import search_crossref
+        from oeal.paper_queue import load_batches, write_queue
+
+        if args.offline:
+            if args.limit is not None:
+                parser.error("--limit requires --crossref")
+            batches = load_batches(args.offline)
+        else:
+            limit = args.limit if args.limit is not None else 20
+            if args.output.exists():
+                raise FileExistsError(args.output)
+            batches = search_crossref(args.crossref, limit)
+        queue = write_queue(args.output, batches)
+        failures = sum(entry["status"] == "error" for entry in queue["provenance"])
+        skipped = sum(entry["status"] == "skipped" for entry in queue["provenance"])
+        print(
+            f"queue: {args.output} ({len(queue['candidates'])} candidates, "
+            f"{queue['rejected_count']} rejected records, {failures} failed, {skipped} skipped)"
+        )
+        return int(failures + skipped > 0)
     if args.command == "paper-ingest":
         from oeal.paper_pipeline import write_manifest
         from oeal.paper_source import ingest_source
 
+        if args.candidate:
+            from oeal.paper_queue import candidate_citation
+
+            args.citation = candidate_citation(*args.candidate)
         source = ingest_source(args.paper, citation=args.citation, source_kind=args.source_kind)
         write_manifest(args.output, source)
         print(f"source: {args.output}")

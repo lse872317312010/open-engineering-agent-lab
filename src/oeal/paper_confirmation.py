@@ -168,6 +168,10 @@ def _check_numeric(actual, expected, unit, errors):
 
 def confirm_generated(document, source, profile=PROFILE):
     """Return a scoped confirmation and raw runtime witnesses, not plant admission."""
+    if profile == "hinkkanen-syrm-eq24":
+        from oeal.hinkkanen_confirmation import confirm
+
+        return confirm(document, source)
     if profile != PROFILE:
         raise ValueError("no reviewed confirmation profile for this algorithm")
     if not isinstance(document, dict) or "specification" not in document:

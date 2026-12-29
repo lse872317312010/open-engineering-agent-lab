@@ -1,0 +1,156 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "hinkkanen_d4",
+  "source_sha256": "db93b60b9c6fe358ef5c7179306bfffb79c4bde50e99acf7792d527e7b0f08f6",
+  "period_s": 0.0005,
+  "assumptions": [
+    "Table I SyRM, 200 Hz electrical, 2 kHz sampling, 100 Hz design bandwidth.",
+    "Eq. 24 old sum, one aligned command delay, stationary hold, no saturation."
+  ],
+  "inputs": {
+    "i_d": "A",
+    "i_q": "A",
+    "r_d": "A",
+    "r_q": "A"
+  },
+  "parameters": {
+    "kt_dd": {
+      "value": 19.9249738737,
+      "unit": "V/A"
+    },
+    "kt_dq": {
+      "value": -2.1993792865,
+      "unit": "V/A"
+    },
+    "kt_qd": {
+      "value": 14.5769836719,
+      "unit": "V/A"
+    },
+    "kt_qq": {
+      "value": 3.04814719437,
+      "unit": "V/A"
+    },
+    "ki_dd": {
+      "value": 2.03957020308,
+      "unit": "V/A"
+    },
+    "ki_dq": {
+      "value": -2.20819452597,
+      "unit": "V/A"
+    },
+    "ki_qd": {
+      "value": 14.51769689491,
+      "unit": "V/A"
+    },
+    "ki_qq": {
+      "value": 0.40529074915,
+      "unit": "V/A"
+    },
+    "k1_dd": {
+      "value": 46.2238776811,
+      "unit": "V/A"
+    },
+    "k1_dq": {
+      "value": -0.07703533292,
+      "unit": "V/A"
+    },
+    "k1_qd": {
+      "value": 0.8088683901,
+      "unit": "V/A"
+    },
+    "k1_qq": {
+      "value": 6.8350173939,
+      "unit": "V/A"
+    },
+    "k2_dd": {
+      "value": 0.48593911562,
+      "unit": "1"
+    },
+    "k2_dq": {
+      "value": 0.15716808646,
+      "unit": "1"
+    },
+    "k2_qd": {
+      "value": -0.15252107639,
+      "unit": "1"
+    },
+    "k2_qq": {
+      "value": 0.4795763925,
+      "unit": "1"
+    }
+  },
+  "states": {
+    "x_d": {
+      "unit": "A",
+      "initial": 0
+    },
+    "x_q": {
+      "unit": "A",
+      "initial": 0
+    },
+    "held_d": {
+      "unit": "V",
+      "initial": 0
+    },
+    "held_q": {
+      "unit": "V",
+      "initial": 0
+    }
+  },
+  "equations": [
+    {
+      "name": "next_d",
+      "unit": "A",
+      "expr": "x_d + r_d - i_d",
+      "anchor": {
+        "page": 1,
+        "start": 1558,
+        "end": 1582,
+        "sha256": "7155579315238c6fc598f99b8c7a84ae6dc766036bc699f2fb793ec8791225dd"
+      }
+    },
+    {
+      "name": "cmd_d",
+      "unit": "V",
+      "expr": "kt_dd*r_d + kt_dq*r_q + ki_dd*x_d + ki_dq*x_q - k1_dd*i_d - k1_dq*i_q - k2_dd*held_d - k2_dq*held_q",
+      "anchor": {
+        "page": 1,
+        "start": 1608,
+        "end": 1715,
+        "sha256": "059a05dea377c5e4f8af9e59fc891a067486f94ec9725495a53817946da2f271"
+      }
+    },
+    {
+      "name": "next_q",
+      "unit": "A",
+      "expr": "x_q + r_q - i_q",
+      "anchor": {
+        "page": 1,
+        "start": 1583,
+        "end": 1607,
+        "sha256": "320bfdb80282884605b3ddfe13e368fba95813975fad3d047b1283a75c0f8136"
+      }
+    },
+    {
+      "name": "cmd_q",
+      "unit": "V",
+      "expr": "kt_qd*r_d + kt_qq*r_q + ki_qd*x_d + ki_qq*x_q - k1_qd*i_d - k1_qq*i_q - k2_qd*held_d - k2_qq*held_q",
+      "anchor": {
+        "page": 1,
+        "start": 1716,
+        "end": 1823,
+        "sha256": "6771c230982069a33b67da227d86465d0533908dd51bd39f66b759c493a59a48"
+      }
+    }
+  ],
+  "outputs": {
+    "cmd_d": "cmd_d",
+    "cmd_q": "cmd_q"
+  },
+  "updates": {
+    "x_d": "next_d",
+    "x_q": "next_q",
+    "held_d": "cmd_d",
+    "held_q": "cmd_q"
+  }
+}

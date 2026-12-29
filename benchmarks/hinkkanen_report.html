@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>OEAL · Synchronous reluctance current control</title>
+<style>
+:root {color-scheme:light;--ink:#132d38;--muted:#49636c;--line:#cfddde;--bg:#f2f6f5;--sea:#007567;--indigo:#4146a1;--amber:#a83c1d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--sea);text-underline-offset:3px}button,select,.button,input{font:inherit;color:inherit;accent-color:var(--sea);max-width:100%}
+select,button,.button{cursor:pointer;border:1px solid #b6ccce;padding:.55em .85em;border-radius:7px;background:white;font-size:.9rem}
+:is(button,select,a,input):focus-visible{outline:3px solid #cf7829;outline-offset:3px}button:hover,.button:hover{border-color:var(--sea)}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:white}button small{display:block;color:inherit;font-size:.76rem;opacity:.88}
+p{margin:.4em 0 .9em}h1,h2,h3{line-height:1.18;letter-spacing:-.025em;margin:0}h1{font-size:clamp(1.75rem,4vw,2.8rem);font-weight:600;margin:.45em 0}
+h2{font-size:1.22rem;margin-bottom:12px}h3{font-size:1rem;margin:.5em 0}small,.small{font-size:.83rem;color:var(--muted)}
+code,pre,.mono,.val{font: .85rem/1.5 ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.wrap{max-width:1240px;margin:auto;padding:22px clamp(12px,3vw,32px)}
+header{background:#102e39;color:white}header .wrap{padding-top:26px;padding-bottom:20px}
+header a{color:#90e3ce}header p{color:#d6e5e5;margin:0}.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--sea)}
+header .eyebrow{color:#93decb}.row,.title,.links,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.title{justify-content:space-between}.links{gap:1.25em}.links a{font-size:.88rem;text-decoration:none}
+.panel,.metric{min-width:0;padding:18px;background:white;border:1px solid var(--line);border-radius:11px}
+.panel{margin:0 0 15px}.metric strong{display:block;font:600 clamp(1.1rem,1.9vw,1.6rem)/1.35 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.metrics,.split,.mapgroup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.split{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;margin-bottom:0}
+.val{font-weight:600}.metric{padding:12px 16px}.bad{color:var(--amber)}.ok{color:var(--sea)}
+.note{background:#fff4e8;border-left:4px solid var(--amber);padding:10px 14px;border-radius:3px;font-size:.91rem}
+.step{color:var(--muted);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;margin-bottom:6px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;padding:0 0 5px}
+.flow button{position:relative;text-align:left;font-weight:650}
+.flow button:not(:last-child)::after{content:'→';color:#517780;position:absolute;left:calc(100% + 5px);top:calc(50% - 12px);font-size:17px}
+.flow small{font-weight:450}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.86rem;text-align:left}td,th{padding:7px 8px 7px 0;border-bottom:1px solid #e4eded;vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:550}tr:last-child td{border-bottom:0}.numeric{font-variant-numeric:tabular-nums}
+#formula{font-size:.86rem;line-height:1.68;border-radius:6px;padding:12px;background:#f0f5f4}
+#chart{display:block;width:100%;height:275px;touch-action:pan-y;cursor:crosshair}
+#legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;margin:6px 0}#legend span{display:flex;align-items:center;gap:6px}
+.swatch{width:22px;border-top:3px solid}#readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+#readout div{min-width:0;background:#f2f6f5;padding:8px;border-radius:6px}
+#tick{display:block;width:100%;margin:5px auto}#cursor{font-variant-numeric:tabular-nums}
+#anchor,#origin,#fileinfo,.details{overflow-wrap:anywhere}#origin{font-size:.76rem;color:var(--muted);margin:8px 0}
+.mapgroup{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}.mapgroup canvas{width:100%;aspect-ratio:2/1;image-rendering:pixelated;border:1px solid #a1b8ba}
+#query{border:1px solid var(--line);border-radius:6px;padding:.5rem;min-width:0;flex:1}.catalogItem{padding:12px 0;border-bottom:1px solid var(--line)}.catalogItem:last-child{border:0}
+.catalogItem summary{font-weight:510}.catalogItem details{padding-top:0;border:0;margin-top:0}
+#entries{max-height:510px;overflow:auto;padding-right:8px}
+.tag{font-weight:600;letter-spacing:.03em;font-size:.73rem;background:#e8efee;border-radius:4px;padding:3px 6px;color:#3c565f}
+@media(max-width:860px){.split{display:block}.metrics,.mapgroup{grid-template-columns:1fr 1fr}.flow{gap:7px}.flow button:not(:last-child)::after{display:none}}
+@media(max-width:620px){.wrap{padding:12px}.panel{padding:13px}.metric{padding:10px}.metrics,.mapgroup,.flow,#readout{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow button:last-child{grid-column:1/-1}.links{gap:12px}.row>label{max-width:100%}h2{font-size:1.09rem}#chart{height:230px}.title{gap:6px}
+select,button,.button{padding:.5em .62em;font-size:.84rem}td,th{font-size:.8rem}#formula,code,pre,.mono{font-size:.78rem}.small,small{font-size:.79rem}}
+@media print{.split{display:block}.panel{break-inside:avoid}#entries{max-height:none}header{background:white;color:var(--ink)}header p,header .eyebrow{color:var(--ink)}}
+</style>
+<header><div class="wrap">
+<div class="title"><div class="eyebrow">OEAL · Motor control laboratory</div><nav class="links"><a href="#experiment">Experiments</a><a href="#audit">Gain audit</a><a href="#maps">Stability</a><a id="xianglink" href="#injection">Xiang DFT</a><a href="#papers">DOI index</a></nav></div>
+<h1>Synchronous reluctance current control</h1>
+<p>Hinkkanen et al. · IEEE TIA 2016 · <a href="https://doi.org/10.1109/TIA.2015.2495288">10.1109/TIA.2015.2495288</a> · Numerical study of Figs. 2–5</p>
+</div></header>
+<main class="wrap">
+<div class="metrics" id="overview"></div>
+<section class="panel" id="experiment">
+<div class="title"><div><div class="step">01 / Structure</div><h2>Closed current loop</h2></div>
+<label>Experiment <select id="case" aria-label="Experiment">
+<option value="d4.nominal">D4 · Nominal Lq</option><option value="d4.half">D4 · Half Lq</option><option value="d4.double">D4 · Double Lq</option>
+<option value="d4.printed">D4 · Printed gains</option><option value="d2.nominal">D2 · Literal equations</option><option value="d2.printed">D2 · Printed gains</option>
+<option value="d4.old_angle">D4 · Wrong angle</option><option value="d4.no_delay">D4 · Delay omitted</option>
+</select></label></div>
+<p id="summary" class="small"></p>
+<div id="flow" class="flow"></div>
+<div id="feedback" class="small"></div>
+</section>
+<div class="split">
+<section class="panel"><div class="step">02 / Equations and code</div><h2 id="block"></h2>
+<div class="buttons" id="axis"><button data-axis="d">d axis</button><button data-axis="q">q axis</button></div>
+<pre id="formula"></pre><div id="anchor" class="small"></div><div id="origin" class="mono"></div>
+<div id="ports"></div><details id="matrix"><summary>Parameters and gains</summary><div id="params"></div></details>
+<details><summary>Source and assumptions</summary><pre id="source"></pre></details>
+</section>
+<section class="panel">
+<div class="title"><div><div class="step">03 / Sampled experiment</div><h2 id="wave">Current response</h2></div><button id="download">Save raw CSV ↓</button></div>
+<div class="row">
+<select id="signal" aria-label="Signal"></select>
+<select id="window" aria-label="Time interval">
+<option value="0,320">0–160 ms</option><option value="36,80">18–40 ms</option><option value="76,145">38–72.5 ms</option>
+<option value="156,220">78–110 ms</option><option value="236,300">118–150 ms</option>
+</select>
+<select id="overlay" aria-label="Comparison"></select>
+</div>
+<div id="legend"></div>
+<svg id="chart" role="img" aria-label="Sampled waveform and comparison curves"></svg>
+<div class="title"><b id="cursor"></b><small>Click a sample or move the cursor</small></div>
+<input type="range" id="tick" min="0" max="320" value="88" aria-label="Sample tick">
+<div id="readout" aria-live="polite"></div>
+<p id="timing" class="small"></p><div id="fileinfo" class="small mono"></div>
+</section>
+</div>
+<section id="audit" class="panel">
+<div class="step">Independent comparison</div><h2>Which gains reproduce the response?</h2>
+<p class="note" id="reject"></p>
+<p id="direction"></p><div id="findings"></div>
+<details><summary>Appendix B matrix entries · p.u.</summary><div id="gains"></div></details>
+<details><summary>Checks, negative controls and ledger IDs</summary><div id="auditbody"></div></details>
+</section>
+<section id="maps" class="panel">
+<div class="title"><div><div class="step">Figures 2–3</div><h2>Sampled stability regions</h2></div>
+<select id="panel" aria-label="Stability panel"><option value="2a">2a · 0 Hz / 1 kHz</option><option value="2b">2b · 0 Hz / 2 kHz</option>
+<option value="2c">2c · 200 Hz / 1 kHz</option><option value="2d" selected>2d · 200 Hz / 2 kHz</option>
+<option value="3">3 · 200 Hz / 1 kHz · Rs</option></select></div>
+<div id="maptext" class="small"></div><div id="grids" class="mapgroup"></div>
+<p id="gridnote" class="small"></p></section>
+<section id="injection" class="panel">
+<div class="step">Fixed list · C / Xiang, Zhou and Wang (2026)</div>
+<div class="title"><h2>How much does one sample matter?</h2>
+<div class="row"><select id="xcase" aria-label="Injection case"></select><button id="xsave">Save raw CSV ↓</button></div></div>
+<p class="small">5 V at 200 Hz → ideal decoupled PMSM → 10 kHz sampler → Fourier terms → complex ratio · <a href="https://www.mdpi.com/2079-9292/15/12/2722">Electronics 15(12), 2722</a>, adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<div class="split"><div><div class="metric"><b id="xmetrics"></b><p id="xscope" class="small"></p><div id="xerrors"></div></div></div>
+<div><svg id="xplot" style="width:100%;height:190px" role="img" aria-label="First two cycles of synthetic d-axis current"></svg>
+<small>First 10 ms · <b class="ok">DFT input current</b> vs <b style="color:var(--indigo)">analytical response</b> · A</small></div></div>
+<p class="note">The resistance and inductance in the zero-dead-time row and the inductance at 1 µs do not follow from the printed Table 2 inputs under direct substitution. Averaging and original raw samples remain unknown. Training data, holdout and FFNN weights are unavailable. No observer or compensation loop is claimed.</p>
+<details><summary>Code, equations and timing</summary><pre id="xdetails"></pre></details>
+<details><summary>Table 2 rounding intervals</summary><div id="xtable"></div></details>
+</section>
+<section id="papers" class="panel"><div class="step">Literature / 书目与复现门槛</div>
+<h2 id="count">DOI index</h2><p class="small">The fixed rows preserve the original four evidence dimensions. Commands describe reproducible probes. Metadata entries have no simulation result. Select a DOI for its evidence path, command and next step.</p>
+<div class="row"><input id="query" type="search" placeholder="Title or DOI" aria-label="Search title or DOI">
+<select id="group" aria-label="Filter papers"><option value="all">All records</option><option value="fixed">Fixed 24</option><option value="outside">Outside fixed 24</option>
+<option value="new">Expansion only</option><option value="overlap">Shared DOIs</option></select><span id="hits" class="small"></span></div>
+<div id="entries"></div>
+</section>
+<footer class="small">OEAL · Research simulation only · Scientific acceptance remains unevaluated. Full study admission is blocked. No physical test, saturation experiment or original sampled author data. The charts use verified raw records and the current case controls only change the display.</footer>
+</main>
+<script id="data" type="application/json">__REVIEW_JSON__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const D=JSON.parse($('data').textContent)
+const {d4,d2}=D.designs
+const fmt=(n,d=4)=>Number(n).toFixed(d)
+const exp=n=>Number(n).toExponential(3)
+const html=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const tag=(s,c='')=>'<span class="tag '+c+'">'+html(s)+'</span>'
+const table=(fields,rows)=>'<table class="numeric"><thead><tr>'+fields.map(v=>'<th>'+html(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const palette=['#007567','#b34f12','#4842a1','#698391']
+const labels=[['Reference','r[k] · A'],['Error sum','x[k] · A'],['Controller','u′[k] · V'],['Voltage hold','αβ → dq · V'],['SyRM plant','i[k] · A']]
+let axis='q',block=4,caseName,design,rec,model,info,series,probe,nominal,rows,cols,unit,compared,windowTicks
+function read(rec,key) {
+ const text=rec.csv_text[key].trim().split(/\r?\n/)
+ const columns=text.shift().split(',')
+ const points=text.map(line=>line.split(',').map(Number))
+ return Object.fromEntries(columns.map((name,j)=>[name,points.map(row=>row[j])]))
+}
+function option(label,value){return new Option(label,value)}
+function activate(){
+ ;[design,caseName]=$('case').value.split('.')
+ rec=D.designs[design]
+ probe=caseName==='old_angle'||caseName==='no_delay'
+ nominal=read(rec,'nominal')
+ info=rec.streams[caseName]
+ model=rec.models['hinkkanen_'+design+(caseName==='printed'?'_printed':'')]
+ series=read(rec,caseName)
+ rows=info.rows
+ cols=info.columns.slice(1)
+ $('signal').replaceChildren(...cols.map((c,i)=>option(c+' · '+info.units[i+1],c)))
+ $('window').value=probe?'0,320':design==='d2'?'36,80':'0,320'
+ $('window').disabled=probe
+ $('window').options[0].text=probe?'0–22 ms':'0–160 ms'
+ $('tick').value=probe||design==='d2'?43:88
+ const run=rec.runs[caseName]
+ $('summary').textContent=probe?'Negative control. This deliberate timing fault must exceed the 2 µA current error budget.':
+  'Table I · 6.7 kW · 200 Hz electrical · 2 kHz sampling · 100 Hz bandwidth · Lq actual '+fmt(run.lq_actual_h*1000,2)+' mH / estimate '+fmt(run.lq_estimate_h*1000,2)+' mH'
+ $('summary').className=probe?'note':'small'
+ $('feedback').textContent='↶  Current feeds the controller and accumulator. The command uses the old sum and previously applied voltage. '+(caseName==='no_delay'?'Fault applied immediately.':caseName==='old_angle'?'Fault uses the stale issue angle.':'One sample of delay, then a stationary voltage hold.')
+ $('timing').textContent=info.sample_semantics
+ $('fileinfo').textContent=design+'/'+info.csv+' · SHA-256 '+info.csv_sha256
+ $('source').textContent=D.source
+ selectBlock(block)
+}
+function selectBlock(i){
+ block=i
+ $('flow').replaceChildren(...labels.map(([title,port],idx)=>{
+  const b=document.createElement('button')
+  b.innerHTML=title+'<small>'+port+'</small>'
+  b.setAttribute('aria-pressed',idx===i)
+  b.onclick=()=>selectBlock(idx)
+  return b
+ }))
+ const signal=['r'+axis+'_a','sum_'+axis+'_a','cmd_'+axis+'_v','applied_'+axis+'_v','i'+axis+'_a'][i]
+ $('signal').value=signal
+ formula()
+ compare()
+}
+function formula(){
+ const s=rec.settings
+ $('block').textContent=labels[block][0]
+ for(const b of $('axis').children)b.setAttribute('aria-pressed',b.dataset.axis===axis)
+ const equation=model.equations.find(e=>e.name===(block===1?'next_':'cmd_')+axis)
+ const eq=block===1||block===2
+ const rules=['r_d = 0.15 Iᵦ from 20 ms\nr_q / Iᵦ = 0, +0.3, −0.3, 0\nat 0, 40, 80, 120 ms','','',
+   caseName==='no_delay'?'vαβ[k] = R(θ[k]) u′[k]':caseName==='old_angle'?'vαβ[k+1] = R(θ[k]) u′[k]':'vαβ[k+1] = R(θ[k+1]) u′[k]\nv_dq(t) = R(−θ(t)) vαβ[k]',
+   'L di/dt = v_dq − Rs i − ωJLi\nL = diag(Ld, Lq)\nJ = [[0, −1], [1, 0]]']
+ $('formula').textContent=eq?equation.name+' = '+equation.expr:rules[block]
+ $('origin').textContent=eq?'src/oeal/algorithm_model.py · '+model.id+'.'+equation.name:
+  ['benchmarks/reproduce_hinkkanen.py · requests','','','src/oeal/transforms.py · inverse_park / park','src/oeal/models/pmsm.py · state_derivative'][block]
+ $('anchor').textContent=eq?'Eq. 24 · transcription p. '+equation.anchor.page+' · characters ['+equation.anchor.start+', '+equation.anchor.end+') · '+equation.unit:
+  ['Section VI-B · current base '+fmt(s.base_a,3)+' A','','','Eq. 22 · '+(probe?'intentionally incorrect timing':'aligned prediction at the next tick'),'Table I · fixed electrical speed, zero PM flux · RK4 with '+s.rk4_steps+' substeps'][block]
+ const portinfo=[
+  [['Input','Step schedule'],['Output','r_d, r_q · A']],
+  [['Inputs','r, i, x · A'],['State','Old sum used at k'],['Update','Commit after command']],
+  [['Inputs','r, i, x · A'],['Memory','held_d, held_q · V'],['Output','cmd_d, cmd_q · V']],
+  [['Command','Rotor frame · V'],['Storage','Stationary frame · V'],['Effective',caseName==='no_delay'?'Tick k':'Tick k+1']],
+  [['Inputs','Applied d, q · V'],['Feedback','id, iq · A'],['Unrecorded','PWM, shaft motion']]
+ ]
+ $('ports').innerHTML=table(['Port','Meaning'],portinfo[block])
+ const q=rec.runs[caseName]||rec.runs.nominal
+ const params=[['Rs',s.rs_ohm,'Ω'],['Ld',s.ld_h,'H'],['Lq actual',q.lq_actual_h,'H'],['Lq design',q.lq_estimate_h,'H'],['Ts',s.period_s,'s'],['ω',fmt(s.electrical_rad_s,4),'rad/s']]
+ for(const [name,p] of Object.entries(model.parameters))params.push([name,p.value,p.unit])
+ $('params').innerHTML=table(['Parameter','Value','Unit'],params)
+}
+function compare(){
+ const name=$('signal').value
+ unit=info.units[info.columns.indexOf(name)]
+ const current=/^i[dq]_a$/.test(name)
+ const choices=[['none','Single signal']]
+ compared={}
+ function add(k,label,points){compared[k]=[label,points];choices.push([k,label])}
+ if(current){
+  if(probe)add('nom','Correct timing',nominal[name])
+  if(design==='d2')add('branch',caseName==='printed'?'Equation gains':'Printed gains',read(rec,caseName==='printed'?'nominal':'printed')[name])
+  add('request','Current request',series['r'+name.slice(1)])
+  if(design==='d4'&&caseName==='nominal')add('target','Eq. 32 target',read(rec,'target')[name])
+  if(caseName==='printed')add('table','Exact hold matrix',read(rec,'printed_exact')[name])
+  if(caseName==='half'||caseName==='double')add('nom','Nominal Lq',nominal[name])
+  if(series['fine_'+name])add('fine','RK4 × 64',series['fine_'+name])
+ }
+ if(series['ref_'+name])add('ref','Independent flux',series['ref_'+name])
+ if(name.startsWith('ref_')||name.startsWith('fine_'))add('primary','Primary RK4',series[name.replace(/^(ref_|fine_)/,'')])
+ if(/^cmd_/.test(name))add('held','Applied at k',series[name.replace('cmd_','applied_')])
+ if(/^applied_/.test(name))add('issue','Issued at k',series[name.replace('applied_','cmd_')])
+ $('overlay').replaceChildren(...choices.map(([k,v])=>option(v,k)))
+ $('overlay').selectedIndex=choices.length>1?1:0
+ $('wave').textContent=(current?'Current response':name)+' · '+unit
+ zoom()
+}
+function zoom(){
+ let [start,end]=$('window').value.split(',').map(Number)
+ end=Math.min(rows-1,end)
+ windowTicks=[start,end]
+ const tick=$('tick')
+ tick.min=start
+ tick.max=end
+ if(Number(tick.value)===start||Number(tick.value)===end)tick.value=Math.min(end,start+(probe?43:8))
+ draw()
+}
+function draw(){
+ const chart=$('chart')
+ if(!chart.clientWidth)return
+ const [start,end]=windowTicks
+ const name=$('signal').value
+ const lineData=[[name,series[name]]]
+ const on=$('overlay').value
+ if(compared[on])lineData.push(compared[on])
+ if(compared.ref&&on!=='ref'&&on!=='none')lineData.push(compared.ref)
+ const w=chart.clientWidth,h=chart.clientHeight,left=w<450?52:59,right=17,top=16,bottom=32
+ const pts=lineData.flatMap(line=>line[1].slice(start,end+1))
+ let low=Math.min(...pts),high=Math.max(...pts)
+ const margin=(high-low||Math.max(.001,Math.abs(high)*.04))*.12
+ low-=margin
+ high+=margin
+ const x=k=>left+(k-start)/(end-start)*(w-left-right)
+ const y=v=>h-bottom-(v-low)/(high-low)*(h-top-bottom)
+ const num=v=>Math.abs(v)>9999||Math.abs(v)<.001&&v!==0?v.toExponential(1):Number(v.toPrecision(3))
+ let g=''
+ for(let i=0;i<=4;i++){
+  const v=low+(high-low)*i/4
+  g+='<path d="M'+left+' '+y(v)+'H'+(w-right)+'" stroke="#d8e5e4"/><text x="'+(left-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+num(v)+'</text>'
+  const k=Math.round(start+(end-start)*i/4)
+  g+='<text text-anchor="middle" x="'+x(k)+'" y="'+(h-12)+'">'+k/2+'</text>'
+ }
+ const tick=Number($('tick').value)
+ g+='<path stroke="#7a8e92" d="M'+x(tick)+' '+top+'V'+(h-bottom)+'"/>'
+ lineData.forEach(([label,pts],j)=>{
+  let shape='M'+x(start)+' '+y(pts[start])
+  for(let k=start+1;k<=end;k++){
+   if(label==='Current request')shape+='H'+x(k)+'V'+y(pts[k])
+   else shape+='L'+x(k)+' '+y(pts[k])
+  }
+  const dash=['none','7 4','2 5'][j]
+  g+='<path fill="none" stroke="'+palette[j]+'" stroke-width="'+(j===0?2.7:1.65)+'" stroke-dasharray="'+dash+'" d="'+shape+'"/>'
+  g+='<circle cx="'+x(tick)+'" cy="'+y(pts[tick])+'" r="'+(j===0?4:2.4)+'" fill="'+palette[j]+'"/>'
+ })
+ chart.setAttribute('viewBox','0 0 '+w+' '+h)
+ chart.innerHTML='<g fill="#536c76" font-size="11" font-family="system-ui">'+g+'</g>'
+ chart.onclick=event=>{
+   const k=Math.round(start+(end-start)*(event.clientX-chart.getBoundingClientRect().x-left)/(w-left-right))
+   $('tick').value=k
+   draw()
+ }
+ $('legend').innerHTML=lineData.map(([label],i)=>'<span><i class="swatch" style="border-color:'+palette[i]+';border-top-style:'+['solid','dashed','dotted'][i]+'"></i>'+html(label)+'</span>').join('')+'<span>Time in ms</span>'
+ $('cursor').textContent='k = '+tick+' · '+fmt(series.time_s[tick]*1000,1)+' ms'
+ const values=lineData.map(([label,v])=>[label,Number(v[tick].toPrecision(7))])
+ if(lineData.length>1)values.push(['Δ vs '+lineData[1][0],exp(series[name][tick]-lineData[1][1][tick])])
+ $('readout').innerHTML=values.map(([label,value])=>'<div><small>'+html(label)+'</small><br><span class="val">'+value+' '+unit+'</span></div>').join('')
+}
+$('case').onchange=activate
+$('signal').onchange=()=>{
+ const n=$('signal').value
+ const base=n.replace(/^(ref_|fine_)/,'')
+ axis=base.includes('_d_')||base.startsWith('id')||base.startsWith('rd')?'d':'q'
+ const i=base.startsWith('sum')?1:base.startsWith('cmd')?2:/^(applied_|held_)/.test(base)?3:base.startsWith('r')?0:4
+ selectBlock(i)
+ $('signal').value=n
+ compare()
+}
+for(const b of $('axis').children)b.onclick=()=>{axis=b.dataset.axis;selectBlock(block)}
+$('window').onchange=zoom
+$('overlay').onchange=draw
+$('tick').oninput=draw
+$('download').onclick=()=>saveCSV(rec.csv_text[caseName],design+'-'+caseName)
+function saveCSV(raw,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([raw],{type:'text/csv'}))
+ a.download=name+'.csv'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+window.addEventListener('resize',draw)
+function audit(){
+ const err=d4.runs.nominal,ap=d2.settings.appendix,post=ap.post_hoc_probe
+ const metrics=[
+  ['D4 · Eq. 32 error',exp(err.eq32_error_a)+' A','Nominal, maximum component'],
+  ['D4 · Half Lq peak',fmt(d4.runs.half.q_step_peak_pu,4)+' p.u.','First positive q step'],
+  ['D4 · Double Lq',fmt(d4.runs.double.q_first_90_s*1000,1)+' ms','First 90% crossing'],
+  ['D2 · Failed gain check',fmt(ap.max_discrepancy_pu,4)+' p.u.','Largest Appendix B gap']
+ ]
+ $('overview').innerHTML=metrics.map(([name,result,scope],i)=>'<div class="metric"><small>'+name+'</small><strong class="'+(i===3?'bad':'ok')+'">'+result+'</strong><small>'+scope+'</small></div>').join('')
+ $('reject').textContent='Design 2 fails Appendix B. The literal equations give a signed q excursion of '+fmt(d2.runs.nominal.signed_q_excursion_pu)+' p.u. after the d step. Printed gains give '+fmt(d2.runs.printed.signed_q_excursion_pu)+' p.u. An exploratory lossless voltage input matrix reduces the gain gap to '+exp(post.max_discrepancy_pu)+' p.u. This alternative is unconfirmed and excluded from the checks.'
+ const ratio=ap.direction_check
+ $('direction').textContent='A scale-independent check uses the first column of Kt. With Ψ = I, the q,d to d,d ratio must equal tan(ωTs/2) = '+fmt(ratio.required_qd_over_dd,6)+'. Allowing half a final decimal in both printed entries gives '+fmt(ratio.printed_lower,6)+' to '+fmt(ratio.printed_upper,6)+'. Neither inductance nor the per-unit conversion changes this ratio.'
+ const compareRows=[]
+ for(const [key,r] of [['D4',d4],['D2',d2]])for(const name of ['nominal','half','double','printed']){
+  const row=r.runs[name]
+  if(row)compareRows.push([key+' '+name,exp(row.max_current_error_a),exp(row.fine_error_a),fmt(row.q_step_peak_pu),row.q_first_90_s===null?'—':fmt(1000*row.q_first_90_s,1)])
+ }
+ $('findings').innerHTML=table(['Run','32 steps ΔA','64 steps ΔA','Peak q p.u.','90% ms'],compareRows)+'<p class="small">Maximum absolute current difference against an independently integrated stationary-flux model. Both use the same paper parameters. Each run has 321 samples. Peak and crossing refer to the first positive q step. Design 4 has '+d4.settings.appendix.over_half_last_digit+' printed gain outside half a final decimal. The local gain check uses an absolute '+d4.settings.limits.gain_pu+' p.u. budget chosen after an initial audit.</p>'
+ const show=m=>m.flat().map(n=>fmt(n,5)).join(' · ')
+ $('gains').innerHTML=table(['Gain','Equation · dd, dq, qd, qq','Published · dd, dq, qd, qq'],[d4,d2].flatMap(r=>r.settings.appendix.order.map((key,i)=>['D'+r.settings.design+' '+key,show(r.settings.appendix.computed_pu[i]),show(r.settings.appendix.printed_pu[i])])))
+ $('auditbody').innerHTML='<p>Wrong angle produces '+fmt(err.old_angle_error_a,3)+' A error. Omitting the delay produces '+fmt(err.no_delay_error_a,3)+' A. Both exceed the '+exp(d4.settings.limits.current_a)+' A budget. The ideal electrical model excludes voltage clamping, PWM ripple and mechanical dynamics.</p>'+[d4,d2].map(r=>'<h3>Design '+r.settings.design+' · '+html(r.status)+'</h3><p class="mono">'+r.ledger_object_sha256+'</p><p>'+Object.entries(r.checks).map(([k,v])=>'<span class="'+(v?'ok':'bad')+'">'+(v?'✓ ':'✕ ')+html(k)+'</span>').join(' · ')+'</p>'+r.blockers.map(b=>'<p class="small">'+html(b)+'</p>').join('')).join('')
+}
+function maps(){
+ const c=$('panel').value,m=D.stability
+ $('maptext').textContent='Desired bandwidth increases from 5 to 500 Hz, left to right. The actual-to-estimated '+(c==='3'?'Rs':'Lq')+' ratio increases from 0.05 to 2.50, bottom to top. Teal marks stable samples. Sand marks the rest.'
+ const grids=$('grids')
+ grids.replaceChildren()
+ for(const [key,bits] of Object.entries(m.cells[c])){
+  const box=document.createElement('div'),stats=m.panels[c][key]
+  box.innerHTML='<h3>Design '+key+'</h3><canvas width="100" height="50" role="img" aria-label="Design '+key+' stability map"></canvas><small>'+stats.stable_points+' / '+stats.grid_points+' stable<br>At unity, up to '+(stats.max_stable_grid_hz_at_unity??'—')+' Hz</small>'
+  grids.append(box)
+  const ctx=box.querySelector('canvas').getContext('2d')
+  for(let i=0;i<bits.length;i++){
+   ctx.fillStyle=bits[i]==='1'?'#007567':'#efdfc3'
+   ctx.fillRect(i%100,49-Math.floor(i/100),1,1)
+  }
+ }
+ $('gridnote').textContent='100,000 grid points across five panels. Delayed state vs cubic companion classification disagreements '+m.class_disagreements+'. Largest radius difference '+exp(m.worst_radius_difference)+'. Both use the same gains and plant. These are sampled results on our grid. Design 2 follows the literal equations.'
+}
+function injection(){
+ const x=D.injection
+ if(!x){$('injection').hidden=true;$('xianglink').hidden=true;return}
+ const names={coherent:'Aligned · 1,000',long_window:'Aligned · 20,000',stale:'One tick stale',held:'Held injection',noisy:'Noisy samples',leakage:'20.48 cycles',startup:'From rest'}
+ $('xcase').replaceChildren(...Object.keys(names).map(k=>option(names[k],k)))
+ $('xcase').value='stale'
+ $('xcase').onchange=()=>{
+  const k=$('xcase').value,r=x.settings.results[k],sample=read(x,k)
+  $('xmetrics').textContent=fmt(r.r_ohm,6)+' Ω · '+fmt(r.l_h*1000,6)+' mH'
+  $('xscope').textContent=r.samples+' ticks · bin '+r.bin+' · '+r.speed_rpm+' rpm · '+r.cycles+' cycles. The native model uses 2 Ω and 1.2 mH.'
+  $('xerrors').innerHTML=table(['Probe','Result'],[['One-argument atan',fmt(r.atan_r_ohm)+' Ω'],['Positive sine',fmt(r.positive_sine_l_h*1000)+' mH'],['Max RL error',exp(r.max_native_error_a)+' A']])
+  const models=['terms','estimate'].map(id=>x.models['xiang_'+id+'_'+r.samples])
+  const expressions=models.map(m=>m.id+' · Ts = '+m.period_s+' s\n'+m.equations.map(e=>e.name+' = '+e.expr+' ['+e.unit+'] · chars '+e.anchor.start+'–'+e.anchor.end).join('\n')).join('\n\n')
+  $('xdetails').textContent='benchmarks/xiang_dft.py · simulate → _window → Eq. 8\nexamples/paper/xiang_dft.md · Eqs. 7–14\n'+expressions+'\n\n'+x.settings.windows+'\n'+x.streams[k].sample_semantics+'\nSHA-256 '+x.streams[k].csv_sha256+'\nLedger '+x.ledger_object_sha256
+  const svg=$('xplot'),w=svg.clientWidth
+  svg.setAttribute('viewBox','0 0 '+w+' 190')
+  let g=''
+  for(let i=-2;i<=2;i++)g+='<path stroke="#d8e5e4" d="M28 '+(88-i*34)+'H'+(w-16)+'"/><text x="12" y="'+(92-i*34)+'">'+i+'</text>'
+  for(let j=0;j<=2;j++)g+='<text text-anchor="middle" x="'+(28+j*(w-44)/2)+'" y="181">'+(j*5)+'</text>'
+  for(const [field,color,dash] of [['sampled_a',palette[0],'none'],['analytic_a',palette[2],'3 5']]){
+    const points=sample[field].slice(0,101).map((v,i)=>(28+i*(w-44)/100)+','+(88-34*v)).join(' ')
+    g+='<polyline points="'+points+'" stroke-width="2.2" fill="none" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'
+  }
+  svg.innerHTML='<g font-family="system-ui" font-size="11" fill="#49636c">'+g+'</g>'
+ }
+ $('xcase').onchange()
+ window.addEventListener('resize',()=> $('xcase').onchange())
+ $('xsave').onclick=()=>saveCSV(x.csv_text[$('xcase').value],'xiang-'+$('xcase').value)
+ const range=a=>a.map(v=>fmt(v,6)).join(' – ')
+ $('xtable').innerHTML=table(['µs','Calc. Ω','Printed Ω','Calc. mH','Printed mH'],x.settings.table2.map(r=>[r.dead_time_us,range(r.r_range_ohm),r.printed[2]+(r.r_overlap?'':' ✕'),range(r.l_range_mh),r.printed[3]+(r.l_overlap?'':' ✕')]))
+}
+function catalog(){
+ if(!D.inventory){$('papers').hidden=true;return}
+ const group=$('group').value,query=$('query').value.toLowerCase()
+ const tests={all:r=>true,fixed:r=>r.in_fixed_24,outside:r=>!r.in_fixed_24,new:r=>!r.in_fixed_24&&r.in_expansion_26,overlap:r=>r.in_fixed_24&&(r.in_first_17||r.in_expansion_26)}
+ const hits=D.inventory.filter(r=>tests[group](r)&&[r.label,r.title,r.doi,r.scope].join(' ').toLowerCase().includes(query))
+ $('count').textContent=D.summary.union+' distinct DOIs · '+D.summary.fixed+' fixed and '+D.summary.outside_fixed+' additional'
+ $('hits').textContent=hits.length+' matches'
+ $('entries').innerHTML=hits.map(r=>{
+  const label=r.label||r.title
+  const details=[['DOI',r.doi],['Scope',r.scope],['Algorithm',r.algorithm],['Integration',r.integration],['Paper comparison',r.publication],['Hardware',r.hardware],['Next check',r.next_gate],['Source',r.source_url||r.source_note],['Observation',r.observations],['Query',r.query],['After replay',r.evidence]].filter(row=>row[1])
+  const cmd=r.command||r.lookup
+  return '<div class="catalogItem"><details><summary>'+tag(r.in_fixed_24?'Fixed '+r.group:r.in_first_17?'First 17':'Expansion')+' '+html(label)+'</summary>'+table(['Field','Record'],details)+'<pre>'+html(cmd)+'</pre><a rel="noreferrer" href="https://doi.org/'+html(encodeURI(r.doi))+'">DOI record ↗</a></details></div>'
+ }).join('')
+}
+$('group').onchange=catalog
+$('query').oninput=catalog
+$('panel').onchange=maps
+activate()
+audit()
+maps()
+injection()
+catalog()
+</script>
+</html>

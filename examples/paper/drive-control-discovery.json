@@ -1,0 +1,212 @@
+[
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi flux weakening permanent magnet synchronous motor current control field weakening",
+    "url": "https://research.aalto.fi/en/publications/flux-weakening-control-for-ipmsm-employing-model-order-reduction/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/ICELMACH.2018.8506693",
+        "title": "Flux-Weakening Control for IPMSM Employing Model Order Reduction",
+        "year": 2018
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM MTPA field weakening experimental results",
+    "url": "https://www.mdpi.com/2032-6653/13/6/107",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/wevj13060107",
+        "title": "On the Development and Experimental Validation of a Novel and Intuitive Interior Permanent Magnet Synchronous Motor Controller for Electric Vehicle Application",
+        "year": 2022
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM MTPA field weakening experimental results",
+    "url": "https://www.mdpi.com/2079-9292/15/7/1440",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/electronics15071440",
+        "title": "Explicit Algebraic Approximations for MTPA, MTPV, and Loss-Minimization Optimal Control of PMSMs",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM MTPA field weakening experimental results",
+    "url": "https://www.mdpi.com/1996-1073/17/1/156",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en17010156",
+        "title": "An Accurate Torque Control Strategy for Permanent Magnet Synchronous Motors Based on a Multi-Closed-Loop Regulation Design",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM MTPA field weakening experimental results",
+    "url": "https://www.mdpi.com/1996-1073/12/15/2951",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en12152951",
+        "title": "An Improved Torque Control Strategy of PMSM Drive Considering On-Line MTPA Operation",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com deadbeat current control PMSM delay compensation experimental results",
+    "url": "https://www.mdpi.com/2076-3417/13/21/11678",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/app132111678",
+        "title": "Deadbeat Predictive Current Control for Surface-Mounted Permanent-Magnet Synchronous Motor Based on Weakened Integral Sliding Mode Compensation",
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com deadbeat current control PMSM delay compensation experimental results",
+    "url": "https://www.mdpi.com/2076-0825/12/1/15",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/act12010015",
+        "title": "Time-Optimal Current Control of Synchronous Motor Drives",
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com motor current loop tuning PMSM bandwidth current controller PI experimental",
+    "url": "https://www.mdpi.com/1996-1073/12/18/3555",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en12183555",
+        "title": "Online Current Loop Tuning for Permanent Magnet Synchronous Servo Motor Drives with Deadbeat Current Control",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com motor current loop tuning PMSM bandwidth current controller PI experimental",
+    "url": "https://www.mdpi.com/1996-1073/18/16/4306",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en18164306",
+        "title": "Design of a High-Performance Current Controller for Permanent Magnet Synchronous Motors via Multi-Frequency Sweep Adjustment",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com motor current loop tuning PMSM bandwidth current controller PI experimental",
+    "url": "https://www.mdpi.com/1996-1073/18/18/4899",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en18184899",
+        "title": "Real-Time PI Gain Auto-Tuning for SPMSM Drives Based on Time-Domain Response Characteristics",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com predictive torque control PMSM experimental results",
+    "url": "https://www.mdpi.com/2227-9717/13/8/2614",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/pr13082614",
+        "title": "Comparative Analysis of Weighting-Factor-Free Predictive Control Strategies for Direct Torque Control in Permanent Magnet Synchronous Machines",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com predictive torque control PMSM experimental results",
+    "url": "https://www.mdpi.com/2032-6653/16/3/146",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/wevj16030146",
+        "title": "Predictive Torque Control of Permanent Magnet Motor for New-Energy Vehicles Under Low-Carrier-Ratio Conditions",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com predictive torque control PMSM experimental results",
+    "url": "https://www.mdpi.com/2079-9292/14/1/50",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/electronics14010050",
+        "title": "Double-Virtual-Vector-Based Model Predictive Torque Control for Dual Three-Phase PMSM",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com predictive torque control PMSM experimental results",
+    "url": "https://www.mdpi.com/1996-1073/13/1/234",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en13010234",
+        "title": "Direct Torque Control of PMSM with Modified Finite Set Model Predictive Control",
+        "year": 2020
+      }
+    ]
+  }
+]

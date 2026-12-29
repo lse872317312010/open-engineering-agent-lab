@@ -1,0 +1,198 @@
+# Synchronous reluctance current control, 2016
+
+The target article is by Hinkkanen, Awan, Qu, Tuovinen and Briz,
+[IEEE TIA 52(2), 1530–1541](https://doi.org/10.1109/TIA.2015.2495288).
+[Peer-reviewed Aalto manuscript](https://aaltodoc.aalto.fi/bitstreams/07f00dbb-c6f9-485e-b895-9929b8d66d97/download).
+Use Table I, Sec. VI-B, Figs. 4 and 5 and Appendix B. Only an independently
+written equation transcription is included. The source hash refers to that file.
+
+## Numerical experiment and checks
+
+The task is to test whether a stator-held voltage and a one-period calculation delay
+permit the desired diagonal first-order tracking of a salient machine, including the
+effect of using wrong q inductance. Form the rotor-coordinate continuous matrices
+A = inv(L)(-R I - ω J L), B = inv(L), J = [[0,-1],[1,0]]. The upper blocks of
+exp(T [[A,B],[0,-ω J]]) give F and G for the stationary hold. This uses the existing
+benchmark dependency SciPy (BSD, pinned 1.15.3), without a new numerical solver.
+Use Eq. 30 and the complex-vector coefficients in Eq. 33 with nominal L only.
+Design 2 takes Ψ = I in both Eqs. 19 and 21. Keep Appendix B separate.
+
+The controller is confirmed before the plant run. Each held vector is applied in
+stationary coordinates by OEAL's fixed-speed electrical RK4 projection, with the
+inverse Park angle advanced by one period at issue. The SyRM has no magnets. Use a
+dedicated fixed-speed parameter record for the zero-flux limit, keeping the native
+PMSM constructor and all study gates intact. The mechanically constrained speed
+discards the mechanical derivative. A unit inertia placeholder is used only in that
+unused derivative. There is no DC-link limit in this ideal experiment.
+
+- Check the exact rational affine coefficients of the fixed scalar recurrence and
+  old-state/port semantics. Reject an altered sign, clock, assumption or state mapping.
+- Cross-check 321 samples from 0 to 160 ms against a separately implemented
+  stationary flux DOP853 reference, including all current components (2e-6 A,
+  existing fixed-speed budget), commands (2e-4 V), and old sums (5e-5 A).
+  The latter two limits are local numerical checks, not publication tolerances.
+- At the nominal point check Eq. 32 within 2e-6 A. Check the response starts
+  at k+2 and the initial q excursion stays below 2e-6 A for Design 4.
+  An uncompensated angle and a missing delay must each violate the current budget.
+- Preserve the mismatches with nominal controller gains. Compare the first positive
+  q step for ringing at half inductance and slower 90% crossing at twice inductance.
+  These are local tests of published qualitative trends.
+- Compare all 16 gain entries to each printed appendix block at the same absolute
+  0.002 p.u. budget for rounded machine and gain values. Also record discrepancies
+  beyond half a last printed decimal. This is a diagnostic budget chosen after an
+  initial gain audit. It cannot certify digit-exact reproduction.
+- Actual bench data, saturation experiments, intersample PWM, software-in-the-loop,
+  formal proof and hardware acceptance are outside this numerical reproduction.
+
+## Reproduce offline
+
+Start at the repository root in a fresh environment. Use Python 3.12, the NumPy
+and SciPy versions in `benchmarks/p6-requirements.txt` and the existing OEAL dependencies.
+The numerical run needs no new solver or API account. Install dependencies ahead
+of the offline steps. Set one BLAS thread for the reference comparison.
+
+```sh
+export PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1
+python -m oeal paper-discover --offline \
+  examples/paper/hu-discovery.json examples/paper/motor-control-discovery.json \
+  examples/paper/drive-control-discovery.json examples/paper/drive-observers-discovery.json \
+  --output outputs/queue.json
+python -m benchmarks.reproduce_hinkkanen outputs/d4 --design 4 --queue outputs/queue.json
+python -m benchmarks.hinkkanen_stability outputs/stability
+python -m benchmarks.reproduce_hinkkanen outputs/d2 --design 2 --queue outputs/queue.json
+```
+
+The last command deliberately reports a nonzero status. Inspect the saved record.
+Only `appendix_b` should be false for Design 2. Unexpected failures, missing evidence
+or unexpected success require review. Each path is created exclusively. Use the
+existing queue if it was already created by the [catalog commands](paper-discovery.md).
+
+The driver enters the public paper CLI before calling the native plant, and replays
+the actual closed-loop controller inputs with `run-algorithm`. To repeat this part
+without numerical integration, use the following example. The checked-in Design 4
+specification must match the independently checked numerical proposal.
+
+```sh
+paper=examples/paper/hinkkanen_syrm.md
+f=outputs/manual
+python -m oeal paper-ingest "$paper" --source-kind transcription \
+  --candidate outputs/queue.json 10.1109/TIA.2015.2495288 --output "$f/source.json"
+python -m oeal generate-algorithm examples/paper/hinkkanen_d4.json --paper "$paper" \
+  --source "$f/source.json" --output "$f/model.json"
+python -m oeal confirm-algorithm "$f/model.json" --paper "$paper" --source "$f/source.json" \
+  --profile hinkkanen-syrm-eq24 --output "$f/confirmation"
+python -m oeal run-algorithm "$f/model.json" --paper "$paper" --source "$f/source.json" \
+  --sequence outputs/d4/nominal/sequence.json --output "$f/run"
+cmp outputs/d4/nominal/run/trace.csv "$f/run/trace.csv"
+```
+
+## Evidence and interpretation
+
+The [original numerical setup](https://aaltodoc.aalto.fi/server/api/core/bitstreams/7dc81815-79ce-475b-9760-fa8f948e8023/content)
+is available through an indexed Aalto manuscript. Direct retrieval can be restricted.
+See the [author record](https://research.aalto.fi/en/publications/current-control-for-synchronous-motor-drives-direct-discrete-time/)
+and the [local transcription](../examples/paper/hinkkanen_syrm.md).
+The reviewed profile confirms only four scalar equations at one operating point.
+Each of the four fixed gain sets has 28 arbitrary-state probes, 120 sequential ticks
+and a separate confirmation ledger. Integer, decimal and SI conventions matter.
+The controller uses the old current error sum, so the apparent integral gain already
+contains the time factor. The first nonzero current after tick 40 occurs at tick 42.
+
+The primary binding computes the controller gains from a block exponential (Design 4)
+or a first-order approximation (Design 2), rounding only the generated parameters to
+11 decimal places in SI. The separately written reference integrates four basis
+responses using stationary stator flux and DOP853, then propagates samples using
+the resulting linear map. It also collects the gain polynomial before solving for
+all four matrices at once. The printed-gain diagnostics necessarily share the
+same 16 printed inputs, with separate unit conversion and a further exact sampled
+plant check. Neither the reference nor the CLI supplies the authors' raw data.
+
+| Branch | Peak current discrepancy from reference, A | First peak q, p.u. | First 90% crossing, ms |
+| --- | ---: | ---: | ---: |
+| D4, nominal | 1.20e-8 | 0.30000 | 4.5 |
+| D4, half Lq | 2.37e-8 | 0.35610 | 1.5 |
+| D4, double Lq | 7.99e-9 | 0.29995 | 11.0 |
+| D4, Appendix B | 1.20e-8 | 0.30000 | 4.5 |
+| D2, equations | 1.31e-8 | 0.30586 | 4.5 |
+| D2, Appendix B | 1.05e-8 | 0.31173 | 5.5 |
+
+The time is measured from the positive q request at 40 ms. The maximum nominal
+Design 4 error against Eq. 32 was 1.20e-8 A. The wrong inverse Park angle gave
+7.57 A error, and removing the control delay gave 1.69 A. At half Lq, q crossed
+the requested value nine times before the reversal, ignoring deviations below
+the numerical tolerance. The worst 64-substep difference was 1.54e-9 A.
+
+Design 4 has one rounded gain difference above 0.0005 p.u., with a maximum
+of 0.001047. All 16 Design 2 differences exceed 0.0005. The largest is
+1.258217 p.u. at the q,d entry of K1. Between 20 and 40 ms the largest signed
+q excursions were −0.111873 p.u. for literal Design 2 and +0.192826 p.u.
+for the printed branch. This is an unresolved publication comparison.
+
+The first column gives an independent check that is insensitive to rounding of
+the motor data. Put a = ωTs/2. Eq. 21 with Ψ = I and Eqs. 30 and 33 give
+Kt proportional to exp(aJ)L. Thus Kt(q,d)/Kt(d,d) must equal tan(a) = 0.324920.
+The two printed entries 1.049 and 1.444 allow only 0.725857 to 0.727052 after
+half-digit rounding in both. The intervals exclude the required direction.
+The full-period ratio tan(2a) = 0.726543 lies inside the printed interval.
+
+As a post hoc diagnostic only, recovering G from the rounded Kt suggests a
+difference in the voltage input map. Keeping Euler F and using the exact
+zero-resistance G reduces the maximum gain difference to 0.000866 p.u.
+That observation is outside all checks. It neither identifies the original
+implementation nor establishes an erratum.
+
+For Figs. 2–3 the pole audit compares the delayed state transition matrix to
+the cubic companion from Eq. 29. They share gains and linearization. The sweep
+covers 5 to 500 Hz in 5 Hz steps and positive parameter ratios 0.05 to 2.50
+in steps of 0.05. It omits zero bandwidth and singular inductance. All 100,000
+sampled stability classifications agreed (maximum radius gap 3.46e-11).
+The highest stable unity-ratio Design 1 grid points were 70, 145, 25 and 110 Hz
+in panels 2a–d. These are grid-specific, with no claim of matching exact boundaries,
+original pixels, author samples or the hardware experiments in Figs. 6–8.
+
+## Optional fixed-list component check
+
+```sh
+python -m benchmarks.xiang_dft outputs/xiang
+```
+
+[Xiang, Zhou and Wang](https://www.mdpi.com/2079-9292/15/12/2722) use a 10 kHz clock.
+The [transcription](../examples/paper/xiang_dft.md) separates Eqs. 7–14 from the
+unavailable learned compensator. Both windows use synthetic 200 Hz excitation and
+ideal continuous decoupling on the OEAL native motor at fixed speed, retaining
+Table 1's 1.2 Wb value. At 1,000 rpm the required q voltage exceeds 500 V.
+No bus feasibility or actuator recommendation follows. One 20,000-sample transform
+uses two 10,000-row stateless CLI term batches, with global oscillator phase and a
+single final sum. No replay limit changes. The generated ratio model runs once at
+the end of each window. The positive-sine and one-argument phase interpretations
+are diagnostics. Reversing the Fourier sign alone negates L. A quadrant change
+can negate the resistance returned by the one-argument angle method.
+
+The independent RL solution and FFT agree within 3.84e-8 A and 2.29e-14
+per normalized phasor component, respectively. The coherent window recovers
+2.00000003 Ω and 1.20000001 mH. A single stale current sample gives 1.79523 Ω
+and 1.39001 mH. Startup, added noise, a partial cycle and a held injection
+provide separate negative controls. The partial-cycle frequency fit uses
+sine and cosine regression at the true frequency to expose floor-bin leakage.
+
+Expect exit 1 with `table2_r` and `table2_l` false. Half-unit rounding intervals
+around the printed phase and ratio do not overlap the printed R and L intervals
+at zero dead time or the L interval at 1 µs. This is a direct substitution check.
+The original averaging procedure is unknown. No original training set, independent
+holdout, weights, PWM reconstruction or sensorless compensation experiment is claimed.
+
+## Offline inspection
+
+```sh
+python -m benchmarks.hinkkanen_review outputs outputs/experiments.html
+python -m pytest -q tests/test_hinkkanen.py tests/test_xiang_dft.py tests/test_paper_discovery.py
+```
+
+The report verifies the evidence and confirmation ledgers, current implementation
+digests, source and model identities, signal graph, sampling clocks, raw data,
+controller replay and pole grid. Include the optional Xiang folder before rendering
+to view its seven signal sets. The fixed inventory appears only for the exact recorded
+queue. The same Python and numerical environment is recommended for byte-level replay.
+Use each experiment's separate `evidence.json`, `view.json`, `ledger/`, `streams/` and
+run receipts. Model-only confirmation cannot promote a study. Scientific acceptance
+remains `not_evaluated` and full-paper admission stays blocked.

@@ -1,0 +1,244 @@
+[
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi sensorless synchronous reluctance motor drives observer",
+    "url": "https://research.aalto.fi/en/publications/analysis-and-design-of-a-position-observer-with-resistance-adapta-2/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/ECCE.2011.6063753",
+        "title": "Analysis and design of a position observer with resistance adaptation for synchronous reluctance motor drives",
+        "year": 2011
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM predictive current control motor drives",
+    "url": "https://www.mdpi.com/1996-1073/12/3/443",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en12030443",
+        "title": "Robust Nonlinear Predictive Current Control Techniques for PMSM",
+        "year": 2019
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM predictive current control motor drives",
+    "url": "https://www.mdpi.com/2077-1312/13/3/585",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/jmse13030585",
+        "title": "Dual-Vector-Based Model Predictive Current Control with Online Parameter Identification for Permanent-Magnet Synchronous Motor Drives in Marine Electric Power Propulsion System",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM predictive current control motor drives",
+    "url": "https://www.mdpi.com/2079-9292/13/13/2561",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/electronics13132561",
+        "title": "Sliding Mode Speed Control for PMSM Based on Model Predictive Current",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM sensorless position estimation observer",
+    "url": "https://www.mdpi.com/2032-6653/16/3/182",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/wevj16030182",
+        "title": "PMSM Position Sensorless Control Based on Improved Second-Order SOIFO",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com PMSM sensorless position estimation observer",
+    "url": "https://www.mdpi.com/2076-3417/12/6/2963",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/app12062963",
+        "title": "Design and Implementation of a Machine-Learning Observer for Sensorless PMSM Drive Control",
+        "year": 2022
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com induction motor drives sensorless observer speed estimation",
+    "url": "https://www.mdpi.com/1996-1073/16/6/2854",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en16062854",
+        "title": "A Comprehensive Examination of Vector-Controlled Induction Motor Drive Techniques",
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com induction motor drives sensorless observer speed estimation",
+    "url": "https://www.mdpi.com/1996-1073/18/20/5530",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en18205530",
+        "title": "Adaptive Sliding Mode Observers for Speed Sensorless Induction Motor Control and Their Comparative Performance Tests",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:mdpi.com induction motor drives sensorless observer speed estimation",
+    "url": "https://www.mdpi.com/1996-1073/18/16/4374",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.3390/en18164374",
+        "title": "Sensorless Induction Motor Control Based on an Improved Full-Order State Observer",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi discrete-time current control synchronous motor drives delay state-space DOI",
+    "url": "https://research.aalto.fi/en/publications/current-control-for-synchronous-motor-drives-direct-discrete-time/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TIA.2015.2495288",
+        "title": "Current control for synchronous motor drives: Direct discrete-time pole-placement design",
+        "year": 2016
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi field weakening synchronous motors MTPA current reference \"10.1109\"",
+    "url": "https://research.aalto.fi/en/publications/optimal-torque-control-of-synchronous-motor-drives-plug-and-play-/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/ECCE.2017.8095801",
+        "title": "Optimal torque control of synchronous motor drives: plug-and-play method",
+        "year": 2017
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi \"Stable and Passive Observer-Based V/Hz Control for Induction Motors\" 10.1109 DOI zenodo motulator",
+    "url": "https://research.aalto.fi/en/publications/stable-and-passive-observer-based-vhz-control-for-induction-motor/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/ECCE50734.2022.9948057",
+        "title": "Stable and Passive Observer-Based V/Hz Control for Induction Motors",
+        "year": 2022
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "motulator electric motor drives open source software paper DOI simulation research.aalto.fi",
+    "url": "https://research.aalto.fi/en/publications/motulator-motor-drive-simulator-in-python/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/IEMDC55163.2023.10238938",
+        "title": "motulator: Motor Drive Simulator in Python",
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "site:mit.edu actuator proprioceptive torque control legged robots \"10.1109\" MIT Cheetah",
+    "url": "https://dspace.mit.edu/entities/publication/8b15bcc8-c288-43aa-b923-69ce3c13b818",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TRO.2016.2640183",
+        "title": "Proprioceptive Actuator Design in the MIT Cheetah: Impact Mitigation and High-Bandwidth Physical Interaction for Dynamic Legged Robots",
+        "year": 2017
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:joss.theoj.org motor control electric drive simulation motor benchmarks gym control",
+    "url": "https://joss.theoj.org/papers/10.21105/joss.02498",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.21105/joss.02498",
+        "title": "gym-electric-motor (GEM): A Python toolbox for the simulation of electric drive systems",
+        "year": 2021,
+        "software_doi": "10.5281/zenodo.4355691"
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "site:joss.theoj.org motor control electric drive simulation motor benchmarks gym control",
+    "url": "https://joss.theoj.org/papers/10.21105/joss.04232",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.21105/joss.04232",
+        "title": "SimpleFOC: A Field Oriented Control (FOC) Library for Controlling Brushless Direct Current (BLDC) and Stepper Motors",
+        "year": 2022,
+        "software_doi": "10.5281/zenodo.6510536"
+      }
+    ]
+  }
+]

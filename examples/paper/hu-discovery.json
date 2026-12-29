@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "\"10.1109/TTE.2025.3619989\" Hu fractional control",
+    "status": "ok",
+    "url": "https://ira.lib.polyu.edu.hk/handle/10397/116302",
+    "records": [
+      {
+        "doi": "10.1109/TTE.2025.3619989",
+        "title": "Digital current control for permanent magnet synchronous machine drives with fractional-step computation delay",
+        "year": 2026
+      }
+    ],
+    "observed_via": "index",
+    "observed_on": "2026-12-28"
+  }
+]

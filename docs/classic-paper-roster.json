@@ -165,10 +165,10 @@
       "hardware_gate": "not_evaluated",
       "scientific_acceptance": "not_evaluated",
       "native_scope": "24组合成通用二阶系统60000拍；100000 ESO压力测试；4000生成模型拍；独立80组TD分支14435步及468步oracle，h=r=1目标2.5：原印刷条件5步且超调4.22%，另有可行4步最短轨迹；独立3份数值记录复验一致",
-      "next_gate": "Eq11追踪微分器尺度的作者确认、原始实验与全控制器绑定；恢复原PDF严格源边界后再发布可移植命令",
+      "next_gate": "Eq11追踪微分器尺度的作者确认、原始实验与全控制器绑定；原PDF严格源边界已恢复；保留原始实验和作者实现待证",
       "scoped_evidence_fingerprint": "6ba3f5aca6967260a22eeacef69e6f7c2561f30074a9221abcb2f0b1ecd06744",
       "related_evidence": [],
-      "supplemental_command": ""
+      "supplemental_command": "python -m benchmarks.classic_han_td_reachability --source-pdf \"$OEAL_HAN_PDF\" --output-dir outputs/han-td-reachability"
     },
     {
       "id": "3.1",
@@ -703,7 +703,7 @@
       "next_gate": "原实际R/L、相电流探头/指令同步、PWM时序、相位、母线及采样定义；附录仿真图非硬件频响；作者功率图预处理/标定、独立留出数据与硬件闭环仍缺",
       "scoped_evidence_fingerprint": "3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353",
       "related_evidence": [],
-      "supplemental_command": ""
+      "supplemental_command": "python -m benchmarks.classic_katz_author_data --source-pdf \"$OEAL_KATZ_PDF\" --author-repo \"$OEAL_KATZ_AUTHOR_REPO\" --output-dir outputs/katz-author-data"
     },
     {
       "id": "8.5",
@@ -817,7 +817,7 @@
       "next_gate": "原几何/网格/边界系数/分布损耗和作者 FEA/测量；相关论文非独立硬件证据，原Portunus模型缩放/损耗分配/网格/气流与实验历程仍缺",
       "scoped_evidence_fingerprint": "44a1567138dee62266eb4778871c576fd911f98d70f401314bf02de1e4af0293",
       "related_evidence": [],
-      "supplemental_command": ""
+      "supplemental_command": "python -m benchmarks.classic_boglietti_author_numeric --source-pdf \"$OEAL_BOGLIETTI_PDF\" --related-pdf \"$OEAL_MEJUTO_PDF\" --output-dir outputs/boglietti-author-numeric"
     }
   ]
 }

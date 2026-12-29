@@ -782,8 +782,22 @@ PYTHONPATH=src:. python -m benchmarks.ab8_yuan_speed_epoch \
 Wrobel has 162 constructed near-boundary shaft constraint cases
 and 324 finite-grid ranking cases. Endpoint checking cannot
 certify an intersample constraint; no claim about population
-statistics or original hardware. Yuan severe mismatch: six source
-pins, 96 traces and corrected result replayed (67,704 periods).
+statistics or original hardware. Wrobel's legacy `summary.json.base`
+is the historical reference base, not the execution checkout HEAD.
+The five legacy files remain byte-compatible. Each new execution adds
+`execution-provenance.json` with locally checked Git HEAD (or
+`unknown`), whether the generator and native pinned inputs match that
+HEAD, and exact source, generator, native and output SHA-256 values.
+Both execution and `--verify-only` compare all five legacy files against
+independently pinned archive SHA-256 values, not hashes learned from the
+sidecar. Nonidentical results need a separate independently reviewed
+evidence version. Verify-only from an identical checkout identity reads
+without writing or rerunning. This is exact archived byte identity and
+local checkout consistency, not signed proof of producer or scientific
+acceptance.
+
+Yuan severe mismatch: six source pins, 96 traces and corrected result
+replayed (67,704 periods).
 Conditional 100 ms versus 0.1 ms rotor ramp may lead to .0074 A
 versus 4.40 A peak current error; a stale 100 us angle at 900 rpm
 can cause about .11309 A true-frame error despite measured-frame
@@ -814,11 +828,11 @@ historical fingerprints in the versioned roster history:
 * Han: 80 branches / 14,435 native held steps and 468 oracle ticks.
   For the declared h=r=1, target 2.5, the printed branch takes
   five steps and overshoots 4.22%; a feasible four-step rest-to-rest
-  trajectory exists. This is a conditional counterexample; the
-  exact source PDF previously verified is temporarily unavailable
-  for a fresh strict source-bound portable CLI run, so that
-  command remains outside this batch. Archive and numeric
-  reconstruction matched all three recorded output files.
+  trajectory exists. This is a conditional counterexample. The
+  exact source PDF was temporarily unavailable after an environment
+  reset, then recovered from the prior authorized archive. A fresh
+  strict source-bound portable CLI run matched all three recorded
+  output files. The conditional experiment boundary is unchanged.
 * Gao 2017: 16 x 500 native steps; six coarse Fig5b
   load-slope raster fits differ from the Table II parameter-derived
   fit under the chosen conditions. Signed instead of absolute
@@ -847,3 +861,60 @@ conditional native/reference maximum gap is 3.52552e-9 A.
 FRF phase slope alone does not identify sensor delay separately
 from PWM transport; this is not a reproduction of the physical
 instrument or author's real sampling chain.
+
+### Portable Boglietti/Mejuto author numerical replay
+
+Supply both exact PDFs locally; this optional benchmark normally uses SciPy,
+Pillow, Poppler `pdftoppm` and `pdftotext` in addition to regular OEAL
+requirements. It reads the related thesis Table 5.3 at runtime, rather than
+bundling the source table, figures or PDFs. Source and code identity are
+checked before a fresh output directory is created.
+
+```sh
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 python -m benchmarks.classic_boglietti_author_numeric \
+  --source-pdf "$OEAL_BOGLIETTI_PDF" --related-pdf "$OEAL_MEJUTO_PDF" \
+  --output-dir outputs/boglietti-author-numeric
+PYTHONPATH=src:. python -m benchmarks.classic_boglietti_author_numeric \
+  --source-pdf "$OEAL_BOGLIETTI_PDF" --related-pdf "$OEAL_MEJUTO_PDF" \
+  --output-dir outputs/boglietti-author-numeric --verify-only
+```
+
+The verification command does not write to the evidence directory. It checks
+source pins, the exact earlier four sealed outputs, and a direct Table 5.3
+readback from the related PDF. The horizon-36 failure is checked independently
+against its exact scalar RK4 oracle and the pinned native rerun. A different
+numerical/raster-tool build producing non-identical results is rejected, not
+accepted by resealing its manifest; it requires separate versioned independent
+review. No source retrieval, hidden hardware runs or scientific promotion.
+
+The Wrobel intersample replay preserves the exact five original derived
+files, including the historical reference in `summary.base`. It now
+adds a separate `execution-provenance.json` giving the locally checked
+execution Git HEAD (or unknown), tracked-input match status, exact
+source/generator/native pins and output hashes. The five historical
+file hashes are independent constants, not supplied by an editable
+summary or sidecar. A nonidentical run is rejected and requires a
+separate versioned review; resealing edited numeric output is not a
+verification. This is scoped numerical replay only.
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.ab8_wrobel_intersample \
+  --source-pdf "$OEAL_WROBEL_PDF" --output-dir outputs/wrobel-intersample --verify-only
+```
+
+### Portable Han TD reachability / differentiator replay
+
+The independently reviewed seven-page 2009 source was recovered from the prior
+authorized batch4 archive; exact PDF SHA-256 is
+998033a7bb6c45cc25f52f9181d655ad678179b810473bfd318934c42c282e51.
+Supply this file locally; no PDF or author data accompanies this benchmark.
+
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 python -m benchmarks.classic_han_td_reachability --source-pdf "$OEAL_HAN_PDF" --output-dir outputs/han-td-reachability
+
+Append --verify-only to validate an existing output directory without modifying
+it. Both modes pin the actual native OEAL implementation and require exact
+historical hashes for all three output files. Verify-only also reproduces them
+in an isolated temporary directory. A different-byte numerical environment
+requires separate versioned independent review. No full original experiment or
+hardware/scientific admission; the finite-step counterexample and printed versus
+dimensional branches are explicitly conditional and retained.

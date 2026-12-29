@@ -9,14 +9,31 @@ reported limits; 1/2 ms clocks are sensitivity cases. No source data is download
 import argparse
 import csv
 import hashlib
+import importlib
 import itertools
 import json
 import math
+import os
+import re
+import subprocess
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
+HISTORICAL_REFERENCE_BASE = "4252cdda0f4d1758334a6aca9d0be924fd7cf267"
+MODULE = "benchmarks/ab8_wrobel_intersample.py"
+EVIDENCE_FILES = ("witnesses.csv", "trace.csv", "horizon.csv", "selected.csv", "summary.json")
+LEGACY_ARCHIVE_SHA256 = "db5abbd7b55ebbb222241727e46a19ec064f755bc2d51f4af3bb8b39a2448db4"
+# Independent historical archive members, not hashes learned from a new result or sidecar.
+LEGACY_OUTPUT_SHA256 = {
+    "witnesses.csv": "d9ca61db37bb07afbd4a81df28d73f6338eef099ebd63853ec79c1b7e64b947e",
+    "trace.csv": "fc874a974093923f0001c67521a770904bd3a8dc8ba6916576bae43435b314b1",
+    "horizon.csv": "2d0d0c771371acd9e7c921071f04513ca6d945d02ef5dcf18062580ce557a5e4",
+    "selected.csv": "619aa205eb89a0e7628a45c1e6bc4938b5eca88dc4abeb5cf90e793f2ba5a349",
+    "summary.json": "ce2b28e6a7ce4a4690b2c5dfe5150f58e337e7cc27c91f97a68d10ec5cb1a711",
+}
+PROVENANCE_FILE = "execution-provenance.json"
 SOURCE_SHA = "8345b083462ffa8d2d33f2b5dea4b4e3c4914bb245d3b9cdd42b2bd6de342997"
 PINS = {
     "experiments/track_f/wrobel/model.py": (
@@ -36,10 +53,134 @@ def verify_inputs(source):
     for name, sha in PINS.items():
         if digest(REPO / name) != sha:
             raise ValueError(f"Pinned source SHA mismatch: {name}")
+    # Bind the actual import locations as well as the expected checkout bytes.
+    for module, relative in (
+        ("experiments.track_f.wrobel.model", "experiments/track_f/wrobel/model.py"),
+        ("oeal.multiphysics", "src/oeal/multiphysics.py"),
+    ):
+        location = getattr(importlib.import_module(module), "__file__", None)
+        if location is None or Path(location).resolve() != (REPO / relative).resolve():
+            raise ValueError(f"Wrobel native import is not pinned checkout source: {relative}")
+
+
+def git_identity(root, inputs):
+    """Report locally checked Git HEAD, not a signed attestation or remote-main claim.
+
+    Exact executed file hashes are independent of HEAD. A modified worktree
+    retains a checked HEAD but reports tracked-input mismatch. Unavailable or
+    ambiguous Git metadata is unknown, never the historical reference base.
+    """
+    unknown = {"actual_git_head": "unknown", "tracked_inputs_match_head": None}
+    if not (root / ".git").exists() or (root / ".git").is_symlink():
+        return unknown
+    settings = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    settings.update(
+        GIT_NO_REPLACE_OBJECTS="1",
+        GIT_NO_LAZY_FETCH="1",
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CONFIG_GLOBAL=os.devnull,
+    )
+
+    def git(*args):
+        return subprocess.run(
+            [
+                "git",
+                "--no-optional-locks",
+                "-c",
+                "core.fsmonitor=false",
+                "-c",
+                "core.untrackedCache=false",
+                *args,
+            ],
+            cwd=root,
+            env=settings,
+            check=True,
+            capture_output=True,
+        ).stdout
+
+    try:
+        if Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())).resolve() != root:
+            return unknown
+        if git("for-each-ref", "refs/replace").strip():
+            return unknown
+        grafts = Path(os.fsdecode(git("rev-parse", "--git-path", "info/grafts").strip()))
+        if (root / grafts).exists():
+            return unknown
+        head = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head):
+            return unknown
+        if git("cat-file", "-t", head).strip() != b"commit":
+            return unknown
+        matches = {
+            path: hashlib.sha256(git("show", f"{head}:{path}")).hexdigest() == sha
+            for path, sha in inputs.items()
+        }
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return unknown
+    return {"actual_git_head": head, "tracked_inputs_match_head": all(matches.values())}
+
+
+def execution_identity(source):
+    verify_inputs(source)
+    generator_sha = digest(Path(__file__).resolve())
+    native_shas = {name: digest(REPO / name) for name in PINS}
+    inputs = {MODULE: generator_sha, **native_shas}
+    return {
+        "schema": "oeal.wrobel-intersample-execution/2",
+        "legacy_archive_sha256": LEGACY_ARCHIVE_SHA256,
+        "historical_reference_base": HISTORICAL_REFERENCE_BASE,
+        **git_identity(REPO, inputs),
+        "generator_module": MODULE,
+        "generator_sha256": generator_sha,
+        "source_pdf_sha256": digest(source),
+        "native_source_sha256": native_shas,
+        "scope": (
+            "Exact independently pinned archival output bytes and local identity checks; "
+            "not signed producer attestation or hardware proof."
+        ),
+    }
+
+
+def output_binding(out, identity):
+    """Legacy five-file payload stays byte compatible with archived experiment."""
+    hashes = {name: digest(out / name) for name in EVIDENCE_FILES}
+    if hashes != LEGACY_OUTPUT_SHA256:
+        changed = sorted(
+            name for name in EVIDENCE_FILES if hashes[name] != LEGACY_OUTPUT_SHA256[name]
+        )
+        raise ValueError(
+            "Wrobel independent historical output SHA-256 mismatch: "
+            + ", ".join(changed)
+            + "; nonidentical output requires a new independently reviewed evidence version"
+        )
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    if (
+        summary.get("base") != HISTORICAL_REFERENCE_BASE
+        or summary.get("source_sha256") != SOURCE_SHA
+        or summary.get("trace_sha256")
+        != {name: sha for name, sha in hashes.items() if name.endswith(".csv")}
+    ):
+        raise ValueError("Wrobel historical summary identity or trace digest mismatch")
+    return {**identity, "output_sha256": hashes, "summary_sha256": hashes["summary.json"]}
+
+
+def verify_output(source, out):
+    """Verify files against this checkout's identity, without running or writing.
+
+    All five files must match independently pinned historical bytes; the
+    sidecar cannot define or reseal expected hashes. A nonidentical run requires
+    a new independently reviewed evidence version. This verifies local checkout
+    metadata, not a signed historical producer attestation.
+    """
+    current = output_binding(out, execution_identity(source))
+    existing = json.loads((out / PROVENANCE_FILE).read_text(encoding="utf-8"))
+    if existing != current:
+        raise ValueError("Wrobel execution provenance mismatch")
+    return current
 
 
 def run(source, out):
-    verify_inputs(source)
+    identity = execution_identity(source)
     from scipy.linalg import expm
     from scipy.optimize import brentq
 
@@ -240,7 +381,7 @@ def run(source, out):
         "selected_intervals": len(selected),
         "forecast_native_ref_max": forecast_native_peak,
         "source_sha256": digest(source),
-        "base": "4252cdda0f4d1758334a6aca9d0be924fd7cf267",
+        "base": HISTORICAL_REFERENCE_BASE,
         "native_ref_max": native_peak,
         "analytic_ref_max": ref_peak,
         "witness_count": len(rows),
@@ -267,6 +408,11 @@ def run(source, out):
         json.dumps(res, indent=2, default=lambda a: a.item()) + "\n", encoding="utf-8"
     )
     assert native_peak < 1e-8 and ref_peak < 1e-12 and forecast_native_peak < 1e-8
+    if execution_identity(source) != identity:
+        raise ValueError("Wrobel source or checkout changed during execution")
+    (out / PROVENANCE_FILE).write_text(
+        json.dumps(output_binding(out, identity), indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(res, indent=2, default=lambda a: a.item()))
 
 
@@ -274,8 +420,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-pdf", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    run(args.source_pdf, args.output_dir)
+    if args.verify_only:
+        print(json.dumps(verify_output(args.source_pdf, args.output_dir), indent=2))
+    else:
+        run(args.source_pdf, args.output_dir)
 
 
 if __name__ == "__main__":

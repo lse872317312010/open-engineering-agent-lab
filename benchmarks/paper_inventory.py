@@ -132,7 +132,8 @@ SUPPLEMENTAL = {
     ),
     "10.3390/en18236113": (
         'ab8_wrobel_intersample --source-pdf "$OEAL_WROBEL_PDF" --output-dir',
-        "wrobel-intersample", ("witnesses.csv", "horizon.csv", "summary.json"),
+        "wrobel-intersample",
+        ("witnesses.csv", "horizon.csv", "summary.json", "execution-provenance.json"),
         "conditional intersample shaft constraints and horizon ranking",
     ),
     "10.1109/tie.2025.3567673": (

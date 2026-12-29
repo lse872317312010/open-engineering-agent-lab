@@ -1,0 +1,32 @@
+# Katz 2018 (classic 8.3): exact-source author numerical replay
+
+An optional local benchmark, independent of the existing synthetic/classic component. It does **not** download, distribute or execute the author sources, and it does not change the paper's open scientific acceptance state. Only derived numeric comparison files and a receipt are written.
+
+Inputs (retrieve through the public source locations and retain locally):
+
+- Exact thesis archive PDF: <https://sce.nau.edu/capstone/projects/ME/2021/20F09_ExoskeletonActuator/Documents/1057343368-MIT.pdf>. SHA-256 `be6bf4780645b138c1a32fda45fb207ce1546ded4b8f7e6d3d7f326ea47ad8d1`.
+- Actual local author Git checkout: <https://github.com/bgkatz/actuator/tree/de121f7d1f2b97f93e59c13f808778333ce42d49>. The actual SHA-1 commit and root tree objects are verified, including root tree `6c3d319b470ea7500a9cc9cc5c844f1584b876b0`. Four exact source file digests are verified against both binary committed blobs and working files, and pinned in the benchmark and receipt. A ref string without its object, a replacement or grafted history, or an altered tree or blob is rejected. Git replacements, lazy fetch and remote protocols are disabled. No author MATLAB execution; the reviewed host interpolation, native OEAL scalar compilation and native RK4 are reused.
+- OEAL checkout with the exact reviewed native `algorithm_model`, `paper_source`, and `multiphysics` source bytes (unchanged between c920fb5d and the reviewed 3cbccdb9 base). The existing original `result.json` field `native_commit` refers to the **reference witness** c920fb5d, not a claim every later replay executes that commit. Separate v2 receipt records the reference, reviewed replay base, actual checkout HEAD at execution (null when installed outside a checkout) and measured identities of those three native modules; it does not claim the entire native worktree is identical to that commit.
+
+Reproduced with Python 3.12, NumPy 2.3.5, SciPy 1.17.0, and PyMuPDF 1.26.6 on Linux. These optional scientific dependencies are not added to the default installation or CI. Use the installed OEAL editable package or `PYTHONPATH=src:.` from the checkout. Set `OPENBLAS_NUM_THREADS=1` for deterministic comparison. A different platform/library version may generate different floating-point bytes; this version fails closed rather than silently changing the reviewed hashes. Use exact LF source files and do not convert the pinned PDF or author data.
+
+```bash
+OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+python -m benchmarks.classic_katz_author_data \
+  --source-pdf /path/to/1057343368-MIT.pdf \
+  --author-repo /path/to/actuator \
+  --output-dir /existing/parent/katz-results
+```
+
+The output path must not exist (its parent must exist). A temporary staging result is checked against six fixed prior output hashes before admission. Existing outputs are not overwritten. Verification does not replay or need the optional scientific dependencies, but does verify the pinned local inputs and native source identity:
+
+```bash
+python -m benchmarks.classic_katz_author_data \
+  --source-pdf /path/to/1057343368-MIT.pdf \
+  --author-repo /path/to/actuator \
+  --output-dir /existing/parent/katz-results --verify-only
+```
+
+The six original derived files are `NOTE.md`, `spec.json`, `result.json`, `source_label_comparison.csv`, `source_zero_contour.csv`, and `author_example_energy.csv`. `replay_receipt.json` is the seventh, new deterministic file. Verification checks exact fixed hashes, receipt scope, actual execution checkout identity and inventory, not a user-supplied checksum list. Verify the receipt with the same execution checkout HEAD; for an updated checkout, generate a fresh output directory rather than relabeling an old receipt. It is a reference replay gate under a trusted interpreter/environment, not a general adversarial-host attestation.
+
+The original source vector comparison has 85 unique red zero-contour vertices, only 81 rectangle allowances contain zero, and four misses remain (maximum 0.946 W). Numerical agreement is conditional. Label centers are approximate, not original contour points. Raw characterization contains 67,320 rows and one clock reset; 61,174 rows are within the lookup domain. Unknown flags and original filtering/calibration remain unresolved, and those raw rows are not independent holdout data. The author-script example's 999 native integration intervals preserve the separately fitted map energy residual, not force balance. This does not reproduce original hardware, acquisition pipeline, physical motor dynamics, or control bandwidth.

@@ -1,0 +1,5 @@
+Katz 2018 MIT thesis §2.5.1, Figs2-18/19/20, Appendix A official author data repository de121f7d1f2b97f93e59c13f808778333ce42d49. Exact PDF SHA be6bf4780645b138c1a32fda45fb207ce1546ded4b8f7e6d3d7f326ea47ad8d1; actual author lookup.mat SHA 1ad6b79e55b40e719572b64961db1729650643ac25cf47927c6d5bcc19307e85. Derived transcription only. Existing author MATLAB interp2 uses speed as x, torque as y. Independent host supplies bilinearly interpolated electrical input and dissipated powers. The source Fig2-18 ratio is shaft power divided by input power in the first quadrant only. Source narrative gives the opposite sign for dissipated power; retain both and the independently fitted loss map. Author example in motor_tester.m defines time and sinusoidal torque/speed, and get_motor_performance.m integrates electrical input power by trapezoids. No claim the example is an actual measured trajectory.
+shaft = torque*speed
+physical_loss = pin-shaft
+literal_loss = shaft-pin
+independent_map_residual = physical_loss-loss

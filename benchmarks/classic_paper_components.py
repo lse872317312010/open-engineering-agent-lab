@@ -346,6 +346,7 @@ def check_gao_bandwidth_component():
 def check_quantized_port_energy():
     """Abbott and Okamura Eq3 related fixture; true displacement, not encoder work."""
     import numpy as np
+
     from oeal.multiphysics import rk4
 
     model = load("colgate")
@@ -372,7 +373,7 @@ def check_quantized_port_energy():
                     prev = xq
                 dx = x1-x0
                 oracle += torque*dx - fc*abs(dx) - (6/5)*b*dx**2/T
-                def power(t,_state):
+                def power(t, _state, T=T, dx=dx, torque=torque, fc=fc, b=b):
                     u = t/T
                     v = dx/T*6*u*(1-u)
                     return np.array([torque*v,-fc*abs(v),-b*v*v])

@@ -6,10 +6,10 @@ from benchmarks.classic_paper_components import (
     check_components,
     colgate_features,
     gao_features,
-    letien_features,
-    lugre_features,
-    load,
     kircanski_law_features,
+    letien_features,
+    load,
+    lugre_features,
     thermal_features,
     wensing_features,
 )

@@ -20,6 +20,8 @@ REVIEWED_BASE_SOURCES = {
     "cc0494e01837dd4792169e7c32be671686e88215b103b89c8a1cde9ec767afa4",
     # Exact reviewed D2 CLI source inventory.
     "d4f450b61c9d364883952907ada58e577d712641c0175b6262c595a9ca3b4bb0",
+    # Hu full-delay public benchmark on the D2 CLI inventory.
+    "2ac90b364a0685af01d2dec39f59cd48f40c6024829c78ddc2e0ca8c4bda438f",
 }
 
 

@@ -1,7 +1,9 @@
 """Fast checks for the E sibling. No external ZIP, Git history or Lean needed."""
 import copy
 import io
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -45,7 +47,8 @@ class Crosschecks(unittest.TestCase):
         self.assertEqual(audit.digest(a.original_bytes("wang/wang_figures.py")),
                          "23b253e7f80e225bec1d9aded9142e97868b87346978967a21f0d2b5710d12bb")
         with tempfile.TemporaryDirectory() as tmp:
-            folder = shutil.copytree(a.SOURCE, Path(tmp) / "mirror")
+            folder = shutil.copytree(a.SOURCE, Path(tmp) / "mirror",
+                                     ignore=shutil.ignore_patterns(".ruff_cache"))
             with patch.object(a, "SOURCE", folder):
                 a.locked()
                 for rel in ("zhang/sampled.py", "liu/Speed.lean", "liu/restart.patch",
@@ -60,6 +63,43 @@ class Crosschecks(unittest.TestCase):
                     else:
                         p.unlink()
                 a.locked()
+
+    @unittest.skipUnless(shutil.which("ruff"), "development Ruff dependency")
+    def test_nested_ruff_cache_and_impostors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            src = root / a.SOURCE.relative_to(cli.ROOT)
+            shutil.copytree(a.SOURCE, src, ignore=shutil.ignore_patterns(".ruff_cache"))
+            shutil.copyfile(cli.ROOT / "pyproject.toml", root / "pyproject.toml")
+            env = {k: v for k, v in os.environ.items() if not k.startswith("RUFF_")}
+            subprocess.run(["ruff", "check", "--select", "F", src], cwd=root, env=env,
+                           check=True, capture_output=True)
+            with patch.object(a, "SOURCE", src):
+                self.assertEqual(a.locked(), self.meta)
+                cache = src / "liu/.ruff_cache"
+                entry = next(cache.glob("*/*"))
+                for path in (cache / "shadow.py", cache / "unknown", entry.with_name("123"),
+                             entry.with_name("shadow.lean"), src / "extra.py"):
+                    with self.subTest(path=path), self.assertRaisesRegex(ValueError, "source"):
+                        path.write_bytes(b"print('not a Ruff cache')")
+                        a.locked()
+                    path.unlink()
+                impostor = entry.with_name("123")
+                impostor.write_bytes(entry.read_bytes()[:-4])
+                with self.assertRaisesRegex(ValueError, "source"):
+                    a.locked()
+                impostor.unlink()
+                key = entry.with_name("456")
+                key.symlink_to(entry)
+                with self.assertRaisesRegex(ValueError, "linked"):
+                    a.locked()
+                key.unlink()
+                (cache / "CACHEDIR.TAG").unlink()
+                with self.assertRaisesRegex(ValueError, "source"):
+                    a.locked()
+                (cache / "CACHEDIR.TAG").write_bytes(b"fake")
+                with self.assertRaisesRegex(ValueError, "source"):
+                    a.locked()
 
     def test_doi_scope_and_failure_protection(self):
         papers = {}

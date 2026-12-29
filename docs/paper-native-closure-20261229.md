@@ -197,9 +197,9 @@ replacement implementation for the already integrated groups. Its 448 streams
 (421,072 stored rows, 421 unique CSV hashes), 4,198 per-stream checks and 125
 local predicates were retained. The root independently re-ran its archived
 signal-boundary checks, not the entire historical tens-of-millions-of-ticks
-simulation. The separate audit candidate includes a Hu endpoint fix; this is
-under targeted A/B review to preserve the current source and historical
-failure evidence, not silently merged.
+simulation. The targeted Hu public-benchmark endpoint repair is now integrated as a
+separate reviewed change, not by merging the larger independent audit patch.
+The historical divide-by-zero witness is retained.
 
 E crosschecks' new short entrypoints were also rerun on actual 7647515: 10
 targeted tests passed, and all nine CSV prefixes (8,516 rows) matched the
@@ -212,3 +212,37 @@ evidence, and Sun remains source-blocked with zero paper-specific algorithm
 runs. None has achieved full scientific acceptance or independent hardware
 validation. New bibliographic leads never replace the fixed cohort or a
 scientific acceptance gate.
+
+
+## A/B R4 and Hu public-benchmark full-delay repair
+
+The [R4 experiments](ab4-replay.md) add 136 conditional native electrical
+closed-loop runs across five papers and source checks on the other three.
+The original release's 189 CSVs and all eight ledgers passed independent
+readback and ten tamper negatives. A fresh combined-source R4 run retains all
+189 CSV layouts, with 153 byte-identical and 36 differing only at floating-point
+roundoff (maximum absolute numerical difference 2.71e-13). The 21 new regression
+tests pass. No scientific admission state, constraint failure or author metric
+was changed.
+
+The [Hu public-benchmark repair](reproduce-hu-fscd.md) corrects our own full-delay
+inactive-port division by zero and distinguishes frequency-domain mode labels
+from actual command modes. It does not resolve the article's remaining
+normalization or original experimental disagreements. Independent review reran
+18 endpoint cases with 6,720 applied-voltage slots: dual command responds in
+two samples, single command in three; independent current error is bounded by
+8.55e-9 A in the tested domain. All 47 selected previous traces were byte-identical
+before and after the repair; 42 also match their earlier released hashes.
+The review executed 26 scoped tests; the older focused Hu and round-two tests
+also passed on the combined current source. A fourth exact approved source
+inventory is added to the A/B verifiers, leaving all historical identities intact.
+
+The E source mirror remains pinned to its original 41 source inputs. Hosted
+CI found nested Ruff caches made an otherwise unchanged source tree appear to
+have 51 files. The verified corrective entrypoint ignores only the known
+generated cache entries under the three archived nested configurations and
+retains rejection of linked, unexpected or fabricated source files. The
+original hashes, external ZIPs, models, numerical thresholds and evidence remain
+unchanged. The child reproduced the full CI ordering on Python 3.10, 3.11 and
+3.12, including real Ruff 0.17.8 cache generation; the root checked the original
+seal and cache-format negative controls locally. This is a tooling-only repair.

@@ -4,6 +4,7 @@ import unittest
 
 from benchmarks.fang_timing_limits import simulate
 from benchmarks.hu_full_delay import trial as hu_trial
+from benchmarks.reproduce_hu_fscd import Case, paper_parts
 from benchmarks.wang_disturbance_probe import trial as wang_trial
 from benchmarks.yuan_rotation_residual import probe
 
@@ -39,7 +40,15 @@ class Round2A(unittest.TestCase):
         for n, ts in ((2, .0001), (4, .001)):
             adjacent = hu_trial(n, ts, n - 1)
             endpoint = hu_trial(n, ts, n)
-            self.assertEqual(endpoint["legacy_status"], "blocked_division_by_zero")
+            # Preserve the old Eq. (16) failure independently of the new Y2-only branch.
+            m = endpoint["m"]
+            with self.assertRaises(ZeroDivisionError):
+                _ = 1 + m / (n - m)
+            self.assertEqual(endpoint["legacy_status"], "legacy_endpoint_now_supported")
+            case = Case(.57, .00375, 125., ts, n, m)
+            _, p1, p2, commands = paper_parts(case, True)
+            self.assertEqual(p1, 0)
+            self.assertEqual(commands[2:], (p2.conjugate(), 0j))
             self.assertEqual(adjacent["first_application"], [10, n - 1, "u1"])
             self.assertEqual(endpoint["first_application"], [11, 0, "u2"])
             self.assertEqual(adjacent["first_response"], 11)

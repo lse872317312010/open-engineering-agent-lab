@@ -1,6 +1,9 @@
 """Bind the two external indexes and source-only mirror to the E workbench."""
 import hashlib
 import json
+import os
+import re
+import struct
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -38,10 +41,46 @@ def stage_sources(directory):
                 stream.write(original_bytes(rel))
 
 
+_RUFF_MARKERS = {
+    ".gitignore": b"# Automatically created by ruff.\n*\n",
+    "CACHEDIR.TAG": b"Signature: 8a477f597d28d172789f06886806bc55",
+}
+
+
+def _ruff_entry(rel, files):
+    # Only the three archived local Ruff configs can emit a nested cache.
+    if len(rel.parts) not in (3, 4) or rel.parts[1] != ".ruff_cache":
+        return False
+    paper = rel.parts[0]
+    if paper not in ("kahsay", "liu", "wang"):
+        return False
+    cache = Path(paper) / ".ruff_cache"
+    if any(files.get(cache / key) != value for key, value in _RUFF_MARKERS.items()):
+        return False
+    if len(rel.parts) == 3:
+        return rel.name in _RUFF_MARKERS
+    version, key = rel.parts[2:]
+    if not (re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+            and re.fullmatch(r"[1-9][0-9]{0,19}", key) and int(key) < 2**64):
+        return False
+    # Fail closed on unknown cache layouts. Ruff 0.17.8 serializes the absolute
+    # package path first, then file records and a relative pointer back to byte 0.
+    raw = files[rel]
+    if len(raw) < 52 or len(raw) % 4 or not raw.startswith(os.fsencode(SOURCE / paper)):
+        return False
+    offset, table, count, capacity = struct.unpack_from("<iiII", raw, len(raw) - 16)
+    return (offset == 20 - len(raw) and table == -40 and 1 <= count <= 6
+            and capacity == count + 1 and b".py" in raw)
+
+
 def inputs():
     audit.require(SOURCE.resolve() == SOURCE, "redirected source folder")
-    return {p.relative_to(SOURCE).as_posix(): audit.digest(p.read_bytes())
-            for p in checkout.files(SOURCE)}
+    entries = {}
+    for p in checkout.files(SOURCE):  # reject links before considering any exception
+        audit.require(p.is_file(), "non-file in crosscheck source")
+        entries[p.relative_to(SOURCE)] = p.read_bytes()
+    return {rel.as_posix(): audit.digest(raw) for rel, raw in entries.items()
+            if not _ruff_entry(rel, entries)}
 
 
 def locked():

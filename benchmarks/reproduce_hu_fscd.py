@@ -7,6 +7,7 @@ import json
 import math
 from collections import deque
 from dataclasses import asdict, dataclass, replace
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +36,12 @@ class Case:
     ts: float
     n: int
     m: int
+
+    def __post_init__(self):
+        if any(isinstance(x, bool) or not isinstance(x, Integral) for x in (self.n, self.m)):
+            raise ValueError("Hu subperiod counts must be integers")
+        if self.n < 1 or not 0 <= self.m <= self.n:
+            raise ValueError("Hu subperiod counts require n >= 1 and 0 <= m <= n")
 
     @property
     def h(self) -> float:
@@ -68,6 +75,12 @@ def dq(value: complex):
 
 def paper_parts(case: Case, dual: bool):
     g, p1, p2 = case.matrices()
+    if dual and case.m == case.n:
+        # Eq. (2c) leaves no u1 slots. Eq. (16) only balances two active
+        # outputs. Keep the delayed term of (11a) on the unused port and
+        # apply (11b) with Phi1 = 0, y = 1 through the existing queue.
+        b = p2.conjugate()
+        return g, p1, p2, (0j, b, b, 0j)
     x, y = (1 + case.m / (case.n - case.m), 1) if dual else (1, 0)
     # The adjugate in (11) is conjugation for this SPMSM; use det(Phi1+Phi2)
     # from the DC gain identity to define the normalization unambiguously.
@@ -153,8 +166,13 @@ def advance_electrical(actual, motor, currents, t, applied_a, applied_b, subdivi
 
 def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
     """1-DOF, fixed speed, shared equilibrium and limits. Each command is applied once."""
+    dual = mode in ("hu_dual", "dual_dq")
+    if not dual and mode not in ("pi", "hu_single", "single_dq"):
+        raise ValueError("unknown Hu simulation mode")
+    if dual and nominal.m == nominal.n and actual.m != actual.n:
+        raise ValueError("Hu full-delay design has no active first command")
     g, h, emf = actual.substep()
-    ng, p1, p2, (a, b, c, d) = paper_parts(nominal, mode == "hu_dual")
+    ng, p1, p2, (a, b, c, d) = paper_parts(nominal, dual)
     normalizer = 1.0 if mode == "pi" else paper_normalizer(p1, p2)
     motor = MotorParameters(
         actual.resistance, actual.inductance, actual.inductance, TARGET_FLUX_WB, 10, 0.002,
@@ -190,7 +208,7 @@ def simulate(nominal, actual, mode, pi_tune, *, exact=False, subdivisions=8):
         else:
             e = ref - i
             new_v0 = v0 + K / normalizer * nominal.inductance * (e - ng * previous_error)
-            u1 = equilibrium + a * new_v0 + b * v0
+            u1 = None if actual.m == actual.n else equilibrium + a * new_v0 + b * v0
             u2 = equilibrium + c * new_v0 + d * v0
             v0, previous_error = new_v0, e
         queue.extend([u1] * (actual.n - actual.m) + [u2] * actual.m)

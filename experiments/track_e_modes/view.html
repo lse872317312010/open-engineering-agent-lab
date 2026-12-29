@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OEAL · 两惯量关节判别</title>
+<style>
+:root{--ink:#142d37;--low:#47626c;--cool:#006b66;--hot:#b34416;--edge:#d7e1df;--paper:#f4f6f3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+main,.wrap{max-width:1190px;padding:0 25px;margin:auto}header{background:#102e38;color:white;background-image:linear-gradient(110deg,#102e38 60%,#124949)}
+.top,nav,.line,.controls,.key,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.top,.line,footer{justify-content:space-between}
+.top{padding-top:20px;color:#c7e1de;font:13px/1.5 monospace;letter-spacing:.05em}
+h1{font-size:clamp(25px,3vw,38px);line-height:1.3;margin:24px 0 8px}h2{font-size:19px;margin:0 0 5px}
+header p{margin:0;padding-bottom:24px;color:#d2e5e4}a{color:var(--cool);text-underline-offset:4px;word-break:break-all}
+button,select{font:inherit;color:inherit;border-radius:6px;padding:7px 12px;border:1px solid #b8ceca;background:white;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--cool)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #da8524}
+nav{margin:18px 0;gap:7px}nav button{font-weight:600;flex:auto}nav button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#tabs{border-bottom:1px solid #c7d6d3;gap:25px;margin:18px 0 12px}
+#tabs button{border:none;border-radius:0;background:none;padding:10px 0;flex:none;font-size:16px;color:var(--low);border-bottom:3px solid transparent}
+#tabs button[aria-pressed=true]{color:var(--cool);border-color:var(--cool)}
+small,label,.muted,footer{color:var(--low);font-size:13px}
+.controls label{flex:1 1 240px}select{display:block;width:100%;margin-top:4px;font-size:15px;color:var(--ink)}
+.card{background:white;border:1px solid var(--edge);border-radius:10px;padding:17px 20px;margin-bottom:13px}
+.kicker{color:var(--cool);font:600 12px/1.4 monospace;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid .card{margin-bottom:0}.card p{margin:8px 0 0}
+.key{font-size:14px}.key span:first-child,.v1{color:var(--cool)}.key span:nth-child(2),.v2{color:var(--hot)}
+.v1,.v2{font-weight:650}.key span:before{content:"";display:inline-block;width:19px;vertical-align:middle;border-top:3px solid currentColor;margin-right:6px}
+.key span:nth-child(3):before{border-top-style:dashed}.svg{min-height:215px}svg{width:100%;display:block;overflow:visible}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;white-space:nowrap;padding:9px 11px;border-bottom:1px solid #e8eeeb}
+th{color:var(--low);font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
+tr{background:white}tr.a{background:#e6f4f1}tr.b{background:#fff1e6}.scroll{overflow:auto}.scroll,svg,input,output{font-variant-numeric:tabular-nums}
+.bad{color:#a33714}.ok{color:var(--cool)}.note{border-left:3px solid var(--cool);padding-left:12px}
+#readout{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}input{width:100%;accent-color:var(--cool);margin:9px 0}
+#signal,#which{width:auto;margin:0}footer{border-top:1px solid #cddbd7;margin:20px 0;padding:18px 0 40px}
+#links{display:flex;gap:14px;flex-wrap:wrap}.formula{font:15px/1.8 monospace;background:#eef5f3;padding:10px;border-radius:5px;overflow-wrap:anywhere}
+@media(max-width:680px){main,.wrap{padding:0 12px}.top{font-size:11px;gap:5px}nav button{flex:1 1 40%;padding:7px 5px;font-size:14px}
+.grid{grid-template-columns:1fr}.card{padding:13px 12px}.controls{gap:7px}#tabs{justify-content:space-between;gap:3px}
+#tabs button{font-size:14px}th,td{padding:8px;font-size:13px}#readout{gap:5px}#readout span{display:block;width:100%}
+.key{font-size:12px;gap:6px}.key span:before{width:10px}.line{gap:6px}.scroll{margin-right:-9px}.scroll:before{display:block;content:"左右滑动查看全部指标 →";font-size:12px;color:var(--low)}}
+</style>
+<header><div class="wrap"><div class="top"><b>OEAL　/　TRACK E　/　02</b><span>30abaff · 离线数据</span></div>
+<h1>同一关节，振荡从哪里来？</h1>
+<p>原生两惯量闭环　·　内环 50 µs　·　双编码器 1 ms　·　10 组历史配对与 6 组新判别</p></div></header>
+<main>
+<nav id="papers" aria-label="论文"></nav>
+<div class="line"><h2 id="headline"></h2><a id="doi"></a></div>
+<p id="note" class="note"></p>
+<div class="controls">
+<label>主分支<select id="selected"></select></label><label>对照分支<select id="peer"></select></label></div>
+<nav id="tabs" aria-label="判别层"><button data-page="trace">01　波形对照</button><button data-page="mode">02　模态与余量</button><button data-page="scope">03　方程与证据</button></nav>
+<section id="trace">
+<div class="card"><div class="line"><div id="leg" class="key"></div>
+<select id="signal" aria-label="观测信号"><option value="output">折算输出速度 · rad/s</option><option value="motor">电机速度 · rad/s</option>
+<option value="twist">折算扭角 · rad</option><option value="command">转矩请求 · N·m</option>
+<option value="delta">加载净响应 · rad/s</option><option value="delta_twist">加载净扭角 · rad</option></select></div>
+<div id="wave" class="svg"></div><input type="range" id="cursor" aria-label="采样游标" min="0" max="1199">
+<output id="readout"></output><p id="caption" class="muted"></p></div>
+<div class="card"><h2>同工况读数</h2><div class="scroll" id="scores"></div>
+<p class="muted">速度单位为 rad/s。全程 RMS 按原始 50 µs 数据计算。加载净峰为有载减无扰动的折算输出速度绝对峰值，取 0.50–0.80 s。最后 50 ms 两侧速度误差须在 ±0.5 rad/s 内，Liu 还需电机位置误差在 ±0.05 rad 内。</p></div>
+</section>
+<section id="mode" hidden>
+<div class="card"><div class="line"><div id="freqleg" class="key"></div><select id="which" aria-label="频率响应"><option value="mag_m">电机速度幅值比</option><option value="mag_l">折算输出速度幅值比</option></select></div>
+<div id="bode" class="svg"></div><p class="muted" id="freqnote"></p></div>
+<div class="card"><h2>卸载扭振与局部稳定性</h2><div id="modes" class="scroll"></div>
+<p class="muted">记录列取合成波形的有载减无扰动。用 300 ms 扭角辨识，后 100 ms 留出。指数正值表示该分量增长。模型列取无量化、无限幅的静止点线性化，谱半径须小于 1。刚性列仅把轴改为理想约束，控制器参数不变。</p></div>
+<div class="card"><h2>半功率交点与执行器余量</h2><div id="margins" class="scroll"></div>
+<p class="muted">交点按原生采样时序与解析正弦参考求得。匹配只约束电机通道首个交点，不保证其余交点或输出带宽相同。额外延迟以整帧加入转矩请求路径，记录首次出现谱半径 ≥ 1 的毫秒数。电流、电压余量为名义上限减请求峰值。0.75 A 列取名义指令首次越过低电流上限的时刻。旧记录已核对同拍削顶，新分支只预测首次触限。</p></div>
+</section>
+<section id="scope" hidden><div class="grid"><div id="equations" class="card"></div><div id="gaps" class="card"></div></div>
+<div class="card" style="margin-top:13px"><h2>时序与控制变量</h2><p>20 位双编码器同步采集，40 µs 后到达，在 50 µs 拍发令。电流环按上一拍静止坐标电压推进。电机惯量 0.00203 kg·m²、折算负载惯量 0.00285 kg·m²、折算刚度 1/0.26 N·m/rad，传动比 81。10 rad/s 半余弦升速，折算负载 0.15 N·m。</p>
+<p>名义条件为 15 A、48 V。理想机械自由模态 9.065 Hz，电机端锁定时负载频率 5.847 Hz。非光滑的 Liu 控制器不指定线性带宽。旧实验限流、低压及提前退出等失败保留在原归档。</p>
+<div id="details"></div></div></section>
+<footer><span>条件方程已核对 · 合成闭环保留失败 · 原论文阻塞 · 真机未验证</span>
+<div id="links"></div></footer>
+</main>
+<script id="data" type="application/json"><!--DATA--></script>
+<script>
+"use strict";
+const one=id=>document.getElementById(id), payload=JSON.parse(one("data").textContent);
+const {by_doi:docs,runs,math}=payload.summary, raw=payload.series;
+const names={ip:"Zhang IP",ipf:"Zhang IPF",pi:"f7 PI",dob:"Kahsay DOB",cta:"Liu CTA",modified:"Liu 修改型",position_pi:"位置 P + 速度 PI",
+w29:"式 35 原符号 +z₃ − a*",w29_alt:"双反号 −z₃ + a*",w_sign:"仅反 z₃ · −z₃ − a*",w_sense:"同增益 PI · z₂",wpi:"同增益 PI · 角码",
+pi_ipf:"匹配 IPF · PI",pi_dob:"匹配 DOB · PI",pi_alt:"匹配双反号 · 角码 PI",eso_alt:"匹配双反号 · z₂ PI"};
+const spec={
+ wang:["Wang · ADRC","分离扰动补偿与加速度前馈","式 35 原符号分支出现增长的扭振模态。仅反转 z₃ 可使该模态衰减，但给定加速度仍取负，全程误差更大。"],
+ liu:["Liu · Twisting","二周期与柔性轴振动能否区分？","修改型观测器在孤立零输入时存在局部吸引二周期。实际受驱动记录的误差最长只连续变号两次，轴振频率接近锁定电机的负载模态。"],
+ zhang:["Zhang · IPF","匹配首个半功率交点后再看扭振","IPF 的轴相对速度 RMS 较小，传统 PI 的全程输出误差较小。表 3 与公式的增益冲突独立保留。"],
+ kahsay:["Kahsay · DOB","同增益和同带宽的对照会得出同样判断吗？","DOB 相对原 f7 PI 的电机速度误差略小。将 PI 的首个半功率交点调至 DOB 后，该差异反向。"]};
+const fmt=(x,n=4)=>Number.isFinite(x)?x.toFixed(n):"—";
+let current,doi,page="trace",a,b;
+const color=["#006b66","#b34416","#4652aa"], pair=()=>[a,b];
+const legend=(id,labels,palette=color)=>one(id).innerHTML=labels.map((t,i)=>'<span style="color:'+palette[i]+'">'+t+'</span>').join("");
+function table(id,headers,get){
+ const th=headers.map(x=>"<th>"+x+"</th>").join("");
+ one(id).innerHTML="<table><thead><tr><th>分支</th>"+th+"</tr></thead><tbody>"+current.cases.map(k=>{
+ const cells=get(runs[k],k).map(x=>"<td>"+x+"</td>").join("");
+ return '<tr class="'+(k===a?"a":k===b?"b":"")+'"><td>'+names[k]+"</td>"+cells+"</tr>";
+ }).join("")+"</tbody></table>";
+}
+function plot(id,xx,traces,frequency=false,palette=color){
+ let node=one(id); if(!traces.length){node.innerHTML="<p>所选分支无可报告的稳定线性响应。可换用传统基线作对照。</p>";return}
+ const w=Math.max(260,node.clientWidth),h=w>650?282:224,L=46,R=w-12,T=15,B=h-30;
+ const all=traces.flat(),lo=frequency?0:Math.min(...all),hi=Math.max(frequency?1:-Infinity,...all);
+ const pad=(hi-lo||1)*.07,m=frequency?0:lo-pad,M=hi+pad;
+ const X=x=>L+(R-L)*(frequency?Math.log(x/xx[0])/Math.log(xx.at(-1)/xx[0]):(x-xx[0])/(xx.at(-1)-xx[0]));
+ const Y=y=>B-(B-T)*(y-m)/(M-m);
+ let s='<svg role="img" aria-label="'+(frequency?"幅频响应":"时域波形")+'" viewBox="0 0 '+w+' '+h+'">';
+ const line=(x,y,x2,y2,stroke,dash="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-dasharray="'+dash+'"/>';
+ const label=(x,y,t,anchor)=>'<text x="'+x+'" y="'+y+'" fill="#47626c" font-family="monospace" font-size="11" text-anchor="'+anchor+'">'+t+'</text>';
+ if(!frequency){s+='<rect x="'+X(500)+'" y="'+T+'" width="'+(X(Math.min(800,xx.at(-1)))-X(500))+'" height="'+(B-T)+'" fill="#f2efe5"/>'}
+ for(let j=0;j<=4;j++){
+  const v=m+j*(M-m)/4,u=Y(v);s+=line(L,u,R,u,"#dce6e4")+label(L-6,u+4,Number(v.toPrecision(3)),"end")}
+ let ticks=frequency?[.1,.5,2,10,40]:xx[0]>=500?[500,600,700,xx.at(-1)]:[0,300,600,900,xx.at(-1)];
+ ticks.forEach((x,i)=>{if(x>xx.at(-1))return;s+=label(X(x),B+19,fmt(x,x%1?2:0)+(i===ticks.length-1?(frequency?" Hz":" ms"):""),i===0?"start":i===ticks.length-1?"end":"middle")});
+ if(frequency)s+=line(L,Y(Math.SQRT1_2),R,Y(Math.SQRT1_2),"#757e86","6 4");
+ traces.forEach((data,i)=>{const pts=data.map((v,j)=>X(xx[j]).toFixed(2)+","+Y(v).toFixed(2)).join(" ");
+ s+='<polyline fill="none" stroke="'+palette[i]+'" stroke-width="'+(i===2?1.4:2)+'" stroke-dasharray="'+(i===2?"5 4":"none")+'" points="'+pts+'"/>'});
+ if(!frequency)s+='<line id="bar" y1="'+T+'" y2="'+B+'" stroke="#152e3a" stroke-width="1"/>';
+ node.innerHTML=s+"</svg>";
+ if(!frequency){
+  const c=one("cursor");c.max=xx.length-1;
+  c.oninput=()=>{const k=+c.value,x=X(xx[k]);one("bar").setAttribute("x1",x);one("bar").setAttribute("x2",x);
+   one("readout").innerHTML="<b>"+fmt(xx[k],2)+" ms</b>"+traces.map((v,i)=>'<span style="color:'+color[i]+'">'+(i<2?names[pair()[i]]:"主分支线性预测")+"　"+fmt(v[k],6)+"</span>").join("")};
+  node.querySelector("svg").onclick=e=>{c.value=Math.round((e.offsetX-L)/(R-L)*(xx.length-1));c.oninput()};c.oninput();
+ }
+}
+function wave(){
+ const f=one("signal").value,delta=f.startsWith("delta"),n=Math.min(raw[a][f].length,raw[b][f].length);
+ const xx=Array.from({length:n},(_,i)=>i+(delta?500:f==="command" ? .05 : 0));
+ const traces=pair().map(k=>raw[k][f].slice(0,n)),labels=pair().map(k=>names[k]);
+ if(f==="delta" && raw[a].predicted){traces.push(raw[a].predicted.slice(0,n));labels.push("主分支线性预测")}
+ legend("leg",labels);plot("wave",xx,traces);
+ one("caption").textContent="浅色区域为加载窗。"+(delta?"两条记录取共同的有载减无扰动区间。新分支的无扰动对照止于 800 ms。":f==="command"?"指令取每帧发令时刻。":"每帧在采集时刻取真实状态，完整 50 µs 数据见原始文件。");
+}
+function modes(){
+ const k=one("which").value,valid=pair().filter(j=>raw[j].hz);
+ const palette=valid.map(j=>color[pair().indexOf(j)]);
+ legend("freqleg",valid.map(j=>names[j]),palette);plot("bode",raw[valid[0]]?.hz,valid.map(j=>raw[j][k]),true,palette);
+ one("freqnote").textContent="虚线为半功率幅值比 1/√2。仅显示局部稳定的光滑分支，频率 0.1–40 Hz。"+(valid.length<2?"未绘制分支的带宽不可比。":"");
+ const label=x=>x==null?"—":x.map(v=>fmt(v,3)).join(" / ");
+ table("modes",["记录 / 模型 Hz","记录 / 模型指数 s⁻¹","留出扭角 %","谱半径","刚性谱半径"],r=>{
+ const m=r.measured_mode,l=r.linear,t=l?.torsional_pairs[0];
+ return [fmt(m?.hz,3)+" / "+fmt(t?.hz,3),fmt(m?.exponent_per_s,3)+" / "+fmt(t?.exponent_per_s,3),
+ fmt(m?.twist_holdout*100,3),l?.stable===false?'<b class="bad">'+fmt(l.radius,6)+'</b>':fmt(l?.radius,6),fmt(l?.rigid_radius,6)]});
+ table("margins",["电机交点 Hz","输出交点 Hz","首越界 ms","电流 A","电压 V","0.75 A · ms"],r=>[label(r.linear?.motor_hz),label(r.linear?.output_hz),r.linear?.first_loss_ms??"—",fmt(r.current_headroom_a,3),fmt(r.voltage_headroom_v,3),fmt(r.first_over_075_tick*.05,2)]);
+}
+function scope(){
+ const obs=runs.modified.driven_observer,sign=math.wang_sign;
+ const notes={
+ wang:["Jₘ⁻¹ T* = PI + c z₃ + b a*","在合并式 29 下标的约定下，式 35 原符号取 c=1、b=−1。仅反 z₃ 取 −1、−1。双反号取 −1、1。z₂ PI 把两项置零。","固定其余条件，在 c=0.70–0.75 的区间检测到一次单位圆穿越，约 c="+fmt(sign.crossing,6)+"，频率 "+fmt(sign.hz,4)+" Hz。z₃ 对区间平均扰动的 RMS 误差为 "+fmt(runs.w29.observer.all.z3_error_rad_s2,3)+" rad/s²，主要分量来自轴反力。"],
+ liu:["h⁺ = h + T(r − 100 S(h) − 30h)","S(h) 为带符号平方根。表 3 增益下，孤立零输入的非零大幅二周期严格局部吸引范围的开上界约 70.850 ms。1 ms 时速度幅值 "+fmt(math.liu.cycles[0].abs_h_rad_s,6)+" rad/s，局部衰减时间约 20.92 s。","实际受驱动的 "+obs.transitions+" 次差分中发生 "+obs.crossings+" 次严格变号。只用扭角估计的主分量，电机速度留出相对误差达 "+fmt(100*runs.modified.measured_mode.motor_holdout,1)+"%，不足以解释整机。"],
+ zhang:["Kₚ > Td Kᵢ","理想连续无延迟速度模型的严格稳定条件。归一化设计要求 Kₚ⁴=343/64，给出 "+fmt(math.zhang.design_kp,6)+"，表 3 为 0.521。","三行均满足稳定不等式。稳定性不能解决指定极点与增益不一致的问题。"],
+ kahsay:["D = B D₀ + T₂ s² [k₁(A p²s+p³)+k₄p³s]","式 1 转矩注入速度观测状态、理想连续速度环、f7 增益下，A=2a+1。三个 T₂ 对应的 a=0 极限交点约 "+math.ideal_dob.edges.map(x=>fmt(x.zero_a_crossing_per_s,4)).join("、")+" s⁻¹。","合成边界例取 T₂=0.855 s、p=15/s。a 从 0.02042 改为 0.02043 时右半平面根由 2 个变为 0 个。不能据此推定作者参数或数字实现的稳定性。"]};
+ const v=notes[current.name];
+ one("equations").innerHTML='<div class="kicker">CONDITIONAL MODEL</div><h2>条件方程</h2><p class="formula">'+v[0]+'</p><p>'+v[1]+'</p><p>'+v[2]+'</p>';
+ one("gaps").innerHTML='<div class="kicker">EVIDENCE</div><h2>验收边界</h2><p>方程已按列明解释核对。原生试验采用合成参数，失败条件保留。</p><p class="bad">原论文复现阻塞。'+current.gap+'</p><p>真机未验证，科研结论未验收。受驱动短窗或静止点线性模型均不能给出全局稳定性结论。</p>';
+ one("details").innerHTML=pair().map(k=>{const row=runs[k],g=row.design?.gains;
+ return '<p><b>'+names[k]+'</b>　'+(g?'PI 增益 '+g.map(n=>fmt(n,7)).join(" / ")+"，保留所用基线的零点。":"")+
+ (row.source==="archived"?"历史记录 "+k+"。完整失败标签和时序见原归档。":
+ ['inner.csv','outer.csv','off_inner.csv','off_outer.csv'].map(f=>'<a href="traces/'+k+'/'+f+'">'+f+'</a>').join("　"))+'</p>'}).join("");
+}
+function change(){
+ a=one("selected").value;b=one("peer").value;
+ [...one("peer").options].forEach(o=>o.disabled=o.value===a);
+ if(a===b){one("peer").value=current.cases.find(k=>k!==a);b=one("peer").value}
+ if(page==="trace"){
+  table("scores",["电机 RMS","输出 RMS","轴相对 RMS","加载净峰","位置 RMS · rad","尾窗"],r=>{
+   const m=r.metrics;
+   return [fmt(m.motor_rms_rad_s),fmt(m.output_rms_rad_s),fmt(m.slip_rms_rad_s),fmt(r.effect.output_effect_peak_rad_s),fmt(m.position_rms_rad,5),
+   r.failures.length?'<span class="bad">越界</span>':'<span class="ok">带内</span>']});
+  wave();
+ }else if(page==="mode")modes();else scope();
+}
+function layer(id){
+ page=id;for(const btn of one("tabs").children){const on=btn.dataset.page===id;btn.setAttribute("aria-pressed",on);one(btn.dataset.page).hidden=!on}
+ change()
+}
+function pick(name){
+ doi=Object.keys(docs).find(k=>docs[k].name===name);current=docs[doi];
+ for(const el of one("papers").children)el.setAttribute("aria-pressed",el.dataset.id===name);
+ one("doi").textContent=doi+" ↗";one("doi").href=current.url;
+ one("headline").textContent=spec[name][1];one("note").textContent=spec[name][2];
+ for(const id of ["selected","peer"]){one(id).innerHTML=current.cases.map(k=>'<option value="'+k+'">'+names[k]+'</option>').join("")}
+ one("peer").value=current.cases[name==="liu"?2:1];
+ one("links").innerHTML='<a href="inputs.json">输入</a><a href="results.json">结果</a><a href="ledger/'+current.ledger+'.json">本篇账本</a><a href="manifest.json">SHA-256</a>';
+ layer(page)
+}
+for(const [name,row] of Object.entries(spec)){const el=document.createElement("button");el.dataset.id=name;el.textContent=row[0];el.onclick=()=>pick(name);one("papers").append(el)}
+for(const btn of one("tabs").children)btn.onclick=()=>layer(btn.dataset.page);
+for(const id of ["selected","peer","which","signal"])one(id).onchange=change;
+window.addEventListener("resize",change);
+one("cursor").value=500;pick("wang");document.body.dataset.state="ready";
+</script></html>

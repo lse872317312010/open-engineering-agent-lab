@@ -955,3 +955,35 @@ two peak comparisons are ambiguous and seven identified. This is source
 plot evidence, not source FEM computation or hardware. Historical 12-case
 72,000-step harmonic projection fingerprint remains
 `95728784b845e48e5f0c779841ebb5eb0c3e2cb2392ddefae2b086ebe928dd77`.
+
+### Reusable local source-evidence replay entry points
+
+These optional benchmarks replay the separately reviewed, fixed historical
+experiments above using the existing OEAL compiler and native components.
+Supply authorized exact local files; they are not downloaded or distributed by
+OEAL. The optional numerical environment must match the historical output bytes.
+Use a trusted interpreter, dependencies and clean checkout/cache, with a private
+output parent and no concurrent source mutation; these are evidence replay
+checks, not attestation of an adversarial host. A nonidentical result is not
+silently resealed or promoted. Use a fresh output directory for replay.
+
+```sh
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 python -m benchmarks.gier_eq13_resistance \
+  --source-pdf "$OEAL_GIER_PDF" --supplement "$OEAL_GIER_SUPPLEMENT" \
+  --output-dir outputs/gier-eq13
+
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 python -m benchmarks.classic_zhu_source_skew \
+  --source-pdf "$OEAL_ZHU_PDF" --anchor-archive "$OEAL_ZHU_ANCHOR_ARCHIVE" \
+  --output outputs/zhu-source-skew
+```
+
+Gier requires the exact official supplement ZIP and the optional `openpyxl`
+reader. `--verify-only` independently replays into a temporary directory and
+checks both original result hashes without changing the existing evidence.
+Zhu requires the exact private, previously reviewed anchor/runner archive and
+matching PDF raster/numerical dependencies. Its `--verify-only` checks the five
+sealed result hashes without replay or rewriting. The 12/4 and 6/4 source-plot
+failures, ambiguous 9/8 peaks and unreadable anchors remain evidence, not
+acceptance. See [Katz's separate nonzero-contour replay](classic-katz-author-data.md#portable-nonzero-contour-replay)
+for the third optional benchmark. All three preserve the distinction between
+historical numerical evidence, original experiment reproduction and hardware.

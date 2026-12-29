@@ -44,3 +44,28 @@ fingerprint `3879f1beb8349c4bce2b064dbe67e65317afb8de873f8c5cfecba92cc94b9353`
 and its six sealed historical files remain the exact scope of the
 existing CLI above. The new fingerprint is not an output identity of
 that CLI. No original plots or raw author data are distributed.
+
+### Portable nonzero-contour replay
+
+The separate, reviewed nonzero geometry evidence now has its own optional local
+entry point. It requires the exact original PDF, the pinned author checkout,
+and both exact private historical evidence archives identified above. Only the
+fixed, internally authored, byte-verified replay scripts are executed, not the
+author's software. The five historical JSON outputs are checked against fixed
+hashes before publication, and a separate receipt records current checkout
+identity, scope and the trust boundary. No original PDF, author data or private
+archive is bundled. Use the same execution checkout HEAD for receipt
+verification. A clean, trusted interpreter, native checkout/cache, dependencies
+and output parent are required; no adversarial-host attestation is claimed.
+
+```sh
+PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 python -m benchmarks.classic_katz_nonzero_contour \
+  --source-pdf "$OEAL_KATZ_PDF" --author-repo "$OEAL_KATZ_AUTHOR_REPO" \
+  --old-evidence-zip "$OEAL_KATZ_OLD_EVIDENCE" \
+  --contour-evidence-zip "$OEAL_KATZ_CONTOUR_EVIDENCE" \
+  --output-dir outputs/katz-nonzero-contour
+```
+
+Append `--verify-only` to check the pinned inputs, five historical output
+hashes and exact receipt in place, without replay. The earlier zero-contour
+and raw-data replay keeps its separate evidence and failure records.

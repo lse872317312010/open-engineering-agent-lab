@@ -1,0 +1,157 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "wallscheid-four-node-euler",
+  "source_sha256": "41f4653ffa42a9980b582f5e6b87f337fb4d2568ae9f8fb598736f975a3e4b36",
+  "period_s": 1.0,
+  "assumptions": [
+    "Table I positive heat capacity and topology; exact 1s source Euler tick",
+    "normalized temperatures relative to 25C; coolant reference is explicit fixture 25C, not author confirmed",
+    "externally supplied coherent node losses; no author LUT or claimed paper-level accuracy"
+  ],
+  "inputs": {
+    "gsysw": "1/s",
+    "gswsy": "1/s",
+    "gsyst": "1/s",
+    "gstsy": "1/s",
+    "gswst": "1/s",
+    "gstsw": "1/s",
+    "gswpm": "1/s",
+    "gpmsw": "1/s",
+    "gstpm": "1/s",
+    "gpmst": "1/s",
+    "gsyb": "1/s",
+    "gpmb": "1/s",
+    "bsy": "1",
+    "bpm": "1",
+    "psy": "1/s",
+    "psw": "1/s",
+    "pst": "1/s",
+    "ppm": "1/s"
+  },
+  "parameters": {
+    "period_s": {
+      "unit": "s",
+      "value": 1.0
+    }
+  },
+  "states": {
+    "sy": {
+      "unit": "1",
+      "initial": 0.0
+    },
+    "sw": {
+      "unit": "1",
+      "initial": 0.0
+    },
+    "st": {
+      "unit": "1",
+      "initial": 0.0
+    },
+    "pm": {
+      "unit": "1",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "dsy",
+      "unit": "1/s",
+      "expr": "gsysw*(sw-sy) + gsyst*(st-sy) + gsyb*(bsy-sy) + psy",
+      "anchor": {
+        "page": 1,
+        "start": 386,
+        "end": 443,
+        "sha256": "005338baed4319144e9437bbcd3106f964070b74aa975e70013470f2ca606ee5"
+      }
+    },
+    {
+      "name": "nextsy",
+      "unit": "1",
+      "expr": "sy + period_s*dsy",
+      "anchor": {
+        "page": 1,
+        "start": 444,
+        "end": 470,
+        "sha256": "8c82cfc6337689eec2ca8dd16069e44cc9dd70834f60ab70926c1355ca0cdb3f"
+      }
+    },
+    {
+      "name": "dsw",
+      "unit": "1/s",
+      "expr": "gswsy*(sy-sw) + gswst*(st-sw) + gswpm*(pm-sw) + psw",
+      "anchor": {
+        "page": 1,
+        "start": 471,
+        "end": 528,
+        "sha256": "39a4d15e342f7747171690efd105d5422a80133f50105c2cf6611673961d9ca8"
+      }
+    },
+    {
+      "name": "nextsw",
+      "unit": "1",
+      "expr": "sw + period_s*dsw",
+      "anchor": {
+        "page": 1,
+        "start": 529,
+        "end": 555,
+        "sha256": "1bfe0ca53836dd9cd4e485a3a180f38683ffe462725abc4bb127fd44f172d191"
+      }
+    },
+    {
+      "name": "dst",
+      "unit": "1/s",
+      "expr": "gstsy*(sy-st) + gstsw*(sw-st) + gstpm*(pm-st) + pst",
+      "anchor": {
+        "page": 1,
+        "start": 556,
+        "end": 613,
+        "sha256": "5bc683d2edc43d97b15268b626c694763cc0b687780672801d78110eca1eca52"
+      }
+    },
+    {
+      "name": "nextst",
+      "unit": "1",
+      "expr": "st + period_s*dst",
+      "anchor": {
+        "page": 1,
+        "start": 614,
+        "end": 640,
+        "sha256": "fead030f9b05ad89f874249c1d175a9df5bf3a9f294c9afd693e3ba7b9624ddd"
+      }
+    },
+    {
+      "name": "dpm",
+      "unit": "1/s",
+      "expr": "gpmsw*(sw-pm) + gpmst*(st-pm) + gpmb*(bpm-pm) + ppm",
+      "anchor": {
+        "page": 1,
+        "start": 641,
+        "end": 698,
+        "sha256": "d039a047078f757f31bf6f2a1cfb9fa774d68c756a2bc0864004dc57fb3489f9"
+      }
+    },
+    {
+      "name": "nextpm",
+      "unit": "1",
+      "expr": "pm + period_s*dpm",
+      "anchor": {
+        "page": 1,
+        "start": 699,
+        "end": 725,
+        "sha256": "72cff390d6ddfbd07accc5bf820ae79bfa83fa80580a6d97c445135b9bb39e9f"
+      }
+    }
+  ],
+  "outputs": {
+    "ratesy": "dsy",
+    "ratesw": "dsw",
+    "ratest": "dst",
+    "ratepm": "dpm"
+  },
+  "updates": {
+    "sy": "nextsy",
+    "sw": "nextsw",
+    "st": "nextst",
+    "pm": "nextpm"
+  }
+}

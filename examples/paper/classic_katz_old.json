@@ -1,0 +1,59 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "katz-old-paper",
+  "source_sha256": "7684bf6315e6c0a6331201169de0f1dcabec5e3b175bb31623f43eb9615421ae",
+  "period_s": 5e-05,
+  "assumptions": [
+    "standstill scalar RL, no additional PWM delay except explicit experiment flag",
+    "1A step and no saturation in primary scope; command limit checked, actual firmware unknown"
+  ],
+  "inputs": {
+    "error": "A"
+  },
+  "parameters": {
+    "kp": {
+      "unit": "V/A",
+      "value": 6.362052369345271
+    },
+    "ki": {
+      "unit": "1",
+      "value": 0.024690087971667385
+    }
+  },
+  "states": {
+    "integral": {
+      "unit": "V",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "integral_next",
+      "unit": "V",
+      "expr": "integral + kp*ki*error",
+      "anchor": {
+        "page": 1,
+        "start": 464,
+        "end": 502,
+        "sha256": "442f07a114f60908cd60b6796f0f469e147d999ee70a8db57df258ac40e4561e"
+      }
+    },
+    {
+      "name": "voltage",
+      "unit": "V",
+      "expr": "kp*error + integral",
+      "anchor": {
+        "page": 1,
+        "start": 503,
+        "end": 532,
+        "sha256": "e50a07de611419e39cf6e22bba739cb7fbf544875f4a98ed2f5e3b6ee410b698"
+      }
+    }
+  ],
+  "outputs": {
+    "voltage": "voltage"
+  },
+  "updates": {
+    "integral": "integral_next"
+  }
+}

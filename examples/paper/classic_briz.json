@@ -1,0 +1,94 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "briz-complex-pi",
+  "source_sha256": "35461e2a1a05bb652515a72c64ed5e115f064f2dd3f3879474b156eb34c7313d",
+  "period_s": 0.0001,
+  "assumptions": [
+    "old state output, sync dq voltage held in this numerical comparison",
+    "ideal magnet cancellation makes native PMSM electrical projection an RL load; no PWM model",
+    "positive omega corresponds to dq d+jq"
+  ],
+  "inputs": {
+    "ed": "A",
+    "eq": "A",
+    "omega": "1/s"
+  },
+  "parameters": {
+    "kp": {
+      "unit": "V/A",
+      "value": 4.649557127312894
+    },
+    "ki": {
+      "unit": "V/A/s",
+      "value": 1382.300767579509
+    },
+    "period_s": {
+      "unit": "s",
+      "value": 0.0001
+    }
+  },
+  "states": {
+    "zd": {
+      "unit": "V",
+      "initial": 0.0
+    },
+    "zq": {
+      "unit": "V",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "vd",
+      "unit": "V",
+      "expr": "kp*ed + zd",
+      "anchor": {
+        "page": 1,
+        "start": 567,
+        "end": 582,
+        "sha256": "6c1069dc0fdab3e3d223ba2f79868d19282e4e907af98d3427cd1c88e4fa8e06"
+      }
+    },
+    {
+      "name": "vq",
+      "unit": "V",
+      "expr": "kp*eq + zq",
+      "anchor": {
+        "page": 1,
+        "start": 583,
+        "end": 598,
+        "sha256": "42b99ae7364c9029d52424784fe627fce73b28c6823ea4e0e81490e82103473a"
+      }
+    },
+    {
+      "name": "zd_next",
+      "unit": "V",
+      "expr": "zd + period_s*(ki*ed - omega*kp*eq)",
+      "anchor": {
+        "page": 1,
+        "start": 599,
+        "end": 644,
+        "sha256": "80a3836f5cb824b397e064cc878ff17f8735eaabea1f9365cbd65e10f88f1f5f"
+      }
+    },
+    {
+      "name": "zq_next",
+      "unit": "V",
+      "expr": "zq + period_s*(ki*eq + omega*kp*ed)",
+      "anchor": {
+        "page": 1,
+        "start": 645,
+        "end": 690,
+        "sha256": "c36dc059cb84c57e9e16fd84c82863a80e0a782d53f1a43cb171ae1b491cf527"
+      }
+    }
+  ],
+  "outputs": {
+    "vd": "vd",
+    "vq": "vq"
+  },
+  "updates": {
+    "zd": "zd_next",
+    "zq": "zq_next"
+  }
+}

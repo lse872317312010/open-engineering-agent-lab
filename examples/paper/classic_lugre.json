@@ -1,0 +1,76 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "lugre-held-normalized-1",
+  "source_sha256": "ac431e36e6560673d5c52dd609e8730f0182ee7ac6d75a85e6e20cb39c38e320",
+  "period_s": 0.0001,
+  "assumptions": [
+    "velocity held per tick; normalized z unit Z=1.5e-5 m; v unit 0.001 m/s; F unit 1.5 N; old state output",
+    "deterministic adapter must calculate coherent features; no caller supplied independent gain; finite v limited to 0.5 m/s for this fixture",
+    "exact discretization under held velocity only; no hardware or paper-wide validation"
+  ],
+  "inputs": {
+    "drive_rate": "1/s",
+    "lambda_rate": "1/s",
+    "vn": "1",
+    "gain": "1",
+    "target": "1"
+  },
+  "parameters": {
+    "tau_damp": {
+      "unit": "s",
+      "value": 0.00316227766016838
+    },
+    "viscous_ratio": {
+      "unit": "1",
+      "value": 0.0002666666666666667
+    }
+  },
+  "states": {
+    "zn": {
+      "unit": "1",
+      "initial": 0.0
+    }
+  },
+  "equations": [
+    {
+      "name": "slope",
+      "unit": "1/s",
+      "expr": "drive_rate - lambda_rate*zn",
+      "anchor": {
+        "page": 1,
+        "start": 594,
+        "end": 629,
+        "sha256": "4bf5246bf1b85194d48af11fed248d4dd8ae6a6e28e6cd8e132c1a85e1745c77"
+      }
+    },
+    {
+      "name": "force_n",
+      "unit": "1",
+      "expr": "zn + tau_damp*slope + viscous_ratio*vn",
+      "anchor": {
+        "page": 1,
+        "start": 630,
+        "end": 678,
+        "sha256": "5e767acf32b4dba91a4cfedef9b87e7c35f08d7dbc17c484e2fad2524ce0adb4"
+      }
+    },
+    {
+      "name": "zn_next",
+      "unit": "1",
+      "expr": "zn + gain*(target-zn)",
+      "anchor": {
+        "page": 1,
+        "start": 679,
+        "end": 710,
+        "sha256": "f7f0982735fc90cc99b17dfa81a7ee519f8626b0bae6277e2a2726a50bfd31f2"
+      }
+    }
+  ],
+  "outputs": {
+    "force_norm": "force_n",
+    "slope_norm": "slope"
+  },
+  "updates": {
+    "zn": "zn_next"
+  }
+}

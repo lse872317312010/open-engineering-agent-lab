@@ -18,7 +18,8 @@ BASE_SOURCES = "e7cf52bc6f577c05d7168a942a1de5fbf01f37805cd016f6cba3cb906a889694
 REVIEWED_BASE_SOURCES = {
     BASE_SOURCES,
     "cc0494e01837dd4792169e7c32be671686e88215b103b89c8a1cde9ec767afa4",
-    "d4f450b61c9d364883952907ada58e577d712641c0175b6262c595a9ca3b4bb0",  # Exact reviewed D2 CLI source inventory.
+    # Exact reviewed D2 CLI source inventory.
+    "d4f450b61c9d364883952907ada58e577d712641c0175b6262c595a9ca3b4bb0",
 }
 
 

@@ -1,0 +1,161 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "jansen-lorenz-1995-ideal-hfi-heterodyne",
+  "source_sha256": "d6550154093a13cfbeba3f9eef653448b1795189937ecd6907f9d21ad4b92a95",
+  "period_s": 6.25e-05,
+  "assumptions": [
+    "source high-frequency lossless Eq9\u201316, effective total inductances",
+    "coherent host trigonometric terms, integer tick at 16kHz and imposed angle hypotheses",
+    "ideal filtered error is arithmetic projection; no actual LPF, observer or unambiguous position"
+  ],
+  "inputs": {
+    "voltage": "V",
+    "omega": "1/s",
+    "l_d": "V*s/A",
+    "l_q": "V*s/A",
+    "cos_phi": "1",
+    "sin_phi": "1",
+    "cos_negative": "1",
+    "sin_negative": "1",
+    "cos_mix": "1",
+    "sin_mix": "1",
+    "sin_fast": "1",
+    "sin_error": "1"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "l_mean",
+      "unit": "V*s/A",
+      "expr": "(l_d+l_q)/2",
+      "anchor": {
+        "page": 1,
+        "start": 1179,
+        "end": 1199,
+        "sha256": "48f56434790e13d292e010a562d4696d8c49172b16238a8786e5d878a4e73856"
+      }
+    },
+    {
+      "name": "delta_l",
+      "unit": "V*s/A",
+      "expr": "(l_q-l_d)/2",
+      "anchor": {
+        "page": 1,
+        "start": 1200,
+        "end": 1221,
+        "sha256": "ddaef96983ca2174ecb32762d974e21aafc8860922f4a3262db648ce57552de2"
+      }
+    },
+    {
+      "name": "den",
+      "unit": "(V*s/A)**2",
+      "expr": "l_mean**2-delta_l**2",
+      "anchor": {
+        "page": 1,
+        "start": 1222,
+        "end": 1248,
+        "sha256": "45890c72ca28efaf806ab5634046e53ac5eea6cc08dd738039bfcbf940d45f38"
+      }
+    },
+    {
+      "name": "i0",
+      "unit": "A",
+      "expr": "voltage*l_mean/(omega*den)",
+      "anchor": {
+        "page": 1,
+        "start": 1249,
+        "end": 1280,
+        "sha256": "2c4d35eaa611df76a56a728b4b9e925f05a5989be572e83627ea144fd37bff44"
+      }
+    },
+    {
+      "name": "i1",
+      "unit": "A",
+      "expr": "voltage*delta_l/(omega*den)",
+      "anchor": {
+        "page": 1,
+        "start": 1281,
+        "end": 1313,
+        "sha256": "e16e0517fb1898d8df571ff2712888a0504a5d1febae6b744687aafa864d2950"
+      }
+    },
+    {
+      "name": "i_d",
+      "unit": "A",
+      "expr": "i0*cos_phi+i1*cos_negative",
+      "anchor": {
+        "page": 1,
+        "start": 1314,
+        "end": 1346,
+        "sha256": "a38dc3fd1573bdefbfac938e794dfa1d9a89283923c2ee96f556e1b924406e5b"
+      }
+    },
+    {
+      "name": "i_q",
+      "unit": "A",
+      "expr": "i0*sin_phi+i1*sin_negative",
+      "anchor": {
+        "page": 1,
+        "start": 1347,
+        "end": 1379,
+        "sha256": "db6ad050c4560f357e540f1d1e3d23b0091c4434bac9d9763c3ab79305618285"
+      }
+    },
+    {
+      "name": "raw_error",
+      "unit": "A",
+      "expr": "i_q*cos_mix-i_d*sin_mix",
+      "anchor": {
+        "page": 1,
+        "start": 1380,
+        "end": 1415,
+        "sha256": "dad41380dfbc3232f1d7fd94b4d74331c6df988caf83be233277212ca4221cdb"
+      }
+    },
+    {
+      "name": "expanded_error",
+      "unit": "A",
+      "expr": "i0*sin_fast+i1*sin_error",
+      "anchor": {
+        "page": 1,
+        "start": 1416,
+        "end": 1457,
+        "sha256": "2407c4e2cf0e3e3d5829c13f777b52c2f58cd1e6e348ca815a282f39b2330ebf"
+      }
+    },
+    {
+      "name": "ideal_filtered_error",
+      "unit": "A",
+      "expr": "i1*sin_error",
+      "anchor": {
+        "page": 1,
+        "start": 1458,
+        "end": 1493,
+        "sha256": "4f59e9b0cc14923b029320a61b2ae79e14c4577805274e9880c1c1284e587c6a"
+      }
+    },
+    {
+      "name": "local_error_gain",
+      "unit": "A",
+      "expr": "2*i1",
+      "anchor": {
+        "page": 1,
+        "start": 1494,
+        "end": 1517,
+        "sha256": "04e23cc8e68f77a2e2fcdfb18623d583037455c9d9b286255e02e76335b134d1"
+      }
+    }
+  ],
+  "outputs": {
+    "i0": "i0",
+    "i1": "i1",
+    "i_d": "i_d",
+    "i_q": "i_q",
+    "raw_error": "raw_error",
+    "expanded_error": "expanded_error",
+    "ideal_filtered_error": "ideal_filtered_error",
+    "local_error_gain": "local_error_gain"
+  },
+  "updates": {}
+}

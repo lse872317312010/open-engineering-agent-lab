@@ -9,6 +9,7 @@ from benchmarks.classic_paper_components import (
     gao_features,
     haddadin_line_features,
     ichikawa_euler_features,
+    jansen_hfi_features,
     kircanski_law_features,
     letien_features,
     liu_pair_features,
@@ -184,3 +185,28 @@ for name in dir(c):
                      (.9,.9,.02,.1,0.,.02)):
             with self.assertRaises(ValueError):
                 ichikawa_euler_features(*args)
+
+
+    def test_jansen_source_clock_and_axis_ambiguity(self):
+        import math
+
+        model = load("jansen")
+        def out(ld,lq,theta,voltage=5.):
+            return model.step(jansen_hfi_features(
+                voltage,ld,lq,500.,theta,-.1,0.,0.,17),{})["outputs"]
+        a = out(.002,.004,.31)
+        b = out(.002,.004,.31+math.pi)
+        for name in a:
+            self.assertAlmostEqual(a[name],b[name],places=12)
+        self.assertEqual(out(.003,.003,.31)["local_error_gain"],0.)
+        self.assertEqual(out(.002,.004,.31,0.)["local_error_gain"],0.)
+        self.assertAlmostEqual(a["i1"],-out(.004,.002,.31)["i1"],places=12)
+        self.assertAlmostEqual(a["raw_error"],a["expanded_error"],places=12)
+        base = [5.,.002,.004,500.,.31,-.1,0.,0.,17,1/16000]
+        for index,bad in ((0,float("inf")),(1,0.),(2,-.004),(3,0.),
+                          (4,float("nan")),(5,10.),(6,60.),(7,-60.),
+                          (8,True),(8,-1),(8,1.5),(9,1/2000)):
+            args = base.copy()
+            args[index] = bad
+            with self.subTest(index=index,bad=bad), self.assertRaises(ValueError):
+                jansen_hfi_features(*args)

@@ -1,0 +1,74 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "armstrong-1994-positive-sliding-delay-projection",
+  "source_sha256": "90b6e1d30db50e9116a289c934e2d4009fbe14c9745e5423b203cc782c93fa89",
+  "period_s": 0.001,
+  "assumptions": [
+    "Eq5 and Eq7 scalar force projection only; explicit contiguous host sample history required",
+    "strict positive recorded sliding and integer lag 3\u20139ms; zero lag is comparison",
+    "all numeric ports normalized by unity physical SI scales, source coefficients not fitted"
+  ],
+  "inputs": {
+    "v_current": "1",
+    "v_delayed": "1",
+    "fc": "1",
+    "fs": "1",
+    "vs": "1",
+    "fv": "1"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "delayed_force",
+      "unit": "1",
+      "expr": "fc+(fs-fc)/(1+(v_delayed/vs)**2)+fv*v_delayed",
+      "anchor": {
+        "page": 1,
+        "start": 1273,
+        "end": 1334,
+        "sha256": "47ac69c8a60cb8135dfced28d4ce1a9a3b087e4edf30a655473a74fa400779f6"
+      }
+    },
+    {
+      "name": "instant_force",
+      "unit": "1",
+      "expr": "fc+(fs-fc)/(1+(v_current/vs)**2)+fv*v_current",
+      "anchor": {
+        "page": 1,
+        "start": 1335,
+        "end": 1396,
+        "sha256": "c557663e774ea13cc3ea7d8006f27b15f8189373e5acc9860f2162de32bed5cc"
+      }
+    },
+    {
+      "name": "friction_power",
+      "unit": "1",
+      "expr": "delayed_force*v_current",
+      "anchor": {
+        "page": 1,
+        "start": 1397,
+        "end": 1437,
+        "sha256": "c75d1fc120d4146ef5d87c798a4aa23dd1f9885cf7eb272bd82a4976801e5513"
+      }
+    },
+    {
+      "name": "lag_difference",
+      "unit": "1",
+      "expr": "delayed_force-instant_force",
+      "anchor": {
+        "page": 1,
+        "start": 1438,
+        "end": 1482,
+        "sha256": "114ef83bcf410ed5ebd8bbefe06c2c0b59e752aee186e2436902c06d75eddbd4"
+      }
+    }
+  ],
+  "outputs": {
+    "delayed_force": "delayed_force",
+    "instant_force": "instant_force",
+    "friction_power": "friction_power",
+    "lag_difference": "lag_difference"
+  },
+  "updates": {}
+}

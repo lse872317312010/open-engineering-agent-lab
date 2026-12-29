@@ -10,6 +10,7 @@ import math
 from numbers import Real
 from pathlib import Path
 
+from benchmarks.classic_armstrong_delay import check as check_armstrong_delay
 from oeal.algorithm_model import compile_model
 from oeal.paper_source import ingest_source, read_json, validate_anchors
 
@@ -25,7 +26,7 @@ _PERIODS = {
     "deluca": .001, "han_eso": .002, "gao_bandwidth": .001,
     "kircanski_ports": .001, "kircanski_literal": .001, "zhu_cogging": 50e-6,
     "boglietti": 1., "haddadin": .0001,
-    "liu_adaline": 83.3e-6, "ichikawa": .0002,
+    "liu_adaline": 83.3e-6, "ichikawa": .0002, "armstrong_delay": .001, "jansen": 1/16000,
 }
 
 
@@ -657,6 +658,86 @@ def check_identification_projections():
                 identification_original_experiment_gate="not_evaluated")
 
 
+def jansen_hfi_features(voltage, l_d, l_q, carrier_hz, theta0, theta_hat0,
+                        rotor_hz, estimated_hz, tick, period=1/16000):
+    """Coherent Eq. 9–16 features at a fixed source sample clock.
+
+    The two electrical angles are constant-speed hypotheses; this arithmetic
+    adapter neither estimates them nor tests physical observability.
+    """
+    voltage, l_d, l_q, carrier_hz, theta0, theta_hat0, rotor_hz, estimated_hz, period = map(
+        _real, (voltage, l_d, l_q, carrier_hz, theta0, theta_hat0, rotor_hz, estimated_hz, period))
+    if (type(tick) is not int or not 0 <= tick <= 1600000 or period != 1/16000
+            or not 0 <= voltage <= 100 or not 1e-5 <= l_d <= .1 or not 1e-5 <= l_q <= .1
+            or max(l_d,l_q)/min(l_d,l_q) > 100
+            or not 500 <= carrier_hz <= 2000 or max(abs(theta0),abs(theta_hat0)) > math.tau
+            or max(abs(rotor_hz),abs(estimated_hz)) > carrier_hz/10):
+        raise ValueError("outside source-clock ideal heterodyne fixture")
+    t = tick*period
+    phi = math.remainder(math.tau*carrier_hz*t,math.tau)
+    theta = math.remainder(theta0+math.tau*rotor_hz*t,math.tau)
+    theta_hat = math.remainder(theta_hat0+math.tau*estimated_hz*t,math.tau)
+    negative = 2*theta-phi
+    mix = 2*theta_hat-phi
+    return dict(voltage=voltage,omega=math.tau*carrier_hz,l_d=l_d,l_q=l_q,
+                cos_phi=math.cos(phi),sin_phi=math.sin(phi),
+                cos_negative=math.cos(negative),sin_negative=math.sin(negative),
+                cos_mix=math.cos(mix),sin_mix=math.sin(mix),
+                sin_fast=math.sin(2*(phi-theta_hat)),sin_error=math.sin(2*(theta-theta_hat)))
+
+
+def check_jansen_hfi_component():
+    """Independent rotated inverse-inductance projection; no estimator admission."""
+    import numpy as np
+
+    _require_assertions()
+    model = load("jansen")
+    maximum = 0.
+    n = 0
+    dt = 1/16000
+    for ld,lq in ((.002,.004),(.003,.003),(.004,.002)):
+        for carrier in (500.,1000.,2000.):
+            for rotor,est in ((0.,0.),(30.,20.),(-30.,-20.)):
+                for tick in (0,1,17,63,999):
+                    theta = .31+math.tau*rotor*tick*dt
+                    estimate = -.1+math.tau*est*tick*dt
+                    phi = math.tau*carrier*tick*dt
+                    vec = np.array([math.cos(phi),math.sin(phi)])*5/(math.tau*carrier)
+                    u = np.array([[math.cos(theta),-math.sin(theta)],
+                                  [math.sin(theta),math.cos(theta)]])
+                    current = u@np.diag([1/ld,1/lq])@u.T@vec
+                    beat = 2*estimate-phi
+                    raw = current[1]*math.cos(beat)-current[0]*math.sin(beat)
+                    iq_negative = 5/(2*math.tau*carrier)*(1/ld-1/lq)
+                    low = iq_negative*math.sin(2*(theta-estimate))
+                    out = model.step(jansen_hfi_features(
+                        5.,ld,lq,carrier,.31,-.1,rotor,est,tick),{})["outputs"]
+                    maximum = max(maximum,abs(out["i_d"]-current[0]),abs(out["i_q"]-current[1]),
+                                  abs(out["raw_error"]-raw),abs(out["expanded_error"]-raw),
+                                  abs(out["ideal_filtered_error"]-low),
+                                  abs(out["local_error_gain"]-2*iq_negative))
+                    n += 1
+    def diagnostic(ld, lq, a):
+        return model.step(jansen_hfi_features(
+            5.,ld,lq,500.,a,-.1,0.,0.,17),{})["outputs"]
+
+    nominal = diagnostic(.002,.004,.31)
+    symmetric = diagnostic(.003,.003,.31)
+    reversed_axis = diagnostic(.004,.002,.31)
+    ambiguous = diagnostic(.002,.004,.31+math.pi)
+    assert maximum < 1e-11
+    assert symmetric["i1"] == symmetric["local_error_gain"] == 0.
+    assert symmetric["ideal_filtered_error"] == 0.
+    assert abs(nominal["i1"]+reversed_axis["i1"]) < 1e-12
+    assert max(abs(nominal[k]-ambiguous[k]) for k in nominal) < 1e-12
+    return dict(jansen_hfi_oracle_points=n,jansen_hfi_max_numeric_error_a=float(maximum),
+                jansen_zero_anisotropy_gain_a=symmetric["local_error_gain"],
+                jansen_axis_ambiguity_electrical_rad=math.pi,
+                jansen_original_experiment_gate="not_evaluated")
+
+
+
+
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
     _require_assertions()
@@ -726,11 +807,13 @@ def check_components():
                 thermal_step_error_k=terr, katz_old_zero=a,
                 katz_new_literal_zero=1 / (1 + ki),
                 scientific_validation="not_evaluated",
+                armstrong_delay=check_armstrong_delay(),
                 **check_mechanical_components(), **check_observer_components(),
                 **check_colgate_component(), **check_momentum_and_eso(),
                 **check_gao_bandwidth_component(), **check_quantized_port_energy(),
                 **check_kircanski_components(), **check_zhu_cogging_component(),
-                **check_survey_projections(), **check_identification_projections())
+                **check_survey_projections(), **check_identification_projections(),
+                **check_jansen_hfi_component())
 
 
 def main():
@@ -742,7 +825,7 @@ def main():
     for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing",
                  "zmood", "zmood_half", "letien", "colgate", "colgate_slow", "deluca", "han_eso",
                  "gao_bandwidth", "kircanski_ports", "kircanski_literal", "zhu_cogging",
-                 "boglietti", "haddadin", "liu_adaline", "ichikawa"):
+                 "boglietti", "haddadin", "liu_adaline", "ichikawa", "armstrong_delay", "jansen"):
         source = ("katz" if name.startswith("katz") else
                   "zmood" if name.startswith("zmood") else
                   "colgate" if name.startswith("colgate") else

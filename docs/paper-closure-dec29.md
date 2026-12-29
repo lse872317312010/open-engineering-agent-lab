@@ -270,6 +270,116 @@ Seven synthetic native electrical fixtures, 14000 steps, independent
 reference; 200us at 500rpm Euler mismatch R .31409 vs .3 ohm.
 No original observer and experiment claim.
 
+### Delayed friction and high-frequency injection projections
+
+Armstrong et al. 1994, exact source PDF SHA-256
+b132990f09161b9caa83f6066db9834ff670de3232b7027c015d6f5c12b86105.
+Eq. 5 and 7 positive sliding friction history projection uses a
+complete contiguous 1 ms host-supplied sample window with delay
+3–9 ms (zero lag is comparison); 17,920 arithmetic checks agree with
+an independent rational form to 3.56e-15. Separate 43,200 native
+mechanical steps compare independent references; 5 Hz, 9 ms synthetic
+same-current-speed branches differ by .773 N. The original steady
+data cannot identify the lag and a cross-zero extension can violate
+dissipation. No general continuous delay solver or author experiment.
+
+Jansen & Lorenz 1995, DOI 10.1109/28.370269, institution PDF SHA-256
+a65b45673db477028f89ed7462e42df3d7ab91af99f7b11b8cab1fab580f0c34.
+Eq. 9–16 coherent ideal lossless saliency current and heterodyne
+diagnostic, 16 kHz sample fixture, 135 independent rotated matrix
+comparisons within 1.73e-14 A. Separate 7,840 native proxy rows show
+zero anisotropy gives zero gain, a pi electrical ambiguity, two
+sampling clock aliases and additional saturation-axis bias. The
+source 500 Hz injection and 16 kHz sampling clock are represented;
+the induction slot and original PWM/estimator experiment are not.
+
+### Fixed-cohort incremental Choi recovery witness
+
+A separate source-bound actual-parameter controller candidate with
+temporary synthetic bus sag and limited applied voltage was replayed
+independently: 39 cases, 109,200 native steps. At 2250 rpm with a
+12.5 V sag (100 ms) and one-sample actuation delay, source-candidate
+bandwidth rises above 45,000 rad/s; post-release RMS reduces from
+2.20745 A to 1.82087 A and recovery from 30.5 to 5.9 ms with a
+synthetic 5,000 rad/s cap. At zero speed without delay a cap worsens
+RMS and recovery. This is not a globally optimal cap, an instability
+claim, or author validation; the sag breaks the original unrestricted
+tracking hypotheses. Evidence archive SHA-256
+89c545e80d4d4abe269bc5cba11901754ef742a55c9557c903364398859459b0.
+
+### Fixed-cohort He dual-sample polarity gate witness
+
+DOI 10.3390/s26031072, Eq. 12–13. An ideal balanced sinusoid
+gives uniform-angle all-phase acceptance max(0, 1 - 6 delta/pi),
+delta = abs(omega_e)*Ts. Two gates at the half-carrier separation
+reduce acceptance further: for 500/2000/3000 rpm, full-PWM Ts gives
+87.5/50/25% and half-PWM Ts gives 92.5/70/55%. The source's signed
+speed threshold does not extend to reverse operation as written;
+even absolute speed and positive thresholds cannot prove polarity
+under dynamics or noisy acquisition. At zero speed, dynamic d-axis
+injection can cross zero while the threshold remains zero.
+Eight synthetic native voltage fixtures, 9600 control periods, 128
+FFRLS policy/noise cases and 153600 estimator periods were replayed
+independently; native versus exact <9.30e-9 A. At 2000 rpm synthetic
+20 mA sample noise, full/half gating yields R=.84231/.84025 ohm,
+ungated .87456 ohm vs true .64 ohm. The gate is not a general
+noise correction. Eq. 12 before/after carrier midpoint differs by
+a common-mode term for unchanged signs; six balanced sign patterns
+produce equal neutral-referenced voltage errors to 1e-12 V.
+Original timing, device data and firmware remain unknown, and
+corrected earlier Eq. 5–7 is a conditional candidate only.
+Archive SHA-256
+75358ec97b61f855ce6f962b58c1f134a2f201ffff4c65e19c0edcc8b4a6c154.
+
+### Fixed-cohort Zwerger physical observability versus covariance
+
+DOI 10.1016/j.isatra.2024.12.037, Eq. 55–59 and Appendix A.3.
+At zero speed and steady current, the same terminal voltage R*i
+produces identical currents for two inductance pairs (.24/.735 and
+.18/.55 mH); adding identical artificial measurement-only noise
+does not change that indistinguishability. Physical sensitivity has
+rank 0, d-axis actual voltage excitation rank 1, dual-axis rank 2.
+With noise-free dual-axis voltage PRBS, independent exact-terminal
+fit returns .240000/.735000 mH. The source-candidate reduced EKF can
+still stay near a wrong prior while its posterior uncertainty shrinks
+to 1.09/1.485 microhenry (actual errors 30/55 microhenry). This is a
+counterexample to using covariance contraction as physical parameter
+identifiability, not a rejection of feedback-generated real excitation.
+Eight native input histories, 16 physical fits, 64 EKF cases and
+57923 epochs were replayed identically; seven posterior-domain stops
+remain in the evidence. Original HIL and paper acceptance remain open.
+Archive SHA-256
+7820043d87c60d0802ca66f360261395302ae4f49c413c36ade95e3648eb6055.
+
+### Briz exact-source figure comparison gate
+
+Fig. 11 published analytical response: 30 magnitude/phase support
+points checked against private original plot, maximum raster distance
+1.022 pixels; matched linear resolvent residual 2.49e-16.
+40 native conditional test branches, 58,040 rows, independent
+held-input exact oracle current difference <=4.04e-6 A.
+Fig. 12/13 experimental phase-step valleys still differ from the
+original raster by more than selected two-pixel allowance under
+all tested 50/100/200 microsecond clocks, voltage hold and delay
+alternatives. The 20% inductance-error cross-case original valley is
+about 7.13 A; the alternate continuous sign/retune/parameter cases
+all dip no lower than 9.748 A. Do not infer author implementation
+from this negative result. No raw author curves or full experiment.
+Evidence archive SHA-256
+35e45a4ea4e2ba0443d1276966e66e86f16478477101ce0c08c3d77bdd480ba9.
+
+The three deep witnesses can be rerun offline (Choi and Zwerger independent
+matrix exponential references require SciPy; no simulator or dataset download):
+
+```sh
+PYTHONPATH=src:. python -m benchmarks.cd5_choi_recovery outputs/choi-recovery
+PYTHONPATH=src:. python -m benchmarks.cd5_he_zero_gate outputs/he-zero-gate
+PYTHONPATH=src:. python -m benchmarks.cd5_zwerger_observability outputs/zwerger-observability
+```
+
+All three emit synthetic traces and receipt files to new output directories;
+they are not hardware acceptance or source-equivalent experiments.
+
 The current compiler deliberately does not implement arbitrary function calls,
 mechanical dimensions or continuous solvers. Normalized states and explicitly
 declared physical conversion factors plus deterministic feature adapters
@@ -284,7 +394,7 @@ implementations, scoped test fixtures and source identifiers belong here.
 
 ## Re-run the binding gate
 
-The exact reviewed transcriptions and twenty-two specifications (Katz has two distinct
+The exact reviewed transcriptions and twenty-four specifications (Katz has two distinct
 state orderings, Zmood two explicit gain normalizations, Colgate two clocks) are stored in `examples/paper/classic_*.md/json`. Use the
 existing compiler and source manifest, either through the paper CLI or:
 

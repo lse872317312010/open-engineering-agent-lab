@@ -1,0 +1,80 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "gao-2017-friction-eq16",
+  "source_sha256": "e9e61434e121c4b754ad5accaf876338e14c756877d961131323eecda32d4f35",
+  "period_s": 0.001,
+  "assumptions": [
+    "signed degree/s joint speed and permille torque scaling in deterministic feature adapter",
+    "temperature Celsius numeric; source domain 14\u201340\u00b0C and |v| <= 100 deg/s, |load| <= 480 permille",
+    "no static friction state; SI conversion needs externally specified rated joint output torque"
+  ],
+  "inputs": {
+    "sgn_v": "1",
+    "temperature_c": "1",
+    "abs_load": "1",
+    "load_exp": "1",
+    "visc_factor": "1"
+  },
+  "parameters": {
+    "fc": {
+      "unit": "1",
+      "value": 58.47
+    },
+    "fv0": {
+      "unit": "1",
+      "value": 322.6
+    },
+    "fvT": {
+      "unit": "1",
+      "value": -1.374
+    },
+    "k_c": {
+      "unit": "1",
+      "value": 0.114
+    },
+    "k_s": {
+      "unit": "1",
+      "value": 0.02908
+    }
+  },
+  "states": {},
+  "equations": [
+    {
+      "name": "visc_amplitude",
+      "unit": "1",
+      "expr": "fv0 + fvT*temperature_c",
+      "anchor": {
+        "page": 1,
+        "start": 622,
+        "end": 662,
+        "sha256": "a52aa6dd43a01d339f5f6ff569a4a9eaf32c6289347af47902d636f99c94155b"
+      }
+    },
+    {
+      "name": "load_part",
+      "unit": "1",
+      "expr": "(k_c + k_s*load_exp)*abs_load",
+      "anchor": {
+        "page": 1,
+        "start": 663,
+        "end": 704,
+        "sha256": "cb53256798cdd8d57202ad0e5e62af5768b7d6cf8caaf697bf09a91d830d8337"
+      }
+    },
+    {
+      "name": "friction_norm",
+      "unit": "1",
+      "expr": "sgn_v*(fc + load_part + visc_amplitude*visc_factor)",
+      "anchor": {
+        "page": 1,
+        "start": 705,
+        "end": 772,
+        "sha256": "4e63c2a1a18c7fe550c724c8edc56f18b8afd06fcf51871375c1be69544443b7"
+      }
+    }
+  ],
+  "outputs": {
+    "friction_norm": "friction_norm"
+  },
+  "updates": {}
+}

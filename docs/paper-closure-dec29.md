@@ -1,7 +1,7 @@
 # Paper reproduction closure: source correction and classic pipeline
 
 This is a scoped evidence index; not an acceptance of the complete papers. Fixed 24
-and pre-2020 classic 36 cohorts remain distinct. An original source, generated
+and classic 36 cohorts remain distinct. An original source, generated
 component, native plant/solver comparison, original numerical experiment, and
 physical hardware result are separate gates. Prior artifacts and SHA identities
 remain immutable.
@@ -21,6 +21,24 @@ correct equation. This does not establish the measurement/filter details or
 the paper's experimental accuracy. Retain the historical witness as a
 record of the unconfirmed interpretation; do not rewrite its evidence hash.
 
+## Fixed cohort: Dong/Zhang feasible dwell diagnostic
+
+DOI [10.3390/en17010147](https://doi.org/10.3390/en17010147), Eq. (3–5),
+(13–14), Table 2. A bounded line segment has a piecewise-linear L1 current
+error; testing endpoints and feasible d/q zero-error crossings gives its
+minimum. This is an independent alternative, not the paper's q-axis deadbeat
+rule. In 19,440 synthetic pair comparisons, 1,620 q projections were singular,
+7,544 raw dwell fractions negative, 6,295 greater than one, and 5,454 had a
+strictly lower L1 cost using the segment minimizer. A fixed-speed ideal SPMSM
+native stationary-vector replay used R=.15 ohm, L=1.625 mH, four pole pairs,
+and explicitly assumed 300 V DC, 50 us, .08 Wb. Twelve cases, 5,006 ticks,
+independent complex exact endpoint residual below 4.75e-10 A. Two baseline
+100-rpm cases stopped after three ticks at 18.215 A norm under an artificial
+18 A fixture threshold, and both alternative cases finished, but tracking
+errors remained substantial. Candidate adjacency, PWM/order, actual flux,
+bus voltage, timing and source THD are unconfirmed; no author-error or
+hardware-safety claim. Retain failed and unbounded trials separately.
+
 ## Classic paper pipeline
 
 Source provenance checked individually. As of 2026-12-29, 16 exact PDFs and two
@@ -35,11 +53,22 @@ implementations; no full paper-level or hardware acceptance is claimed.
 | Briz et al. 2000 (10.1109/28.845057) | Fig. 9, Table I conditional RL projection, generated complex PI, 48 cases with 0/1 added tick delay, 38400 total ticks in 2 RK4 resolutions; exact ZOH independent fine residual 8.709e-8 A. | Author PWM/measurement timing, true induction model and original experiments. |
 | Wallscheid/Böcker (10.1109/TEC.2015.2473673) | Fig. 2 from Table I: four nodes, two boundaries; 16 fixed scheduling conditions, 9600 source 1-s Euler samples, direct edge energy balance and independent matrix exponential; RK4 residual 4.066e-7 K. | Exact reference coolant temperature, source loss LUT, partition coefficient scaling, original validation. Synthetic externally supplied losses, not author data. |
 | Katz 2018 ([MIT](https://hdl.handle.net/1721.1/118671)) | Appendix C exact scalar RL and distinct old vs updated integrator timing. 48 cases 12000 native ticks, independent exact ZOH residual 3.01e-7 A; 3000 paired trajectories with equivalent linear new-state gains. | Actual PWM, clamp semantics and measured bandwidth, no deployed code defect claim. |
+| Gao et al., IROS 2017 | Eq. 16, Tables I/II, source 334 permille example independently regenerated as 333.58668. 364 generated/direct cases, 12 synthetic native mechanical closed-loop cases, 6000 ticks, independent DOP853 speed error 4.34e-9 rad/s. | Table III source data and calibrated output torque scale; static law does not model zero-speed stick/slip. |
+| Wensing et al. (10.1109/TRO.2016.2640183) | Fig. 3/4 and Eq. 8, 13, 17–20. 9 rigid and 9 SEA ideal-spring cases, 23375 native RK4 ticks; analytical and independent matrix ODE force residuals 1.34e-5 N and 9.50e-6 N. Generated normalized coefficients checked on 36 conditions against physical generalized modes. | SEA low 13.4742 Hz vs 13.5 Hz printed; rigid 79.8806 Hz vs 79.7 Hz failed the initial ±0.1 Hz gate, source parameters approximate. No unilateral contact, complete robot or hardware bandwidth validation. |
+
+Katz original dynamometer CSV and 100x100 lookup maps were separately
+identified at [author commit de121f7](https://github.com/bgkatz/actuator/tree/de121f7d1f2b97f93e59c13f808778333ce42d49).
+Raw CSV SHA-256 c6b5fea82d6ff438903ee2eff99c66e2af761a643cbdf1bc6e22fa5189fe68fd,
+67,320 samples, a clock reset at row 33,589. The original map and CSV bytes
+are not distributed here. A declared 1-second steady-window gate found zero
+qualifying windows; the data is power characterization, not phase-current
+bandwidth or PWM measurement. This does not close the original experiment gate.
+
 
 The current compiler deliberately does not implement arbitrary function calls,
 mechanical dimensions or continuous solvers. Normalized states and explicitly
 declared physical conversion factors plus deterministic feature adapters
-were used for LuGre and the four-node thermal network. These are supported
+were used for LuGre, the four-node thermal network, Gao friction and Wensing modes. These are supported
 discrete components, not a second general interpreter. The existing compiler
 and historical source pins are unchanged. Thermal four-node geometry is not
 silently substituted with the existing three-node joint thermal model.
@@ -50,7 +79,7 @@ implementations, scoped test fixtures and source identifiers belong here.
 
 ## Re-run the binding gate
 
-The exact reviewed transcriptions and five specifications (Katz has two distinct
+The exact reviewed transcriptions and seven specifications (Katz has two distinct
 state orderings) are stored in `examples/paper/classic_*.md/json`. Use the
 existing compiler and source manifest, either through the paper CLI or:
 

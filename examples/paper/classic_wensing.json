@@ -1,0 +1,95 @@
+{
+  "schema": "oeal.algorithm-spec/1",
+  "id": "wensing-mechanical-mode-coefficients",
+  "source_sha256": "b735dfff64c112323e7531914f79ee33a5abaa0d78c14e62117494ee63d2e041",
+  "period_s": 0.001,
+  "assumptions": [
+    "stateless coefficient evaluation, physical reference mass 1kg; host handles units normalization and roots",
+    "bilateral linear springs positive physical bounded fixture, no damping, no contact transitions",
+    "source expected rigid value gate remains failed, no hardware or closed-loop bandwidth acceptance"
+  ],
+  "inputs": {
+    "b": "1",
+    "ell": "1",
+    "j": "1",
+    "ki": "1/s**2",
+    "ks": "1/s**2"
+  },
+  "parameters": {},
+  "states": {},
+  "equations": [
+    {
+      "name": "mass_sum",
+      "unit": "1",
+      "expr": "b*j + ell*j + b*ell",
+      "anchor": {
+        "page": 1,
+        "start": 735,
+        "end": 765,
+        "sha256": "6601ccb76774fc9dde2de0bc9495f10bb29dc055f97eb5f1050e65c391c5713f"
+      }
+    },
+    {
+      "name": "effective_mass",
+      "unit": "1",
+      "expr": "mass_sum/(b+j)",
+      "anchor": {
+        "page": 1,
+        "start": 766,
+        "end": 797,
+        "sha256": "808998d7a83159630e5a45d77aeafd3a5d6947711613077d893b67d4eb29a281"
+      }
+    },
+    {
+      "name": "rigid_freq_sq",
+      "unit": "1/s**2",
+      "expr": "ki/effective_mass",
+      "anchor": {
+        "page": 1,
+        "start": 798,
+        "end": 831,
+        "sha256": "b5c49fb401715151fecc70c73419d5bd07359bcbb656a18e369db215819f7a12"
+      }
+    },
+    {
+      "name": "sea_a",
+      "unit": "1",
+      "expr": "j*b*ell",
+      "anchor": {
+        "page": 1,
+        "start": 832,
+        "end": 847,
+        "sha256": "bcea5ea4ab7501471ff45a9ab644b151002d8b070f428e9a983c9cb9f39967eb"
+      }
+    },
+    {
+      "name": "sea_b",
+      "unit": "1/s**2",
+      "expr": "(ks*mass_sum+j*ki*b)/sea_a",
+      "anchor": {
+        "page": 1,
+        "start": 848,
+        "end": 882,
+        "sha256": "cdfb7dc66bb478034e1bef8b084ffebbb29268a2d38c6c4ec8821f07e3078a00"
+      }
+    },
+    {
+      "name": "sea_c",
+      "unit": "1/s**4",
+      "expr": "ks*ki*(b+j)/sea_a",
+      "anchor": {
+        "page": 1,
+        "start": 883,
+        "end": 908,
+        "sha256": "bbf6deb475e9135ae5953c22c93c6e502efb041303c0920a7b4a255209d701fe"
+      }
+    }
+  ],
+  "outputs": {
+    "effective_mass": "effective_mass",
+    "rigid_freq_sq": "rigid_freq_sq",
+    "sea_b": "sea_b",
+    "sea_c": "sea_c"
+  },
+  "updates": {}
+}

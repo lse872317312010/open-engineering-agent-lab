@@ -68,6 +68,88 @@ def thermal_features(speed, coolant_delta, losses=(100.0, 400.0, 150.0, 50.0)):
     return inputs, cap, edges, boundaries
 
 
+def gao_features(velocity_deg_s, temp_c, load_permille):
+    """Coherent Eq. 16 features; output friction is in rated-output permille."""
+    if (not all(math.isfinite(x) for x in (velocity_deg_s, temp_c, load_permille))
+            or abs(velocity_deg_s) > 100 or not 14 <= temp_c <= 40
+            or abs(load_permille) > 480):
+        raise ValueError("outside tested Gao source domain")
+    v = velocity_deg_s
+    return {
+        "sgn_v": float((v > 0) - (v < 0)), "temperature_c": float(temp_c),
+        "abs_load": abs(float(load_permille)),
+        "load_exp": math.exp(-abs(v) / 2.585),
+        "visc_factor": -math.expm1(-abs(v) / (12.32 + 3.125 * temp_c)),
+    }
+
+
+def wensing_features(body_kg, leg_kg, inertia_kg_m2, radius_m, interface_n_m, series_nm_rad):
+    """Physical SI inputs normalized to reference mass 1 kg; strict fixture bounds."""
+    values = (body_kg, leg_kg, inertia_kg_m2, radius_m, interface_n_m, series_nm_rad)
+    bounds = ((1, 100), (0.1, 20), (1e-4, 1), (0.01, 1), (1e4, 1e7), (1, 1e6))
+    if any(not math.isfinite(x) or not lo <= x <= hi
+           for x, (lo, hi) in zip(values, bounds, strict=True)):
+        raise ValueError("outside tested Wensing fixture bounds")
+    return {"b": float(body_kg), "ell": float(leg_kg),
+            "j": inertia_kg_m2 / radius_m**2, "ki": float(interface_n_m),
+            "ks": series_nm_rad / radius_m**2}
+
+
+def wensing_frequencies(outputs):
+    """Stable positive-frequency roots of lambda^2-B*lambda+C; return Hz."""
+    b, c = outputs["sea_b"], outputs["sea_c"]
+    disc = b*b - 4*c
+    if not math.isfinite(disc) or disc < 0 or b <= 0 or c <= 0:
+        raise ValueError("invalid modal coefficient domain")
+    high = 0.5 * (b + math.sqrt(disc))
+    return math.sqrt(c/high)/math.tau, math.sqrt(high)/math.tau
+
+
+def check_mechanical_components():
+    """Bounded arithmetic checks; no paper-wide or physical acceptance."""
+    import numpy as np
+
+    gao, wensing = load("gao"), load("wensing")
+    gerr, werr, n = 0.0, 0.0, 0
+    for v in (-100., -80., -50., -1., 0., 1., 50., 80., 100.):
+        for temp in (14., 15., 25., 40.):
+            for load_value in (-480., -450., 0., 450., 480.):
+                f = gao.step(gao_features(v, temp, load_value), {})["outputs"]["friction_norm"]
+                amp = 58.47 + (0.114+0.02908*math.exp(-abs(v)/2.585))*abs(load_value)
+                amp += (322.6-1.374*temp)*(1-math.exp(-abs(v)/(12.32+3.125*temp)))
+                expected = math.copysign(amp, v) if v else 0.
+                gerr = max(gerr, abs(f-expected))
+                assert f*v >= 0
+    witness = gao.step(gao_features(80., 15., 450.), {})["outputs"]["friction_norm"]
+    assert abs(witness - 334) < 0.5 and gerr < 1e-10
+    for i in (0.001, 0.01, 0.1):
+        for ml in (0.3, 3., 10.):
+            for ks in (10., 70., 1000., 100000.):
+                b, r, ki = 32., .1, 1e6
+                y = wensing.step(wensing_features(b, ml, i, r, ki, ks), {})["outputs"]
+                # Independent physical mass/stiffness matrix, not polynomial formula.
+                H = np.diag([b, ml, i])
+                a, j = np.array([1/r, -1/r, 1.]), np.array([0., 1., 0.])
+                K = ks*np.outer(a, a) + ki*np.outer(j, j)
+                root_h = np.diag(1/np.sqrt(np.diag(H)))
+                expected = np.sqrt(np.linalg.eigvalsh(root_h@K@root_h)[1:])/math.tau
+                got = wensing_frequencies(y)
+                werr = max(werr, float(np.max(np.abs(expected - got))))
+                n += 1
+    assert werr < 1e-6
+    y = wensing.step(wensing_features(32., 3., .01, .1, 1e6, 70.), {})["outputs"]
+    rigid = math.sqrt(y["rigid_freq_sq"])/math.tau
+    low = wensing_frequencies(y)[0]
+    assert abs(low-13.5) < .1
+    assert abs(rigid-79.88062491629279) < 1e-10
+    # Preserve failed strict original-value gate; source parameters described as approximate.
+    assert abs(rigid-79.7) > .1
+    return dict(gao_grid_error_permille=gerr, gao_source_witness_permille=witness,
+                wensing_grid_cases=n, wensing_mode_error_hz=werr,
+                wensing_rigid_hz=rigid, wensing_sea_low_hz=low,
+                wensing_rigid_printed_value_gate="not_passed")
+
+
 def check_components():
     """Finite independent checks of the same stored, executable source specifications."""
     lugre = load("lugre")
@@ -133,7 +215,7 @@ def check_components():
     return dict(lugre_force_error_n=lerr, briz_voltage_error_v=residual,
                 thermal_step_error_k=terr, katz_old_zero=a,
                 katz_new_literal_zero=1 / (1 + ki),
-                scientific_validation="not_evaluated")
+                scientific_validation="not_evaluated", **check_mechanical_components())
 
 
 def main():
@@ -142,7 +224,7 @@ def main():
     output = parser.parse_args().output
     evidence = check_components()
     output.mkdir(parents=True, exist_ok=False)
-    for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new"):
+    for name in ("lugre", "briz", "wallscheid", "katz_old", "katz_new", "gao", "wensing"):
         source = "katz" if name.startswith("katz") else name
         result = load(name, source)
         model = output / f"{name}.json"

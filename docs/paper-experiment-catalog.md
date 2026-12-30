@@ -512,3 +512,12 @@ speed loops are not reconstructed. Both local publications reject replacement.
 [Zhu/Howe slot/pole factor](classic-zhu-slot-factor.md), and
 [Gao source metrics](classic-gao-metrics.md) extend historical paper evidence
 without replacing their old panels or advancing their scientific/hardware gates.
+
+[Yu switching ESO / predictive current control](../benchmarks/frontier_yu_lns_dpcc.md)
+and [Zhu deadbeat prediction](../benchmarks/zhu_deadbeat_prediction.md) add
+source-scoped formula, timing and conditional native witnesses while retaining
+all original-source, gain, current and observer limits.
+[Kahsay objective fitness](kahsay-source-fitness.md) and
+[De Luca balloon display](classic-deluca-balloon-display.md) extend original
+source data/figure evidence without replacing existing historical panels or
+asserting author optimization, true contact torque/work, or hardware acceptance.

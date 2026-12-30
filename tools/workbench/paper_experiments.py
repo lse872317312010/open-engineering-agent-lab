@@ -548,9 +548,13 @@ def render_catalog(
     ju_flexible_evidence=None,
     lu_composite_evidence=None,
     liu_angle_evidence=None,
+    yu_lns_evidence=None,
+    zhu_prediction_evidence=None,
     kircanski_contact_evidence=None,
     zhu_slot_evidence=None,
     gao_metric_evidence=None,
+    kahsay_fitness_evidence=None,
+    deluca_balloon_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -1928,6 +1932,39 @@ def render_catalog(
             load_liu_angle_learning_projection(liu_angle_evidence)
         )
 
+    if yu_lns_evidence is not None:
+        from tools.workbench.paper_yu_lns_dpcc_evidence import (
+            DOI,
+            load_yu_lns_dpcc_projection,
+            render_local_yu_lns_dpcc,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Yu LNS requires canonical source paper")
+        path, result_sha, pdf = yu_lns_evidence
+        local_panels[DOI] = render_local_yu_lns_dpcc(
+            load_yu_lns_dpcc_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zhu_prediction_evidence is not None:
+        from tools.workbench.paper_zhu_deadbeat_prediction_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_zhu_deadbeat_prediction_projection,
+            render_local_zhu_deadbeat_prediction,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                    and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Zhu prediction requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/zhu_deadbeat_prediction.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Zhu prediction reviewed entrypoint differs")
+        local_panels[DOI] = render_local_zhu_deadbeat_prediction(
+            load_zhu_deadbeat_prediction_projection(zhu_prediction_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2139,6 +2176,26 @@ def render_catalog(
         path, result_sha, pdf = gao_metric_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_gao_metric(
             load_gao_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if kahsay_fitness_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_kahsay_source_fitness_evidence import (
+            DOI,
+            load_kahsay_fitness_projection,
+            render_local_kahsay_fitness,
+        )
+        if portfolio is None:
+            raise ValueError("Kahsay fitness evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Kahsay fitness requires canonical fixed24 paper")
+        path, result_sha, pdf = kahsay_fitness_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kahsay_fitness(
+            load_kahsay_fitness_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
     if ichikawa_ipm_evidence is not None:
@@ -2407,6 +2464,23 @@ def render_catalog(
         local_panels["classic:8.5"] = render_local_deluca_passivity(
             load_deluca_passivity_projection(path, result_sha, pdf, matches[0])
         )
+    if deluca_balloon_evidence is not None:
+        from tools.workbench.paper_deluca_balloon_display_evidence import (
+            load_deluca_balloon_display_projection,
+            render_local_deluca_balloon_display,
+        )
+        if portfolio is None:
+            raise ValueError("De Luca balloon evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.5"]
+        if len(matches) != 1:
+            raise ValueError("De Luca balloon evidence requires canonical classic 8.5")
+        path, result_sha, pdf = deluca_balloon_evidence
+        key = "classic:8.5"
+        local_panels[key] = local_panels.get(key, "") + render_local_deluca_balloon_display(
+            load_deluca_balloon_display_projection(path, result_sha, pdf, matches[0])
+        )
+
     if katz_thermal_evidence is not None:
         from tools.workbench.paper_katz_measured_thermal_evidence import (
             load_katz_measured_thermal_projection,
@@ -2730,9 +2804,13 @@ def main(argv=None):
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
+    parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-kahsay-fitness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-deluca-balloon", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2937,9 +3015,13 @@ def main(argv=None):
         ju_flexible_evidence=args.local_ju_flexible,
         lu_composite_evidence=args.local_lu_composite,
         liu_angle_evidence=args.local_liu_angle,
+        yu_lns_evidence=args.local_yu_lns,
+        zhu_prediction_evidence=args.local_zhu_prediction,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,
         gao_metric_evidence=args.local_gao_metric,
+        kahsay_fitness_evidence=args.local_kahsay_fitness,
+        deluca_balloon_evidence=args.local_deluca_balloon,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

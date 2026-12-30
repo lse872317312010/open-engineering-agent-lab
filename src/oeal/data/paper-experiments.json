@@ -4998,6 +4998,83 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/app16083920",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/s26144593",
+      "label": "Yu switching ESO model predictive current control and inductance-mismatch diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher PDF CC BY 4.0 pinned; preserve generic oversize refusal; independent numerical source facts and conditional results only, no raw or source graphics.",
+      "scope": "Thirty conditional current-loop ratio/epoch/method traces, 18000 native held periods and 144000 RK4 steps, independent exact dq, source THD tables versus local tail errors; gain-discontinuity and equation epoch/flux negatives.",
+      "remaining_gate": "Author gain initialization/normalization, speed-loop and bus/current limits, actual raw experimental waveforms and noise conditions unavailable; conditional model not author THD or hardware.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_yu_lns_dpcc",
+        "path": "benchmarks/frontier_yu_lns_dpcc.py",
+        "sha256": "a2caaa83d3946ba93e43f777d5f2fef08e396525847ad57ba8c074cfb6f72420",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_yu_lns_dpcc",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_yu_lns_dpcc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/s26144593",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics981325",
+      "label": "Zhu deadbeat current prediction and one-and-a-half-period horizon source audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF and page pins; strict control glyph refusal retained, separately typed source equations and conditional numerical results only, no raw or source graphics.",
+      "scope": "Eighteen conditional branches, 10800 native periods and 21600 half-holds; independent midpoint/target-horizon reference; source formula sign/time and pixel display guards and 1372 above-rated retained samples.",
+      "remaining_gate": "Author actual Luenberger, PLL, speed loop, q-only integration gain, source load caption and raw hardware conditions unresolved; conditional fixed-speed model not author full sensorless control.",
+      "entrypoint": {
+        "module": "benchmarks.zhu_deadbeat_prediction",
+        "path": "benchmarks/zhu_deadbeat_prediction.py",
+        "sha256": "ac2b264124bdfaf673bcf18dbfbffaad75f0204dde86bd938062dfe3b35f5434",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.zhu_deadbeat_prediction",
+          "--pdf",
+          "{source_pdf}",
+          "--pages",
+          "{source_pages}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate",
+        "reviewed receipt completion marker"
+      ],
+      "documentation": "benchmarks/zhu_deadbeat_prediction.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics981325",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

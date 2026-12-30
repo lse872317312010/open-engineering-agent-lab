@@ -75,3 +75,34 @@ OEAL_HINKKANEN_PANEL_D2_SHA256. Tests verify both actual archives,
 repeated derived SVG geometry, absence of native rerun, exact endpoint
 and negative windows, wrong catalog/ledger/design/alias/confirmation/
 trace rejection, and explicit SciPy blockage in minimal environment.
+
+### Opt-in same-case port navigation
+
+The original panel and default HTML remain unchanged. Use the existing
+loader to select one already verified main case:
+
+```python
+projection = load_hinkkanen_projection(
+    actual_design4_root, trusted_design4_ledger_sha256, "design4",
+    canonical_catalog_row, port_case="nominal"
+)
+html_fragment = render_local_hinkkanen(projection)
+```
+
+Static anchors link actual generated model equation dependencies and
+source-transcription coordinates to same-case parameters, model and
+confirmation/controller-trace/native-stream hashes, clock and recorded
+A/V curves, with reverse links. The existing review already checks the
+native mapping: sampled references/current, old sums, issued commands
+and previous applied voltage. No inferred physical topology. Next sum
+means the next row, not the same row; terminal observation has no next
+physical interval. Unrecorded internal values are not plotted.
+The printed versus nominal/half/double models remain separately bound.
+
+Only existing verified model metadata and already loaded native samples
+are used. No new source/raw input, solver, JS or physical run. The
+negative/analytical streams remain in the original unchanged panel and
+are excluded from the main-case navigation. The existing SciPy reviewer
+is required; missing dependency fails closed. New links are local HTML
+fragments only. Default CLI stays unchanged until the operator opts in
+via the existing loader API.

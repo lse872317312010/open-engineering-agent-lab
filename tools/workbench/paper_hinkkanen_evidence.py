@@ -84,7 +84,7 @@ def _stream(root, prefix, key, info, tree):
     return [dict((name, row[idx[name]]) for name in names) for row in data]
 
 
-def load_hinkkanen_projection(root, ledger_sha, design, catalog_row):
+def load_hinkkanen_projection(root, ledger_sha, design, catalog_row, *, port_case=None):
     """Verify actual model confirmations, ledger, source and raw streams without new native run."""
     require(
         isinstance(ledger_sha, str) and SHA.fullmatch(ledger_sha),
@@ -159,7 +159,7 @@ def load_hinkkanen_projection(root, ledger_sha, design, catalog_row):
             ),
             "Hinkkanen recorded analytical target differs",
         )
-    return dict(
+    projection = dict(
         design=design,
         ledger_sha=ledger_sha,
         code_sha=ENTRY_SHA,
@@ -172,8 +172,18 @@ def load_hinkkanen_projection(root, ledger_sha, design, catalog_row):
         timing_negatives=negatives,
     )
 
+    if port_case is not None:
+        from tools.workbench.paper_hinkkanen_port_links import CASES, build_port_links
 
-def _chart(series, *, label, axis):
+        require(port_case in CASES[design], "unreviewed Hinkkanen link case")
+        model = json.loads(_checked(root, prefix + port_case + "/model.json", tree))
+        projection["port_links"] = build_port_links(
+            projection, port_case, model, evidence["streams"][port_case]
+        )
+    return projection
+
+
+def _chart(series, *, label, axis, unit="A"):
     """Derived SVG geometry of actual recorded samples, not embedded raw CSV."""
     low = min(r[1] for _, _, values in series for r in values)
     high = max(r[1] for _, _, values in series for r in values)
@@ -197,7 +207,8 @@ def _chart(series, *, label, axis):
         f'<span style="color:{COLORS[key]}">{_h(name)}</span>' for key, name, _ in series
     )
     parts.append(
-        f"<p>{legend}。{_h(axis)} 采样值，0–{end:.4f} s，纵向范围 {low:.4f}–{high:.4f} A。</p>"
+        f"<p>{legend}。{_h(axis)} 采样值，0–{end:.4f} s，"
+        f"纵向范围 {low:.4f}–{high:.4f} {_h(unit)}。</p>"
     )
     return "".join(parts)
 
@@ -336,5 +347,9 @@ def render_local_hinkkanen(p):
                     series, label=f"actual early {axis}-axis timing negative", axis=axis + " 轴电流"
                 )
             )
+    if "port_links" in p:
+        from tools.workbench.paper_hinkkanen_port_links import render_port_links
+
+        pieces.append(render_port_links(p["port_links"], _chart))
     pieces.append("</div>")
     return "".join(pieces)

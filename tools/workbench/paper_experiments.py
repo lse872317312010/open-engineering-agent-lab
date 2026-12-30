@@ -491,6 +491,7 @@ def render_catalog(
     bam_holdout_evidence=None,
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
+    hinkkanen_port_case=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
@@ -1218,6 +1219,17 @@ def render_catalog(
             load_gao_paired_projection(path, result_sha, pdf, matches[0])
         )
 
+    if hinkkanen_port_case is not None:
+        if not isinstance(hinkkanen_port_case, (tuple, list)) or len(hinkkanen_port_case) != 2:
+            raise ValueError("Hinkkanen port links require a design and case")
+        selected, _ = hinkkanen_port_case
+        if selected not in ("design4", "design2"):
+            raise ValueError("unknown Hinkkanen link design")
+        if (
+            hinkkanen_design4_evidence if selected == "design4" else hinkkanen_design2_evidence
+        ) is None:
+            raise ValueError("Hinkkanen port links require matching verified archive")
+
     if hinkkanen_design4_evidence is not None or hinkkanen_design2_evidence is not None:
         from tools.workbench.paper_hinkkanen_evidence import (
             DOI,
@@ -1236,7 +1248,14 @@ def render_catalog(
                 root, ledger_sha = option
                 fragments.append(
                     render_local_hinkkanen(
-                        load_hinkkanen_projection(root, ledger_sha, design, matches[0])
+                        load_hinkkanen_projection(
+                            root, ledger_sha, design, matches[0],
+                            port_case=(
+                                hinkkanen_port_case[1]
+                                if hinkkanen_port_case and hinkkanen_port_case[0] == design
+                                else None
+                            ),
+                        )
                     )
                 )
         local_panels[DOI] = "".join(fragments)
@@ -3820,6 +3839,7 @@ def main(argv=None):
     parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-design2", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-hinkkanen-port-links", nargs=2, metavar=("DESIGN", "CASE"))
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
@@ -4131,6 +4151,7 @@ def main(argv=None):
         gao_paired_evidence=args.local_gao_paired,
         hinkkanen_design4_evidence=args.local_hinkkanen_design4,
         hinkkanen_design2_evidence=args.local_hinkkanen_design2,
+        hinkkanen_port_case=args.local_hinkkanen_port_links,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         zezula_confirmation=args.local_zezula_confirmation,

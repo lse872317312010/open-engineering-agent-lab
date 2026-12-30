@@ -569,6 +569,10 @@ def render_catalog(
     zhao_hold_display_evidence=None,
     gao_pid_scaling_evidence=None,
     tnn_protocol_evidence=None,
+    gier_transfer_evidence=None,
+    briz_fig20_evidence=None,
+    lisinski_pvvs_step_evidence=None,
+    wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
     wu_hrpwm_display_evidence=None,
     liu_fig10_evidence=None,
@@ -1863,6 +1867,25 @@ def render_catalog(
             load_lisinski_pvvs_projection(path, result_sha, pdf, matches[0])
         )
 
+    if lisinski_pvvs_step_evidence is not None:
+        from tools.workbench.paper_lisinski_pvvs_source_step_evidence import (
+            CORE,
+            DOI,
+            load_lisinski_pvvs_source_step_projection,
+            render_local_lisinski_pvvs_source_step,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("PVVS step requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/frontier_lisinski_pvvs.py"
+                or entry["sha256"] != CORE["benchmarks/frontier_lisinski_pvvs.py"]):
+            raise ValueError("PVVS canonical native entrypoint differs")
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lisinski_pvvs_source_step(
+            load_lisinski_pvvs_source_step_projection(lisinski_pvvs_step_evidence)
+        )
+
     if ortatepe_srls_evidence is not None:
         from tools.workbench.paper_ortatepe_srls_evidence import (
             DOI,
@@ -2589,6 +2612,42 @@ def render_catalog(
             load_wu_hrpwm_source_display_projection(wu_hrpwm_display_evidence)
         )
 
+    if gier_transfer_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gier_quadrant_transfer_evidence import (
+            DOI,
+            load_gier_quadrant_transfer_projection,
+            render_local_gier_quadrant_transfer,
+        )
+        if portfolio is None:
+            raise ValueError("Gier transfer requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Gier transfer requires canonical fixed24 paper")
+        path, result_sha, pdf, measurement, fem = gier_transfer_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gier_quadrant_transfer(
+            load_gier_quadrant_transfer_projection(
+                path, result_sha, pdf, measurement, fem, matches[0], manifest_matches[0]
+            )
+        )
+
+    if wen_fcs_staged_evidence is not None:
+        from tools.workbench.paper_wen_fcs_staged_evidence import (
+            DOI,
+            load_wen_fcs_staged_projection,
+            render_local_wen_fcs_staged,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wen staged FCS requires canonical source paper")
+        path, result_sha, pdf = wen_fcs_staged_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wen_fcs_staged(
+            load_wen_fcs_staged_projection(path, result_sha, pdf, matches[0])
+        )
+
     if mtpa_motor2_evidence is not None:
         from tools.workbench.paper_mtpa_motor2_evidence import (
             DOI,
@@ -2743,6 +2802,23 @@ def render_catalog(
         key = "classic:5.1"
         local_panels[key] = local_panels.get(key, "") + render_local_briz_induction_fig21(
             load_briz_induction_fig21_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if briz_fig20_evidence is not None:
+        from tools.workbench.paper_briz_induction_fig20_evidence import (
+            load_briz_induction_fig20_projection,
+            render_local_briz_induction_fig20,
+        )
+        if portfolio is None:
+            raise ValueError("Briz Fig20 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.1"]
+        if len(matches) != 1:
+            raise ValueError("Briz Fig20 requires canonical classic 5.1")
+        path, result_sha, pdf = briz_fig20_evidence
+        key = "classic:5.1"
+        local_panels[key] = local_panels.get(key, "") + render_local_briz_induction_fig20(
+            load_briz_induction_fig20_projection(path, result_sha, pdf, matches[0])
         )
 
     if deluca_passivity_evidence is not None:
@@ -3126,6 +3202,11 @@ def main(argv=None):
     parser.add_argument("--local-gao-pid-scaling", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-tnn-protocol", nargs=5,
                         metavar=("JSON", "SHA256", "TORCH", "TF", "CSV"))
+    parser.add_argument("--local-gier-transfer", nargs=5,
+                        metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
+    parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wu-hrpwm-display", type=Path, help="reviewed result root")
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3353,6 +3434,10 @@ def main(argv=None):
         zhao_hold_display_evidence=args.local_zhao_hold_display,
         gao_pid_scaling_evidence=args.local_gao_pid_scaling,
         tnn_protocol_evidence=args.local_tnn_protocol,
+        gier_transfer_evidence=args.local_gier_transfer,
+        briz_fig20_evidence=args.local_briz_fig20,
+        lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
+        wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,
         wu_hrpwm_display_evidence=args.local_wu_hrpwm_display,
         liu_fig10_evidence=args.local_liu_fig10,

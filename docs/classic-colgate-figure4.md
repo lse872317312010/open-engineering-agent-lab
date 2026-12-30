@@ -52,3 +52,9 @@ filter coefficients, exact trial clocks and complete trial measurements
 are unknown. The discrepancy is not author error or a claim of unstable
 hardware. It shows why a human tested gross-stability envelope must not
 be entered as a certified passive operating envelope.
+
+## Complementary native experiment
+
+The [unilateral wall and passive mechanical surrogate](classic-colgate-unilateral.md)
+uses the same exact local PDF and all 16 reported source settings. Its native
+conditions and retained failures are separate from the original Fig.4 marker audit.

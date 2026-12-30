@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "3d23e1eb3869ce623690be848b7bbf9302a659dd",
+  "reviewed_base": "5887a9d5d9ba7af541d792c9cd028434347b8def",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -3072,6 +3072,156 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.5281/zenodo.22767461",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics13173442",
+      "label": "Bassani active vibration control: source workbook and harmonic injection",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Publisher VOR and selected author workbook CC BY 4.0; no original source files or raw vibration recordings redistributed.",
+      "scope": "75 actual processed source cells, 25 exact publisher center values; 20/5 phase holdouts at each speed and 7,200 native q/d/wrong-angle holds. Frequency and axis label disagreements preserved.",
+      "remaining_gate": "Missing raw WAVs, 800 rpm workbook and original drive/mechanical transfer. Conditional fixed-speed voltage injection is not source closed-loop control or independent hardware.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_bassani_avc",
+        "path": "benchmarks/frontier_bassani_avc.py",
+        "sha256": "87c9f6528968d72a1964501503535eca7ae1655e4d52ba519e1ae7e5cc1a5db6",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_bassani_avc",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON stdout of source and native conditional audit"
+      ],
+      "documentation": "docs/frontier-bassani-avc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics13173442",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/icra55743.2025.11128640",
+      "label": "Duclusaud BAM eRob actual-data friction replay",
+      "source_status": "author_preprint_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact author arXiv manuscript and public source repository pins; dataset license unconfirmed, no raw data or source redistribution.",
+      "scope": "60 actual interpolated logs, 360,060 measured samples, nine model branches and 3,240,000 conditional native integration ticks; M1–M6, old/new velocity epoch and measured-current versus simulated-current controls.",
+      "remaining_gate": "Author training/validation membership and original full data not known; released archive mass differs from paper. No full original or independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_bam_erob",
+        "path": "benchmarks/frontier_bam_erob.py",
+        "sha256": "5b6bab83f225c92962903c2b8fab3b25b0c51c4ba3c541e98e0337700866f567",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_bam_erob",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local actual-data aggregate JSON stdout"
+      ],
+      "documentation": "docs/frontier-bam-erob.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/icra55743.2025.11128640",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tia.2015.2495288",
+      "label": "Hinkkanen direct discrete-time pole-placement Design 4 and Design 2",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Reviewed Aalto manuscript transcription; no original PDF or raw author data redistributed.",
+      "scope": "Eq24 source-bound generated controllers, exact independent electrical SyRM recurrence and native stationary-hold model, both design variants; typed paper-study adapter and retained Appendix B mismatch.",
+      "remaining_gate": "Unsaturated fixed-speed zero-PM SyRM; actual bus/switching, physical plant timing, raw author experiment and hardware unverified. Design2 printed gains fail independently.",
+      "entrypoint": {
+        "module": "benchmarks.reproduce_hinkkanen",
+        "path": "benchmarks/reproduce_hinkkanen.py",
+        "sha256": "3dc8b4f7d663060b778ab0bf6c809beb006173f8f361d34ce8e44af4261866e3",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.reproduce_hinkkanen",
+          "{output_dir}",
+          "--queue",
+          "{queue_json}",
+          "--design",
+          "4"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "source confirmation, native result and trace, immutable ledger"
+      ],
+      "documentation": "benchmarks/paper_study_hinkkanen.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "evidence-ledger"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tia.2015.2495288",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1016/j.engappai.2022.105537",
+      "label": "TNN actual author data: reciprocal thermal-rate constraint audit",
+      "source_status": "source_equations_transcription",
+      "input_policy": "operator_local",
+      "rights": "Exact author CC BY-SA 4.0 measured CSV; raw data and source-derived trace records remain operator local.",
+      "scope": "Independent measured data positive-rate baseline, four one-sided rate edges and constrained common capacities/symmetric conductances; 65 source train profiles and 63,901 held-out transitions, no teacher forcing.",
+      "remaining_gate": "Original trained TNN weights and complete author training not recovered. Fixed-rate reciprocal fit reaches imposed capacity bounds; no physical parameter identification, source TNN or independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.tnn_reciprocal_rates",
+        "path": "benchmarks/tnn_reciprocal_rates.py",
+        "sha256": "d759dc859d2b71b9397221b0e0a70a8b9119ab941070a8aef005f6c6fe731cf8",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.tnn_reciprocal_rates",
+          "{output_dir}",
+          "--dataset",
+          "{source_csv}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local result, evidence ledger and measured conditional streams"
+      ],
+      "documentation": "docs/paper-tnn-reciprocity.md",
+      "pipeline_stages": [
+        "native-model",
+        "evidence-ledger",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1016/j.engappai.2022.105537",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1016/j.engappai.2022.105537"
+        ]
+      },
+      "source_url": "https://doi.org/10.1016/j.engappai.2022.105537",
+      "intake_cohort": "fixed24"
     }
   ]
 }

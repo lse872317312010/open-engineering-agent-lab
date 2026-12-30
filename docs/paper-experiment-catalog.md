@@ -287,3 +287,32 @@ Wave32 source-only: [Han full nonlinear ADRC](classic-han-full-adrc.md),
 [Wang 2DOF RST source Fig15 parameter mismatch](../benchmarks/wang_rst_fig15.md).
 This preserves source-specific limits, independent numerical comparisons and
 conditional failures without claiming original hardware acceptance.
+
+Wave34: [Bassani source workbook and harmonic injection](frontier-bassani-avc.md)
+adds source-bound measured processing and conditional native current evidence.
+The existing Colgate Fig.4 audit remains the canonical entry, complemented
+by the [source-clock unilateral wall](classic-colgate-unilateral.md) experiment.
+Both retain unavailable original closed-loop and independent hardware gates.
+
+Existing canonical Gao and Gier source entries remain unchanged. Their new
+[paired gravity/friction identification](classic-gao-paired-identification.md)
+and [source-defined Fig.16 measurement-clock sequence](../benchmarks/gier_fig16_sequence.md)
+add native experiments and explicit measurement mismatch limits.
+
+[Duclusaud BAM eRob original archive](frontier-bam-erob.md) adds nine native
+model branches on 60 released author logs without inventing a holdout split.
+
+Classic 8.3 has no DOI-based catalog entry; its existing historical thesis
+identity is preserved. [Katz chronological author-log thermal replay](classic-katz-measured-thermal.md)
+retains timestamp duplicates, resets, conditional signed-loss proxy and
+in-domain map gaps without fabricating a measured temperature.
+
+[Hinkkanen native Eq24 study](../benchmarks/paper_study_hinkkanen.md) adds explicit
+Design 4 and Design 2 typed dispatch with separate ledger traces and the retained
+Appendix B failure. The [Zhang](zhang-model-confirmation.md), [LC](li-lc-confirmation-wrapper.md)
+and [Zezula](zezula-fault-confirmation.md) fixed model confirmations have explicit
+source-bound standalone entries and preserve legacy verifier hashes.
+
+[TNN measured thermal reciprocity](paper-tnn-reciprocity.md) adds a historical
+fixed-cohort source data entry with held-out profiles, not the authors’ trained
+TNN or physically identified capacities.

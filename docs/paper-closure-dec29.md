@@ -987,3 +987,8 @@ failures, ambiguous 9/8 peaks and unreadable anchors remain evidence, not
 acceptance. See [Katz's separate nonzero-contour replay](classic-katz-author-data.md#portable-nonzero-contour-replay)
 for the third optional benchmark. All three preserve the distinction between
 historical numerical evidence, original experiment reproduction and hardware.
+
+The [Gier Fig.16 measurement-clock sequence](../benchmarks/gier_fig16_sequence.md)
+complements the Eq13 source row audit with 306,795 native periods, actual
+measurement-window identity and independent timing alternatives. The original
+dynamic voltage waveform and hardware remain unavailable.

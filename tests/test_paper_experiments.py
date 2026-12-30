@@ -64,8 +64,12 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.3390/aerospace9060314", latest_dois)
         self.assertIn("10.3390/wevj17110612", latest_dois)
         self.assertIn("10.1109/tie.2025.3591680", latest_dois)
+        self.assertIn("10.3390/electronics13173442", latest_dois)
+        self.assertEqual(rows["10.3390/electronics13173442"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.1109/robot.1994.351077"]["entrypoint"]["module"],
+                         "benchmarks.classic_colgate_figure4")
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 29)
+        self.assertEqual(len(rows), len(latest_dois) + 30)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {

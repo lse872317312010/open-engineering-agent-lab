@@ -26,7 +26,10 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 29
+FIXED_CATALOG_COUNT = 15
+CLASSIC_CATALOG_COUNT = 15
+HISTORICAL_SUPPLEMENT_COUNT = FIXED_CATALOG_COUNT + CLASSIC_CATALOG_COUNT
+CATALOG_COUNT = FRONTIER_COUNT + HISTORICAL_SUPPLEMENT_COUNT
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -565,7 +568,8 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 15, "fixed24": 14},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": CLASSIC_CATALOG_COUNT,
+             "fixed24": FIXED_CATALOG_COUNT},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -796,7 +800,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 29)
+        self.assertEqual(parser.supplements, HISTORICAL_SUPPLEMENT_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},
@@ -853,6 +857,8 @@ class PaperCatalogHTMLTests(unittest.TestCase):
                       by_key["classic36", "6.2"])
         self.assertIn("Wallscheid source histogram bias consistency",
                       by_key["classic36", "9.1"])
+        self.assertIn("TNN actual author data: reciprocal thermal-rate constraint audit",
+                      by_key["fixed24", "10.1016/j.engappai.2022.105537"])
 
     def test_portfolio_requires_full_catalog_and_keeps_unverified_queue_count_unknown(self):
         page = render_catalog(catalog(), include_historical=True)

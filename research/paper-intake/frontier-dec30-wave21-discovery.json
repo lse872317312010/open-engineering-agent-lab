@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "site:research.aalto.fi discrete-time current control synchronous motor drives delay state-space DOI",
+    "url": "https://research.aalto.fi/en/publications/current-control-for-synchronous-motor-drives-direct-discrete-time/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-29",
+    "records": [
+      {
+        "doi": "10.1109/TIA.2015.2495288",
+        "title": "Current control for synchronous motor drives: Direct discrete-time pole-placement design",
+        "year": 2016
+      }
+    ]
+  }
+]

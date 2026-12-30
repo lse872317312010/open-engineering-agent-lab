@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 author manuscript and released servo friction experimental archive",
+    "url": "https://arxiv.org/abs/2410.08650v1",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/icra55743.2025.11128640",
+        "title": "Extended Friction Models for the Physics Simulation of Servo Actuators",
+        "year": 2025
+      }
+    ]
+  }
+]

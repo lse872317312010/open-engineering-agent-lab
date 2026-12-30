@@ -481,6 +481,12 @@ def render_catalog(
     jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
+    colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
+    bam_erob_evidence=None,
+    gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
+    zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
+    katz_thermal_evidence=None,
+    tnn_reciprocity_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -852,7 +858,164 @@ def render_catalog(
             load_wang_rst_fig15_projection(root, receipt_sha)
         )
 
+    if colgate_unilateral_evidence is not None:
+        from tools.workbench.paper_colgate_unilateral_evidence import (
+            DOI,
+            load_colgate_unilateral_projection,
+            render_local_colgate_unilateral,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Colgate evidence requires its canonical Figure4 paper")
+        path, result_sha = colgate_unilateral_evidence
+        local_panels[DOI] = render_local_colgate_unilateral(
+            load_colgate_unilateral_projection(path, result_sha, matches[0])
+        )
+
+    if bassani_avc_evidence is not None:
+        from tools.workbench.paper_bassani_avc_evidence import (
+            DOI,
+            load_bassani_avc_projection,
+            render_local_bassani_avc,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Bassani evidence requires its canonical paper")
+        path, result_sha = bassani_avc_evidence
+        local_panels[DOI] = render_local_bassani_avc(
+            load_bassani_avc_projection(path, result_sha, matches[0])
+        )
+
+    if gier_fig16_evidence is not None:
+        from tools.workbench.paper_gier_evidence import DOI
+        from tools.workbench.paper_gier_fig16_evidence import (
+            load_gier_fig16_projection,
+            render_local_gier_fig16,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("Gier Fig16 evidence requires its canonical fixed24 paper")
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gier_fig16(
+            load_gier_fig16_projection(gier_fig16_evidence)
+        )
+
+    if bam_erob_evidence is not None:
+        from tools.workbench.paper_bam_erob_evidence import (
+            DOI,
+            load_bam_erob_projection,
+            render_local_bam_erob,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("BAM eRob evidence requires its canonical paper")
+        path, result_sha, source_root = bam_erob_evidence
+        local_panels[DOI] = render_local_bam_erob(
+            load_bam_erob_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if gao_paired_evidence is not None:
+        from tools.workbench.paper_gao_paired_evidence import (
+            DOI,
+            load_gao_paired_projection,
+            render_local_gao_paired,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Gao evidence requires its canonical Fig2 paper")
+        path, result_sha, pdf = gao_paired_evidence
+        local_panels[DOI] = render_local_gao_paired(
+            load_gao_paired_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if hinkkanen_design4_evidence is not None or hinkkanen_design2_evidence is not None:
+        from tools.workbench.paper_hinkkanen_evidence import (
+            DOI,
+            load_hinkkanen_projection,
+            render_local_hinkkanen,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Hinkkanen evidence requires its canonical paper")
+        fragments = []
+        for design, option in (
+            ("design4", hinkkanen_design4_evidence), ("design2", hinkkanen_design2_evidence)
+        ):
+            if option is not None:
+                root, ledger_sha = option
+                fragments.append(
+                    render_local_hinkkanen(
+                        load_hinkkanen_projection(root, ledger_sha, design, matches[0])
+                    )
+                )
+        local_panels[DOI] = "".join(fragments)
+
+    confirmation_options = (
+        ("zhang", zhang_confirmation), ("lc", lc_confirmation), ("zezula", zezula_confirmation)
+    )
+    if any(option is not None for _, option in confirmation_options):
+        from tools.workbench.paper_confirmation_evidence import (
+            PROFILES,
+            load_confirmation_projection,
+            render_local_confirmation,
+        )
+
+        for profile, option in confirmation_options:
+            if option is None:
+                continue
+            doi = PROFILES[profile]["doi"]
+            matches = [row for row in entries if row["doi"] == doi]
+            if len(matches) != 1:
+                raise ValueError("confirmation evidence requires its canonical paper")
+            root, ledger_sha = option
+            local_panels[doi] = local_panels.get(doi, "") + render_local_confirmation(
+                load_confirmation_projection(root, ledger_sha, profile, matches[0])
+            )
+
+    if tnn_reciprocity_evidence is not None:
+        from tools.workbench.paper_tnn_reciprocity_evidence import (
+            ENTRY_SHA,
+            load_tnn_reciprocity_projection,
+            render_local_tnn_reciprocity,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("TNN evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/tnn_reciprocal_rates.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("TNN reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_tnn_reciprocity(
+            load_tnn_reciprocity_projection(tnn_reciprocity_evidence)
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
+    if katz_thermal_evidence is not None:
+        from tools.workbench.paper_katz_measured_thermal_evidence import (
+            load_katz_measured_thermal_projection,
+            render_local_katz_measured_thermal,
+        )
+
+        if portfolio is None:
+            raise ValueError("Katz evidence requires the full historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.3"]
+        if len(matches) != 1:
+            raise ValueError("Katz evidence requires canonical historical classic 8.3")
+        path, result_sha, author_repo = katz_thermal_evidence
+        local_panels["classic:8.3"] = render_local_katz_measured_thermal(
+            load_katz_measured_thermal_projection(path, result_sha, matches[0], author_repo)
+        )
     cohorts = Counter(row["intake_cohort"] for row in entries)
     if portfolio:
         fixed, classic, frontier, supplements, queue_count = portfolio
@@ -966,7 +1129,9 @@ def render_catalog(
                 sections.append(_historical_card(
                     row, key, supplement,
                     local_panel=local_panels.get(row["doi"]) if key == "fixed24" else (
-                        local_panels.get(supplement["doi"]) if supplement else None
+                        local_panels.get(supplement["doi"]) if supplement else (
+                            local_panels.get("classic:" + identity)
+                        )
                     ),
                 ))
         else:
@@ -1056,6 +1221,18 @@ def main(argv=None):
     )
     parser.add_argument("--wang-rst-evidence", type=Path, help="existing Wang RST conditional run")
     parser.add_argument("--wang-rst-receipt-sha256", help="trusted Wang RST receipt digest")
+    parser.add_argument("--local-colgate-unilateral", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-bassani-avc", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-gier-fig16", type=Path, help="operator-local verified Fig16 root")
+    parser.add_argument("--local-bam-erob", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-hinkkanen-design2", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-katz-thermal", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO"))
+    parser.add_argument("--local-tnn-reciprocity", type=Path, help="reviewed summary root")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -1177,6 +1354,18 @@ def main(argv=None):
         han_evidence=han if all(v is not None for v in han) else None,
         zezula_dtm_evidence=zezula_dtm if all(v is not None for v in zezula_dtm) else None,
         wang_rst_evidence=wang_rst if all(v is not None for v in wang_rst) else None,
+        colgate_unilateral_evidence=args.local_colgate_unilateral,
+        bassani_avc_evidence=args.local_bassani_avc,
+        gier_fig16_evidence=args.local_gier_fig16,
+        bam_erob_evidence=args.local_bam_erob,
+        gao_paired_evidence=args.local_gao_paired,
+        hinkkanen_design4_evidence=args.local_hinkkanen_design4,
+        hinkkanen_design2_evidence=args.local_hinkkanen_design2,
+        zhang_confirmation=args.local_zhang_confirmation,
+        lc_confirmation=args.local_lc_confirmation,
+        zezula_confirmation=args.local_zezula_confirmation,
+        katz_thermal_evidence=args.local_katz_thermal,
+        tnn_reciprocity_evidence=args.local_tnn_reciprocity,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

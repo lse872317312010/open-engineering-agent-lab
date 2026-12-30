@@ -1,4 +1,4 @@
-"""Checkout-local explicit two-paper executor; no catalog command runner or new solver."""
+"""Checkout-local explicit reviewed-paper executor; no catalog command runner or new solver."""
 
 import argparse
 import contextlib
@@ -11,6 +11,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from benchmarks import paper_study_hinkkanen as h
 from benchmarks import zhang_study_execute as z
 from benchmarks import zhang_study_replay as zr
 from oeal.ir import document_hash
@@ -45,6 +46,8 @@ def _identity(request):
         return "receipt_file_sha256"
     if request == Request(LC_DOI, LC_STUDY, LC_CASE):
         return "ledger_object_sha256"
+    if request.doi == h.DOI and request.study_id == h.STUDY and request.case_id in h.CASES:
+        return "ledger_object_sha256"
     raise ValueError("unregistered DOI/study/case; no execution admission")
 
 
@@ -60,10 +63,10 @@ def _output_location(path, verifying):
     return out
 
 
-def _tree(root, expected):
+def _tree(root, expected, *, label="LC"):
     """Bounded exact nested artifact inventory, hashes and size. Reject aliases."""
     if root.resolve() != root or not root.is_dir():
-        raise ValueError("linked or invalid LC output tree")
+        raise ValueError(f"linked or invalid {label} output tree")
     seen = {}
     dirs = set()
     expected_dirs = {str(p) for n in expected for p in Path(n).parents if str(p) != "."}
@@ -73,21 +76,21 @@ def _tree(root, expected):
             child = p / name
             rel = str(child.relative_to(root))
             if child.is_symlink() or rel not in expected_dirs:
-                raise ValueError("unexpected or linked LC directory")
+                raise ValueError(f"unexpected or linked {label} directory")
             dirs.add(rel)
         for name in files:
             child = p / name
             rel = str(child.relative_to(root))
             if child.is_symlink() or not child.is_file() or rel not in expected:
-                raise ValueError("unexpected or linked LC artifact")
+                raise ValueError(f"unexpected or linked {label} artifact")
             if child.stat().st_size > 5_000_000:
-                raise ValueError("LC artifact exceeds reviewed bound")
+                raise ValueError(f"{label} artifact exceeds reviewed bound")
             raw = child.read_bytes()
             if len(raw) > 5_000_000:
-                raise ValueError("LC artifact exceeds reviewed bound")
+                raise ValueError(f"{label} artifact exceeds reviewed bound")
             seen[rel] = dict(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
     if set(seen) != expected or dirs != expected_dirs:
-        raise ValueError("LC artifact inventory incomplete")
+        raise ValueError(f"{label} artifact inventory incomplete")
     return seen
 
 
@@ -324,11 +327,17 @@ def execute(request, *, source_root=None, output, verify_receipt=None):
         raise ValueError("typed receipt identity differs from reviewed study")
     if request.doi == LC_DOI and source_root is not None:
         raise ValueError("LC only admits its reviewed bundled transcription")
+    if request.doi == h.DOI and source_root is not None:
+        raise ValueError("Hinkkanen only admits its reviewed bundled transcription")
     if request.doi == Z_DOI and source_root is None:
         raise ValueError("Zhang exact authorized local source bundle required")
     out = _output_location(output, verify_receipt is not None)
     if request.doi == LC_DOI:
         result = _run_lc(out, verify_receipt)
+    elif request.doi == h.DOI:
+        result = h.execute(
+            request.case_id, out, expected_sha=verify_receipt.sha256 if verify_receipt else None
+        )
     else:
         receipt = z.execute(
             source_root,

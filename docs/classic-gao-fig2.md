@@ -38,3 +38,7 @@ Intervals overlap, so a superiority claim is not warranted. The source
 reported RMSPE <2.319% for its own all-data fit; ours is not that metric.
 No source error, dynamic stick-slip, actual controller, original complete
 scientific reproduction, or hardware acceptance is established.
+
+The [paired gravity/friction identification](classic-gao-paired-identification.md)
+complement uses source Eq10–12, same-angle bidirectional data and independent
+causal mechanical checks. It does not replace this original Fig.2 audit.

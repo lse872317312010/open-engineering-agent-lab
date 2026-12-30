@@ -475,6 +475,7 @@ def _pipeline_overview(entries, portfolio, local_panels):
 
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
+    lc_port_links=False,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
@@ -633,6 +634,10 @@ def render_catalog(
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
     local_panels = {}
+    if type(lc_port_links) is not bool:
+        raise ValueError("LC port links flag must be boolean")
+    if lc_port_links and (lc_evidence is None or lc_confirmation is None):
+        raise ValueError("LC port links require matching verified source and confirmation archives")
     if lc_evidence is not None:
         from tools.workbench.paper_lc_evidence import DOI, load_lc_projection, render_local_lc
 
@@ -642,7 +647,12 @@ def render_catalog(
         if len(matches) != 1:
             raise ValueError("LC local evidence requires its canonical paper in the catalog")
         root, ledger_sha, case = lc_evidence
-        local_panels[DOI] = render_local_lc(load_lc_projection(root, ledger_sha, case, matches[0]))
+        local_panels[DOI] = render_local_lc(
+            load_lc_projection(
+                root, ledger_sha, case, matches[0],
+                port_confirmation=lc_confirmation if lc_port_links else None,
+            )
+        )
     if scara_evidence is not None:
         from tools.workbench.paper_scara_evidence import (
             DOI,
@@ -3842,6 +3852,7 @@ def main(argv=None):
     parser.add_argument("--local-hinkkanen-port-links", nargs=2, metavar=("DESIGN", "CASE"))
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-lc-port-links", action="store_true")
     parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-he-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-wang-rst-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
@@ -4154,6 +4165,7 @@ def main(argv=None):
         hinkkanen_port_case=args.local_hinkkanen_port_links,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
+        lc_port_links=args.local_lc_port_links,
         zezula_confirmation=args.local_zezula_confirmation,
         he_confirmation=args.local_he_confirmation,
         wang_rst_confirmation=args.local_wang_rst_confirmation,

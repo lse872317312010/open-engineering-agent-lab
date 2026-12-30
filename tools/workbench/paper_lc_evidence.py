@@ -171,13 +171,15 @@ def _csv(raw, count):
     return columns, values
 
 
-def load_lc_projection(root, ledger_sha, case, catalog_row):
+def load_lc_projection(root, ledger_sha, case, catalog_row, *, port_confirmation=None):
     """Validate exact selected case files and return derived local display data."""
     require(
         isinstance(ledger_sha, str) and SHA.fullmatch(ledger_sha),
         "previously trusted lowercase ledger SHA-256 required",
     )
     require(case in li_lc_native.cases(), "unknown LC case")
+    if port_confirmation is not None:
+        require(case == "table_zp", "LC links require exact confirmed table_zp case")
     root = Path(root).absolute()
     require(root.is_dir() and root.resolve() == root, "linked or invalid evidence root")
     entry = catalog_row["entrypoint"]
@@ -305,12 +307,14 @@ def load_lc_projection(root, ledger_sha, case, catalog_row):
     if run["status"] == "complete":
         require(count == li_lc_native.N and trips[-1] == 0, "complete case trace differs")
     else:
-        require(run["status"] in ("stop_command", "stop_electrical") and trips[-1] == 1,
-                "stopped case trace differs")
+        require(
+            run["status"] in ("stop_command", "stop_electrical") and trips[-1] == 1,
+            "stopped case trace differs",
+        )
     # The actual recorded beginning-of-interval q current and target share
     # the same clock. Do not plot endpoint data at the previous sample time.
     series = [(row[ni["time_s"]], row[ni["iq_a"]], row[ni["ref_q_a"]]) for row in nr]
-    return dict(
+    projection = dict(
         ledger_sha=ledger_sha,
         case=case,
         status=run["status"],
@@ -326,6 +330,243 @@ def load_lc_projection(root, ledger_sha, case, catalog_row):
         controller_trace_sha=receipt["trace_sha256"],
         native_stream_sha=s["csv_sha256"],
     )
+
+    if port_confirmation is not None:
+        projection["port_links"] = _lc_links(
+            projection, port_confirmation, catalog_row, run, receipt, ccols, cr, ncols, nr, pairs
+        )
+    return projection
+
+
+def _lc_links(p, confirmation_root, catalog_row, run, receipt, ccols, cr, ncols, nr, pairs):
+    """Selected exact table_zp; existing loader verified both streams before this call."""
+    import json
+
+    from tools.workbench.paper_confirmation_evidence import PROFILES, load_confirmation_projection
+    from tools.workbench.paper_port_links import CaseRef, PortRef, StreamRef, validate_case
+
+    pin = PROFILES["lc"]
+    require(
+        p["case"] == "table_zp"
+        and p["status"] == "complete"
+        and p["ledger_sha"] == "df7a94896e1a080919da930b250a79a140ec9280edc25d7222d4684869a816f8"
+        and p["model_sha"] == "5168cf60eced987bc9442b1a6cdc7b692d2de7b20447aabbdf62eea3a8328ea9"
+        and p["native_stream_sha"]
+        == "80f7b67c8cc4db941b94c547f5f9743317025a1dc6e1203d7a47be5b5d6750aa"
+        and p["controller_trace_sha"]
+        == "395cf0b6756f5e18c66f2878679fce6b7c01b4dd356543fa331d7930812763ef"
+        and p["count"] == 240
+        and p["period"] == 0.0001
+        and run["protocol"]["delay"] == 1
+        and run["protocol"]["port"] == "applied",
+        "exact confirmed LC main-case scope differs",
+    )
+    conf_root, conf_sha = confirmation_root
+    confirmation = load_confirmation_projection(conf_root, conf_sha, "lc", catalog_row)
+    report = json.loads(_bytes(Path(conf_root).absolute(), "confirmation.json", pin["report_sha"]))
+    d = p["desc"]
+    require(
+        confirmation["model_sha"] == p["model_sha"] == report["model_sha256"]
+        and report["source_manifest_sha256"]
+        == receipt["source_manifest_sha256"]
+        == d["source_manifest_sha256"]
+        and report["source_sha256"] == d["source_sha256"]
+        and confirmation["ledger_sha"] == conf_sha == pin["ledger"],
+        "LC exact confirmation/model/source differs",
+    )
+    native = dict(zip(ncols, p["units"].values(), strict=True))
+    require(native == p["units"], "native LC unit order differs")
+    symbols = {
+        **d["inputs"],
+        **{k: v["unit"] for k, v in d["states"].items()},
+        **{q["name"]: q["unit"] for q in d["equations"]},
+    }
+    cu = {"time_s": "s", "tick": "1"}
+    for k, unit in d["inputs"].items():
+        cu["input." + k] = unit
+    for k, unit in d["outputs"].items():
+        cu["output." + k] = symbols[unit]
+    for k, v in d["states"].items():
+        for epoch in ("state_before.", "state_after."):
+            cu[epoch + k] = v["unit"]
+    for q in d["equations"]:
+        cu["equation." + q["name"]] = q["unit"]
+    require(set(ccols) == set(cu) and len(ccols) == len(cu), "LC digital columns differ")
+    ci, ni = {k: i for i, k in enumerate(ccols)}, {k: i for i, k in enumerate(ncols)}
+    expected_pairs = (
+        ("input.refd", "ref_d_a"),
+        ("input.refq", "ref_q_a"),
+        ("input.outd", "adc_d_a"),
+        ("input.outq", "adc_q_a"),
+        ("input.upd", "observer_d_v"),
+        ("input.upq", "observer_q_v"),
+        ("output.ucd", "issued_d_v"),
+        ("output.ucq", "issued_q_v"),
+    )
+    require(pairs == expected_pairs, "LC cross-stream binding differs")
+    links = [
+        PortRef(
+            k.split(".")[1],
+            "native",
+            col,
+            cu[k],
+            "k",
+            0,
+            "issued" if k.startswith("output.") else "native",
+        )
+        for k, col in pairs
+    ]
+    for k, v in d["states"].items():
+        links.append(
+            PortRef(
+                k,
+                "controller",
+                "state_before." + k,
+                v["unit"],
+                "before_execution",
+                0,
+                "digital_before",
+            )
+        )
+    updates = {v: k for k, v in d["updates"].items()}
+    for q in d["equations"]:
+        k = q["name"]
+        if k in ("ucd", "ucq"):
+            continue
+        if k in updates:
+            links.append(
+                PortRef(
+                    k,
+                    "controller",
+                    "state_after." + updates[k],
+                    q["unit"],
+                    "after_execution",
+                    0,
+                    "digital_after",
+                )
+            )
+        else:
+            links.append(
+                PortRef(
+                    k, "controller", "equation." + k, q["unit"], "execution", 0, "digital_equation"
+                )
+            )
+    # Already verified raw fields. Check digital before/after semantics explicitly:
+    # these are sampled execution records, never physical plant state or endpoints.
+    for k, row in enumerate(cr):
+        require(
+            all(
+                row[ci["state_after." + name]] == row[ci["equation." + eq]]
+                and row[ci["state_before." + name]]
+                == (cr[k - 1][ci["state_after." + name]] if k else d["states"][name]["initial"])
+                for name, eq in d["updates"].items()
+            )
+            and all(row[ci[a]] == nr[k][ni[b]] for a, b in pairs)
+            and nr[k][ni["tripped"]] == 0
+            and all(
+                nr[k][ni["observer_" + ax + "_v"]] == nr[k][ni["applied_" + ax + "_v"]]
+                for ax in "dq"
+            ),
+            "LC digital state/physical source epoch or stop differs",
+        )
+    streams = (
+        StreamRef(
+            "native",
+            p["case"],
+            p["native_stream_sha"],
+            tuple(native.items()),
+            240,
+            p["period"],
+            "interval_end",
+        ),
+        StreamRef(
+            "controller",
+            p["case"],
+            p["controller_trace_sha"],
+            tuple(cu.items()),
+            240,
+            p["period"],
+            "digital_execution",
+        ),
+    )
+    ref = CaseRef(
+        p["case"],
+        p["model_sha"],
+        receipt["source_manifest_sha256"],
+        p["ledger_sha"],
+        conf_sha,
+        streams,
+        tuple(links),
+    )
+    validate_case(ref, ref, symbols)
+    # Use already loaded rows. No extra source/raw acquisition, no path in output.
+    return dict(
+        ref=ref,
+        desc=d,
+        native=[dict(zip(ncols, row, strict=True)) for row in nr],
+        controller=[dict(zip(ccols, row, strict=True)) for row in cr],
+    )
+
+
+def _render_lc_links(p):
+    from tools.workbench.paper_hinkkanen_evidence import _chart
+    from tools.workbench.paper_port_links import model_sections, validate_local_html
+
+    ref, desc = p["ref"], p["desc"]
+    prefix = "lc-table-zp-ports-"
+    target = {q.symbol: prefix + q.symbol for q in ref.ports}
+    param = {k: prefix + "param-" + k for k in desc["parameters"]}
+    target.update(param)
+    out = [
+        f'<section class="panel" id="{prefix}top"><h5>三层定位 · LC table_zp</h5>',
+        "<p>限定同一经确认生成模型的已记录工况。源转写与原论文不等同；"
+        "不推断真实物理拓扑。数字状态与原生物理电流分开。</p>",
+        f"<p>模型 <code>{_h(ref.model)}</code>；源清单 <code>{_h(ref.source_manifest)}</code>；"
+        f"原生账本 <code>{_h(ref.ledger)}</code>；"
+        f"确认账本 <code>{_h(ref.confirmation)}</code>。</p>",
+        "<p>240 行/240 物理区间，Ts=100µs；末原生采样 23.9ms，"
+        "末区间终点 24ms 不当作 23.9ms 样本。数字 before/after 是同次执行，"
+        "after 不是物理 k+1 传感器。发出命令下一拍 FIFO 加载，限幅后才施加；"
+        "独立 digital equations 并非测量。停止/两拍/其他case不能承接此确认。</p>",
+    ]
+    for stream_ref in ref.streams:
+        out.append(f"<p>{_h(stream_ref.id)} 记录摘要 <code>{_h(stream_ref.digest)}</code>。</p>")
+    out.extend(model_sections(desc, target, param))
+    groups = {}
+    for q in ref.ports:
+        key = (q.stream, q.epoch, q.unit)
+        groups.setdefault(key, []).append(q)
+    ids = {}
+    charts = []
+    colors = ("nominal", "printed", "half", "double", "old_angle", "no_delay")
+    for key, values in groups.items():
+        stream, epoch, unit = key
+        for offset in range(0, len(values), len(colors)):
+            subset = values[offset : offset + len(colors)]
+            ident = prefix + f"curve-{len(charts)}"
+            charts.append((ident, stream, epoch, unit, subset))
+            for q in subset:
+                ids[q.symbol] = ident
+    out.append("</dl><h6>3. 端口 · 同工况记录字段、单位与执行时序</h6><table><tbody>")
+    for q in ref.ports:
+        out.append(
+            f'<tr id="{target[q.symbol]}"><td>{_h(q.symbol)}</td>'
+            f'<td><a href="#{ids[q.symbol]}">{_h(q.stream)}.{_h(q.column)}</a></td>'
+            f"<td>{_h(q.unit)}</td><td>{_h(q.role)} / {_h(q.epoch)}</td></tr>"
+        )
+    out.append("</tbody></table>")
+    for ident, stream, epoch, unit, values in charts:
+        series = [
+            (color, q.column, [(r["time_s"], r[q.column]) for r in p[stream]])
+            for color, q in zip(colors[: len(values)], values, strict=True)
+        ]
+        out.append(f'<div id="{ident}"><h6>{_h(stream)} · {_h(epoch)} · {_h(unit)}</h6>')
+        out.append(
+            _chart(series, label=f"LC {stream} {epoch} {unit}", axis=f"{stream} {epoch}", unit=unit)
+        )
+        back = " · ".join(f'<a href="#{target[q.symbol]}">{_h(q.symbol)}</a>' for q in values)
+        out.append(f'<p>曲线反查：{back} · <a href="#{prefix}top">回到模型</a></p></div>')
+    return validate_local_html("".join(out) + "</section>")
 
 
 def _h(value):
@@ -391,5 +632,8 @@ def render_local_lc(p):
     )
     for col, unit in p["units"].items():
         rows.append(f"<dt>{_h(col)}</dt><dd>{_h(unit)}</dd>")
-    rows.append("</dl></details></div>")
+    rows.append("</dl></details>")
+    if "port_links" in p:
+        rows.append(_render_lc_links(p["port_links"]))
+    rows.append("</div>")
     return "".join(rows)

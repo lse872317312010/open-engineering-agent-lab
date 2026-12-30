@@ -4,6 +4,14 @@ import math
 
 from oeal.ir import document_hash
 from tools.workbench.paper_lc_evidence import SHA, _h, require
+from tools.workbench.paper_port_links import (
+    CaseRef,
+    PortRef,
+    StreamRef,
+    model_sections,
+    validate_case,
+    validate_local_html,
+)
 
 CASES = {"design4": ("nominal", "printed", "half", "double"), "design2": ("nominal", "printed")}
 PERIOD = 0.0005
@@ -129,7 +137,43 @@ def build_port_links(p, case, model, stream):
         ),
         "selected case samples or clock differs",
     )
+    native = StreamRef(
+        "native",
+        case,
+        stream["csv_sha256"],
+        tuple(units.items()),
+        len(trace),
+        PERIOD,
+        "observation",
+    )
+    links = tuple(
+        PortRef(
+            name,
+            "native",
+            col,
+            unit,
+            "k+1" if name.startswith("next_") else "k",
+            1 if name.startswith("next_") else 0,
+            "next_observed"
+            if name.startswith("next_")
+            else "issued"
+            if name.startswith("cmd_")
+            else "native",
+        )
+        for name, col, unit, _ in PORTS
+    )
+    typed = CaseRef(
+        case,
+        run["generated_model_sha256"],
+        desc["source_manifest_sha256"],
+        p["ledger_sha"],
+        confirm["ledger_object_sha256"],
+        (native,),
+        links,
+    )
+    validate_case(typed, typed, {name: unit for name, _, unit, _ in PORTS})
     return dict(
+        typed=typed,
         case=case,
         design=design,
         desc=desc,
@@ -163,20 +207,8 @@ def render_port_links(p, chart):
         f"原生流 <code>{_h(run['native_stream_sha256'])}</code>。</p>",
         f"<p>Ts={PERIOD} s；实际/名义 Lq={run['lq_actual_h']} / {run['lq_estimate_h']} H；"
         "321行/320物理区间；端点无后续区间。未记录内部代数量不绘制。</p>",
-        "<h6>1. 已确认方程 · 来源锚点与依赖端口</h6>",
     ]
-    for q in desc["equations"]:
-        a = q["anchor"]
-        links = " · ".join(f'<a href="#{target[k]}">{_h(k)}</a>' for k in q["dependencies"])
-        out.append(
-            f'<p><a href="#{target[q["name"]]}"><code>{_h(q["name"])}</code></a> = '
-            f"<code>{_h(q['expr'])}</code> ({_h(q['unit'])})<br>"
-            f"转写页 {a['page']} / [{a['start']},{a['end']}) / SHA256 "
-            f"<code>{_h(a['sha256'])}</code><br>依赖：{links}</p>"
-        )
-    out.append("<h6>2. 参数 · 生成模型的实际值与单位</h6><dl>")
-    for k, v in desc["parameters"].items():
-        out.append(f'<dt id="{param[k]}">{_h(k)}</dt><dd>{_h(v["value"])} {_h(v["unit"])}</dd>')
+    out.extend(model_sections(desc, target, param))
     out.append(
         "</dl><h6>3. 端口 · 同工况实际记录</h6><table><thead><tr>"
         "<th>生成端口</th><th>记录列</th><th>单位</th><th>时序</th></tr></thead><tbody>"
@@ -207,4 +239,4 @@ def render_port_links(p, chart):
         )
         out.append(f"<p>曲线反查：{back}</p>")
         out.append(f'<p><a href="#{prefix}top">回到同工况模型</a></p></div>')
-    return "".join(out) + "</section>"
+    return validate_local_html("".join(out) + "</section>")

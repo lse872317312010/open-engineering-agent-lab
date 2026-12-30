@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 preliminary voltage vector selection source-ready",
+    "url": "https://doi.org/10.3390/electronics15173814",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15173814",
+        "title": "Model Predictive Control with Novel Preliminary Voltage Vectors Selection for PMSM Drive",
+        "year": 2026
+      }
+    ]
+  }
+]

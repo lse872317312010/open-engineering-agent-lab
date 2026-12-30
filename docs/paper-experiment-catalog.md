@@ -479,3 +479,10 @@ uncertainty, saturation and source-timing negatives.
 [Wang RST Fig11](wang-rst-fig11-locus.md) supplements the existing fixed24
 identity with independent stability lattice and original source zoom
 constraints; parameter conventions and author hardware remain unresolved.
+
+[Lisinski PVVS predictive current control](../benchmarks/frontier_lisinski_pvvs.md)
+adds source timing/ripple, candidate voltage feasibility and conditional
+native epoch/gain mismatch checks. [Wensing Fig11 response](classic-wensing-fig11-response.md)
+adds source vector display and modal holdout failure, not measured FRF.
+[Hu computational budget](hu-source-budget.md) distinguishes source mean
+execution/CPU load from local slot feasibility, without asserting WCET.

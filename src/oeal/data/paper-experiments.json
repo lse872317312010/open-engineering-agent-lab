@@ -4699,6 +4699,43 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics15173790",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15173814",
+      "label": "Lisinski preliminary-vector selection predictive current source and native diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF, derived source numeric values and conditional native results only, no original waveform or source image redistributed.",
+      "scope": "Source Table3/4/5 timing and ripple comparisons, 24 native cases/9600 holds and independent exact reference, preliminary zero-error candidate EMF and voltage boundary, epoch/gain mismatch negatives.",
+      "remaining_gate": "Author outer speed loop, precise controller update and PWM/offset convention, actual voltage/parameter conditions and raw measured hardware unavailable; conditional source cases do not establish complete source control.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_lisinski_pvvs",
+        "path": "benchmarks/frontier_lisinski_pvvs.py",
+        "sha256": "1cc84c3bab93e444ea2018401f17c8699309a84d14c2b3e01250c372379d7dd5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_lisinski_pvvs",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_lisinski_pvvs.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15173814",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

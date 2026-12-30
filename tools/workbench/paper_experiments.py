@@ -539,6 +539,9 @@ def render_catalog(
     xiang_dual_evidence=None,
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
+    lisinski_pvvs_evidence=None,
+    wensing_fig11_evidence=None,
+    hu_budget_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     lugre_fig3_evidence=None,
@@ -1785,6 +1788,20 @@ def render_catalog(
             load_zhang_idpcc_qrc_projection(zhang_idpcc_evidence)
         )
 
+    if lisinski_pvvs_evidence is not None:
+        from tools.workbench.paper_lisinski_pvvs_evidence import (
+            DOI,
+            load_lisinski_pvvs_projection,
+            render_local_lisinski_pvvs,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Lisinski PVVS evidence requires canonical source paper")
+        path, result_sha, pdf = lisinski_pvvs_evidence
+        local_panels[DOI] = render_local_lisinski_pvvs(
+            load_lisinski_pvvs_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1890,6 +1907,44 @@ def render_catalog(
         path, result_sha, pdf = wang_rst_locus_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_rst_fig11_locus(
             load_wang_rst_fig11_locus_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if hu_budget_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_hu_source_budget_evidence import (
+            DOI,
+            load_hu_budget_projection,
+            render_local_hu_budget,
+        )
+        if portfolio is None:
+            raise ValueError("Hu budget evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Hu budget requires canonical fixed24 paper")
+        path, result_sha, pdf = hu_budget_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_budget(
+            load_hu_budget_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if wensing_fig11_evidence is not None:
+        from tools.workbench.paper_wensing_fig11_response_evidence import (
+            DOI,
+            load_wensing_fig11_response_projection,
+            render_local_wensing_fig11_response,
+        )
+        if portfolio is None:
+            raise ValueError("Wensing Fig11 evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.2"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI.lower()]) != 1:
+            raise ValueError("Wensing Fig11 requires canonical classic 8.2")
+        path, result_sha, pdf = wensing_fig11_evidence
+        key = DOI.lower()
+        local_panels[key] = local_panels.get(key, "") + render_local_wensing_fig11_response(
+            load_wensing_fig11_response_projection(path, result_sha, pdf, matches[0])
         )
 
     if he_sweep_evidence is not None:
@@ -2436,6 +2491,9 @@ def main(argv=None):
     parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2627,6 +2685,9 @@ def main(argv=None):
         xiang_dual_evidence=args.local_xiang_dual,
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
+        lisinski_pvvs_evidence=args.local_lisinski_pvvs,
+        wensing_fig11_evidence=args.local_wensing_fig11,
+        hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         lugre_fig3_evidence=args.local_lugre_fig3,

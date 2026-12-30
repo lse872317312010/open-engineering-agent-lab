@@ -546,6 +546,11 @@ def render_catalog(
     chen_idv_evidence=None,
     zhou_variable_flux_evidence=None,
     ju_flexible_evidence=None,
+    lu_composite_evidence=None,
+    liu_angle_evidence=None,
+    kircanski_contact_evidence=None,
+    zhu_slot_evidence=None,
+    gao_metric_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -1890,6 +1895,39 @@ def render_catalog(
             load_ju_flexible_joint_projection(path, result_sha, pdf, matches[0])
         )
 
+    if lu_composite_evidence is not None:
+        from tools.workbench.paper_lu_composite_evidence import (
+            DOI,
+            load_lu_composite_projection,
+            render_local_lu_composite,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Lu composite evidence requires canonical source paper")
+        path, result_sha, pdf = lu_composite_evidence
+        local_panels[DOI] = render_local_lu_composite(
+            load_lu_composite_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if liu_angle_evidence is not None:
+        from tools.workbench.paper_liu_angle_learning_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_liu_angle_learning_projection,
+            render_local_liu_angle_learning,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Liu angle learning requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/liu_angle_learning.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Liu angle learning reviewed entrypoint differs")
+        local_panels[DOI] = render_local_liu_angle_learning(
+            load_liu_angle_learning_projection(liu_angle_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2053,6 +2091,54 @@ def render_catalog(
         key = DOI.lower()
         local_panels[key] = local_panels.get(key, "") + render_local_liu_fig10_cooling(
             load_liu_fig10_cooling_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if kircanski_contact_evidence is not None:
+        from tools.workbench.paper_kircanski_contact_ramps_evidence import (
+            DOI,
+            load_kircanski_contact_ramps_projection,
+            render_local_kircanski_contact_ramps,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kircanski contact ramps require canonical classic 7.4")
+        path, result_sha, pdf = kircanski_contact_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kircanski_contact_ramps(
+            load_kircanski_contact_ramps_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zhu_slot_evidence is not None:
+        from tools.workbench.paper_zhu_slot_factor_evidence import (
+            DOI,
+            load_zhu_slot_factor_projection,
+            render_local_zhu_slot_factor,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhu slot factor requires canonical classic 4.4")
+        path, result_sha, pdf = zhu_slot_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhu_slot_factor(
+            load_zhu_slot_factor_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if gao_metric_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gao_metrics_evidence import (
+            DOI,
+            load_gao_metric_projection,
+            render_local_gao_metric,
+        )
+        if portfolio is None:
+            raise ValueError("Gao metric evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "6.2"]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Gao metric requires canonical classic 6.2")
+        path, result_sha, pdf = gao_metric_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gao_metric(
+            load_gao_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
     if ichikawa_ipm_evidence is not None:
@@ -2642,6 +2728,11 @@ def main(argv=None):
     parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
+    parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2844,6 +2935,11 @@ def main(argv=None):
         chen_idv_evidence=args.local_chen_idv,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
         ju_flexible_evidence=args.local_ju_flexible,
+        lu_composite_evidence=args.local_lu_composite,
+        liu_angle_evidence=args.local_liu_angle,
+        kircanski_contact_evidence=args.local_kircanski_contact,
+        zhu_slot_evidence=args.local_zhu_slot,
+        gao_metric_evidence=args.local_gao_metric,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

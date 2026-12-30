@@ -1,0 +1,32 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready composite speed and angle-domain learning",
+    "url": "https://doi.org/10.1587/elex.23.20260124",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1587/elex.23.20260124",
+        "title": "Deadbeat predictive current control strategy for permanent magnet synchronous motor based on composite control strategy",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready composite speed and angle-domain learning",
+    "url": "https://doi.org/10.3390/app16083920",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/app16083920",
+        "title": "Composite Control Strategy for PMSM Based on Non-Singular Terminal Sliding Mode Control and Angle-Domain Iterative Learning",
+        "year": 2026
+      }
+    ]
+  }
+]

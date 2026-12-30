@@ -503,3 +503,12 @@ model-fit negatives. [Liu Fig10 cooling](classic-liu-fig10-cooling.md) and
 [Huo Fig8 simulation frequency response](huo-source-sim-bode.md)
 supplement historical papers without replacing their previous evidence or
 claiming actual thermal calibration, closed-loop controller or hardware.
+
+[Lu composite deadbeat control](../benchmarks/frontier_lu_composite.md) and
+[Liu angle-domain learning](../benchmarks/liu_angle_learning.md) add source-bound
+frequency, unit, gain, and conditional native model witnesses. The original
+speed loops are not reconstructed. Both local publications reject replacement.
+[Kircanski contact ramps](classic-kircanski-contact-ramps.md),
+[Zhu/Howe slot/pole factor](classic-zhu-slot-factor.md), and
+[Gao source metrics](classic-gao-metrics.md) extend historical paper evidence
+without replacing their old panels or advancing their scientific/hardware gates.

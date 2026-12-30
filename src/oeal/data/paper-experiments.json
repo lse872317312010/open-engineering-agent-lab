@@ -4921,6 +4921,83 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/a11110189",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1587/elex.23.20260124",
+      "label": "Lu composite deadbeat current and frequency-adaptive speed regulator source diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact J-STAGE final PDF CC BY-NC-ND 4.0; only independent numerical calculations and source numerical facts, no original or derived source images.",
+      "scope": "Twelve source Fig3 frequency intervals and four shared-parameter feasibility checks, filter DC gain and conditional deadbeat 16 native holds/128 substeps, voltage limits and speed unit negatives.",
+      "remaining_gate": "Actual author speed loop, clock, gain/normalization, bus voltage, load and hardware data unavailable; conditional deadbeat does not reproduce author composite controller.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_lu_composite",
+        "path": "benchmarks/frontier_lu_composite.py",
+        "sha256": "3182a6ae96f5f31c470028a38f5e677f43ebad1f13f2d147b4c39b345eec649b",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_lu_composite",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_lu_composite.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1587/elex.23.20260124",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/app16083920",
+      "label": "Liu angle-domain iterative learning source-display and conditional PI small-signal diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF pinned; numerical source display and independent conditional results only, no source graphics or raw data redistributed.",
+      "scope": "Twelve source harmonic display/table comparisons and 96 gain/unit/placement cases, 37500 native conditional PI steps, typed learning recurrence; source glyph refusal, formula sign and spectral unit conflicts preserved.",
+      "remaining_gate": "Author NTSMC, ESO, ILC timing and angular table/interpolation, actual current/voltage limits and measured raw data unavailable; conditional PI not full controller or hardware.",
+      "entrypoint": {
+        "module": "benchmarks.liu_angle_learning",
+        "path": "benchmarks/liu_angle_learning.py",
+        "sha256": "e1e4f8e0b58bcd1feac0122d7dafacffac40749a188e20f3e64a9cd8e1266677",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.liu_angle_learning",
+          "--pdf",
+          "{source_pdf}",
+          "--pages",
+          "{source_pages}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate",
+        "reviewed receipt completion marker"
+      ],
+      "documentation": "benchmarks/liu_angle_learning.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/app16083920",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

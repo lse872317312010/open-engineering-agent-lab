@@ -423,3 +423,8 @@ retains source fit and unit discrepancies, and
 fixed24 paper without implying source PDF or hardware admission.
 [MSL impact shadow](msl-impact-shadow.md) is diagnostic-only, not a physical
 skip policy; dependency-rich test parity is not yet established.
+
+[Chen DC-link dead-time aperture](../benchmarks/chen_dclink_deadtime.md) and
+[Cui harmonic current averaging](../benchmarks/frontier_cui_harmonics.md)
+retain original timing, current estimator, source figure and harmonic-sequence
+limitations without admitting a full hardware replay.

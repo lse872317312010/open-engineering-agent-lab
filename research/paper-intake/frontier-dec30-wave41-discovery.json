@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 low-speed PMSM harmonic averaging and voltage injection",
+    "url": "https://doi.org/10.3390/act15070356",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/act15070356",
+        "title": "Study on Torque Ripple Suppression in Low-Speed Permanent Magnet Synchronous Motors Using the Current Averaging Method and Harmonic Voltage Injection",
+        "year": 2026
+      }
+    ]
+  }
+]

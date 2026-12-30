@@ -524,6 +524,8 @@ def render_catalog(
     kahsay_difference_evidence=None,
     teler_evidence=None,
     indy7_evidence=None,
+    chen_dclink_evidence=None,
+    cui_harmonics_evidence=None,
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
 ):
@@ -1575,6 +1577,39 @@ def render_catalog(
             load_wang_ssfm_projection(path, result_sha, pdf, matches[0])
         )
 
+    if chen_dclink_evidence is not None:
+        from tools.workbench.paper_chen_dclink_deadtime_evidence import (
+            ENTRY_SHA,
+            load_chen_dclink_deadtime_projection,
+            render_local_chen_dclink_deadtime,
+        )
+        doi = "10.3390/app16105087"
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Chen DC-link evidence requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/chen_dclink_deadtime.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Chen reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_chen_dclink_deadtime(
+            load_chen_dclink_deadtime_projection(chen_dclink_evidence)
+        )
+
+    if cui_harmonics_evidence is not None:
+        from tools.workbench.paper_cui_harmonics_evidence import (
+            DOI,
+            load_cui_harmonics_projection,
+            render_local_cui_harmonics,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Cui harmonics evidence requires canonical source paper")
+        path, result_sha, pdf = cui_harmonics_evidence
+        local_panels[DOI] = render_local_cui_harmonics(
+            load_cui_harmonics_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2041,6 +2076,8 @@ def main(argv=None):
     parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-teler", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
+    parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
@@ -2210,6 +2247,8 @@ def main(argv=None):
         kahsay_difference_evidence=args.local_kahsay_difference,
         teler_evidence=args.local_teler,
         indy7_evidence=args.local_indy7,
+        chen_dclink_evidence=args.local_chen_dclink,
+        cui_harmonics_evidence=args.local_cui_harmonics,
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,
         sorrentino_evidence=args.local_sorrentino_friction,

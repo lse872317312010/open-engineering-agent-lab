@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 DC-link dead-time current estimate",
+    "url": "https://doi.org/10.3390/app16105087",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/app16105087",
+        "title": "Research on a Dead-Time-Compensated DC-Link Current Estimation Algorithm for PMSM",
+        "year": 2026
+      }
+    ]
+  }
+]

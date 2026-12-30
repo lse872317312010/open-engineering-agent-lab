@@ -4211,6 +4211,80 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.20965/jrm.2026.p0928",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/app16105087",
+      "label": "Chen DC-link deadtime current estimate conditional switching aperture",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact original CC BY4 publisher PDF; manually reviewed Eq8/15 after strict text importer source-control glyph rejection; no article figures, source logs, or raw waveforms bundled.",
+      "scope": "1188 conditional native PWM apertures and 7776 stationary holds, 81 independent charge integration checks. 126 sign crossing and 216 assumed-voltage rejects, sector-label, normalization and estimator port/epoch counterexamples.",
+      "remaining_gate": "Source raw hardware and actual DC link/rated voltage or full loop settings missing; fixed sign and source table interpretation conditional, no full source or hardware reproduction.",
+      "entrypoint": {
+        "module": "benchmarks.chen_dclink_deadtime",
+        "path": "benchmarks/chen_dclink_deadtime.py",
+        "sha256": "c308fd5a844e7dc8f7355e86a492e354953f4e27fe192e8db12d126881b42a78",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.chen_dclink_deadtime",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local exact-source conditional switching aggregate"
+      ],
+      "documentation": "benchmarks/chen_dclink_deadtime.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/app16105087",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/act15070356",
+      "label": "Cui harmonic current averaging source window and native injection audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact original publisher CC BY4 PDF and four source image pins checked operator-locally; no source imagery or raw logs redistributed.",
+      "scope": "40 causal compiler averaging probes and 14400 fixed-speed native substeps; source spectral, torque/speed display, Gaussian exponent and 1Hz telemetry alias differences, sequence/angle/window negatives.",
+      "remaining_gate": "Original high-frequency sampled torque data, coefficient/estimator timing and fuzzy membership width/actual hardware conditions not fully identified; 1Hz telemetry cannot prove 140Hz ripple, conflicting source statements kept.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_cui_harmonics",
+        "path": "benchmarks/frontier_cui_harmonics.py",
+        "sha256": "eec632967e20cecb17686c38ae63a06316f88182edbe48d4b4913fae0b5d93e5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_cui_harmonics",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local numerical source-scoped aggregate"
+      ],
+      "documentation": "benchmarks/frontier_cui_harmonics.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/act15070356",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

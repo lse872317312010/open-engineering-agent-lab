@@ -1,0 +1,47 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 joint and motor model source-ready research",
+    "url": "https://doi.org/10.3390/s26041244",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/s26041244",
+        "title": "Research on Vibration Suppression Method Based on Double Loop Position Feedback Control",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 joint and motor model source-ready research",
+    "url": "https://doi.org/10.3390/en19041031",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19041031",
+        "title": "Computationally Efficient Online Adaptation Method for PM Machine LPTN Model",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 model-free predictive direct speed control",
+    "url": "https://doi.org/10.3390/act15100549",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/act15100549",
+        "title": "A Model-Free Predictive Direct Speed Control Method for Surface-Mounted Permanent Magnet Synchronous Motors Based on an Ultra-Local Model",
+        "year": 2026
+      }
+    ]
+  }
+]

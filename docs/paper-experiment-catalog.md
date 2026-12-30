@@ -433,3 +433,14 @@ limitations without admitting a full hardware replay.
 supplement the fixed original current-loop source with retained mismatches.
 [Wolfrom gearbox transfer audit](frontier-wolfrom-bandwidth.md) distinguishes
 normalized ideal bandwidth from usable load-sensing sensitivity.
+
+[Qu double-position feedback](frontier-qu-double-position.md) and
+[Shi/Sheng thermal adaptation](frontier-shi-lptn-adaptation.md) add source-scoped
+native mechanical and thermal experiments with unresolved model-port and
+original-data constraints. [Zmood Fig12](classic-zmood-fig12-detune.md) and
+[Xiang Fig15–20](../benchmarks/xiang_vector_source_measurement.md) add separate
+source-number diagnostics to their existing paper identities without replacing
+earlier evidence or claiming original hardware reproduction.
+[Hu model-free direct speed control](../benchmarks/frontier_hu_mfpdsc.md)
+adds exact source display diagnostics and conditional endpoint/delay/internal
+state counterexamples; the author's measured stable experiment is not denied.

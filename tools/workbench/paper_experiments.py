@@ -529,6 +529,11 @@ def render_catalog(
     fang_fig13_evidence=None,
     fang_source_plateaus_evidence=None,
     wolfrom_evidence=None,
+    qu_evidence=None,
+    shi_evidence=None,
+    hu_mfpdsc_evidence=None,
+    zmood_fig12_evidence=None,
+    xiang_vector_evidence=None,
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
 ):
@@ -1627,6 +1632,48 @@ def render_catalog(
             load_wolfrom_projection(path, result_sha, pdf, matches[0])
         )
 
+    if qu_evidence is not None:
+        from tools.workbench.paper_qu_double_position_evidence import (
+            DOI,
+            load_qu_double_position_projection,
+            render_local_qu_double_position,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Qu evidence requires canonical source paper")
+        path, result_sha, pdf = qu_evidence
+        local_panels[DOI] = render_local_qu_double_position(
+            load_qu_double_position_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if shi_evidence is not None:
+        from tools.workbench.paper_shi_lptn_adaptation_evidence import (
+            DOI,
+            load_shi_projection,
+            render_local_shi,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Shi evidence requires canonical source paper")
+        path, result_sha, pdf = shi_evidence
+        local_panels[DOI] = render_local_shi(
+            load_shi_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if hu_mfpdsc_evidence is not None:
+        from tools.workbench.paper_hu_mfpdsc_evidence import (
+            DOI,
+            load_hu_mfpdsc_projection,
+            render_local_hu_mfpdsc,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Hu MFPDSC evidence requires canonical source paper")
+        path, result_sha, pdf = hu_mfpdsc_evidence
+        local_panels[DOI] = render_local_hu_mfpdsc(
+            load_hu_mfpdsc_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1716,6 +1763,40 @@ def render_catalog(
             local_panels[doi] = local_panels.get(doi, "") + render_local_fang_source_plateaus(
                 load_fang_source_plateaus_projection(path, result_sha, pdf, matches[0])
             )
+
+    if zmood_fig12_evidence is not None:
+        from tools.workbench.paper_zmood_fig12_detune_evidence import (
+            DOI,
+            load_zmood_fig12_detune_projection,
+            render_local_zmood_fig12_detune,
+        )
+        if portfolio is None:
+            raise ValueError("Zmood evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "4.2"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI.lower()]) != 1:
+            raise ValueError("Zmood Fig12 evidence requires canonical classic 4.2")
+        path, result_sha, pdf = zmood_fig12_evidence
+        key = DOI.lower()
+        local_panels[key] = local_panels.get(key, "") + render_local_zmood_fig12_detune(
+            load_zmood_fig12_detune_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if xiang_vector_evidence is not None:
+        from tools.workbench.paper_xiang_vector_source_evidence import (
+            load_xiang_vector_source_projection,
+            render_local_xiang_vector_source,
+        )
+        if portfolio is None:
+            raise ValueError("Xiang evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        doi = "10.3390/electronics15122722"
+        matches = [row for row in fixed_rows if row["doi"] == doi]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == doi]) != 1:
+            raise ValueError("Xiang vector evidence requires canonical fixed24 paper")
+        local_panels[doi] = local_panels.get(doi, "") + render_local_xiang_vector_source(
+            load_xiang_vector_source_projection(xiang_vector_evidence)
+        )
 
     if briz_confirmation is not None:
         from tools.workbench.paper_briz_confirmation_evidence import (
@@ -2125,6 +2206,11 @@ def main(argv=None):
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-qu", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-shi", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
@@ -2299,6 +2385,11 @@ def main(argv=None):
         fang_fig13_evidence=args.local_fang_fig13,
         fang_source_plateaus_evidence=args.local_fang_plateaus,
         wolfrom_evidence=args.local_wolfrom,
+        qu_evidence=args.local_qu,
+        shi_evidence=args.local_shi,
+        hu_mfpdsc_evidence=args.local_hu_mfpdsc,
+        zmood_fig12_evidence=args.local_zmood_fig12,
+        xiang_vector_evidence=args.local_xiang_vector,
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,
         sorrentino_evidence=args.local_sorrentino_friction,

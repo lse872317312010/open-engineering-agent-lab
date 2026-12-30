@@ -4365,6 +4365,122 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3389/frobt.2026.1793978",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/s26041244",
+      "label": "Qu double position feedback source and native mechanical frame audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact published source PDF, author states raw data commercially confidential; no source PDF or chart redistributed.",
+      "scope": "15 coordinate/gain and feedback candidates; 24000 native RK4 perturbation steps, independent matrix exponential, reflected inertia and notch hypotheses.",
+      "remaining_gate": "Source Fig6 peaks not jointly reproduced; Eq7 LESO port and actual current-loop/gain/frame conventions and proprietary hardware records unknown.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_qu_double_position",
+        "path": "benchmarks/frontier_qu_double_position.py",
+        "sha256": "f5d2995dd5b9b3b5ddc3bcdfc32d18fefea69aa83a62ffd43e4429d413b79917",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_qu_double_position",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local numerical source-scoped aggregate"
+      ],
+      "documentation": "docs/frontier-qu-double-position.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/s26041244",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19041031",
+      "label": "Shi Sheng source-conditioned native thermal adaptation diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher source PDF; representative synthetic loss fixtures only; no source PDF or raw samples redistributed.",
+      "scope": "Six history/temperature feedback cases, 2520 native thermal sensitivity steps, analytic vs central-difference gradient and objective dimension/baseline/normalization diagnostics.",
+      "remaining_gate": "Original 39-node network, raw losses and measured temperatures absent; actual model adaptation, timing and reported Table5 hardware performance not reproduced.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_shi_lptn_adaptation",
+        "path": "benchmarks/frontier_shi_lptn_adaptation.py",
+        "sha256": "99d5345dbf65d72286bf9e454b721bae3764e1d7143a003a70b5531e38865f5f",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_shi_lptn_adaptation",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_shi_lptn_adaptation",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local numerical source-scoped aggregate"
+      ],
+      "documentation": "docs/frontier-shi-lptn-adaptation.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19041031",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/act15100549",
+      "label": "Hu model-free predictive direct speed source display and delay/internal-state audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public publisher source PDF; derived source display intervals only, no source image or waveform redistribution.",
+      "scope": "Original measured speed trough and 24 chart labels, 27 compiler hold/endpoint checks, delay scalar and hidden state negatives, 143 conditional native issued holds and 1144 substeps with exact independent reference.",
+      "remaining_gate": "Author flux and combined coefficient/gain implementation, voltage timing, actual limiter and original raw conditions unknown; conditional counterexamples do not imply author hardware instability.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_hu_mfpdsc",
+        "path": "benchmarks/frontier_hu_mfpdsc.py",
+        "sha256": "df8bc38988f74eb901ea8056d3f511ecea0ccd51770aeb319195d496d490d98a",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_hu_mfpdsc",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local numerical source-scoped aggregate"
+      ],
+      "documentation": "benchmarks/frontier_hu_mfpdsc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/act15100549",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

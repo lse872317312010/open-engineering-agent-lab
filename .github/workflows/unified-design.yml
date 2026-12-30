@@ -4,6 +4,7 @@ on:
     branches: ["main"]
     paths:
       - 'src/**'
+      - '!src/oeal/data/paper-experiments.json'
       - '!src/oeal/thermal_observation.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'
@@ -42,6 +43,7 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - '!src/oeal/data/paper-experiments.json'
       - '!src/oeal/thermal_observation.py'
       - 'pyproject.toml'
       - 'tests/conftest.py'

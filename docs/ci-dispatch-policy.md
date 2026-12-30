@@ -23,3 +23,22 @@ PyYAML 6.0.3 installed: `python tools/check_ci_dispatch.py`. This is a static,
 representative GitHub glob-policy check, not GitHub event delivery or proof of
 required-check settings. GitHub file-list limits and historical PR heads can
 differ from the simulated cases; existing queued runs are not modified by it.
+
+## Exact read-only paper catalog exception
+
+The ten long physical workflows exclude only
+`src/oeal/data/paper-experiments.json` immediately after their existing
+`src/**` trigger. The catalog is loaded by the dedicated, lazy-routed
+paper-experiments CLI and renderer, not a physical model or native plant.
+Ordinary CI remains mandatory for catalog updates. A change to any other
+previously covered source path, unknown new source/data file, dependency,
+or shared physical code still activates the same physical workflows even
+if the catalog is also changed. If a physical consumer is introduced,
+remove the exception and review the dispatch dependency boundary before
+admitting it. The tests check the direct Python-consumer boundary.
+
+Existing workflow-only push/PR asymmetry, job commands, physical acceptance
+gates, manual dispatch, and packaging marker remain unchanged. The static
+matcher cannot establish hosted path matching under GitHub's server-side
+large-diff limits, or branch-protection required-check settings. Previous
+physical evidence remains bound to its actual generating revision.

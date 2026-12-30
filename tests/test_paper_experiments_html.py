@@ -25,7 +25,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 5
+CATALOG_COUNT = FRONTIER_COUNT + 8
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -89,7 +89,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 3, "fixed24": 2},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 4, "fixed24": 4},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -295,7 +295,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 5)
+        self.assertEqual(parser.supplements, 8)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},
@@ -344,6 +344,12 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertIn("indexed_exact_text_transcription", by_key["classic36", "1.3"])
         self.assertIn("exact_source_pending", by_key["classic36", "8.6"])
         self.assertIn("indexed_exact_text_verified", by_key["classic36", "8.6"])
+        self.assertIn("Xiang experimental source-figure calibration audit",
+                      by_key["fixed24", "10.3390/electronics15122722"])
+        self.assertIn("He experimental display-activation diagnostic",
+                      by_key["fixed24", "10.3390/s26031072"])
+        self.assertIn("Gao Fig.2 held friction plot-branch diagnostic",
+                      by_key["classic36", "6.2"])
 
     def test_portfolio_requires_full_catalog_and_keeps_unverified_queue_count_unknown(self):
         page = render_catalog(catalog(), include_historical=True)

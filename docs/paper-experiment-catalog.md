@@ -1,5 +1,8 @@
 # Paper experiment entrypoints (read-only catalog)
 
+For the optional selected-case LC local evidence panel, see
+[the LC evidence integrity boundary](paper-lc-local-evidence.md).
+
 The catalog is a deterministic routing projection of the reviewed entrypoints in
 a reviewed base snapshot. Each entrypoint SHA pins its reviewed bytes,
 including additions relative to that base; the catalog is not a claim that
@@ -77,7 +80,7 @@ must be rendered with its corresponding reviewed checkout.
 To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
-embeds the five overlapping catalog supplements without counting them twice.
+embeds the eight overlapping catalog supplements without counting them twice.
 The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
@@ -115,10 +118,10 @@ read-only and non-executing.
 
 ### Dec 30 source-first experimental intake
 
-The current inventory includes 28 frontier identities, with original 24 fixed
-and 36 classic rows unchanged (88 total); 71 deduplicated discovery candidates
-remain a separate metadata quantity. The 33 reviewed catalog entries include
-15 bundled, 13 operator-local and 5 blocked or archival-only identities.
+The current inventory includes 29 frontier identities, with original 24 fixed
+and 36 classic rows unchanged (89 total); 72 deduplicated discovery candidates
+remain a separate metadata quantity. The 37 reviewed catalog entries include
+15 bundled, 17 operator-local and 5 blocked or archival-only identities.
 The new callable diagnostic scopes are:
 
 - Albu stiffness: source-transcribed fixed-point and stability checks, plus
@@ -151,3 +154,22 @@ the original links and source-screen rationale are preserved here:
 [7.5 related NASA report](https://ntrs.nasa.gov/citations/19900020564).
 All three exact-source, model, publication and hardware gates remain pending;
 no full text was acquired in this identity correction.
+
+The fixed24 Xiang supplement now provides a local Fig.13/14 source-figure
+calibration diagnostic, not a new paper identity or promoted historical
+scientific gate. See `docs/frontier-xiang-figures.md` for image identity,
+digitization uncertainty, nominal-condition mismatch and unavailable FFNN
+weights/measurement traces. Eight historical supplements remain counted once.
+
+The He fixed24 supplement audits displayed activation envelopes in four
+published experimental rasters, including unresolved asynchronous plot
+alignment. It cannot establish hardware timing or FFRLS initialization.
+The new Kaufmann/Kozovsky paper entry uses two exact author 10 kHz records
+to compare native dq conversion and literal/physical RMS window meanings;
+the duration and speed mismatches remain visible. Neither diagnostic admits
+a complete plant or grants hardware acceptance.
+
+The Gao classic 6.2 supplement adds the distinct Fig.2 held plotted-branch
+diagnostic with an exact authorized PDF; positive/negative marks are from
+the same original acquisition rather than independent hardware. Its
+conservative digitization interval overlap is retained.

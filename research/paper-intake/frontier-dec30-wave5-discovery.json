@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 5 author motor dyno data intake",
+    "url": "https://drops.dagstuhl.de/entities/document/10.4230/OASIcs.DX.2024.18",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.4230/oasics.dx.2024.18",
+        "title": "Simulation-Based Diagnosis for Cyber-Physical Systems - A General Approach and Case Study on a Dual Three-Phase E-Machine",
+        "year": 2024
+      }
+    ]
+  }
+]

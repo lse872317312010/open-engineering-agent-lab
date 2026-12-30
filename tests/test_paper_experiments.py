@@ -49,8 +49,9 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.1016/j.ohx.2026.e00767", latest_dois)
         self.assertIn("10.3390/machines11080784", latest_dois)
         self.assertIn("10.1016/j.dib.2025.111286", latest_dois)
+        self.assertIn("10.4230/oasics.dx.2024.18", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 5)
+        self.assertEqual(len(rows), len(latest_dois) + 8)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {
@@ -65,6 +66,12 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.1016/j.ohx.2026.e00767"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.3390/machines11080784"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.1016/j.dib.2025.111286"]["input_policy"], "operator_local")
+        xiang = rows["10.3390/electronics15122722"]
+        self.assertEqual(xiang["cohort_ref"]["group"], "fixed24")
+        self.assertEqual(xiang["input_policy"], "operator_local")
+        self.assertEqual(rows["10.3390/s26031072"]["cohort_ref"]["group"], "fixed24")
+        self.assertEqual(rows["10.4230/oasics.dx.2024.18"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.1109/iros.2017.8206141"]["cohort_ref"]["id"], "6.2")
         self.assertTrue(all(
             r["entrypoint"] is None for r in rows.values() if r["input_policy"] == "blocked"
         ))
@@ -85,6 +92,34 @@ class PaperExperimentCatalogTest(unittest.TestCase):
             self.assertEqual(row["scientific_acceptance"], "not_evaluated")
             self.assertEqual(row["receipt_state"], "not_loaded_or_verified")
             self.assertEqual(set(row["gates"].values()), {"not_evaluated_by_catalog"})
+
+    def test_catalog_is_not_a_physical_module_dependency(self):
+        # The exact catalog-only path exception is valid only while the data
+        # remains a read-only CLI/view input. A new direct physical consumer
+        # must reopen the dependency review and remove the exception.
+        allowed = {"src/oeal/entrypoint.py", "src/oeal/paper_experiments.py"}
+        references = set()
+        for directory in ("src", "benchmarks", "experiments"):
+            for path in (ROOT / directory).rglob("*.py"):
+                source = path.read_text(encoding="utf-8")
+                if "paper_experiments" in source or "paper-experiments.json" in source:
+                    references.add(path.relative_to(ROOT).as_posix())
+        self.assertEqual(references, allowed)
+        exception = "      - '!src/oeal/data/paper-experiments.json'"
+        workflows = ROOT / ".github/workflows"
+        physical = {
+            "coupling-evidence.yml", "cyclic-mismatch.yml", "energy-evidence.yml",
+            "fmi-host.yml", "fmi-servo.yml", "joint-robustness.yml", "p6-evidence.yml",
+            "refined-models.yml", "thermal-endurance.yml", "unified-design.yml",
+        }
+        for workflow in workflows.glob("*.yml"):
+            lines = workflow.read_text().splitlines()
+            locations = [i for i, line in enumerate(lines) if line == exception]
+            if workflow.name in physical:
+                self.assertEqual(len(locations), 2)
+                self.assertTrue(all(lines[i - 1] == "      - 'src/**'" for i in locations))
+            else:
+                self.assertFalse(locations, workflow.name)
 
     def test_manifest_code_paths_and_cohort_pointers(self):
         from benchmarks.paper_inventory import _fixed, classic_inventory

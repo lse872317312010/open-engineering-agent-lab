@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "46b511415fd904e5054ecfff65e4a0d7566b7e4e",
+  "reviewed_base": "63ead1dc2b22c561bb49854565349f0180024bfe",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -495,6 +495,51 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.1109/iros.2017.8206141",
+      "label": "Gao Fig.2 held friction plot-branch diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized first-author PDF supplied locally; aggregate derived metrics only, no PDF, image or digitized point redistribution.",
+      "scope": "16 positive plotted mark centers fit and 15 negative held plot marks; five merged groups omitted, uncertainty intervals overlap; linear negative control retained.",
+      "remaining_gate": "Held plotted branch is not independent acquisition; raw points, motor torque conditions and independent hardware unavailable; no conclusive model superiority.",
+      "entrypoint": {
+        "module": "benchmarks.classic_gao_fig2",
+        "path": "benchmarks/classic_gao_fig2.py",
+        "sha256": "146e168af844cb095cd39fbefe0f8471ded93e5bd2956f02ccacac56cf950a53",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_gao_fig2",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_file}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "fig2-result.json"
+      ],
+      "documentation": "docs/classic-gao-fig2.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "6.2",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "6.2"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/iros.2017.8206141",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/tie.2025.3552258",
       "label": "Sun source math",
       "source_status": "exact_source_pdf_required",
@@ -756,6 +801,50 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics14224542",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15122722",
+      "label": "Xiang experimental source-figure calibration audit",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Publisher full-size public figures supplied locally; typed equations, no raw figure redistribution or learned weights.",
+      "scope": "Six outer points in Fig.13 and four Fig.14 holdout comparisons using Eq.21/22; plotting resolution uncertainties, nominal 2 ohm mismatch and non-certifiable 50 mV gate retained.",
+      "remaining_gate": "Original 20-point samples, FFNN weights, calibration conditions and hardware traces missing; source raster is not dynamic closed loop or original scientific acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_xiang_figures",
+        "path": "benchmarks/frontier_xiang_figures.py",
+        "sha256": "c4ec01c28ed84f57da63956853d277564d79f67f89dc79ff7b3752400d132a0e",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_xiang_figures",
+          "{source_fig13}",
+          "{source_fig14}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON"
+      ],
+      "documentation": "docs/frontier-xiang-figures.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/electronics15122722",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/electronics15122722"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/electronics15122722",
+      "intake_cohort": "fixed24"
     },
     {
       "doi": "10.3390/electronics15245954",
@@ -1225,6 +1314,107 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/machines14091041",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/s26031072",
+      "label": "He experimental display-activation diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 article; operator-local exact source images, no redistribution.",
+      "scope": "Four exact publisher plots; 24 R/L/flux panels with 81 sensitivity variants per panel, source display timing discrepancy and three ambiguous tails retained.",
+      "remaining_gate": "Raw ADC/PWM, coefficient histories, FFRLS init and original experimental timing are missing; raster cannot admit dynamic model or hardware.",
+      "entrypoint": {
+        "module": "benchmarks.he_source_activation",
+        "path": "benchmarks/he_source_activation.py",
+        "sha256": "1fd88bfa53b35506fcec950729db1444403a575e4dcb31ea496655047df01aad",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.he_source_activation",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.he_source_activation",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/he_source_activation.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/s26031072",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/s26031072"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/s26031072",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.4230/oasics.dx.2024.18",
+      "label": "Kaufmann/Kozovsky measured dual-three-phase diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 publisher paper and exact author dataset v1.0; local sources only, no raw export.",
+      "scope": "Two healthy 10 kHz dyno records, 830002 samples, native/reference dq conversion and causal RMS window literal/physical factor comparison; source duration/speed discrepancy retained.",
+      "remaining_gate": "Measured torque, terminal voltages, exact classifier/FMU and independent hardware absent; no fault injection or dynamic plant acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_kozovsky_dual_three_phase",
+        "path": "benchmarks/frontier_kozovsky_dual_three_phase.py",
+        "sha256": "315a85b43972189cc78df502af29aea1cedf7bcda6adb2b4188a53ec9b416ce5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kozovsky_dual_three_phase",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kozovsky_dual_three_phase",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_kozovsky_dual_three_phase.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.4230/oasics.dx.2024.18",
       "intake_cohort": "frontier_dec30"
     },
     {

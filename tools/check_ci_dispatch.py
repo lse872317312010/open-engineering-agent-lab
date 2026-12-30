@@ -73,7 +73,11 @@ def runs(workflows: dict, event: str, branch: str, paths: list[str]) -> set[str]
 
 def check(workflows: dict) -> None:
     scope = {"ci.yml", "thermal-observation.yml", "msl-identification-robustness.yml"}
-    exceptions = {"joint-fmi.yml", "openmodelica-interop.yml"}
+    # Existing specialized PR/manual workflows are not dual-trigger campaigns.
+    exceptions = {
+        "joint-fmi.yml", "openmodelica-interop.yml",
+        "t3-current-loop-evidence.yml", "hu-fscd-formal.yml",
+    }
     assert workflows, "No workflows"
     for name, doc in workflows.items():
         ev = doc["on"]
@@ -84,9 +88,26 @@ def check(workflows: dict) -> None:
             assert ev["push"].get("branches") == ["main"], name
             assert "workflow_dispatch" in ev, name
         if any(event in ev for event in ("push", "pull_request")):
-            assert "concurrency" in doc or name in exceptions, name
+            job_scoped = name == "workbench-assets.yml" and all(
+                "concurrency" in job for job in doc.get("jobs", {}).values()
+            ) and bool(doc.get("jobs"))
+            assert "concurrency" in doc or name in exceptions or job_scoped, name
     for event in ("push", "pull_request"):
         assert runs(workflows, event, "main", ["src/oeal/thermal_observation.py"]) == scope
+    catalog = "src/oeal/data/paper-experiments.json"
+    physical = {
+        "coupling-evidence.yml", "cyclic-mismatch.yml", "energy-evidence.yml",
+        "fmi-host.yml", "fmi-servo.yml", "joint-robustness.yml", "p6-evidence.yml",
+        "refined-models.yml", "thermal-endurance.yml", "unified-design.yml",
+    }
+    for event in ("push", "pull_request"):
+        assert runs(workflows, event, "main", [catalog]) == {"ci.yml"}
+        for dependency in ("src/oeal/foc.py", "src/oeal/transforms.py",
+                           "src/oeal/data/unknown-new.json", "src/oeal/unknown-new.py",
+                           "pyproject.toml"):
+            required = runs(workflows, event, "main", [dependency])
+            assert physical <= required, (event, dependency, required)
+            assert required == runs(workflows, event, "main", [catalog, dependency])
     assert not runs(workflows, "push", "dot/ci-scope-check", ["src/oeal/foc.py"])
     core = runs(workflows, "pull_request", "main", ["src/oeal/foc.py"])
     assert {"ci.yml", "p1-evidence.yml", "p6-evidence.yml"} <= core

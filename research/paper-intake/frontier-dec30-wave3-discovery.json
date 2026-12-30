@@ -1,0 +1,47 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 3 experimental source-first motor drive intake",
+    "url": "https://www.sciencedirect.com/science/article/pii/S2468067226000593",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1016/j.ohx.2026.e00799",
+        "title": "An open-source BLDC motor test bed utilizing ESC telemetry for cost-effective educational laboratories",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 3 experimental source-first motor drive intake",
+    "url": "https://www.sciencedirect.com/org/science/article/pii/S0332164925000101",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1108/COMPEL-11-2024-0462",
+        "title": "“CREATOR case”: PMSM and IM electric machine data for validation and benchmarking of simulation and modeling approaches",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 3 experimental source-first motor drive intake",
+    "url": "https://www.sciencedirect.com/science/article/pii/S2352340926008218",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1016/j.dib.2026.113274",
+        "title": "Experimental data from an open-source DC motor control educational kit for calibration, system identification, and controller validation",
+        "year": 2026
+      }
+    ]
+  }
+]

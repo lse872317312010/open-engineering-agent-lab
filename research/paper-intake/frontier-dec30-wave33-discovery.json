@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 industrial actuator calibration source data",
+    "url": "https://backoffice.biblio.ugent.be/download/01HQJ8GBT51K01SHCQF1BD3C85/01HQJ8MC6Q85DGAGHNG89KPFQV",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1177/17298806241228371",
+        "title": "Minimizing torque requirements in robotic manipulation through elastic elements optimization in a physics engine",
+        "year": 2024
+      }
+    ]
+  }
+]

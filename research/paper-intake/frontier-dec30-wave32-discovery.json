@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 embedded linear Hall sensor stator current reconstruction",
+    "url": "https://doi.org/10.1109/tie.2025.3645483",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tie.2025.3645483",
+        "title": "A Novel Stator Current Estimation Method Based on Embedded Linear Hall Sensors in FSCW-SPMSM",
+        "year": 2026
+      }
+    ]
+  }
+]

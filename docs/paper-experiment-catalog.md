@@ -387,3 +387,10 @@ retains original measured-estimate deviation envelopes and PM sign conflict.
 [Hebala mechanical-period necessary bound](../benchmarks/hebala_mechanical_period_guard.md)
 add scoped identifiability, prediction, and mixed-eccentricity display gates;
 they do not substitute for original measured or FEM data.
+
+[LuGre Fig4 source breakaway display](classic-lugre-breakaway.md) and
+[Singer/Seering shaping](classic-singer-input-shaping.md) add conditional
+classic evidence with original detector/edition limits;
+[Zhang Hall reconstruction](../benchmarks/frontier_zhang_hall.md)
+and [Marchal measured calibration derived torque](frontier-marchal-load-torque.md)
+distinguish actual source evidence from conditional native arithmetic.

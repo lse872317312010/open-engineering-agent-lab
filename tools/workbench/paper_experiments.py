@@ -513,6 +513,10 @@ def render_catalog(
     turlapati_evidence=None,
     ma_arr_evidence=None,
     hebala_period_evidence=None,
+    singer_shaping_evidence=None,
+    lugre_breakaway_evidence=None,
+    zhang_hall_evidence=None,
+    marchal_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1402,6 +1406,49 @@ def render_catalog(
             load_hebala_mechanical_period_projection(hebala_period_evidence)
         )
 
+    if lugre_breakaway_evidence is not None:
+        from tools.workbench.paper_lugre_breakaway_evidence import (
+            DOI,
+            load_lugre_breakaway_projection,
+            render_local_lugre_breakaway,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("LuGre breakaway evidence requires canonical classic6.1")
+        path, result_sha, pdf = lugre_breakaway_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lugre_breakaway(
+            load_lugre_breakaway_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zhang_hall_evidence is not None:
+        from tools.workbench.paper_zhang_hall_evidence import (
+            DOI,
+            load_zhang_hall_projection,
+            render_local_zhang_hall,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhang Hall evidence requires canonical source paper")
+        path, result_sha, pdf = zhang_hall_evidence
+        local_panels[DOI] = render_local_zhang_hall(
+            load_zhang_hall_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if marchal_evidence is not None:
+        from tools.workbench.paper_marchal_load_torque_evidence import (
+            DOI,
+            load_marchal_projection,
+            render_local_marchal,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Marchal evidence requires canonical source paper")
+        path, result_sha, source_root = marchal_evidence
+        local_panels[DOI] = render_local_marchal(
+            load_marchal_projection(path, result_sha, source_root, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1500,6 +1547,24 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_zwerger_confirmation(
             load_zwerger_confirmation_projection(root, ledger_sha, matches[0])
         )
+    if singer_shaping_evidence is not None:
+        from tools.workbench.paper_singer_input_shaping_evidence import (
+            load_singer_input_shaping_projection,
+            render_local_singer_input_shaping,
+        )
+
+        if portfolio is None:
+            raise ValueError("Singer evidence requires historical classic inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "7.5"]
+        supplements = [row for row in entries if row["doi"] == "10.1115/1.2894142"]
+        if len(matches) != 1 or len(supplements) != 1:
+            raise ValueError("Singer evidence requires canonical classic7.5 and supplement")
+        path, result_sha = singer_shaping_evidence
+        local_panels["10.1115/1.2894142"] = render_local_singer_input_shaping(
+            load_singer_input_shaping_projection(path, result_sha, matches[0])
+        )
+
     if briz_sensitivity_evidence is not None:
         from tools.workbench.paper_briz_l_sensitivity_evidence import (
             load_briz_l_sensitivity_projection,
@@ -1822,6 +1887,10 @@ def main(argv=None):
     parser.add_argument("--local-turlapati", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-ma-arr", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-hebala-period", type=Path, help="reviewed result root")
+    parser.add_argument("--local-singer-shaping", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-lugre-breakaway", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-marchal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -1978,6 +2047,10 @@ def main(argv=None):
         turlapati_evidence=args.local_turlapati,
         ma_arr_evidence=args.local_ma_arr,
         hebala_period_evidence=args.local_hebala_period,
+        singer_shaping_evidence=args.local_singer_shaping,
+        lugre_breakaway_evidence=args.local_lugre_breakaway,
+        zhang_hall_evidence=args.local_zhang_hall,
+        marchal_evidence=args.local_marchal,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

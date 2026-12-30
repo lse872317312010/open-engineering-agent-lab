@@ -3848,6 +3848,137 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/data11120327",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1115/1.2894142",
+      "label": "Singer/Seering discrete input shaping source robustness",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "Indexed original journal text/equations, independently authored mathematical notes; exact PDF binary and DRS dataset not acquired or copied.",
+      "scope": "5409 compiled arithmetic conditions, 12 native second-order RK4 cases, damping/rate robustness, multimode convolution and quantized timing negatives.",
+      "remaining_gate": "Exact journal PDF bytes and original DRS data/figures not recovered; no original hardware or original experimental reproduction.",
+      "entrypoint": {
+        "module": "benchmarks.classic_singer_input_shaping",
+        "path": "benchmarks/classic_singer_input_shaping.py",
+        "sha256": "a3ff314a422b3ccde4f2a3b4eaecb757758d600dd5fa6eb5303e4af513d305af",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_singer_input_shaping",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_singer_input_shaping",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "deterministic source-scoped aggregate"
+      ],
+      "documentation": "docs/classic-singer-input-shaping.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "7.5",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "7.5"
+        ]
+      },
+      "source_url": "https://doi.org/10.1115/1.2894142",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/tie.2025.3645483",
+      "label": "Zhang embedded Hall current reconstruction conditional phasor and vector source audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public university accepted manuscript CC BY; source/PDF figures and raw values are not redistributed.",
+      "scope": "12 source Fig23 marker intervals, 55,400 OEAL Hall transform samples, 264 generated Eq10/11/23 probes and independent phasor references; saturation, phase/gain, rank and latency interpretation negatives.",
+      "remaining_gate": "Original Hall/FEM data, MCCF/PLL details, measured calibration and exact hardware clock are missing; accepted manuscript not author raw logging, no full closed-loop/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zhang_hall",
+        "path": "benchmarks/frontier_zhang_hall.py",
+        "sha256": "3cf26a2c7f976a7649894ebaf2adb61afb8cd1d608d15f421383e0dcfc8bc831",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhang_hall",
+          "{source_pdf}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped summary"
+      ],
+      "documentation": "benchmarks/frontier_zhang_hall.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2025.3645483",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1177/17298806241228371",
+      "label": "Marchal source calibration joint torque estimate arithmetic",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public original author commit and 18 pinned code/data assets; original institutional paper reviewed online, public data license unconfirmed, no data/code/PDF redistribution.",
+      "scope": "152212 actual measured actuator torque and kinematic rows, 304424 native OEAL derived load torque evaluations, source tanh/literal sgn, elbow sign, angular unit and timestamp counterexamples.",
+      "remaining_gate": "Measured load torque unavailable, source PDF byte identity and calibration optimization/simulator rerun not verified; derived load estimates not measured or independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_marchal_load_torque",
+        "path": "benchmarks/frontier_marchal_load_torque.py",
+        "sha256": "3c13162abaa8f142cdd1ac9f029d8fee777afa634f48f4268bed9a5b59205f95",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_marchal_load_torque",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_marchal_load_torque",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local source-bound derived aggregate"
+      ],
+      "documentation": "docs/frontier-marchal-load-torque.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1177/17298806241228371",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

@@ -418,6 +418,7 @@ def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
+    yepes_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -526,6 +527,23 @@ def render_catalog(
         path, result_sha, case = liu_evidence
         local_panels[DOI] = render_local_liu(
             load_liu_projection(path, result_sha, case, matches[0])
+        )
+
+    if yepes_evidence is not None:
+        from tools.workbench.paper_yepes_evidence import (
+            DOI,
+            load_yepes_projection,
+            render_local_yepes,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Yepes evidence requires its canonical paper in the catalog")
+        path, result_sha, source_root = yepes_evidence
+        local_panels[DOI] = render_local_yepes(
+            load_yepes_projection(path, result_sha, source_root, matches[0])
         )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
@@ -689,6 +707,9 @@ def main(argv=None):
     parser.add_argument("--liu-result", type=Path, help="existing Liu aggregate result JSON")
     parser.add_argument("--liu-result-sha256", help="previously trusted Liu result byte digest")
     parser.add_argument("--liu-case", help="recorded static reference ID, e.g. 0.66")
+    parser.add_argument("--yepes-result", type=Path, help="existing Yepes aggregate JSON")
+    parser.add_argument("--yepes-result-sha256", help="previously trusted Yepes result digest")
+    parser.add_argument("--yepes-source-root", type=Path, help="exact pinned author source files")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -721,6 +742,11 @@ def main(argv=None):
         parser.error(
             "Liu evidence requires --liu-result, --liu-result-sha256 and --liu-case"
         )
+    yepes = (args.yepes_result, args.yepes_result_sha256, args.yepes_source_root)
+    if any(value is not None for value in yepes) and not all(value is not None for value in yepes):
+        parser.error(
+            "Yepes evidence requires --yepes-result, --yepes-result-sha256 and --yepes-source-root"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -732,6 +758,7 @@ def main(argv=None):
         gier_evidence=args.gier_evidence_archive,
         kang_evidence=kang if all(value is not None for value in kang) else None,
         liu_evidence=liu if all(value is not None for value in liu) else None,
+        yepes_evidence=yepes if all(value is not None for value in yepes) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

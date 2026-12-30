@@ -229,3 +229,12 @@ unavailable author ESO, and saturation/timing/mismatch failures remain.
 - [Wang Fig.18 variable-switching source edge audit](../benchmarks/wang_source_fig18.md) checks observed edges and conditional zoom timing, not switch loss or actual raw sampling.
 
 - [Yepes multiphase H9 source LUT](frontier-yepes-lut.md) independently checks original author sampled constraints, stronger all-phase/all-line conditions, and partial interpolation support. It does not infer source Simulink policy or hardware acceptance.
+
+- [Operator-local Yepes H9 author LUT aggregate constraints](paper-yepes-local-evidence.md) verifies exact original author file identities and reported compiler digest; no invented per-node heatmap or dynamic trace.
+
+Wave 24 adds two existing historical papers' distinct source-display
+supplements: [Ichikawa SPM Fig.6/7/10](classic-ichikawa-spm-fig10.md)
+and [Kahsay DOB Fig.12](../benchmarks/kahsay_source_fig12.md).
+These expose uncertainty, censored peaks, and unresolved raw-data and
+hardware gates; neither creates another paper identity or claims original
+experimental reproduction. Both point to local authorized source PDFs.

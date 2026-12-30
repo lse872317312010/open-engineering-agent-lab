@@ -59,7 +59,7 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.1109/jestpe.2023.3292526", latest_dois)
         self.assertIn("10.1109/tie.2026.3688838", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 17)
+        self.assertEqual(len(rows), len(latest_dois) + 19)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {
@@ -82,6 +82,8 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.1109/iros.2017.8206141"]["cohort_ref"]["id"], "6.2")
         self.assertEqual(rows["10.1109/iros.2008.4651049"]["cohort_ref"]["id"], "6.4")
         self.assertEqual(rows["10.1109/robot.1994.351077"]["cohort_ref"]["id"], "8.7")
+        self.assertEqual(rows["10.1109/tie.2006.870875"]["cohort_ref"]["id"], "3.3")
+        self.assertEqual(rows["10.3390/en18081914"]["cohort_ref"]["group"], "fixed24")
         self.assertEqual(rows["10.1109/28.370269"]["cohort_ref"]["id"], "5.5")
         self.assertEqual(rows["10.1109/tpel.2003.810852"]["cohort_ref"]["id"], "4.2")
         self.assertEqual(rows["10.3390/en17010147"]["cohort_ref"]["group"], "fixed24")

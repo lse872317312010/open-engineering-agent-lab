@@ -575,6 +575,7 @@ def render_catalog(
     briz_sensitivity_evidence=None,
     oltem_fingerprint_evidence=None,
     giovannitti_evidence=None,
+    giovannitti_noise_evidence=None,
     wallscheid_best_fit_evidence=None,
     turlapati_evidence=None,
     ma_arr_evidence=None,
@@ -649,6 +650,7 @@ def render_catalog(
     kircanski_friction_fig13_evidence=None,
     tnn_protocol_evidence=None,
     gier_transfer_evidence=None,
+    gier_s8_s9_evidence=None,
     gier_s6_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
@@ -1126,9 +1128,26 @@ def render_catalog(
         if len(matches) != 1:
             raise ValueError("Long evidence requires its canonical paper in the catalog")
         path, result_sha, source_root = long_evidence
-        local_panels[DOI] = render_local_long_regen(
-            load_long_regen_projection(path, result_sha, source_root, matches[0])
-        )
+        projection = load_long_regen_projection(path, result_sha, source_root, matches[0])
+        local_panels[DOI] = render_local_long_regen(projection)
+        if frontier_evidence_index:
+            failures = projection["surface"]["outside_domain_fixed_deceleration_sign_failures"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对出版社 VOR、补充材料及 Zenodo v5 共 13 个原始文件；"
+                    "数据 CC BY 4.0、分析脚本 MIT，不执行作者代码。",
+                    (("原文", projection["source_hashes"]["paper.pdf"]),
+                     ("结果摘要", projection["result_sha"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"静态损耗辨识秩 {projection['rank']['rank']}/5；"
+                    f"{projection['surface']['declared_points']} 个声明表面网格点；"
+                    f"域外固定减速度符号失败 {failures['0.3']}/{failures['0.4']}/"
+                    f"{failures['0.45']}。"
+                    "原始台架数据、拟合与滑行对照仅限定静态模型，非完整原生动态闭环或硬件验收。",
+                    (("运行器", projection["code_sha"]),),
+                ),
+            ))
 
     if han_evidence is not None:
         from tools.workbench.paper_han_full_adrc_evidence import (
@@ -1576,9 +1595,26 @@ def render_catalog(
         if len(matches) != 1:
             raise ValueError("Laksar evidence requires its canonical paper")
         path, result_sha, source_root = laksar_evidence
-        local_panels[DOI] = render_local_laksar_fivephase(
-            load_laksar_fivephase_projection(path, result_sha, source_root, matches[0])
-        )
+        projection = load_laksar_fivephase_projection(path, result_sha, source_root, matches[0])
+        local_panels[DOI] = render_local_laksar_fivephase(projection)
+        if frontier_evidence_index:
+            m = projection["map"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 12 个作者 Git 与 CC BY 4.0 数据资产；"
+                    "软件许可未确认；已核对接受稿索引文本，未取得最终 VOR PDF。",
+                    (("结果摘要", projection["result_sha"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"静态地图 {m['total_nodes']} 节点、{m['feasible_nodes']} 有效；"
+                    f"{m['compiler_probes']} 编译探针，{m['selector_mismatch']} 区域选择不一致，"
+                    f"{m['lookup_nodes_over_point1_A']} 节点分量误差 >0.1 A；"
+                    f"同区域仍有 {m['same_region_error_over_point1_A']} 个节点。"
+                    "作者拟合地图绑定未确认，不能定性为作者错误。200ns 是示波器采样非控制周期；"
+                    "测点、Ch7 比例和控制时序未知，非动态原生闭环或硬件验收。",
+                    (("运行器", projection["code_sha"]),),
+                ),
+            ))
 
     if wang_joint_source_evidence is not None:
         from tools.workbench.paper_wang_joint_source_evidence import (
@@ -1912,6 +1948,49 @@ def render_catalog(
         local_panels[DOI] = render_local_giovannitti(
             load_giovannitti_projection(path, result_sha, source_root, matches[0])
         )
+
+    if giovannitti_noise_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_giovannitti_noise_evidence import (
+            COMMIT,
+            DOI,
+            RUNNER_SHA,
+            TREE,
+            load_giovannitti_noise_projection,
+            render_local_giovannitti_noise,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if not all(len(rows) == 1 for rows in (matches, raw, canonical)):
+            raise ValueError("Giovannitti noisy evidence requires canonical source paper")
+        # _match_manifest has authenticated every non-queue field before this normalization.
+        path, result_sha, source_root = giovannitti_noise_evidence
+        projection = load_giovannitti_noise_projection(
+            path, result_sha, source_root, raw[0], canonical[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_giovannitti_noise(projection)
+        if frontier_evidence_index:
+            n = projection["noise"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 EUPL-1.2 作者 Git 仓库、15 个带噪仿真数据 ZIP "
+                    "及选定成员、洁净记录和固定拟合聚合；非物理测量，非原始 PDF 字节核验。",
+                    (("作者 Git commit", COMMIT), ("作者 Git tree", TREE),
+                     ("结果摘要", projection["result_sha"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "30 组洁净拟合参数冻结；15 文件仅 "
+                    f"{n['exact_unique_count']} 份不同残差、"
+                    f"{n['proportional_family_count']} 个正比例族，不等于独立工况或独立噪声。"
+                    "16/17 残差相同，均为低噪声3的1.5倍；错误论文时钟 450/450 项评分变差。"
+                    "去重/族等权无严格成对排序反转，并列容差下最佳集合略变。"
+                    "缺带噪背隙真值标签和 Eq.10 单位确认，未重拟合、"
+                    "未执行原生动态闭环或独立硬件验收。",
+                    (("运行器", RUNNER_SHA),),
+                ),
+            ))
 
     if wallscheid_best_fit_evidence is not None:
         from tools.workbench.paper_wallscheid_best_fit_evidence import (
@@ -3574,6 +3653,30 @@ def render_catalog(
             load_gier_s6_projection(path, result_sha, pdf, companion, canonical[0])
         )
 
+    if gier_s8_s9_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gier_s8_s9_evidence import (
+            DOI,
+            load_gier_s8_s9_projection,
+            render_local_gier_s8_s9,
+        )
+        if portfolio is None:
+            raise ValueError("Gier S8/S9 requires historical inventory")
+        option = gier_s8_s9_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 4
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Gier S8/S9 requires result, SHA256, PDF and companion ZIP")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        current = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(current) != 1 or len(raw) != 1:
+            raise ValueError("Gier S8/S9 requires canonical fixed24 paper")
+        path, result_sha, pdf, companion = option
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gier_s8_s9(
+            load_gier_s8_s9_projection(path, result_sha, pdf, companion, matches[0], raw[0])
+        )
+
     if wen_fcs_staged_evidence is not None:
         from tools.workbench.paper_wen_fcs_staged_evidence import (
             DOI,
@@ -4258,6 +4361,9 @@ def main(argv=None):
     parser.add_argument("--local-briz-sensitivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-oltem-fingerprint", type=Path, help="reviewed result root")
     parser.add_argument("--local-giovannitti", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument(
+        "--local-giovannitti-noise", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
     parser.add_argument("--local-wallscheid-best-fit", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-turlapati", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-ma-arr", nargs=2, metavar=("JSON", "SHA256"))
@@ -4344,6 +4450,9 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "TORCH", "TF", "CSV"))
     parser.add_argument("--local-gier-s6", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "COMPANION_ZIP"))
+    parser.add_argument(
+        "--local-gier-s8-s9", nargs=4, metavar=("JSON", "SHA256", "PDF", "COMPANION_ZIP")
+    )
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4564,6 +4673,7 @@ def main(argv=None):
         briz_sensitivity_evidence=args.local_briz_sensitivity,
         oltem_fingerprint_evidence=args.local_oltem_fingerprint,
         giovannitti_evidence=args.local_giovannitti,
+        giovannitti_noise_evidence=args.local_giovannitti_noise,
         wallscheid_best_fit_evidence=args.local_wallscheid_best_fit,
         turlapati_evidence=args.local_turlapati,
         ma_arr_evidence=args.local_ma_arr,
@@ -4638,6 +4748,7 @@ def main(argv=None):
         tnn_holdout_evidence=args.local_tnn_holdout,
         tnn_protocol_evidence=args.local_tnn_protocol,
         gier_transfer_evidence=args.local_gier_transfer,
+        gier_s8_s9_evidence=args.local_gier_s8_s9,
         gier_s6_evidence=args.local_gier_s6,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,

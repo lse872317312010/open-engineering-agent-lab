@@ -1,0 +1,495 @@
+"""Offline, read-only HTML projection of the reviewed paper experiment catalog.
+
+The input is the public catalog JSON, never a source or result directory. This
+renderer does not execute its documented commands and does not load receipts.
+It checks the catalog against the bundled manifest and presents queue metadata
+as metadata only. The input's queue digest is not a new verification of its
+underlying provider responses.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+from collections import Counter
+from html import escape
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from oeal.paper_experiments import catalog
+from oeal.paper_metadata import normalize_doi
+from oeal.paper_source import read_json
+
+SCHEMA = "oeal.paper-experiment-catalog/1"
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+JOIN_FIELDS = {"queue_match", "queue_metadata"}
+COHORTS = (
+    ("frontier_dec30", "前沿论文 · Frontier intake"),
+    ("classic36", "经典论文 · Classic supplements"),
+    ("fixed24", "固定论文 · Fixed-cohort supplements"),
+)
+GATE_NAMES = {
+    "algorithm": "算法模型",
+    "native": "原生仿真",
+    "publication": "原论文数值",
+    "hardware": "独立硬件",
+}
+STYLE = """
+:root{color-scheme:light;--ink:#142425;--muted:#455c60;--line:#c7d8d7;
+--paper:#fff;--wash:#f0f6f5;--accent:#175f59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55
+system-ui,-apple-system,sans-serif}
+main{margin:auto;max-width:1180px;padding:clamp(14px,3vw,38px)}
+h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;margin:0 0 0.8rem}
+h2{margin:2rem 0 .8rem;font-size:1.4rem}
+h3{font-size:1.1rem;margin:0 0 .45rem;overflow-wrap:anywhere}
+p{margin:.45rem 0}.muted{color:var(--muted)}
+.panel,article{background:var(--paper);border:1px solid var(--line);
+border-radius:12px;padding:1rem;margin:.7rem 0}
+.panel{border-left:4px solid var(--accent)}
+summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.metrics,.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:.5rem;margin:.75rem 0}.metric,.gate{padding:.6rem;border:1px solid var(--line);
+border-radius:8px;background:#f8faf9}
+.badge{display:inline-block;border:1px solid #a3beb8;border-radius:.4rem;
+padding:.12rem .45rem;font-size:.82rem;margin:.1rem .2rem .1rem 0;
+overflow-wrap:anywhere}
+code{font:0.85em ui-monospace,SFMono-Regular,Consolas,monospace;
+overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3f2;
+padding:.7rem;border-radius:6px;margin:.35rem 0}
+dl{display:grid;grid-template-columns:minmax(110px,22%) 1fr;gap:.3rem .7rem}
+dt{color:var(--muted);font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+ul{padding-left:1.25rem}li{overflow-wrap:anywhere}
+a{color:var(--accent)}nav a{display:inline-block;margin:.2rem .65rem .2rem 0}
+@media(max-width:500px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}}
+"""
+
+
+def _h(value):
+    return escape(str(value), quote=True)
+
+
+def _match_manifest(document):
+    """Reject noncatalog content, scope/gate mutations, and unsupported joins.
+
+    The canonical generator is the only authority for capability fields.
+    A saved catalog from a different reviewed manifest needs that checkout.
+    The optional queue join is display-only; do not claim its digest is an
+    independently verified source or an experiment receipt.
+    """
+    reference = catalog()
+    if type(document) is not dict or set(document) != set(reference):
+        raise ValueError("expected canonical paper experiment catalog fields")
+    if document["schema"] != SCHEMA:
+        raise ValueError("unsupported catalog schema")
+    if any(
+        document[key] != reference[key] for key in ("reviewed_base", "manifest_sha256", "scope")
+    ):
+        raise ValueError("catalog does not match the reviewed bundled manifest")
+    queue_hash = document["queue_sha256"]
+    if queue_hash is not None and (
+        not isinstance(queue_hash, str) or not SHA256.fullmatch(queue_hash)
+    ):
+        raise ValueError("invalid queue fingerprint")
+    entries = document["entries"]
+    expected = {row["doi"]: row for row in reference["entries"]}
+    if type(entries) is not list or len(entries) not in (1, len(expected)):
+        raise ValueError("catalog must be full or an exact single-DOI selection")
+    seen = []
+    for row in entries:
+        if type(row) is not dict or not isinstance(row.get("doi"), str):
+            raise ValueError("invalid catalog row")
+        doi = row["doi"]
+        current = expected.get(doi)
+        if (
+            current is None
+            or set(row) != set(current)
+            or any(row[k] != current[k] for k in current.keys() - JOIN_FIELDS)
+        ):
+            raise ValueError("entry differs from reviewed capability or evidence scope")
+        if doi in seen:
+            raise ValueError("duplicate catalog DOI")
+        seen.append(doi)
+        if row["intake_cohort"] not in dict(COHORTS):
+            raise ValueError("unknown intake cohort")
+        if row["source_url"] != "https://doi.org/" + doi:
+            raise ValueError("unexpected source URL")
+        join, meta = row["queue_match"], row["queue_metadata"]
+        if queue_hash is None:
+            if join != "not_requested" or meta is not None:
+                raise ValueError("queue join without queue digest")
+        elif join == "not_in_queue":
+            if meta is not None:
+                raise ValueError("unmatched row contains metadata")
+        elif join == "matched":
+            if (
+                type(meta) is not dict
+                or set(meta) != {"doi", "title", "year", "evidence_level"}
+                or meta["doi"] != doi
+                or meta["evidence_level"] != "metadata_only"
+                or not isinstance(meta["title"], str)
+                or not meta["title"].strip()
+                or len(meta["title"]) > 4096
+                or (meta["year"] is not None and type(meta["year"]) is not int)
+            ):
+                raise ValueError("invalid metadata-only queue join")
+        else:
+            raise ValueError("invalid queue join state")
+    if seen != sorted(seen):
+        raise ValueError("catalog DOI order differs from canonical ordering")
+    return entries
+
+
+def _item(name, value):
+    return f"<dt>{_h(name)}</dt><dd>{_h(value)}</dd>"
+
+
+def _code_item(name, value):
+    return f"<dt>{_h(name)}</dt><dd><code>{_h(value)}</code></dd>"
+
+
+def _argv(value):
+    return "<pre><code>" + _h(" ".join(value)) + "</code></pre>"
+
+
+def _row(row, index, *, embedded=False):
+    entry = row["entrypoint"]
+    queue_meta = row["queue_metadata"]
+    cohort = row["cohort_ref"]
+    opener = (
+        '<div class="panel" data-supplement="catalog-pointer"><h4>目录补充证据与入口</h4>'
+        if embedded
+        else (
+            f'<article id="paper-{index}" data-cohort="{_h(row["intake_cohort"])}"'
+            f' data-doi="{_h(row["doi"])}" data-availability="{_h(row["availability"])}">'
+        )
+    )
+    parts = [
+        opener,
+        f"<h3>{_h(row['label'])}</h3>",
+        '<p class="muted"><code>' + _h(row["doi"]) + "</code></p>",
+        '<div><span class="badge">' + _h(row["source_status"]) + "</span>",
+        '<span class="badge">' + _h(row["availability"]) + "</span>",
+        '<span class="badge">' + _h(row["queue_match"]) + "</span></div>",
+        "<dl>",
+        _code_item("公开 DOI", row["source_url"]),
+        _item("来源权限", row["rights"]),
+        _item("输入策略", row["input_policy"]),
+        _item("限定范围", row["scope"]),
+        _item("下一门槛", row["remaining_gate"]),
+        _code_item("仓库文档", row["documentation"]),
+    ]
+    if queue_meta is not None:
+        parts.extend(
+            [
+                _item("检索标题（仅元数据）", queue_meta["title"]),
+                _item("检索年份", queue_meta["year"] if queue_meta["year"] is not None else "未知"),
+                _item("检索证据等级", queue_meta["evidence_level"]),
+            ]
+        )
+    if cohort is not None:
+        parts.append(_item("原清单身份", cohort["group"] + " · " + cohort["id"]))
+    parts.extend(["</dl>", '<div class="gates">'])
+    for gate, label in GATE_NAMES.items():
+        parts.append(
+            f'<div class="gate"><strong>{_h(label)}</strong><br>'
+            f"<code>{_h(row['gates'][gate])}</code></div>"
+        )
+    parts.extend(
+        [
+            "</div>",
+            "<p>科学验收：<code>" + _h(row["scientific_acceptance"]) + "</code>；",
+            "凭证：<code>" + _h(row["receipt_state"]) + "</code>。</p>",
+            "<details><summary>复现实验入口及预期产物（不执行）</summary>",
+        ]
+    )
+    if entry is None:
+        parts.append(
+            "<p>无当前受审核的可调用入口。可能是已保留归档实验或尚缺源；"
+            "请依据限定范围与下一门槛，不据此推断实验是否完成。</p>"
+        )
+    else:
+        parts.extend(
+            [
+                "<p>人工在授权环境运行：</p>",
+                _argv(entry["argv"]),
+            ]
+        )
+        if entry["verify_argv"]:
+            parts.extend(["<p>可选人工复核：</p>", _argv(entry["verify_argv"])])
+        parts.extend(
+            [
+                "<p>本地模块：<code>" + _h(entry["path"]) + "</code></p>",
+                "<p>入口文件摘要（不是运行凭证）：<code>" + _h(entry["sha256"]) + "</code></p>",
+                "<p>限定管线：" + _h(" → ".join(row["pipeline_stages"])) + "</p>",
+                "<p>预期产物（未读取、不可下载）：</p><ul>",
+            ]
+        )
+        parts.extend(f"<li><code>{_h(item)}</code></li>" for item in row["expected_artifacts"])
+        parts.append("</ul>")
+        if any(token in row["expected_artifacts"] for token in ("view.json", "evidence.json")):
+            parts.append(
+                "<p>已有模型视图或证据接口：需要操作者验证同次运行的本地文件后"
+                "才可展开结构、参数和波形；此处不绘制推断的模型图。</p>"
+            )
+    if cohort is not None:
+        parts.extend(
+            ["<p>原清单核查（仅命令文本，未读取旧门槛）：</p>", _argv(cohort["inventory_argv"])]
+        )
+    parts.extend(["</details>", "</div>" if embedded else "</article>"])
+    return "".join(parts)
+
+
+def _historical_card(row, index, cohort, supplement):
+    """Project only canonical inventory fields, never its raw receipts or paths."""
+    fixed = cohort == "fixed24"
+    paper_id = row["doi"] if fixed else row["id"]
+    if fixed:
+        title = row["title"] or row["label"]
+        doi = row["doi"]
+        source = row["doi_url"]
+        fields = (
+            _item("固定组", row["group"]),
+            _item("原清单标签", row["label"]),
+            _code_item("公开来源", source),
+            _code_item("原清单来源说明", row["source_note"]),
+            _item("原清单限定范围", row["scope"]),
+        )
+        old = tuple(row[key] for key in ("algorithm", "integration", "publication", "hardware"))
+    else:
+        title = row["title"]
+        source = row["source_pointer"]
+        # DOI is only supplied from the canonical public pointer or reviewed
+        # supplemental row; never guessed from title or file name.
+        doi = (
+            supplement["doi"]
+            if supplement
+            else normalize_doi(source)
+            if source.startswith("https://doi.org/")
+            else None
+        )
+        fields = (
+            _item("经典清单编号", paper_id),
+            _item("原清单引文", row["citation_label"]),
+            _item("优先级", row["priority"]),
+            _item("原清单 PDF 来源状态", row["source_status"]),
+            _item("原清单来源版本", row["source_edition"]),
+            _code_item("公开来源指针", source),
+            _item("限定原生范围", row["native_scope"] or "原清单未提供"),
+        )
+        old = tuple(
+            row[key]
+            for key in ("algorithm_gate", "native_gate", "publication_gate", "hardware_gate")
+        )
+    url = urlsplit(source)
+    if url.scheme != "https" or not url.hostname or url.username or url.password:
+        raise ValueError("historical source must be a public HTTPS pointer")
+    # The source pointer is shown as text only; no navigation or fetch.
+    parts = [
+        f'<article id="historical-{index}" data-cohort="{_h(cohort)}"'
+        f' data-paper-id="{_h(paper_id)}"' + (f' data-doi="{_h(doi)}"' if doi else "") + ">",
+        f"<h3>{_h(title)}</h3>",
+        '<p class="muted"><code>' + _h(doi or "原清单未提供 DOI") + "</code></p>",
+        "<dl>",
+        *fields,
+        _item("原清单下一门槛", row["next_gate"]),
+        "</dl>",
+        "<p><strong>历史原始四门槛（逐字保留）</strong></p>",
+        '<div class="gates">',
+    ]
+    for (gate, label), value in zip(GATE_NAMES.items(), old, strict=True):
+        parts.append(
+            f'<div class="gate" data-historical-gate="{_h(gate)}">'
+            f"<strong>{_h(label)}</strong><br><code>{_h(value)}</code></div>"
+        )
+    parts.extend(
+        [
+            "</div>",
+            "<p>原清单科学验收：<code>" + _h(row["scientific_acceptance"]) + "</code>。</p>",
+        ]
+    )
+    if supplement is not None:
+        parts.append(
+            '<p class="muted">以下是另行审核的目录补充范围，不替换上方历史门槛、'
+            "原始 PDF 状态或本次运行凭证。</p>"
+        )
+        parts.append(_row(supplement, index, embedded=True))
+    parts.append("</article>")
+    return "".join(parts)
+
+
+def _portfolio_data(document, entries):
+    """Read the two existing verified inventory projections, not another registry."""
+    from benchmarks.paper_inventory import FIXTURES, ROOT, classic_inventory, inventory
+    from oeal.ir import document_hash
+    from oeal.paper_queue import build_queue, load_batches
+
+    historical, _ = inventory()
+    fixed = [row for row in historical if row["in_fixed_24"]]
+    classic, _ = classic_inventory()
+    if len(fixed) != 24 or len(classic) != 36:
+        raise ValueError("historical portfolio must retain its pinned 24+36 identities")
+    frontier = [row for row in entries if row["intake_cohort"] == "frontier_dec30"]
+    if len(frontier) != 24 or len(entries) != len(catalog()["entries"]):
+        raise ValueError("historical portfolio requires the full current catalog")
+    records = {("fixed24", row["doi"]): row for row in fixed} | {
+        ("classic", row["id"]): row for row in classic
+    }
+    if len(records) != 60:
+        raise ValueError("duplicate historical identity")
+    supplements = {}
+    for row in entries:
+        ref = row["cohort_ref"]
+        if ref:
+            key = (ref["group"], ref["id"])
+            if key not in records or key in supplements:
+                raise ValueError("invalid or duplicate historical supplement")
+            supplements[key] = row
+        elif row not in frontier:
+            raise ValueError("unbound non-frontier catalog row")
+    # Separate, verified local metadata count, not a portfolio count.
+    paths = [
+        *FIXTURES,
+        ROOT / "examples/paper/frontier-dec30-discovery.json",
+        ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
+        ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
+    ]
+    queue = build_queue(load_batches(paths))
+    count = None
+    if document["queue_sha256"] == document_hash(queue):
+        if document != catalog(queue=queue):
+            raise ValueError("catalog queue join differs from verified local fixture queue")
+        count = len(queue["candidates"])
+    return fixed, classic, frontier, supplements, count
+
+
+def render_catalog(document, *, include_historical=False):
+    """Return deterministic self-contained HTML; no output/source writes."""
+    entries = _match_manifest(document)
+    portfolio = _portfolio_data(document, entries) if include_historical else None
+    cohorts = Counter(row["intake_cohort"] for row in entries)
+    if portfolio:
+        fixed, classic, frontier, supplements, queue_count = portfolio
+        display_groups = (
+            ("fixed24", "固定论文 · Fixed cohort", len(fixed)),
+            ("classic36", "经典论文 · Classic cohort", len(classic)),
+            ("frontier_dec30", "前沿论文 · Frontier intake", len(frontier)),
+        )
+    else:
+        display_groups = tuple((key, name, cohorts[key]) for key, name in COHORTS if cohorts[key])
+    states = Counter(row["availability"] for row in entries)
+    joins = Counter(row["queue_match"] for row in entries)
+    sections = [
+        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+        "style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\">",
+        "<title>OEAL · 论文复现实验入口</title><style>",
+        STYLE,
+        "</style></head><body><main>",
+        "<header><h1>OEAL · 论文复现实验入口</h1>",
+        '<p class="muted">统一来源、模型、实验与证据能力索引 · 离线只读视图</p>',
+        '<section class="panel" aria-label="范围和证据">检索记录、可执行入口、'
+        "归档条件实验、数学确认、原生仿真、原论文数值复现及独立硬件验证是不同门槛。",
+        (
+            "本页不执行命令、不读取私有源或凭证，不评定任何门槛通过；"
+            "历史四门槛照录现有清单，目录补充不覆盖原始来源或实验状态。"
+            if portfolio
+            else (
+                "本页不执行命令、不读取私有源或凭证，不评定任何门槛通过；原60篇历史清单仍独立保留。"
+            )
+        ),
+        '<div class="metrics">',
+    ]
+    if portfolio:
+        for name, count in (
+            ("本页论文总数（不重复计补充）", len(fixed) + len(classic) + len(frontier)),
+            ("固定论文", len(fixed)),
+            ("经典论文", len(classic)),
+            (
+                "经典原清单精确 PDF",
+                sum(r["source_status"] == "exact_pdf_verified" for r in classic),
+            ),
+            (
+                "经典原清单精确 PDF 待核",
+                sum(r["source_status"] == "exact_source_pending" for r in classic),
+            ),
+            (
+                "其中在线正文补充（不冒充 PDF）",
+                sum(
+                    s["source_status"]
+                    in ("indexed_exact_text_transcription", "indexed_exact_text_verified")
+                    for k, s in supplements.items()
+                    if k[0] == "classic"
+                ),
+            ),
+            ("前沿论文", len(frontier)),
+            ("历史清单补充目录入口（不额外计篇）", len(supplements)),
+            (
+                "检索 DOI（仅元数据，独立计数）",
+                queue_count if queue_count is not None else "未核对",
+            ),
+        ):
+            sections.append(f'<div class="metric"><strong>{_h(count)}</strong><br>{_h(name)}</div>')
+    for name, count in (
+        ("能力目录记录（不额外计篇）" if portfolio else "本页目录条目", len(entries)),
+        ("仓库公开入口", states["documented_checkout_entrypoint"]),
+        ("需授权本地数据", states["operator_inputs_not_checked"]),
+        ("无可调用入口", states["blocked_no_entrypoint"]),
+        ("检索匹配（元数据）", joins["matched"]),
+    ):
+        sections.append(f'<div class="metric"><strong>{count}</strong><br>{_h(name)}</div>')
+    sections.extend(
+        [
+            "</div><dl>",
+            _code_item("审核基线", document["reviewed_base"]),
+            _code_item("目录清单摘要", document["manifest_sha256"]),
+            _code_item("检索队列摘要", document["queue_sha256"] or "未提供"),
+            '</dl><p class="muted">队列摘要仅引用目录输入，不在此重验证提供方；'
+            "文件名是预期接口，不能视为实际产物。未验证不是失败或未做的断言。</p></section></header>",
+            '<nav aria-label="分组导航">',
+        ]
+    )
+    for key, name, count in display_groups:
+        sections.append(f'<a href="#{_h(key)}">{_h(name)}（{count}）</a>')
+    sections.append("</nav>")
+    for key, name, count in display_groups:
+        sections.append(f'<section id="{_h(key)}"><h2>{_h(name)}（{count}）</h2>')
+        if portfolio and key != "frontier_dec30":
+            historical = fixed if key == "fixed24" else classic
+            kind = "fixed24" if key == "fixed24" else "classic"
+            for index, row in enumerate(historical):
+                identity = row["doi"] if key == "fixed24" else row["id"]
+                supplement = supplements.get((kind, identity))
+                unique_index = f"{kind}-{index}"
+                sections.append(_historical_card(row, unique_index, key, supplement))
+        else:
+            sections.extend(
+                _row(row, index) for index, row in enumerate(entries) if row["intake_cohort"] == key
+            )
+        sections.append("</section>")
+    sections.append("</main></body></html>\n")
+    return "".join(sections)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", type=Path, required=True, help="canonical catalog JSON")
+    parser.add_argument("--output", type=Path, required=True, help="new local HTML file")
+    parser.add_argument(
+        "--include-historical",
+        action="store_true",
+        help="include canonical fixed24 and classic36 cohorts; no experiment runs",
+    )
+    args = parser.parse_args(argv)
+    page = render_catalog(read_json(args.catalog), include_historical=args.include_historical)
+    # Never overwrite an earlier report; parent directory is caller-selected.
+    with args.output.open("x", encoding="utf-8", newline="") as stream:
+        stream.write(page)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

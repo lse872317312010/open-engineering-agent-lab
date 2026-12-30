@@ -1,0 +1,950 @@
+{
+  "schema": "oeal.paper-experiment-manifest/1",
+  "reviewed_base": "13089426f1d8ac67856891e1e18ffb229d56059a",
+  "entries": [
+    {
+      "doi": "10.1002/tee.70480",
+      "label": "Zhou source pending",
+      "source_status": "metadata_only",
+      "input_policy": "blocked",
+      "rights": "Metadata and abstract only.",
+      "scope": "Metadata only.",
+      "remaining_gate": "Exact full text required.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1002/tee.70480",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1007/s10846-025-02303-7",
+      "label": "Boschetti SCARA component study",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "OA article-derived equations; author data archive rights not established.",
+      "scope": "Friction, transmission virtual work, component/port and read-figure checks; no whole SCARA dynamics.",
+      "remaining_gate": "Original archive missing and rights unresolved; full coupled plant and closed loop not admitted.",
+      "entrypoint": {
+        "module": "experiments.boschetti_scara",
+        "path": "experiments/boschetti_scara/__main__.py",
+        "sha256": "35da82fef8a6777869a539b63998d8a9d4b5f5028aa482c1e5cfddfd620118b7",
+        "argv": [
+          "python",
+          "-m",
+          "experiments.boschetti_scara",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "experiments.boschetti_scara",
+          "{output_dir}",
+          "--verify"
+        ]
+      },
+      "expected_artifacts": [
+        "index.html",
+        "evidence.json",
+        "view.json",
+        "ledger/",
+        "CSV evidence"
+      ],
+      "documentation": "experiments/boschetti_scara/README.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "evidence-ledger"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1007/s10846-025-02303-7",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1016/j.dib.2026.113274",
+      "label": "OpenMCT motor condition data",
+      "source_status": "metadata_only",
+      "input_policy": "blocked",
+      "rights": "Dataset version 2 CC BY 4.0 metadata; no source bytes verified.",
+      "scope": "Metadata and data-channel definitions only; no experiment entrypoint.",
+      "remaining_gate": "Author archive DOI 10.17632/5xvg43r9r8.2 download blocked; exact training/holdout bytes absent.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-wave3-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1016/j.dib.2026.113274",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1016/j.ohx.2026.e00799",
+      "label": "Kurniawan private BLDC diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Hardware license does not establish CSV rights; operator-authorized private use only, no redistribution permission.",
+      "scope": "Private aggregate source-data and conditionally mapped axis diagnostic, not native BLDC dynamics.",
+      "remaining_gate": "Require exact four local source files and sufficient rights; no raw or predicted waveforms output.",
+      "entrypoint": {
+        "module": "benchmarks.kurniawan_private_bldc_diagnostic",
+        "path": "benchmarks/kurniawan_private_bldc_diagnostic.py",
+        "sha256": "b5e01fbc7df1771de06099cfcbfab448b00c540728723b6a3f61e959b60a99bd",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.kurniawan_private_bldc_diagnostic",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--confirm-authorized-private-use"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.kurniawan_private_bldc_diagnostic",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--confirm-authorized-private-use",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/kurniawan_private_bldc_diagnostic.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1016/j.ohx.2026.e00799",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1108/compel-11-2024-0462",
+      "label": "CREATOR PMSM private diagnostic",
+      "source_status": "author_manuscript_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY-NC 4.0; authorized private noncommercial research only. Do not publish outputs or source without separate rights review.",
+      "scope": "Aggregate no-load PMSM data, independent phase and holdout check, native coordinate transforms.",
+      "remaining_gate": "Require exact operator-local dataset, manuscript, license and record metadata; no commercial-use grant.",
+      "entrypoint": {
+        "module": "benchmarks.creator_pmsm_private",
+        "path": "benchmarks/creator_pmsm_private.py",
+        "sha256": "11265795698f00e9f0c4df70a95ce0b30608c703c3eb511ac1bf65eb119c4aef",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.creator_pmsm_private",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--noncommercial-research"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.creator_pmsm_private",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--noncommercial-research",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/creator_pmsm_private.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1108/compel-11-2024-0462",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/41.564157",
+      "label": "Leggate/Kerkman PWM edge replay",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "OEAL manual technical transcription, no raw publication or third-party waveforms.",
+      "scope": "Scoped PWM edge replay and independent gate/diode check; rejected pulses retained.",
+      "remaining_gate": "Exact PDF bytes and author data unavailable; no physical bridge, detector or motor validation.",
+      "entrypoint": {
+        "module": "benchmarks.leggate_pbdtc",
+        "path": "benchmarks/leggate_pbdtc.py",
+        "sha256": "e333a2d5c3638ac0a8e9dc07459a4797bb386125b829ae26adfdae217b0329c5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.leggate_pbdtc"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.leggate_pbdtc",
+          "--verify",
+          "{receipt_json}",
+          "--verify-trace",
+          "{trace_csv}"
+        ]
+      },
+      "expected_artifacts": [
+        "stdout receipt JSON",
+        "--trace-only stdout CSV"
+      ],
+      "documentation": "benchmarks/leggate_pbdtc.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "1.3",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "1.3"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/41.564157",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/60.900501",
+      "label": "Zhu/Howe cogging torque skew replay",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized paper and private reviewed anchor archive; no raw source redistribution.",
+      "scope": "Scoped source plot and held-out geometry replay, not measured hardware.",
+      "remaining_gate": "Require exact private reviewed anchor archive and PDF; verify-only checks saved hashes, not independent replay.",
+      "entrypoint": {
+        "module": "benchmarks.classic_zhu_source_skew",
+        "path": "benchmarks/classic_zhu_source_skew.py",
+        "sha256": "63c0e6f06d53451d4bfeba2ae15fc5fbbe3905c627cb6d2db8539910b37b88e4",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_zhu_source_skew",
+          "--source-pdf",
+          "{source_pdf}",
+          "--anchor-archive",
+          "{anchor_archive}",
+          "--output",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_zhu_source_skew",
+          "--source-pdf",
+          "{source_pdf}",
+          "--anchor-archive",
+          "{anchor_archive}",
+          "--output",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "five sealed result artifacts"
+      ],
+      "documentation": "docs/paper-closure-dec29.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "4.4",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "4.4"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/60.900501",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/access.2025.3609303",
+      "label": "Hsu FFT delay benchmark",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Public source equations only; no author waveform distribution.",
+      "scope": "Native delay and FFT reference, -90 degree vs -3 dB kept separate.",
+      "remaining_gate": "Original data and timing unit ambiguity unresolved; no hardware.",
+      "entrypoint": {
+        "module": "benchmarks.reproduce_hsu_fft_delay",
+        "path": "benchmarks/reproduce_hsu_fft_delay.py",
+        "sha256": "28a0a2a007d7578629231f93490bd2018477c5cfc7986c455aec7e50511538fd",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.reproduce_hsu_fft_delay",
+          "--pwm-hz",
+          "10000",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "output JSON"
+      ],
+      "documentation": "docs/frontier-hsu-fft-delay.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/access.2025.3609303",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/icit63637.2025.10965256",
+      "label": "Bauer transmission-error subset",
+      "source_status": "author_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 source CSVs; operator-local exact author files, no MATLAB execution or raw publishing.",
+      "scope": "12 positive-direction calibrations and three independent holdouts; compiled static components.",
+      "remaining_gate": "Exact 15 CSVs required; no full 224+19 cases or dynamic joint closure.",
+      "entrypoint": {
+        "module": "benchmarks.bauer_transmission_subset",
+        "path": "benchmarks/bauer_transmission_subset.py",
+        "sha256": "f6d4618420bb7ba91b8417b9ac35a0de8d033c2b100edcc976e3c80d5ffa3f52",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.bauer_transmission_subset",
+          "--source-root",
+          "{source_root}",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.bauer_transmission_subset",
+          "--source-root",
+          "{source_root}",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json"
+      ],
+      "documentation": "benchmarks/bauer_transmission_subset.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/icit63637.2025.10965256",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/iecon58223.2025.11221072",
+      "label": "Bauer lubricant temperature observer",
+      "source_status": "author_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 dataset; operator-local original CSV, no raw file redistribution.",
+      "scope": "Single measured-input temperature holdout with native RK4 and independent ZOH.",
+      "remaining_gate": "Exact source CSV required; no full friction estimator, KF or original Table II.",
+      "entrypoint": {
+        "module": "benchmarks.bauer_lubricant_observer",
+        "path": "benchmarks/bauer_lubricant_observer.py",
+        "sha256": "894624c1eb407e5cc86fe17b8fa8e70f8c1065d5a47374f0eaf661d5ede79fb0",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.bauer_lubricant_observer",
+          "--source-csv",
+          "{source_csv}",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.bauer_lubricant_observer",
+          "--source-csv",
+          "{source_csv}",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv"
+      ],
+      "documentation": "benchmarks/bauer_lubricant_observer.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/iecon58223.2025.11221072",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tie.2025.3552258",
+      "label": "Sun source math",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Authorized operator-local exact paper; no raw paper redistribution.",
+      "scope": "Scoped source math witness and compiler only.",
+      "remaining_gate": "Original nonlinear compensation choices and author hardware remain unverified.",
+      "entrypoint": {
+        "module": "benchmarks.ab8_sun_source_math",
+        "path": "benchmarks/ab8_sun_source_math.py",
+        "sha256": "0156703eb99f5ea55295fb5e0b719b3e2d815e1706e2afff7ba36c520a9dd9c1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.ab8_sun_source_math",
+          "--source-pdf",
+          "{source_pdf}",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.ab8_sun_source_math",
+          "--source-pdf",
+          "{source_pdf}",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "scoped-witness.json"
+      ],
+      "documentation": "docs/paper-sun-source-math.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1109/tie.2025.3552258",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1109/tie.2025.3552258"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tie.2025.3552258",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/tie.2026.3741226",
+      "label": "Wang source pending",
+      "source_status": "metadata_only",
+      "input_policy": "blocked",
+      "rights": "Metadata and abstract only.",
+      "scope": "Metadata only.",
+      "remaining_gate": "Exact full text required.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2026.3741226",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tte.2026.3697259",
+      "label": "Lyu harmonic current injection",
+      "source_status": "metadata_only",
+      "input_policy": "blocked",
+      "rights": "Institutional abstract; exact full text not obtained.",
+      "scope": "Metadata only.",
+      "remaining_gate": "Exact equations, training data, RBF amplitudes and parameters unavailable.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tte.2026.3697259",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tte.2026.3722504",
+      "label": "Sun accepted-manuscript pending",
+      "source_status": "metadata_only",
+      "input_policy": "blocked",
+      "rights": "Institutional accepted-manuscript pointer only; no verified local bytes.",
+      "scope": "Metadata only.",
+      "remaining_gate": "Exact source bytes and equations required.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tte.2026.3722504",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1177/0278364907073776",
+      "label": "Albu-Schaffer exact IJRR text",
+      "source_status": "indexed_exact_text_verified",
+      "input_policy": "blocked",
+      "rights": "Public educational-indexed article text; original PDF bytes not acquired, no redistribution.",
+      "scope": "Exact IJRR equations and Table 1 read through indexed public educational text; no original PDF byte digest or merged experiment.",
+      "remaining_gate": "No merged executable; exact source PDF download and original trajectory remain unavailable.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/classic-paper-roster.json",
+      "pipeline_stages": [],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "8.6",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "8.6"
+        ]
+      },
+      "source_url": "https://doi.org/10.1177/0278364907073776",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.15607/rss.2026.xxii.159",
+      "label": "NeuralActuator force-x diagnostic",
+      "source_status": "author_preprint_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "MIT author data repo as documented; local authorized inputs only, no author code execution.",
+      "scope": "Scalar OLS force-x, source-pinned independent holdout, not original Transformer or joint torque.",
+      "remaining_gate": "Conference PDF/model checkpoint unverified; exact five local source files required.",
+      "entrypoint": {
+        "module": "benchmarks.neuralactuator_force_diagnostic",
+        "path": "benchmarks/neuralactuator_force_diagnostic.py",
+        "sha256": "bd1993ad2fcb0b97c47bfb030a1aa6e91ee257254830820283c3a18262caf9d2",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.neuralactuator_force_diagnostic",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.neuralactuator_force_diagnostic",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/neuralactuator_force_diagnostic.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.15607/rss.2026.xxii.159",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.2528/pierb26011701",
+      "label": "LO-DPCC delay benchmark",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Public equation transcriptions; no raw paper copies or waveform distribution.",
+      "scope": "Source-bound specification export and compile rejection only. Archived fixed-speed dynamic branches are distinct and not replayed by this CLI.",
+      "remaining_gate": "Original hardware timing, author conditions, and discrepancies remain open.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_delay_audit",
+        "path": "benchmarks/frontier_delay_audit.py",
+        "sha256": "309644694cb3b93d4db2cfa4f0e5b48ac1b521fb379ffe4ab11cf641bc2a4f95",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_delay_audit",
+          "--output",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "*.source.json",
+        "*.spec.json",
+        "*.model.json",
+        "rejected.json"
+      ],
+      "documentation": "docs/paper-frontier-intake-wave2-20261230.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.2528/pierb26011701",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics14224542",
+      "label": "ST-MFCC delay benchmark",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Public equations only; no raw data distributed.",
+      "scope": "Source-bound specification export and compile rejection only. Archived fixed-speed dynamic branches are distinct and not replayed by this CLI.",
+      "remaining_gate": "Author gain, scheduling and adaptation conditions incomplete.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_delay_audit",
+        "path": "benchmarks/frontier_delay_audit.py",
+        "sha256": "309644694cb3b93d4db2cfa4f0e5b48ac1b521fb379ffe4ab11cf641bc2a4f95",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_delay_audit",
+          "--output",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "*.source.json",
+        "*.spec.json",
+        "*.model.json",
+        "rejected.json"
+      ],
+      "documentation": "docs/paper-frontier-intake-wave2-20261230.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics14224542",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15245954",
+      "label": "Wan overmodulation",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived voltage-hold comparisons only, including negative duty out-of-domain.",
+      "remaining_gate": "No reviewed merged executable; source Eq18/20 and pole pairs unresolved.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15245954",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en17236096",
+      "label": "Gier Eq13 supplement resistance diagnostic",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized PDF and official supplement, no raw source redistribution.",
+      "scope": "Scoped author-companion resistance table replay, not original drive hardware.",
+      "remaining_gate": "Exact source and ZIP required; optional openpyxl dependency.",
+      "entrypoint": {
+        "module": "benchmarks.gier_eq13_resistance",
+        "path": "benchmarks/gier_eq13_resistance.py",
+        "sha256": "5becb17788c98ddef701defde40bb40a37b67d86efd710ab60df7a2239808e01",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.gier_eq13_resistance",
+          "--source-pdf",
+          "{source_pdf}",
+          "--supplement",
+          "{supplement_zip}",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.gier_eq13_resistance",
+          "--source-pdf",
+          "{source_pdf}",
+          "--supplement",
+          "{supplement_zip}",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json"
+      ],
+      "documentation": "docs/paper-closure-dec29.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/en17236096",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/en17236096"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/en17236096",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/en18112894",
+      "label": "Li LC-filter SPMSM and ADRC",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Public paper-derived OEAL code and transcription only; no author raw data.",
+      "scope": "Native LC plus sampled compiled ADRC, fixed-speed and explicit timing, not original full plant.",
+      "remaining_gate": "Missing original measured waveform, PWM/dead-time, speed-loop and source timing.",
+      "entrypoint": {
+        "module": "benchmarks.li_lc_native",
+        "path": "benchmarks/li_lc_native.py",
+        "sha256": "72c536b3114d9fdcf756dee7049d440d8345cc178f63a4c8e2a803741d578f85",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.li_lc_native",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "evidence.json",
+        "ledger/",
+        "view.json",
+        "streams/"
+      ],
+      "documentation": "docs/paper-li-lc.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "evidence-ledger"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en18112894",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19163745",
+      "label": "Wen online RLS",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived fixed-speed and offline conditional RLS checks; rank deficiency retained.",
+      "remaining_gate": "No reviewed merged executable; source R, bus voltage and actual measured data missing.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19163745",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19215286",
+      "label": "Frikha six-phase static Table 10",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "Public equations/table derived code, no author raw data.",
+      "scope": "Static scoped table evaluation, literal and reciprocity candidate, explicit invalid-domain rejection.",
+      "remaining_gate": "No full six-phase plant or original measurements, normalization ambiguity.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_frikha_table10",
+        "path": "benchmarks/frontier_frikha_table10.py",
+        "sha256": "e10903fe3b027c7bf92d1902484c20a0c0dc86d6d292f2d0140b8e4ab78a6ad1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_frikha_table10",
+          "--id-a=-60",
+          "--iq-a=80",
+          "--speed-rpm=500",
+          "--reference-temp-c=32.3",
+          "--variant=reciprocal_candidate"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON"
+      ],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19215286",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19235672",
+      "label": "Li FCS-MPCC",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived 36 fixed-speed conditions and local contraction certificate; mismatch can worsen performance.",
+      "remaining_gate": "No reviewed merged executable; original speed PI/load and switching residual conditions remain open.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19235672",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19235925",
+      "label": "Zhu sixth-harmonic compensation",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived fixed-speed 15-condition scoped check; 9 completion and 6 bounded stops, low-speed comparison worsened.",
+      "remaining_gate": "No reviewed merged executable; original author VSI, sample timing and waveform pending.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19235925",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19245979",
+      "label": "Sarigiannidis field weakening",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived bounded field-weakening conditions; resistance-unit and infeasible voltage cases retained.",
+      "remaining_gate": "No reviewed merged executable; original feedback and source measurement conditions incomplete.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19245979",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/machines14091041",
+      "label": "Zhao voltage compensation observer",
+      "source_status": "exact_online_source_scoped_archive",
+      "input_policy": "blocked",
+      "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
+      "scope": "Archived scoped voltage-disturbance comparisons; sampled branch can lose excitation.",
+      "remaining_gate": "No reviewed merged executable; actual ASMO/PLL and author waveform pending.",
+      "entrypoint": null,
+      "expected_artifacts": [],
+      "documentation": "docs/paper-frontier-intake-20261230.md",
+      "pipeline_stages": [],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/machines14091041",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.48550/arxiv.2608.14937",
+      "label": "Pozo Fortunic preprint delay benchmark",
+      "source_status": "preprint_equations_transcription",
+      "input_policy": "bundled",
+      "rights": "arXiv v1 preprint-derived transcription; not a verified journal version.",
+      "scope": "Source-bound specification export and compile rejection only. Archived fixed-speed dynamic branches are distinct and not replayed by this CLI.",
+      "remaining_gate": "Original experiments and complete electromechanical parameters missing.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_delay_audit",
+        "path": "benchmarks/frontier_delay_audit.py",
+        "sha256": "309644694cb3b93d4db2cfa4f0e5b48ac1b521fb379ffe4ab11cf641bc2a4f95",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_delay_audit",
+          "--output",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "*.source.json",
+        "*.spec.json",
+        "*.model.json",
+        "rejected.json"
+      ],
+      "documentation": "docs/paper-frontier-intake-wave2-20261230.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.48550/arxiv.2608.14937",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.5281/zenodo.22767461",
+      "label": "Tulupov static torque benchmark",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Dataset CC BY 4.0; exact operator-authorized local files; no author code execution.",
+      "scope": "Source-code transcription, fitted static torque surface and holdout; not closed-loop PMSM.",
+      "remaining_gate": "Preprint PDF and equation numbering unverified; require byte-pinned v2.0.0 original files.",
+      "entrypoint": {
+        "module": "benchmarks.tulupov_author_data",
+        "path": "benchmarks/tulupov_author_data.py",
+        "sha256": "538a858d99bd1f7a8f9e3e392f852e5bb84b8f67c6e147c9aab4fb17fae35d1a",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.tulupov_author_data",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--trace"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv"
+      ],
+      "documentation": "benchmarks/tulupov_author_data.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.5281/zenodo.22767461",
+      "intake_cohort": "frontier_dec30"
+    }
+  ]
+}

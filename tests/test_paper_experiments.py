@@ -1,0 +1,158 @@
+"""The paper catalog is a read-only projection, not an execution or acceptance path."""
+
+import copy
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from oeal.ir import document_hash
+from oeal.paper_experiments import catalog, load_manifest, validate_manifest
+from oeal.paper_queue import build_queue, load_batches
+
+ROOT = Path(__file__).resolve().parents[1]
+LC = "10.3390/en18112894"
+LEGGATE = "10.1109/41.564157"
+OPENMCT = "10.1016/j.dib.2026.113274"
+
+
+def indexed(document):
+    return {entry["doi"]: entry for entry in document["entries"]}
+
+
+class PaperExperimentCatalogTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.queue = build_queue(load_batches([
+            ROOT / "examples/paper/hu-discovery.json",
+            ROOT / "examples/paper/motor-control-discovery.json",
+            ROOT / "examples/paper/drive-control-discovery.json",
+            ROOT / "examples/paper/drive-observers-discovery.json",
+            ROOT / "examples/paper/frontier-dec30-discovery.json",
+            ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
+            ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
+        ]))
+
+    def test_exact_queue_join_preserves_unmatched_and_blocked(self):
+        unchanged = copy.deepcopy(self.queue)
+        report = catalog(queue=self.queue)
+        rows = indexed(report)
+        recent = build_queue(load_batches([
+            ROOT / "examples/paper/frontier-dec30-discovery.json",
+            ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
+            ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
+        ]))
+        latest_dois = {r["doi"] for r in recent["candidates"]}
+        projected_dois = {doi for doi, r in rows.items()
+                          if r["intake_cohort"] == "frontier_dec30"}
+        self.assertEqual(len(latest_dois), 24)
+        self.assertEqual(projected_dois, latest_dois)
+        self.assertEqual(len(rows), 29)
+        self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
+                         ["paper-ingest", "generate-algorithm"])
+        self.assertIsNone(rows["10.3390/en19235672"]["entrypoint"])
+        self.assertEqual(self.queue, unchanged)
+        self.assertEqual(report["queue_sha256"], document_hash(unchanged))
+        self.assertEqual(rows[LC]["queue_match"], "matched")
+        self.assertEqual(rows[LC]["queue_metadata"]["evidence_level"], "metadata_only")
+        self.assertEqual(rows[LEGGATE]["queue_match"], "not_in_queue")
+        self.assertEqual(rows[LEGGATE]["cohort_ref"]["id"], "1.3")
+        self.assertEqual(rows[OPENMCT]["queue_match"], "matched")
+        self.assertEqual(rows[OPENMCT]["availability"], "blocked_no_entrypoint")
+        self.assertIsNone(rows[OPENMCT]["entrypoint"])
+        self.assertEqual(rows[OPENMCT]["expected_artifacts"], [])
+        self.assertEqual(catalog(doi="https://doi.org/10.1109/41.564157")["entries"][0]["doi"],
+                         LEGGATE)
+        self.assertEqual(indexed(catalog())[LEGGATE]["queue_match"], "not_requested")
+        for row in rows.values():
+            self.assertEqual(row["scientific_acceptance"], "not_evaluated")
+            self.assertEqual(row["receipt_state"], "not_loaded_or_verified")
+            self.assertEqual(set(row["gates"].values()), {"not_evaluated_by_catalog"})
+
+    def test_manifest_code_paths_and_cohort_pointers(self):
+        from benchmarks.paper_inventory import _fixed, classic_inventory
+
+        classic = {r["id"]: r for r in classic_inventory()[0]}
+        fixed = _fixed()
+        for row in load_manifest()["entries"]:
+            self.assertTrue((ROOT / row["documentation"]).is_file())
+            command = row["entrypoint"]
+            if command:
+                data = (ROOT / command["path"]).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), command["sha256"])
+                self.assertEqual(command["argv"][:3], ["python", "-m", command["module"]])
+            ref = row["cohort_ref"]
+            if ref:
+                index = classic if ref["group"] == "classic" else fixed
+                self.assertIn(ref["id"], index)
+        self.assertEqual(classic["1.3"]["source_status"], "exact_source_pending")
+        self.assertEqual(indexed(catalog())[LEGGATE]["source_status"],
+                         "indexed_exact_text_transcription")
+
+    def test_duplicate_and_mutations_fail_closed(self):
+        doc = load_manifest()
+        duplicate = copy.deepcopy(doc)
+        duplicate["entries"].append(duplicate["entries"][0])
+        with self.assertRaisesRegex(ValueError, "duplicate DOI"):
+            validate_manifest(duplicate)
+        for mutation in ("command", "gate", "blocked", "private"):
+            bad = copy.deepcopy(doc)
+            rows = indexed(bad)
+            if mutation == "command":
+                rows[LC]["entrypoint"]["argv"][2] = "os"
+            elif mutation == "gate":
+                rows[LC]["hardware_gate"] = "accepted"
+            elif mutation == "blocked":
+                rows[OPENMCT]["entrypoint"] = rows[LC]["entrypoint"]
+            else:
+                rows["10.1108/compel-11-2024-0462"]["entrypoint"]["argv"] = [
+                    "python", "-m", "benchmarks.creator_pmsm_private", "--out", "{output_dir}",
+                ]
+            with self.assertRaises(ValueError, msg=mutation):
+                validate_manifest(bad)
+        malicious = copy.deepcopy(doc)
+        indexed(malicious)[LC]["entrypoint"]["argv"].append("$(touch /tmp/unsafe)")
+        with self.assertRaises(ValueError):
+            validate_manifest(malicious)
+        bad_queue = copy.deepcopy(self.queue)
+        bad_queue["candidates"][0]["evidence_level"] = "hardware_validated"
+        with self.assertRaises(ValueError):
+            catalog(queue=bad_queue)
+        with self.assertRaises(ValueError):
+            catalog(doi="10.1234/unknown")
+
+    def test_cli_repeatability_and_no_outputs_or_runtime_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "queue.json"
+            path.write_text(json.dumps(self.queue), encoding="utf-8")
+            env = dict(os.environ, PYTHONPATH=str(ROOT / "src"),
+                       PYTHONDONTWRITEBYTECODE="1")
+            cmd = [sys.executable, "-B", "-m", "oeal", "paper-experiments",
+                   "--queue", str(path)]
+            first = subprocess.check_output(cmd, cwd=tmp, env=env)
+            second = subprocess.check_output(cmd, cwd=tmp, env=env)
+            self.assertEqual(first, second)
+            self.assertEqual(json.loads(first), catalog(queue=self.queue))
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
+            invalid = subprocess.run(cmd + ["--doi", "bad"], cwd=tmp, env=env,
+                                     capture_output=True, check=False)
+            self.assertEqual(invalid.returncode, 2)
+            self.assertEqual(invalid.stdout, b"")
+
+    def test_router_preserves_existing_cli_dispatch(self):
+        from unittest.mock import patch
+
+        from oeal.entrypoint import main
+
+        argv = ["paper-discover", "--offline", "input.json", "--output", "queue.json"]
+        with patch("oeal.entrypoint.existing_main", return_value=17) as old:
+            self.assertEqual(main(argv), 17)
+            old.assert_called_once_with(argv)
+
+
+if __name__ == "__main__":
+    unittest.main()

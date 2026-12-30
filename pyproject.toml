@@ -16,7 +16,7 @@ dev = ["ruff>=0.6,<1", "pytest>=8,<9"]
 fmi = ["FMPy==0.3.26"]
 
 [project.scripts]
-oeal = "oeal.cli:main"
+oeal = "oeal.entrypoint:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -35,4 +35,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 
 [tool.setuptools.package-data]
-oeal = ["schemas/*.json"]
+oeal = ["schemas/*.json", "data/*.json"]

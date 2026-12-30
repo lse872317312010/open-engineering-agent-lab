@@ -493,6 +493,7 @@ def render_catalog(
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
     hinkkanen_port_case=None,
+    mai_mixed_holonomy_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
@@ -1269,6 +1270,28 @@ def render_catalog(
                     )
                 )
         local_panels[DOI] = "".join(fragments)
+
+    if mai_mixed_holonomy_evidence is not None:
+        from tools.workbench.paper_mai_mixed_holonomy_evidence import (
+            DOI,
+            load_mai_mixed_holonomy_projection,
+            render_local_mai_mixed_holonomy,
+        )
+
+        option = mai_mixed_holonomy_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Mai mixed evidence requires result, SHA256 and exact source root")
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Mai mixed evidence requires its canonical paper")
+        result, result_sha, source_root = option
+        # The manifest already authenticated every non-join field. Queue metadata
+        # is display-only; pass the exact unjoined row to the source-bound loader.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        local_panels[DOI] = render_local_mai_mixed_holonomy(
+            load_mai_mixed_holonomy_projection(result, result_sha, source_root, row)
+        )
 
     confirmation_options = (
         ("zhang", zhang_confirmation), ("lc", lc_confirmation), ("zezula", zezula_confirmation)
@@ -3850,6 +3873,8 @@ def main(argv=None):
     parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-design2", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-port-links", nargs=2, metavar=("DESIGN", "CASE"))
+    parser.add_argument("--local-mai-mixed-holonomy", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-port-links", action="store_true")
@@ -4163,6 +4188,7 @@ def main(argv=None):
         hinkkanen_design4_evidence=args.local_hinkkanen_design4,
         hinkkanen_design2_evidence=args.local_hinkkanen_design2,
         hinkkanen_port_case=args.local_hinkkanen_port_links,
+        mai_mixed_holonomy_evidence=args.local_mai_mixed_holonomy,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,

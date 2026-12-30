@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave11 cross-cycle single shunt PMSM",
+    "url": "https://www.mdpi.com/2075-1702/14/8/896",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/machines14080896",
+        "title": "A Cross-Cycle Dead Zone Compensation Strategy for Phase Current Reconstruction in PMSM Drives",
+        "year": 2026
+      }
+    ]
+  }
+]

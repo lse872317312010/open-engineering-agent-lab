@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "886215ca718dbc883e30a655a708a86297204457",
+  "reviewed_base": "aadb68f78f61c3576f67b64e058fd9653c79cc5c",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -808,6 +808,59 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.1109/tpel.2003.810852",
+      "label": "Zmood/Holmes classic 4.2 source Bode plot audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local IEEE paper, source display diagnostics only; no PDF/plot redistribution.",
+      "scope": "14 original Fig.9 magnitude/phase features, independent oscillator state-space and Fig.11 proportional crossover/plateau comparison. Printed Eq10/double numerator/half damping hypotheses retained.",
+      "remaining_gate": "Published Fig9 peak and Fig11 frequency annotation disagree with literal parameters conditionally; actual PWM port/plant values, raw frequency sweeps and source implementation unknown. Sensitivities not corrections.",
+      "entrypoint": {
+        "module": "benchmarks.classic_zmood_bode",
+        "path": "benchmarks/classic_zmood_bode.py",
+        "sha256": "082fbd5819e14e32c039bab54fdce2bc70d075fcfedc9e7096e0794e8c662030",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_zmood_bode",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_zmood_bode",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local JSON source plot audit"
+      ],
+      "documentation": "docs/classic-zmood-bode.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "4.2",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "4.2"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tpel.2003.810852",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/tte.2026.3697259",
       "label": "Lyu harmonic current injection",
       "source_status": "metadata_only",
@@ -1135,6 +1188,60 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en13061458",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en17010147",
+      "label": "Dong dual-vector MPC source harmonics aperture audit",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact local publisher CC BY PDF and 3 original publisher JPEGs; no raw source redistribution.",
+      "scope": "Original Fig.6 simulation/Fig.11 hardware phase-current and Fig.12 DC-normalized torque charts: 9 panels,84 bars, dual-resolution visibility and independent squared-energy aperture bounds; legacy native tests separate.",
+      "remaining_gate": "Visible low-order reductions cannot identify all source THD; common normalization conditional, source raw waveforms, FFT aperture and hardware unavailable. No new native or hardware replay.",
+      "entrypoint": {
+        "module": "benchmarks.dong_source_harmonics",
+        "path": "benchmarks/dong_source_harmonics.py",
+        "sha256": "7b59be3fb8e6805bcb62eb64f22e1efeee20e2b97979fb76221456a30aae174f",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.dong_source_harmonics",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.dong_source_harmonics",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/dong_source_harmonics.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/en17010147",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/en17010147"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/en17010147",
+      "intake_cohort": "fixed24"
     },
     {
       "doi": "10.3390/en17236096",
@@ -1602,6 +1709,96 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/machines11080784",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/machines13110995",
+      "label": "Jiang source Figure 13/15 current ink and rated-current ambiguity",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 exact local publisher PDF, no raw source redistribution.",
+      "scope": "Exact original 18-page PDF four embedded raster identity, visible staged d/forecast envelopes and q current load-step, independent native torque corner arithmetic. q tracking occlusion retained.",
+      "remaining_gate": "Visible thermal/current rating peak vs RMS convention ambiguous; original current logs, exact clocks, simultaneous d/q and measured torque absent. No raw dynamic or independent hardware claim.",
+      "entrypoint": {
+        "module": "benchmarks.jiang_source_ink",
+        "path": "benchmarks/jiang_source_ink.py",
+        "sha256": "6c602cc99a29634fa259951824aa50a9383a5e4b4cdb99206fd64bd097226da1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.jiang_source_ink",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.jiang_source_ink",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/jiang_source_ink.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/machines13110995",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/machines13110995"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/machines13110995",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/machines14080896",
+      "label": "Liu/Tian cross-cycle single-shunt current reconstruction and feasible-voltage witness",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact local publisher PDF and 3 source PNGs; no raw source redistribution.",
+      "scope": "10086 geometry probes, 162 synthetic fixed-speed switched periods /2268 segments; source IDCS/RACS typed recurrence, independent native RL and simultaneous versus asynchronous sample epoch checks. 16 original source plot error metrics conditionally compatible; failed second-cycle voltage hexagons retained.",
+      "remaining_gate": "Original actual bus, ADC/settling/deadtime, controller gains and raw source logs missing. Visible geometry is not reconstructing true RMS/MAE. Synthetic 48V ideal plant not physical hardware.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_liu_mdz",
+        "path": "benchmarks/frontier_liu_mdz.py",
+        "sha256": "826703d5bd55993e49a4bc2d656fe7f73c65c356761cb114387eac0f7957164c",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_liu_mdz",
+          "--source-dir",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "strict JSON stdout"
+      ],
+      "documentation": "docs/frontier-liu-mdz.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/machines14080896",
       "intake_cohort": "frontier_dec30"
     },
     {

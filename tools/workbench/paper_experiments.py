@@ -142,6 +142,41 @@ def _match_manifest(document):
     return entries
 
 
+def _paper_anchor(cohort, identity):
+    """Stable ASCII, injective within the canonical row key space.
+
+    Full hex avoids lossy slug collisions or truncated hash collisions. The
+    classic roster ID is independent of corrigible DOI/source metadata.
+    No position-based alias is published: an old ambiguous bookmark cannot
+    safely identify a paper after the underlying list has changed.
+    """
+    if cohort == "classic36":
+        if not isinstance(identity, str) or not re.fullmatch(r"[1-9]\.[1-7]", identity):
+            raise ValueError("invalid classic roster anchor identity")
+        return "paper-classic36-roster-" + identity.replace(".", "-")
+    if cohort not in ("fixed24", "frontier_dec30"):
+        raise ValueError("unknown paper anchor cohort")
+    doi = normalize_doi(identity)
+    if doi is None:
+        raise ValueError("invalid paper DOI anchor identity")
+    return f"paper-{cohort}-doi-{doi.encode('ascii').hex()}"
+
+
+def _catalog_anchor(row):
+    cohort = row["intake_cohort"]
+    ref = row["cohort_ref"]
+    if cohort == "classic36":
+        if ref is None or ref["group"] != "classic":
+            raise ValueError("classic catalog anchor requires canonical roster reference")
+        return _paper_anchor(cohort, ref["id"])
+    if cohort == "fixed24":
+        if ref is None or ref["group"] != "fixed24" or ref["id"] != row["doi"]:
+            raise ValueError("fixed catalog anchor requires canonical DOI reference")
+    elif ref is not None:
+        raise ValueError("unexpected frontier supplemental reference")
+    return _paper_anchor(cohort, row["doi"])
+
+
 def _item(name, value):
     return f"<dt>{_h(name)}</dt><dd>{_h(value)}</dd>"
 
@@ -154,7 +189,7 @@ def _argv(value):
     return "<pre><code>" + _h(" ".join(value)) + "</code></pre>"
 
 
-def _row(row, index, *, embedded=False):
+def _row(row, *, embedded=False):
     entry = row["entrypoint"]
     queue_meta = row["queue_metadata"]
     cohort = row["cohort_ref"]
@@ -162,7 +197,7 @@ def _row(row, index, *, embedded=False):
         '<div class="panel" data-supplement="catalog-pointer"><h4>目录补充证据与入口</h4>'
         if embedded
         else (
-            f'<article id="paper-{index}" data-cohort="{_h(row["intake_cohort"])}"'
+            f'<article id="{_h(_catalog_anchor(row))}" data-cohort="{_h(row["intake_cohort"])}"'
             f' data-doi="{_h(row["doi"])}" data-availability="{_h(row["availability"])}">'
         )
     )
@@ -242,10 +277,13 @@ def _row(row, index, *, embedded=False):
     return "".join(parts)
 
 
-def _historical_card(row, index, cohort, supplement):
+def _historical_card(row, cohort, supplement):
     """Project only canonical inventory fields, never its raw receipts or paths."""
     fixed = cohort == "fixed24"
     paper_id = row["doi"] if fixed else row["id"]
+    anchor = _paper_anchor(cohort, paper_id)
+    if supplement is not None and _catalog_anchor(supplement) != anchor:
+        raise ValueError("historical supplement does not match canonical row anchor")
     if fixed:
         title = row["title"] or row["label"]
         doi = row["doi"]
@@ -288,7 +326,7 @@ def _historical_card(row, index, cohort, supplement):
         raise ValueError("historical source must be a public HTTPS pointer")
     # The source pointer is shown as text only; no navigation or fetch.
     parts = [
-        f'<article id="historical-{index}" data-cohort="{_h(cohort)}"'
+        f'<article id="{_h(anchor)}" data-cohort="{_h(cohort)}"'
         f' data-paper-id="{_h(paper_id)}"' + (f' data-doi="{_h(doi)}"' if doi else "") + ">",
         f"<h3>{_h(title)}</h3>",
         '<p class="muted"><code>' + _h(doi or "原清单未提供 DOI") + "</code></p>",
@@ -315,9 +353,18 @@ def _historical_card(row, index, cohort, supplement):
             '<p class="muted">以下是另行审核的目录补充范围，不替换上方历史门槛、'
             "原始 PDF 状态或本次运行凭证。</p>"
         )
-        parts.append(_row(supplement, index, embedded=True))
+        parts.append(_row(supplement, embedded=True))
     parts.append("</article>")
     return "".join(parts)
+
+
+def frontier_fixture_paths(root):
+    """Canonical curated frontier batches; subsequent waves preserve earlier ones."""
+    directory = root / "research/paper-intake"
+    return [
+        root / "examples/paper/frontier-dec30-discovery.json",
+        *sorted(directory.glob("frontier-dec30-wave*-discovery.json")),
+    ]
 
 
 def _portfolio_data(document, entries):
@@ -332,7 +379,9 @@ def _portfolio_data(document, entries):
     if len(fixed) != 24 or len(classic) != 36:
         raise ValueError("historical portfolio must retain its pinned 24+36 identities")
     frontier = [row for row in entries if row["intake_cohort"] == "frontier_dec30"]
-    if len(frontier) != 24 or len(entries) != len(catalog()["entries"]):
+    newest = build_queue(load_batches(frontier_fixture_paths(ROOT)))
+    if ({row["doi"] for row in frontier} != {row["doi"] for row in newest["candidates"]}
+            or len(entries) != len(catalog()["entries"])):
         raise ValueError("historical portfolio requires the full current catalog")
     records = {("fixed24", row["doi"]): row for row in fixed} | {
         ("classic", row["id"]): row for row in classic
@@ -350,12 +399,7 @@ def _portfolio_data(document, entries):
         elif row not in frontier:
             raise ValueError("unbound non-frontier catalog row")
     # Separate, verified local metadata count, not a portfolio count.
-    paths = [
-        *FIXTURES,
-        ROOT / "examples/paper/frontier-dec30-discovery.json",
-        ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
-        ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
-    ]
+    paths = [*FIXTURES, *frontier_fixture_paths(ROOT)]
     queue = build_queue(load_batches(paths))
     count = None
     if document["queue_sha256"] == document_hash(queue):
@@ -379,6 +423,17 @@ def render_catalog(document, *, include_historical=False):
         )
     else:
         display_groups = tuple((key, name, cohorts[key]) for key, name in COHORTS if cohorts[key])
+    # Check the actual document ID space before emitting any HTML, including
+    # normalized identities and existing section/group navigation anchors.
+    anchors = [key for key, _, _ in display_groups]
+    if portfolio:
+        anchors.extend(_paper_anchor("fixed24", row["doi"]) for row in fixed)
+        anchors.extend(_paper_anchor("classic36", row["id"]) for row in classic)
+        anchors.extend(_catalog_anchor(row) for row in frontier)
+    else:
+        anchors.extend(_catalog_anchor(row) for row in entries)
+    if len(anchors) != len(set(anchors)):
+        raise ValueError("duplicate canonical HTML anchor")
     states = Counter(row["availability"] for row in entries)
     joins = Counter(row["queue_match"] for row in entries)
     sections = [
@@ -460,14 +515,13 @@ def render_catalog(document, *, include_historical=False):
         if portfolio and key != "frontier_dec30":
             historical = fixed if key == "fixed24" else classic
             kind = "fixed24" if key == "fixed24" else "classic"
-            for index, row in enumerate(historical):
+            for row in historical:
                 identity = row["doi"] if key == "fixed24" else row["id"]
                 supplement = supplements.get((kind, identity))
-                unique_index = f"{kind}-{index}"
-                sections.append(_historical_card(row, unique_index, key, supplement))
+                sections.append(_historical_card(row, key, supplement))
         else:
             sections.extend(
-                _row(row, index) for index, row in enumerate(entries) if row["intake_cohort"] == key
+                _row(row) for row in entries if row["intake_cohort"] == key
             )
         sections.append("</section>")
     sections.append("</main></body></html>\n")

@@ -74,13 +74,23 @@ Use the actual benchmark-published model view and evidence objects when
 the operator has verified them. A saved catalog from a different manifest
 must be rendered with its corresponding reviewed checkout.
 
-To combine the original 24 fixed and 36 classic papers with the 24 frontier
+To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
 embeds the five overlapping catalog supplements without counting them twice.
-The 67 metadata candidates are a separate count and appear only when the
+The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
+
+Paper article fragment identifiers are stable across catalog insertions,
+historical list reordering, and classic source-pointer corrections. Fixed
+and frontier rows encode their normalized DOI losslessly as lowercase ASCII
+hex with a cohort prefix; classic rows use the immutable roster identifier.
+An overlapping supplement uses the same canonical article identity in the
+standalone and combined views, never a second nested bookmark. Earlier
+position-based fragment identifiers (such as `#paper-0` and
+`#historical-fixed24-0`) are deliberately not redirected because their
+identity may have changed. Group navigation fragments are unchanged.
 
 The existing A/B replay pins the scientific CLI source and downstream
 reviewed evidence inventories. The new read-only command is routed through
@@ -101,3 +111,43 @@ metadata candidates are separate counts. These conditional experiments
 retain all negative cases and are not full original numerical or hardware
 acceptance. Commands only route to reviewed modules; the catalog remains
 read-only and non-executing.
+
+
+### Dec 30 source-first experimental intake
+
+The current inventory includes 28 frontier identities, with original 24 fixed
+and 36 classic rows unchanged (88 total); 71 deduplicated discovery candidates
+remain a separate metadata quantity. The 33 reviewed catalog entries include
+15 bundled, 13 operator-local and 5 blocked or archival-only identities.
+The new callable diagnostic scopes are:
+
+- Albu stiffness: source-transcribed fixed-point and stability checks, plus
+  60,000 native simulation steps; unstable and singular branches retained.
+- Lizarraga PID: 20 exact local measured DC-motor rejection logs; independent
+  author objective replay, not successful position control or a PMSM model.
+- Kotov backlash: exact local telemetry, private-input acknowledgment and
+  rejected windows retained; no public redistribution or hardware acceptance.
+- Mai FEM map: source-pinned angle holdout and compiled voltage expressions,
+  not an independently validated FEM or dynamic ILC/NN controller. The linked
+  energy-admission diagnostic retains coenergy/gauge residuals and blocks
+  the angular dynamic plant.
+- Bacha inverter fault data: 10,892 raw records, exact acquisition log and
+  author feature checks; invalid bus voltage and timestamp/singularity
+  evidence retained. No dynamic current-loop or independent hardware claim.
+
+These entries do not alter historical scientific gates. Source files stay
+operator-local and must satisfy the individual documentation and pins.
+The frontier fixture list includes the explicitly named initial fixture and
+the sorted dated wave fixtures; the renderer fails closed unless the reviewed
+catalog and discovery DOI sets agree.
+
+The source-first identity check also corrects the canonical pointers of
+classic IDs 5.3, 7.2 and 7.5. The IEEE/ASME target DOIs are distinct from the
+related 1990 IEEJ article, third-party IEEE metadata page and NASA record;
+the original links and source-screen rationale are preserved here:
+[JST 5.3 bibliography](https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=200902047445817579),
+[related IEEJ article](https://doi.org/10.1541/ieejias.110.1171),
+[7.2 old third-party pointer](https://www.researchgate.net/publication/3872951_Resonant_load_control_methods_for_industrial_servo_drives),
+[7.5 related NASA report](https://ntrs.nasa.gov/citations/19900020564).
+All three exact-source, model, publication and hardware gates remain pending;
+no full text was acquired in this identity correction.

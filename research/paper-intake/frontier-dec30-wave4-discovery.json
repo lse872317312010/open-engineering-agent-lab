@@ -1,0 +1,62 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 4 source-first experiment data intake",
+    "url": "https://www.mdpi.com/2673-4117/7/8/397",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/eng7080397",
+        "title": "Closed-Loop Learning-Based PID Tuning for DC Motor Actuators Using Experimental Data",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 4 source-first mechanical servo experiment data intake",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13087586/",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1016/j.ohx.2026.e00767",
+        "title": "An open-source test stand for backlash measurement in low-cost UART servo motors",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 4 source-first angular FEM map intake",
+    "url": "https://www.mdpi.com/2075-1702/11/8/784",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/machines11080784",
+        "title": "Current Harmonics Minimization of Permanent Magnet Synchronous Machine Based on Iterative Learning Control and Neural Networks",
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 4 source-first inverter fault data intake",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11791249/",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1016/j.dib.2025.111286",
+        "title": "Comprehensive dataset for fault detection and diagnosis in inverter-driven permanent magnet synchronous motor systems",
+        "year": 2025
+      }
+    ]
+  }
+]

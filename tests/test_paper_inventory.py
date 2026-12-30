@@ -30,6 +30,23 @@ class TestPaperInventory(unittest.TestCase):
             if row["source_status"] == "exact_source_pending":
                 self.assertFalse(row["model_specs"])
 
+    def test_exact_identity_pointers_do_not_admit_related_papers(self):
+        rows = {r["id"]: r for r in classic_inventory()[0]}
+        for identifier, doi in {
+            "5.3": "10.1109/28.60058",
+            "7.2": "10.1109/IAS.2000.882073",
+            "7.5": "10.1115/1.2894142",
+        }.items():
+            row = rows[identifier]
+            self.assertEqual(row["source_pointer"], f"https://doi.org/{doi}")
+            self.assertEqual(row["source_status"], "exact_source_pending")
+            self.assertFalse(row["source_artifact_sha256"])
+            self.assertEqual(row["model_specs"], [])
+            for gate in ("algorithm_gate", "native_gate", "hardware_gate"):
+                self.assertEqual(row[gate], "not_evaluated")
+        self.assertIn("10.1541/ieejias.110.1171", rows["5.3"]["source_edition"])
+        self.assertIn("N90-29880", rows["7.5"]["source_edition"])
+
     def test_blocked_and_duplicate_specs_rejected(self):
         original = json.loads(CLASSIC_ROSTER.read_text())
         populated = next(r for r in original["rows"] if r["model_specs"])

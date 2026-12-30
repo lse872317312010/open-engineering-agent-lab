@@ -2,24 +2,31 @@
 
 import copy
 import json
+import re
 import tempfile
 import unittest
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 
 from oeal.paper_experiments import catalog
 from oeal.paper_queue import build_queue, load_batches
-from tools.workbench.paper_experiments import main, render_catalog
+from tools.workbench.paper_experiments import (
+    _paper_anchor,
+    frontier_fixture_paths,
+    main,
+    render_catalog,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = [
     ROOT / "examples" / "paper" / (name + "-discovery.json")
-    for name in ("hu", "motor-control", "drive-control", "drive-observers", "frontier-dec30")
-] + [
-    ROOT / "research" / "paper-intake" / (name + "-discovery.json")
-    for name in ("frontier-dec30-wave2", "frontier-dec30-wave3")
-]
+    for name in ("hu", "motor-control", "drive-control", "drive-observers")
+] + frontier_fixture_paths(ROOT)
+FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
+CATALOG_COUNT = FRONTIER_COUNT + 5
+PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
 class PageParser(HTMLParser):
@@ -79,10 +86,10 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         page = render_catalog(document)
         self.assertEqual(page, render_catalog(document))
         parser = parsed(page)
-        self.assertEqual(len(parser.articles), 29)
+        self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": 24, "classic36": 3, "fixed24": 2},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 3, "fixed24": 2},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -93,13 +100,118 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertTrue(all(h.startswith("#") and h[1:] in parser.ids for h in parser.hrefs))
         self.assertFalse(set(parser.tags) & {"script", "iframe", "object", "embed", "form"})
         self.assertIn("not_evaluated_by_catalog", page)
-        self.assertEqual(page.count("not_evaluated_by_catalog"), 4 * 29)
-        self.assertEqual(page.count("not_loaded_or_verified"), 29)
+        self.assertEqual(page.count("not_evaluated_by_catalog"), 4 * CATALOG_COUNT)
+        self.assertEqual(page.count("not_loaded_or_verified"), CATALOG_COUNT)
         self.assertIn("--confirm-authorized-private-use", page)
         self.assertIn("--noncommercial-research", page)
         self.assertIn("view.json", page)
         self.assertIn("evidence.json", page)
         self.assertNotIn("libfile_", page)
+
+    def test_stable_catalog_anchors_across_insertions_and_singletons(self):
+        first = catalog()
+        before = parsed(render_catalog(first))
+        old = {row["data-doi"]: row["id"] for row in before.articles}
+        # A new reviewed manifest can insert a DOI ahead of the old order.
+        # Mock only the manifest authority for this synthetic revision, not
+        # the renderer, so its exact-row verification remains in the loop.
+        later = copy.deepcopy(first)
+        inserted = copy.deepcopy(
+            next(r for r in later["entries"] if r["intake_cohort"] == "frontier_dec30")
+        )
+        inserted["doi"] = "10.0000/insert-before"
+        inserted["source_url"] = "https://doi.org/" + inserted["doi"]
+        inserted["label"] = "Synthetic new reviewed row (test only)"
+        later["entries"].insert(0, inserted)
+        later["manifest_sha256"] = "1" * 64
+        with patch("tools.workbench.paper_experiments.catalog", return_value=later):
+            upgraded = parsed(render_catalog(later))
+        new = {row["data-doi"]: row["id"] for row in upgraded.articles}
+        self.assertEqual({doi: new[doi] for doi in old}, old)
+        self.assertNotIn(new[inserted["doi"]], old.values())
+        self.assertFalse(upgraded.duplicate_ids)
+        for doi, anchor in old.items():
+            self.assertEqual(parsed(render_catalog(catalog(doi=doi))).articles[0]["id"], anchor)
+        # Legacy positional aliases are ambiguous, never redirected.
+        self.assertFalse(any(re.fullmatch(r"paper-\\d+|historical-.*", v) for v in upgraded.ids))
+        self.assertFalse(upgraded.bad_attrs)
+        self.assertTrue(all(h.startswith("#") and h[1:] in upgraded.ids for h in upgraded.hrefs))
+
+    def test_stable_portfolio_anchors_on_reorder_and_classic_pointer_correction(self):
+        from benchmarks.paper_inventory import classic_inventory, inventory
+
+        document = catalog()
+        before = parsed(render_catalog(document, include_historical=True))
+        original = {
+            (row["data-cohort"], row.get("data-paper-id", row.get("data-doi"))): row["id"]
+            for row in before.articles
+        }
+        fixed, fixed_meta = inventory()
+        classic, classic_meta = classic_inventory()
+        changed = copy.deepcopy(classic)
+        # No supplement for classic 1.1. The corrected source pointer changes
+        # the displayed DOI, but the immutable canonical roster identity stays.
+        selected = next(r for r in changed if r["id"] == "1.1")
+        selected["source_pointer"] = "https://doi.org/10.1234/corrected-pointer"
+        with (
+            patch(
+                "benchmarks.paper_inventory.inventory",
+                return_value=(list(reversed(fixed)), fixed_meta),
+            ),
+            patch(
+                "benchmarks.paper_inventory.classic_inventory",
+                return_value=(list(reversed(changed)), classic_meta),
+            ),
+        ):
+            after = parsed(render_catalog(document, include_historical=True))
+        current = {
+            (row["data-cohort"], row.get("data-paper-id", row.get("data-doi"))): row["id"]
+            for row in after.articles
+        }
+        self.assertNotEqual(
+            [row["id"] for row in before.articles], [row["id"] for row in after.articles]
+        )
+        self.assertEqual(original, current)
+        corrected = next(
+            r
+            for r in after.articles
+            if r["data-cohort"] == "classic36" and r["data-paper-id"] == "1.1"
+        )
+        self.assertEqual(corrected["id"], "paper-classic36-roster-1-1")
+        self.assertEqual(corrected["data-doi"], "10.1234/corrected-pointer")
+        self.assertTrue(all(h.startswith("#") and h[1:] in after.ids for h in after.hrefs))
+        self.assertFalse(after.duplicate_ids)
+        self.assertFalse(after.bad_attrs)
+        # Standalone supplement links resolve to the canonical parent row,
+        # not an additional nested article or positional alias.
+        for row in document["entries"]:
+            ref = row["cohort_ref"]
+            if ref is not None:
+                standalone = parsed(render_catalog(catalog(doi=row["doi"]))).articles[0]
+                key = (row["intake_cohort"], ref["id"])
+                self.assertEqual(standalone["id"], original[key])
+        self.assertEqual(after.supplements, before.supplements)
+
+    def test_anchor_encoding_is_injective_and_fail_closed(self):
+        a = _paper_anchor("frontier_dec30", "10.1234/a-b")
+        b = _paper_anchor("frontier_dec30", "10.1234/a/b")
+        self.assertNotEqual(a, b)
+        self.assertEqual(a, _paper_anchor("frontier_dec30", "10.1234/A-B"))
+        self.assertNotEqual(a, _paper_anchor("fixed24", "10.1234/a-b"))
+        self.assertTrue(re.fullmatch(r"[a-z0-9_-]+", a))
+        self.assertEqual("10.1234/a-b", bytes.fromhex(a.split("-doi-")[1]).decode("ascii"))
+        for bad in ("10.1234/bad#fragment", "", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                _paper_anchor("frontier_dec30", bad)
+        with self.assertRaises(ValueError):
+            _paper_anchor("classic36", "1/3")
+        # The renderer guards the final ID space even if a future helper
+        # accidentally returns an already-used section or row anchor.
+        with (
+            patch("tools.workbench.paper_experiments._paper_anchor", return_value="frontier_dec30"),
+            self.assertRaisesRegex(ValueError, "duplicate canonical HTML anchor"),
+        ):
+            render_catalog(catalog())
 
     def test_external_queue_title_is_escaped_not_executed(self):
         attack = '</article><script>alert("x")</script><img src=x onerror="alert(1)"> &'
@@ -182,20 +294,22 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         page = render_catalog(document, include_historical=True)
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
-        self.assertEqual(len(parser.articles), 84)
+        self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
         self.assertEqual(parser.supplements, 5)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": 24, "classic36": 36, "fixed24": 24},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},
         )
         self.assertFalse(parser.duplicate_ids)
         self.assertFalse(parser.bad_attrs)
         self.assertTrue(all(h.startswith("#") and h[1:] in parser.ids for h in parser.hrefs))
         self.assertEqual(page.count("data-historical-gate="), 60 * 4)
-        self.assertEqual(page.count("not_evaluated_by_catalog"), 29 * 4)
-        self.assertEqual(page.count("not_loaded_or_verified"), 29)
-        self.assertIn("<strong>67</strong><br>检索 DOI（仅元数据，独立计数）", page)
-        self.assertIn("<strong>84</strong><br>本页论文总数（不重复计补充）", page)
+        self.assertEqual(page.count("not_evaluated_by_catalog"), CATALOG_COUNT * 4)
+        self.assertEqual(page.count("not_loaded_or_verified"), CATALOG_COUNT)
+        self.assertIn(
+            f"<strong>{len(queue['candidates'])}</strong><br>检索 DOI（仅元数据，独立计数）", page
+        )
+        self.assertIn(f"<strong>{PORTFOLIO_COUNT}</strong><br>本页论文总数（不重复计补充）", page)
         by_key = {
             (r["data-cohort"], r["data-paper-id"]): " ".join(parser.article_text[r["id"]])
             for r in parser.articles
@@ -252,7 +366,9 @@ class PaperCatalogHTMLTests(unittest.TestCase):
             source.write_text(json.dumps(catalog(queue=queue)), encoding="utf-8")
             args = ["--catalog", str(source), "--output", str(output), "--include-historical"]
             self.assertEqual(main(args), 0)
-            self.assertEqual(len(parsed(output.read_text(encoding="utf-8")).articles), 84)
+            self.assertEqual(
+                len(parsed(output.read_text(encoding="utf-8")).articles), PORTFOLIO_COUNT
+            )
             with self.assertRaises(FileExistsError):
                 main(args)
 

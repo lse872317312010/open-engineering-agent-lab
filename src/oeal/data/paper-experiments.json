@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "16ee3aed32eced3660cf187d3bc334fd26417e4d",
+  "reviewed_base": "46b511415fd904e5054ecfff65e4a0d7566b7e4e",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -62,6 +62,52 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.1016/j.dib.2025.111286",
+      "label": "Bacha measured inverter data integrity diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Author dataset CC BY 4.0, paper CC BY-NC 4.0; exact local archive, no raw redistribution.",
+      "scope": "10892 acquired ADC rows, 9 actual acquisition logs, 17 derived channels, exact source table and compiled conversion comparisons; negative bus voltage, singularities and class-boundary artifacts retained.",
+      "remaining_gate": "Unverified physical calibration and classifier holdout; 10 Hz acquisition is not switching waveform or a dynamic current-loop model, no independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_bacha_inverter_data",
+        "path": "benchmarks/frontier_bacha_inverter_data.py",
+        "sha256": "0587e0fc99abf14b303f78114561d8db39f0d1d651505f9f9ece13f9652bd04a",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_bacha_inverter_data",
+          "--archive",
+          "{source_archive}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_bacha_inverter_data",
+          "--archive",
+          "{source_archive}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_bacha_inverter_data.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1016/j.dib.2025.111286",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
       "doi": "10.1016/j.dib.2026.113274",
       "label": "OpenMCT motor condition data",
       "source_status": "metadata_only",
@@ -75,6 +121,54 @@
       "pipeline_stages": [],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1016/j.dib.2026.113274",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1016/j.ohx.2026.e00767",
+      "label": "Kotov private UART servo backlash telemetry diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact author CSV bytes; data reuse rights unverified. Operator-authorized private research only; no raw redistribution or use-rights grant.",
+      "scope": "Five source-bound UART servo telemetry logs, 1669 samples, 75 attempted load/release plateaus, 60 accepted / 15 rejected; STS3250 disagreement and missing direction preserved.",
+      "remaining_gate": "Author calibrated force waveform, STS3250 training coverage, actual source data rights and independent hardware experiment unresolved.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_kotov_private",
+        "path": "benchmarks/frontier_kotov_private.py",
+        "sha256": "ac4a3a0c7b5659a716e5737700b0be747170b77175e2405f57755713721a2feb",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kotov_private",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--authorized-private-input"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kotov_private",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--authorized-private-input",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_kotov_private.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1016/j.ohx.2026.e00767",
       "intake_cohort": "frontier_dec30"
     },
     {
@@ -507,14 +601,31 @@
       "doi": "10.1177/0278364907073776",
       "label": "Albu-Schaffer exact IJRR text",
       "source_status": "indexed_exact_text_verified",
-      "input_policy": "blocked",
+      "input_policy": "bundled",
       "rights": "Public educational-indexed article text; original PDF bytes not acquired, no redistribution.",
-      "scope": "Exact IJRR equations and Table 1 read through indexed public educational text; no original PDF byte digest or merged experiment.",
-      "remaining_gate": "No merged executable; exact source PDF download and original trajectory remain unavailable.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/classic-paper-roster.json",
-      "pipeline_stages": [],
+      "scope": "Indexed exact-text scalar mechanical diagnostic: 3000 equation/energy probes, 404 fixed-point probes and six 10000-step native runs; Eq55 uncertainty and 1.1K unstable domain retained.",
+      "remaining_gate": "Journal PDF binary, printed-unit ambiguity, original Fig4 trajectory and independent hardware remain open.",
+      "entrypoint": {
+        "module": "benchmarks.classic_albu_stiffness",
+        "path": "benchmarks/classic_albu_stiffness.py",
+        "sha256": "297aa200b2c53725508e1d1705eed4d8ad1c917ac289dcc612856458dad026df",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_albu_stiffness",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "result.json"
+      ],
+      "documentation": "docs/classic-albu-stiffness.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": {
         "group": "classic",
         "id": "8.6",
@@ -991,6 +1102,83 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en19245979",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/eng7080397",
+      "label": "Lizarraga DC measured PID rejection diagnostic",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "MIT author repository code/data; paper CC BY. Exact local data only; no raw distribution.",
+      "scope": "Additional June 1 generation-one DC position-control dataset, 20 measured rejection logs/2420 points; author objective and penalty replay, not PMSM or a motor-model fit.",
+      "remaining_gate": "Nominal paper 60×8 campaign unbound; all selected logs diverge, no independent hardware experiment or control success.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_lizarraga_pid",
+        "path": "benchmarks/frontier_lizarraga_pid.py",
+        "sha256": "8feae3c7016ecefd88c8b30bca7befd3309577af283555eaf0823e232e242a12",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_lizarraga_pid",
+          "{source_folder}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON"
+      ],
+      "documentation": "docs/frontier-lizarraga-pid.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/eng7080397",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/machines11080784",
+      "label": "Mai angular FEM map holdout diagnostic",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Zenodo v1 CC BY 4.0 author FEM maps; exact local files; no raw redistribution.",
+      "scope": "Exact publisher HTML, 38910 held angles per channel plus compiled Eq. 3/4 voltage comparisons; rated-domain coenergy supplement checks 79056 loops and 74725 Jacobians, retaining seam and gauge residuals.",
+      "remaining_gate": "Conservative angular potential and independent current holdout, exact seam/torque and flux inversion, dynamic ILC/NN and original hardware unverified; native angle-dependent model not admitted. See linked documentation for energy-admission CLI.",
+      "entrypoint": {
+        "module": "benchmarks.mai_fem_angle_holdout",
+        "path": "benchmarks/mai_fem_angle_holdout.py",
+        "sha256": "721010e3b5d351e2a48cef80c64169673ec546bbc5b0ce9f63cfe0ead6507dae",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.mai_fem_angle_holdout",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.mai_fem_angle_holdout",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/mai_fem_angle_holdout.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/machines11080784",
       "intake_cohort": "frontier_dec30"
     },
     {

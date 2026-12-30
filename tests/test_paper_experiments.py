@@ -13,6 +13,7 @@ from pathlib import Path
 from oeal.ir import document_hash
 from oeal.paper_experiments import catalog, load_manifest, validate_manifest
 from oeal.paper_queue import build_queue, load_batches
+from tools.workbench.paper_experiments import frontier_fixture_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 LC = "10.3390/en18112894"
@@ -32,26 +33,24 @@ class PaperExperimentCatalogTest(unittest.TestCase):
             ROOT / "examples/paper/motor-control-discovery.json",
             ROOT / "examples/paper/drive-control-discovery.json",
             ROOT / "examples/paper/drive-observers-discovery.json",
-            ROOT / "examples/paper/frontier-dec30-discovery.json",
-            ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
-            ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
+            *frontier_fixture_paths(ROOT),
         ]))
 
     def test_exact_queue_join_preserves_unmatched_and_blocked(self):
         unchanged = copy.deepcopy(self.queue)
         report = catalog(queue=self.queue)
         rows = indexed(report)
-        recent = build_queue(load_batches([
-            ROOT / "examples/paper/frontier-dec30-discovery.json",
-            ROOT / "research/paper-intake/frontier-dec30-wave2-discovery.json",
-            ROOT / "research/paper-intake/frontier-dec30-wave3-discovery.json",
-        ]))
+        recent = build_queue(load_batches(frontier_fixture_paths(ROOT)))
         latest_dois = {r["doi"] for r in recent["candidates"]}
         projected_dois = {doi for doi, r in rows.items()
                           if r["intake_cohort"] == "frontier_dec30"}
-        self.assertEqual(len(latest_dois), 24)
+        self.assertGreaterEqual(len(latest_dois), 25)
+        self.assertIn("10.3390/eng7080397", latest_dois)
+        self.assertIn("10.1016/j.ohx.2026.e00767", latest_dois)
+        self.assertIn("10.3390/machines11080784", latest_dois)
+        self.assertIn("10.1016/j.dib.2025.111286", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), 29)
+        self.assertEqual(len(rows), len(latest_dois) + 5)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {
@@ -61,9 +60,14 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         for doi in added:
             self.assertEqual(rows[doi]["availability"], "documented_checkout_entrypoint")
             self.assertIsNotNone(rows[doi]["entrypoint"])
-        self.assertEqual(sum(r["input_policy"] == "bundled" for r in rows.values()), 14)
-        self.assertEqual(sum(r["input_policy"] == "operator_local" for r in rows.values()), 9)
-        self.assertEqual(sum(r["input_policy"] == "blocked" for r in rows.values()), 6)
+        self.assertEqual(rows["10.1177/0278364907073776"]["input_policy"], "bundled")
+        self.assertEqual(rows["10.3390/eng7080397"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.1016/j.ohx.2026.e00767"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.3390/machines11080784"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.1016/j.dib.2025.111286"]["input_policy"], "operator_local")
+        self.assertTrue(all(
+            r["entrypoint"] is None for r in rows.values() if r["input_policy"] == "blocked"
+        ))
         self.assertEqual(self.queue, unchanged)
         self.assertEqual(report["queue_sha256"], document_hash(unchanged))
         self.assertEqual(rows[LC]["queue_match"], "matched")

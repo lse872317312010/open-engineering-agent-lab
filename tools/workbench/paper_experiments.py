@@ -625,6 +625,9 @@ def render_catalog(
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
     zhang_ipf_source_lock_evidence=None,
+    lo_dpcc_source_lock_evidence=None,
+    st_mfcc_adaptation_evidence=None,
+    pozo_clock_bound_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -2461,6 +2464,54 @@ def render_catalog(
             )
         )
 
+    if lo_dpcc_source_lock_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_lo_dpcc_source_lock_evidence import (
+            DOI,
+            load_lo_dpcc_source_lock_projection,
+            render_local_lo_dpcc_source_lock,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("LO-DPCC evidence requires canonical frontier paper")
+        path, result_sha, pdf = lo_dpcc_source_lock_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lo_dpcc_source_lock(
+            load_lo_dpcc_source_lock_projection(path, result_sha, pdf, canonical[0])
+        )
+
+    if st_mfcc_adaptation_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_st_mfcc_adaptation_source_evidence import (
+            DOI,
+            load_st_mfcc_adaptation_projection,
+            render_local_st_mfcc_adaptation,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("ST-MFCC evidence requires canonical frontier paper")
+        path, result_sha, pdf = st_mfcc_adaptation_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_st_mfcc_adaptation(
+            load_st_mfcc_adaptation_projection(path, result_sha, pdf, canonical[0])
+        )
+
+    if pozo_clock_bound_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_pozo_clock_bound_evidence import (
+            DOI,
+            load_pozo_clock_bound_projection,
+            render_local_pozo_clock_bound,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Pozo clock evidence requires canonical frontier paper")
+        path, result_sha, pdf = pozo_clock_bound_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_pozo_clock_bound(
+            load_pozo_clock_bound_projection(path, result_sha, pdf, canonical[0])
+        )
+
     if fang_fig13_evidence is not None or fang_source_plateaus_evidence is not None:
         if portfolio is None:
             raise ValueError("Fang evidence requires full historical inventory")
@@ -3938,6 +3989,9 @@ def main(argv=None):
     parser.add_argument(
         "--local-zhang-ipf-source-lock", nargs=4, metavar=("JSON", "SHA256", "PDF", "CORRECTION")
     )
+    parser.add_argument("--local-lo-dpcc-source-lock", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-st-mfcc-adaptation", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-pozo-clock-bound", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
@@ -4205,6 +4259,9 @@ def main(argv=None):
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,
         zhang_ipf_source_lock_evidence=args.local_zhang_ipf_source_lock,
+        lo_dpcc_source_lock_evidence=args.local_lo_dpcc_source_lock,
+        st_mfcc_adaptation_evidence=args.local_st_mfcc_adaptation,
+        pozo_clock_bound_evidence=args.local_pozo_clock_bound,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

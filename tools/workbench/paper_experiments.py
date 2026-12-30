@@ -478,7 +478,8 @@ def render_catalog(
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
-    jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None,
+    jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
+    wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -715,6 +716,82 @@ def render_catalog(
         root, receipt_sha = wrobel_evidence
         local_panels[doi] = render_local_wrobel(load_wrobel_projection(root, receipt_sha))
 
+    if mare_evidence is not None:
+        from tools.workbench.paper_mare_evidence import (
+            DOI,
+            load_mare_projection,
+            render_local_mare,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Mare evidence requires its canonical paper in the catalog")
+        path, result_sha, pdf = mare_evidence
+        local_panels[DOI] = render_local_mare(
+            load_mare_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if wensing_evidence is not None:
+        from tools.workbench.paper_wensing_unilateral_evidence import (
+            DOI,
+            load_wensing_unilateral_projection,
+            render_local_wensing_unilateral,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "classic36"
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                "Wensing evidence requires its canonical classic36 paper in the catalog"
+            )
+        path, result_sha, pdf = wensing_evidence
+        local_panels[DOI] = render_local_wensing_unilateral(
+            load_wensing_unilateral_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if mtpa_evidence is not None:
+        from tools.workbench.paper_mtpa_standstill_evidence import (
+            ENTRY,
+            ENTRY_SHA,
+            load_mtpa_standstill_projection,
+            render_local_mtpa_standstill,
+            source,
+        )
+
+        doi = source.DOI
+        matches = [
+            row for row in entries if row["doi"] == doi and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError("MTPA evidence requires its canonical fixed24 paper in the catalog")
+        entry = matches[0]["entrypoint"]
+        if entry is None or entry["path"] != ENTRY or entry["sha256"] != ENTRY_SHA:
+            raise ValueError("MTPA reviewed entrypoint differs")
+        root, receipt_sha = mtpa_evidence
+        local_panels[doi] = render_local_mtpa_standstill(
+            load_mtpa_standstill_projection(root, receipt_sha)
+        )
+
+    if long_evidence is not None:
+        from tools.workbench.paper_long_regen_evidence import (
+            DOI,
+            load_long_regen_projection,
+            render_local_long_regen,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Long evidence requires its canonical paper in the catalog")
+        path, result_sha, source_root = long_evidence
+        local_panels[DOI] = render_local_long_regen(
+            load_long_regen_projection(path, result_sha, source_root, matches[0])
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
     if portfolio:
@@ -898,6 +975,17 @@ def main(argv=None):
     parser.add_argument("--lugre-source-pdf", type=Path, help="exact authorized LuGre PDF")
     parser.add_argument("--wrobel-evidence", type=Path, help="existing Wrobel conditional replay")
     parser.add_argument("--wrobel-receipt-sha256", help="trusted Wrobel receipt digest")
+    parser.add_argument("--mare-result", type=Path, help="existing Mare analytic aggregate")
+    parser.add_argument("--mare-result-sha256", help="trusted Mare result digest")
+    parser.add_argument("--mare-source-pdf", type=Path, help="exact pinned Mare source PDF")
+    parser.add_argument("--wensing-result", type=Path, help="existing Wensing aggregate")
+    parser.add_argument("--wensing-result-sha256", help="trusted Wensing result digest")
+    parser.add_argument("--wensing-source-pdf", type=Path, help="exact authorized Wensing source")
+    parser.add_argument("--mtpa-evidence", type=Path, help="existing MTPA standstill run")
+    parser.add_argument("--mtpa-receipt-sha256", help="trusted MTPA receipt digest")
+    parser.add_argument("--long-result", type=Path, help="existing Long loss aggregate JSON")
+    parser.add_argument("--long-result-sha256", help="trusted Long result digest")
+    parser.add_argument("--long-source-root", type=Path, help="exact pinned Long source inputs")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -961,6 +1049,25 @@ def main(argv=None):
     wrobel = (args.wrobel_evidence, args.wrobel_receipt_sha256)
     if any(v is not None for v in wrobel) and not all(v is not None for v in wrobel):
         parser.error("Wrobel evidence requires --wrobel-evidence and --wrobel-receipt-sha256")
+    mare = (args.mare_result, args.mare_result_sha256, args.mare_source_pdf)
+    if any(v is not None for v in mare) and not all(v is not None for v in mare):
+        parser.error(
+            "Mare evidence requires --mare-result, --mare-result-sha256 and --mare-source-pdf"
+        )
+    wensing = (args.wensing_result, args.wensing_result_sha256, args.wensing_source_pdf)
+    if any(v is not None for v in wensing) and not all(v is not None for v in wensing):
+        parser.error(
+            "Wensing evidence requires --wensing-result, --wensing-result-sha256 "
+            "and --wensing-source-pdf"
+        )
+    mtpa = (args.mtpa_evidence, args.mtpa_receipt_sha256)
+    if any(v is not None for v in mtpa) and not all(v is not None for v in mtpa):
+        parser.error("MTPA evidence requires --mtpa-evidence and --mtpa-receipt-sha256")
+    long = (args.long_result, args.long_result_sha256, args.long_source_root)
+    if any(v is not None for v in long) and not all(v is not None for v in long):
+        parser.error(
+            "Long evidence requires --long-result, --long-result-sha256 and --long-source-root"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -979,6 +1086,10 @@ def main(argv=None):
         jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
         lugre_evidence=lugre if all(v is not None for v in lugre) else None,
         wrobel_evidence=wrobel if all(v is not None for v in wrobel) else None,
+        mare_evidence=mare if all(v is not None for v in mare) else None,
+        wensing_evidence=wensing if all(v is not None for v in wensing) else None,
+        mtpa_evidence=mtpa if all(v is not None for v in mtpa) else None,
+        long_evidence=long if all(v is not None for v in long) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

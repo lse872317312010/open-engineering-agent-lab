@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "ec49107f529485968d84afde00a7bb78e03cb9e8",
+  "reviewed_base": "ec070207fec66a3e621dd5a7896a8b2066c949be",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -1183,6 +1183,52 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.1109/tro.2016.2640183",
+      "label": "Wensing classic 8.2 passive joint impact and unilateral contact audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local author proof; numerical evidence only, no raw source redistribution.",
+      "scope": "Original source first-compression analytic figure scope, source-range native generalized RK4 and independent scalar event contact/recontact; 20 cases 275000 steps; bilateral tension retained, unilateral extension labeled.",
+      "remaining_gate": "Original bilateral ideal not deemed wrong; unilateral engineering extension assumes no damping, missing original full robot control/contact measurement; no hardware or full publication acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_wensing_unilateral",
+        "path": "benchmarks/classic_wensing_unilateral.py",
+        "sha256": "515a0cd0ebf72a907bda3f2aee70bad6aa40593b59a81067203919f51bb5d3bc",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_wensing_unilateral",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON passive mechanical audit"
+      ],
+      "documentation": "docs/classic-wensing-unilateral.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "8.2",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "8.2"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tro.2016.2640183",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/tte.2026.3697259",
       "label": "Lyu harmonic current injection",
       "source_status": "metadata_only",
@@ -1472,6 +1518,95 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/act14040181",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/aerospace9060314",
+      "label": "Maré generic position servo normalized frequency-quantity contract",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY 4.0 PDF supplied locally; no source redistribution.",
+      "scope": "Four source-bound normalized analytic transfer interpretations and seven clock-ratio points; separate -45 degree tracking phase, -3.0103dB tracking magnitude and open-loop unity; independent polynomial roots versus existing frequency API.",
+      "remaining_gate": "Source chart/text normalization and Eq10/Eq17 lag inequality conflict retained; actual physical clock, full author virtual bench and actuator details not verified. Generic servo math only; not native PMSM or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.mare_frequency_contract",
+        "path": "benchmarks/mare_frequency_contract.py",
+        "sha256": "e73c6fe3aa58cbf09bbc3fe524ca64850218b445bf78a19855334e6f7541a323",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.mare_frequency_contract",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.mare_frequency_contract",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local JSON analytic diagnostic"
+      ],
+      "documentation": "benchmarks/mare_frequency_contract.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/aerospace9060314",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics13040699",
+      "label": "MTPA fixed24 standstill original pulse/zero-crossing identification audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY 4.0 PDF supplied locally; derived source-aperture and native numerical evidence only.",
+      "scope": "Actual source 40V/100us and Fig8 blue-voltage aperture; 450000 native pulse periods and 12000 sine periods; opposing vs literal sign, source Eq13 arithmetic, local derivative vs full held-flow inverse; nominal versus identified R/L.",
+      "remaining_gate": "Author PI gains/calibration/raw traces and voltage sign/0.5A vs 1A caption unclear. Conditional estimator bias and source aperture exclude literal voltage branch but not exact original hardware or dynamic MTPA acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.mtpa_standstill_id",
+        "path": "benchmarks/mtpa_standstill_id.py",
+        "sha256": "dc33a3c72ad16b4b0bfffde59c07a999a64bd69c5737a46a46d3d5f7f55f3779",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.mtpa_standstill_id",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/mtpa_standstill_id.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/electronics13040699",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/electronics13040699"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/electronics13040699",
+      "intake_cohort": "fixed24"
     },
     {
       "doi": "10.3390/electronics14224542",
@@ -2659,6 +2794,39 @@
       },
       "source_url": "https://doi.org/10.3390/wevj14030064",
       "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/wevj17110612",
+      "label": "Long regenerative braking stationary loss identifiability with actual source logs",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY publisher VOR and author Zenodo v5 CC BY4 CSV/MIT scripts; manufacturer supplied report is author transcription. No raw source or source script copied/executed.",
+      "scope": "57 manufacturer-transcription rows, actual coast/EMF/lifted-wheel logs, independent source fit and physical nonlinear fit, rank4/5 non-identifiability, 2392 compiled loss cases and native torque probe, signed domain and braking/motoring comparison.",
+      "remaining_gate": "Stationary loss model only, no original raw phase voltage/temperature or dynamic closed-loop/hardware validation; near-equivalent coefficients and source signed-linear domain violations retained.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_long_regen",
+        "path": "benchmarks/frontier_long_regen.py",
+        "sha256": "70892f4ccd00e099e270470a10127a034442228f39bf0d1ad2e49c3d48c68783",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_long_regen",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON aggregate"
+      ],
+      "documentation": "docs/frontier-long-regen.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/wevj17110612",
+      "intake_cohort": "frontier_dec30"
     },
     {
       "doi": "10.4230/oasics.dx.2024.18",

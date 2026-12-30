@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave17 servo frequency quantity source definition",
+    "url": "https://www.mdpi.com/2226-4310/9/6/314",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/aerospace9060314",
+        "title": "A Preliminary Top-Down Parametric Design of Electromechanical Actuator Position Control",
+        "year": 2022
+      }
+    ]
+  }
+]

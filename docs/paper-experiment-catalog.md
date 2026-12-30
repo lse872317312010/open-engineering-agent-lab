@@ -269,3 +269,15 @@ Neither admits an unidentified original experiment or removes negative cases.
 independently reconstructs saved held-out contexts and runs a bounded actual
 actor/plant subset. Indexed column/angle alternatives and termination negatives
 remain distinct from source full stochastic and hardware gates.
+
+[Maré generic servo frequency quantity audit](../benchmarks/mare_frequency_contract.md)
+and [Wensing classic passive impact with unilateral extension](classic-wensing-unilateral.md)
+explicitly retain the source's assumptions and distinguish analytical from native and hardware scope.
+
+The historical MTPA paper now includes a [source-clock standstill identification
+experiment](../benchmarks/mtpa_standstill_id.md), with distinct signed terminal
+voltage, finite derivative and held-flow estimator conditions.
+
+[Long regenerative loss-model identifiability](frontier-long-regen.md) uses actual
+manufacturer-transcribed and bench source logs; retains rank deficiency and
+comparison-domain negatives without claiming a dynamic closed loop.

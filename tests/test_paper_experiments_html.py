@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 25
+CATALOG_COUNT = FRONTIER_COUNT + 27
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -113,6 +113,106 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         parser = parsed(page)
         self.assertFalse(parser.duplicate_ids)
         self.assertFalse(parser.bad_attrs)
+
+    def test_wensing_mtpa_long_require_canonical_rows(self):
+        d = catalog(doi="10.3390/en19153621")
+        cases = [
+            {"wensing_evidence": ("unused", "0" * 64, "unused-pdf")},
+            {"mtpa_evidence": ("unused", "0" * 64)},
+            {"long_evidence": ("unused", "0" * 64, "unused-root")},
+        ]
+        for opt in cases:
+            with self.assertRaisesRegex(ValueError, "canonical"):
+                render_catalog(d, **opt)
+
+    def test_wensing_mtpa_long_incomplete_options_no_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for flag in ("--wensing-result", "--mtpa-evidence", "--long-result"):
+                with self.assertRaises(SystemExit):
+                    main(["--catalog", str(root / "unused.json"),
+                          "--output", str(root / "out.html"), flag, "unused"])
+                self.assertFalse((root / "out.html").exists())
+
+    def test_wensing_actual_historical_panel_if_available(self):
+        path = os.getenv("OEAL_WENSING_EVIDENCE_RESULT")
+        pdf = os.getenv("OEAL_WENSING_PDF")
+        if not path or not pdf:
+            self.skipTest("Operator-supplied exact Wensing aggregate/source omitted")
+        from tools.workbench.paper_wensing_unilateral_evidence import REVIEWED_RESULT_SHA
+
+        document = catalog()
+        opt = (path, REVIEWED_RESULT_SHA, pdf)
+        page = render_catalog(document, include_historical=True, wensing_evidence=opt)
+        self.assertEqual(
+            page, render_catalog(document, include_historical=True, wensing_evidence=opt)
+        )
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(REVIEWED_RESULT_SHA, page)
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(pdf).resolve()), page)
+        self.assertFalse(parsed(page).duplicate_ids)
+
+    def test_mtpa_actual_panel_if_available(self):
+        root = os.getenv("OEAL_MTPA_EVIDENCE_ROOT")
+        if not root:
+            self.skipTest("Operator-supplied pinned MTPA run omitted")
+        from tools.workbench.paper_mtpa_standstill_evidence import RECEIPT_SHA
+
+        document = catalog(doi="10.3390/electronics13040699")
+        opt = (root, RECEIPT_SHA)
+        page = render_catalog(document, mtpa_evidence=opt)
+        self.assertEqual(page, render_catalog(document, mtpa_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(RECEIPT_SHA, page)
+        self.assertNotIn(str(Path(root).resolve()), page)
+        self.assertFalse(parsed(page).duplicate_ids)
+
+    def test_long_actual_panel_if_available(self):
+        path = os.getenv("OEAL_LONG_REGEN_EVIDENCE_RESULT")
+        root = os.getenv("OEAL_LONG_REGEN_EVIDENCE_SOURCE")
+        if not path or not root:
+            self.skipTest("Operator-supplied exact Long aggregate/source omitted")
+        from tools.workbench.paper_long_regen_evidence import REVIEWED_RESULT_SHA
+
+        document = catalog(doi="10.3390/wevj17110612")
+        opt = (path, REVIEWED_RESULT_SHA, root)
+        page = render_catalog(document, long_evidence=opt)
+        self.assertEqual(page, render_catalog(document, long_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(REVIEWED_RESULT_SHA, page)
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(root).resolve()), page)
+        self.assertFalse(parsed(page).duplicate_ids)
+
+    def test_mare_requires_canonical_row_and_complete_options(self):
+        d = catalog(doi="10.3390/en19153621")
+        with self.assertRaisesRegex(ValueError, "canonical paper in the catalog"):
+            render_catalog(d, mare_evidence=("unused", "0" * 64, "unused-pdf"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(SystemExit):
+                main(["--catalog", str(root / "unused.json"),
+                      "--output", str(root / "out.html"), "--mare-result", "unused"])
+            self.assertFalse((root / "out.html").exists())
+
+    def test_mare_actual_panel_if_available(self):
+        path = os.getenv("OEAL_MARE_PANEL_RESULT")
+        sha = os.getenv("OEAL_MARE_PANEL_SHA256")
+        pdf = os.getenv("OEAL_MARE_PANEL_PDF")
+        if not path or not sha or not pdf:
+            self.skipTest("Operator-supplied exact Mare aggregate/source omitted")
+        document = catalog(doi="10.3390/aerospace9060314")
+        baseline = render_catalog(document)
+        opt = (path, sha, pdf)
+        page = render_catalog(document, mare_evidence=opt)
+        self.assertEqual(page, render_catalog(document, mare_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertEqual(page.count("not_evaluated_by_catalog"),
+                         baseline.count("not_evaluated_by_catalog"))
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(pdf).resolve()), page)
+        self.assertFalse(parsed(page).duplicate_ids)
 
     def test_lugre_and_wrobel_require_canonical_rows(self):
         d = catalog(doi="10.3390/en19153621")
@@ -387,7 +487,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 13, "fixed24": 12},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 14, "fixed24": 13},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -618,7 +718,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 25)
+        self.assertEqual(parser.supplements, 27)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

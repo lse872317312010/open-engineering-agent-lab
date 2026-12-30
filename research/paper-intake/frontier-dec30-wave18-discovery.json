@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave18 exact source regen-loss identifiability and manufacturer transcription",
+    "url": "https://doi.org/10.5281/zenodo.24138712",
+    "status": "ok",
+    "observed_via": "api",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/wevj17110612",
+        "title": "Identifiability of a Regenerative Braking Loss Model for an In-Wheel Motor Drive from Direct-Current-Side Data",
+        "year": 2026
+      }
+    ]
+  }
+]

@@ -35,3 +35,8 @@ PYTHONPATH=src:. python -m oeal paper-discover --offline \
 - [Bauer lubricant observer holdout](../benchmarks/bauer_lubricant_observer.md)：操作者提供确切公开原始 CSV，文件身份、输入时钟与符号约定、原生 RK4 与独立闭式 ZOH、结果完整性均核查。仅一个独立实测留出，不自动注册为全部热网络或原论文完整观测器。
 
 报告不提交原始作者文件、运行波形或其他受限资料。源码/参数歧义不得由未经证实的解释静默替换；真实缺失状态与失败记录始终保留。
+
+## 后续两个作者数据实验入口
+
+- [Bauer transmission-error subset](../benchmarks/bauer_transmission_subset.md)：仅使用经字节身份核验的15个原始CSV，12个正向辨识条件训练、3个独立留出；严格区分周期误差与DC柔顺性。原生模型编译算术通过，不代表完整关节闭环或作者全部试验。
+- [NeuralActuator force-x diagnostic](../benchmarks/neuralactuator_force_diagnostic.md)：操作者提供准确作者提交的四个CSV和schema，仅训练两条明确训练轨迹；留出独立，未测量哨兵不计误差，原生编译与独立标量计算一致。独立诊断不等同Transformer或真实执行器扭矩。

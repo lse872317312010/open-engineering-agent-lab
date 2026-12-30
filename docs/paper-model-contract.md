@@ -228,3 +228,9 @@ PYTHONPATH=src:. python -m benchmarks.gierczynski_identification /path/to/supple
 PYTHONPATH=src:. python -m benchmarks.track_e outputs/paper/track-e
 PYTHONPATH=src:. python -m experiments.track_e_crosschecks smoke --doi 10.3390/machines13070573
 ```
+
+## 7. 持续前沿输入的独立队列（2026-12-30）
+
+[前沿输入与限定验证](paper-frontier-intake-20261230.md) 记录新增的元数据、
+原文或作者数据来源，以及实际独立验证与剩余门槛。发现计数和原有 24+36 篇
+工作台分开；使用相同的离线发现 CLI、模型编译器及证据规则。

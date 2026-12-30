@@ -1,0 +1,182 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/1996-1073/19/23/5925",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19235925",
+        "title": "Composite Disturbance Rejection Control for PMSM Drives Based on MFPCC-ESO and a Normalized Variable-Step ADALINE",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/2079-9292/15/24/5954",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15245954",
+        "title": "Vector Dynamic Overmodulation for Improved Transient Current Regulation in PMSM Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/1996-1073/19/23/5672",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19235672",
+        "title": "Improved Finite Control Set Model Predictive Current Control for PMSM with Robustness Improvement",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/1996-1073/19/21/5286",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19215286",
+        "title": "Hybrid Physics–Data-Driven Digital Twin of a Six-Phase PMSM with Experimentally Identified Parameters and Saturation Maps",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/2075-1702/14/9/1041",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/machines14091041",
+        "title": "A Delay-Aware Method for Inverter Nonlinearity Compensation in Sensorless PMSM Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/1996-1073/19/16/3745",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19163745",
+        "title": "A Model Predictive Current Control for Interior PMSM Based on Least Squares Parameter Adaptive Feedback Correction",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://strathprints.strath.ac.uk/97221/",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/TTE.2026.3722504",
+        "title": "Discrete current controller with accurate digital delay compensation based on active damping for PMSM drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://ieeexplore.ieee.org/abstract/document/11743207",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/TIE.2026.3741226",
+        "title": "Accurate Bandwidth Regulation of PMSM Current Loops via Closed-Loop Identification and Delay-Compensated PI Self-Tuning",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://www.mdpi.com/1996-1073/19/24/5979",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19245979",
+        "title": "Advanced Control Techniques for Wide-Speed-Range Sensorless Permanent Magnet Motor Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1002/tee.70480",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1002/tee.70480",
+        "title": "Three-Vector Parameter-Free Model Predictive Current Control of SPMSM Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026 PMSM motor control frontier; source-first intake",
+    "url": "https://hub.hku.hk/handle/10722/381316",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/TTE.2026.3697259",
+        "title": "Data-Driven Harmonic Current Injection for IPMSM Drives: Enabling Torque Ripple Suppression With High DC-Link Voltage Utilization",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026 IPMSM measured torque model; data-bearing preprint",
+    "url": "https://zenodo.org/records/22767461",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.5281/zenodo.22767461",
+        "title": "Compact Structurally Constrained Torque Model for IPMSM Drives: Identification, Cross-Machine Validation, and Embedded Implementation",
+        "year": 2026
+      }
+    ]
+  }
+]

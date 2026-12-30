@@ -4810,6 +4810,117 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/designs10040068",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/act15090495",
+      "label": "Chen improved dual-vector incremental predictive voltage source and geometry diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF, derived source numbers and candidate native conditional results only, no source graphics or author raw data redistributed.",
+      "scope": "2880 voltage vector geometry cases, 54 adverse cases within linear circle, diagonal surrogate versus exact same-pair mean cost, 144 native held periods/432 dwells and independent stationary reference; source separate simulation/experiment tables.",
+      "remaining_gate": "Author actual AFFRLS, source update/controller optimization conventions, raw waveforms and complete hardware unavailable; conditional geometry is not author closed-loop acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_chen_idv",
+        "path": "benchmarks/frontier_chen_idv.py",
+        "sha256": "1d6e2c93b7a1bb0ad21776d08d136db0a8918f54784db33a26e5dc055cbc4e1e",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_chen_idv",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_chen_idv.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/act15090495",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15194502",
+      "label": "Zhou variable-step flux observation source and conditional fixed-speed model diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF pinned; strict generic size refusal retained, separately source-typed equations/data and synthetic conditional results only; no raw or source graphics redistributed.",
+      "scope": "110000 native electrical holds and 2640000 estimator updates across 24 conditional branches; source Table11/12 intervals and gain/radius/voltage epoch/initial-state negatives; independent analytic stationary hold.",
+      "remaining_gate": "Actual author compensated I/F startup, PLL, speed and transition loop implementation, gain/normalization and raw hardware conditions absent; conditional flux observer not source complete controller.",
+      "entrypoint": {
+        "module": "benchmarks.zhou_variable_flux",
+        "path": "benchmarks/zhou_variable_flux.py",
+        "sha256": "b9a4c3d7b292bcf74f43e11188fa0af6a12b1096c02f628b25f570dafe60e17e",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.zhou_variable_flux",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/zhou_variable_flux.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15194502",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/a11110189",
+      "label": "Ju flexible-joint source simulation peak and conditional inertia-root diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF; derived source simulated-curve peak intervals and conditional native results, no original measurements/source graphs redistributed.",
+      "scope": "Eight displayed peaks, first two calibration and six holdout conditions; two inertia roots, selected damping hypothesis, 5100 native RK4 substeps on two grids with independent damped response; prior stiffness comparison and retained mismatch.",
+      "remaining_gate": "Actual source inertia/ratio, CAD, electrical constants and independent measured data/closed-loop conditions unavailable; source displayed simulation is not author hardware measurement.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_ju_flexible_joint",
+        "path": "benchmarks/frontier_ju_flexible_joint.py",
+        "sha256": "a8f646c0f4da5e17336cbb854bcbb00ffb7715ad49b472b25082f9806ff9825d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_ju_flexible_joint",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "docs/frontier-ju-flexible-joint.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/a11110189",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

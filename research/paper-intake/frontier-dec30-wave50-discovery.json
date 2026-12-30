@@ -1,0 +1,47 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready predictive voltage, flux observer and flexible joint",
+    "url": "https://doi.org/10.3390/act15090495",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/act15090495",
+        "title": "Improved Dual-Vector Incremental Model Predictive Voltage Control with Adaptive Parameter Identification for Permanent Magnet Synchronous Motor Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready predictive voltage, flux observer and flexible joint",
+    "url": "https://doi.org/10.3390/electronics15194502",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15194502",
+        "title": "Wide-Speed-Range Sensorless Control of Surface-Mounted PMSMs with Compensated I/F Startup, Adaptive Transition, and Variable-Step Flux Observation",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready predictive voltage, flux observer and flexible joint",
+    "url": "https://doi.org/10.3390/a11110189",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/a11110189",
+        "title": "Vibration Suppression of a Flexible-Joint Robot Based on Parameter Identification and Fuzzy PID Control",
+        "year": 2018
+      }
+    ]
+  }
+]

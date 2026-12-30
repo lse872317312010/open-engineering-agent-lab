@@ -494,3 +494,12 @@ results while retaining source convention and model failures.
 [Ichikawa IPM Fig8/9](classic-ichikawa-ipm-fig89.md) supplements the
 historical identity with source display and reference-voltage
 non-identifiability witnesses, not actual physical loss attribution.
+
+[Chen improved dual-vector predictive voltage](../benchmarks/frontier_chen_idv.md),
+[Zhou variable-step flux](../benchmarks/zhou_variable_flux.md) and
+[Ju flexible-joint peak audit](frontier-ju-flexible-joint.md)
+add conditional source/native experiments with retained geometry, estimator and
+model-fit negatives. [Liu Fig10 cooling](classic-liu-fig10-cooling.md) and
+[Huo Fig8 simulation frequency response](huo-source-sim-bode.md)
+supplement historical papers without replacing their previous evidence or
+claiming actual thermal calibration, closed-loop controller or hardware.

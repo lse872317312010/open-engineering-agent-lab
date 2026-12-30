@@ -543,6 +543,11 @@ def render_catalog(
     ortatepe_srls_evidence=None,
     alzayed_direct_voltage_evidence=None,
     ichikawa_ipm_evidence=None,
+    chen_idv_evidence=None,
+    zhou_variable_flux_evidence=None,
+    ju_flexible_evidence=None,
+    liu_fig10_evidence=None,
+    huo_bode_evidence=None,
     wensing_fig11_evidence=None,
     hu_budget_evidence=None,
     zmood_fig12_evidence=None,
@@ -1838,6 +1843,53 @@ def render_catalog(
             load_alzayed_direct_voltage_projection(alzayed_direct_voltage_evidence)
         )
 
+    if chen_idv_evidence is not None:
+        from tools.workbench.paper_chen_idv_evidence import (
+            DOI,
+            load_chen_idv_projection,
+            render_local_chen_idv,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Chen IDV requires canonical source paper")
+        path, result_sha, pdf = chen_idv_evidence
+        local_panels[DOI] = render_local_chen_idv(
+            load_chen_idv_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zhou_variable_flux_evidence is not None:
+        from tools.workbench.paper_zhou_variable_flux_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_zhou_variable_flux_projection,
+            render_local_zhou_variable_flux,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Zhou variable flux requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/zhou_variable_flux.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Zhou variable flux reviewed entrypoint differs")
+        local_panels[DOI] = render_local_zhou_variable_flux(
+            load_zhou_variable_flux_projection(zhou_variable_flux_evidence)
+        )
+
+    if ju_flexible_evidence is not None:
+        from tools.workbench.paper_ju_flexible_joint_evidence import (
+            DOI,
+            load_ju_flexible_joint_projection,
+            render_local_ju_flexible_joint,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Ju flexible joint requires canonical source paper")
+        path, result_sha, pdf = ju_flexible_evidence
+        local_panels[DOI] = render_local_ju_flexible_joint(
+            load_ju_flexible_joint_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1963,6 +2015,44 @@ def render_catalog(
         path, result_sha, pdf = hu_budget_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_budget(
             load_hu_budget_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if huo_bode_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_huo_source_sim_bode_evidence import (
+            DOI,
+            load_huo_bode_projection,
+            render_local_huo_bode,
+        )
+        if portfolio is None:
+            raise ValueError("Huo Bode evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Huo Bode requires canonical fixed24 paper")
+        path, result_sha, pdf = huo_bode_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_huo_bode(
+            load_huo_bode_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if liu_fig10_evidence is not None:
+        from tools.workbench.paper_liu_fig10_cooling_evidence import (
+            DOI,
+            load_liu_fig10_cooling_projection,
+            render_local_liu_fig10_cooling,
+        )
+        if portfolio is None:
+            raise ValueError("Liu Fig10 evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "3.2"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI.lower()]) != 1:
+            raise ValueError("Liu Fig10 requires canonical classic 3.2")
+        path, result_sha, pdf = liu_fig10_evidence
+        key = DOI.lower()
+        local_panels[key] = local_panels.get(key, "") + render_local_liu_fig10_cooling(
+            load_liu_fig10_cooling_projection(path, result_sha, pdf, matches[0])
         )
 
     if ichikawa_ipm_evidence is not None:
@@ -2549,6 +2639,11 @@ def main(argv=None):
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
     parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
+    parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2746,6 +2841,11 @@ def main(argv=None):
         ortatepe_srls_evidence=args.local_ortatepe_srls,
         alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
         ichikawa_ipm_evidence=args.local_ichikawa_ipm,
+        chen_idv_evidence=args.local_chen_idv,
+        zhou_variable_flux_evidence=args.local_zhou_variable_flux,
+        ju_flexible_evidence=args.local_ju_flexible,
+        liu_fig10_evidence=args.local_liu_fig10,
+        huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,
         hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,

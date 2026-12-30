@@ -547,6 +547,9 @@ def render_catalog(
     ortatepe_srls_evidence=None,
     alzayed_direct_voltage_evidence=None,
     ichikawa_ipm_evidence=None,
+    ichikawa_fig5_evidence=None,
+    sun_active_delay_aam_evidence=None,
+    wang_iasmo_sampled_evidence=None,
     chen_affrls_evidence=None,
     chen_idv_evidence=None,
     zhou_variable_flux_evidence=None,
@@ -2546,6 +2549,56 @@ def render_catalog(
             load_ichikawa_ipm_fig89_projection(path, result_sha, pdf, matches[0])
         )
 
+    if ichikawa_fig5_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_ichikawa_fig5_delay_evidence import (
+            DOI,
+            load_ichikawa_fig5_projection,
+            render_local_ichikawa_fig5,
+        )
+        if portfolio is None:
+            raise ValueError("Ichikawa Fig5 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        key = DOI.lower()
+        matches = [row for row in classic_rows if row["id"] == "3.3"]
+        catalog_matches = [row for row in entries if row["doi"] == key]
+        canonical = canonical_catalog(doi=key)["entries"]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(canonical) != 1:
+            raise ValueError("Ichikawa Fig5 requires canonical classic 3.3")
+        path, result_sha, pdf = ichikawa_fig5_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_ichikawa_fig5(
+            load_ichikawa_fig5_projection(path, result_sha, pdf, matches[0], canonical[0])
+        )
+
+    if sun_active_delay_aam_evidence is not None:
+        from tools.workbench.paper_sun_active_delay_aam_evidence import (
+            DOI,
+            load_sun_active_delay_aam_projection,
+            render_local_sun_active_delay_aam,
+        )
+        key = DOI.lower()
+        matches = [row for row in entries if row["doi"] == key]
+        if len(matches) != 1:
+            raise ValueError("Sun AAM supplemental evidence requires canonical blocked paper")
+        path, receipt, pdf, result_sha = sun_active_delay_aam_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_sun_active_delay_aam(
+            load_sun_active_delay_aam_projection(path, receipt, pdf, result_sha, matches[0])
+        )
+
+    if wang_iasmo_sampled_evidence is not None:
+        from tools.workbench.paper_wang_iasmo_sampled_evidence import (
+            DOI,
+            load_wang_iasmo_sampled_projection,
+            render_local_wang_iasmo_sampled,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang IASMO requires canonical source paper")
+        path, result_sha, pdf = wang_iasmo_sampled_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_iasmo_sampled(
+            load_wang_iasmo_sampled_projection(path, result_sha, pdf, matches[0])
+        )
+
     if wensing_fig11_evidence is not None:
         from tools.workbench.paper_wensing_fig11_response_evidence import (
             DOI,
@@ -3469,6 +3522,10 @@ def main(argv=None):
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
     parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-ichikawa-fig5", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-active-delay-aam", nargs=4,
+                        metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
+    parser.add_argument("--local-wang-iasmo-sampled", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-affrls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
@@ -3723,6 +3780,9 @@ def main(argv=None):
         ortatepe_srls_evidence=args.local_ortatepe_srls,
         alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
         ichikawa_ipm_evidence=args.local_ichikawa_ipm,
+        ichikawa_fig5_evidence=args.local_ichikawa_fig5,
+        sun_active_delay_aam_evidence=args.local_sun_active_delay_aam,
+        wang_iasmo_sampled_evidence=args.local_wang_iasmo_sampled,
         chen_affrls_evidence=args.local_chen_affrls,
         chen_idv_evidence=args.local_chen_idv,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,

@@ -552,6 +552,8 @@ def render_catalog(
     kovbasa_gan_evidence=None,
     skarolek_gan_evidence=None,
     zhu_prediction_evidence=None,
+    wu_ddcpll_evidence=None,
+    zhou_czd_evidence=None,
     kircanski_contact_evidence=None,
     zhu_slot_evidence=None,
     gao_metric_evidence=None,
@@ -559,6 +561,8 @@ def render_catalog(
     deluca_balloon_evidence=None,
     colgate_fig3_evidence=None,
     yuan_spectrum_evidence=None,
+    sun_metric_evidence=None,
+    briz_fig21_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -2016,6 +2020,39 @@ def render_catalog(
             load_skarolek_gan_pulse_projection(skarolek_gan_evidence)
         )
 
+    if wu_ddcpll_evidence is not None:
+        from tools.workbench.paper_wu_damped_deadbeat_pll_evidence import (
+            DOI,
+            ENTRY,
+            load_wu_damped_deadbeat_pll_projection,
+            render_local_wu_damped_deadbeat_pll,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                    and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Wu DDCPLL requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/wu_damped_deadbeat_pll.py"
+                or entry["sha256"] != ENTRY):
+            raise ValueError("Wu DDCPLL reviewed entrypoint differs")
+        local_panels[DOI] = render_local_wu_damped_deadbeat_pll(
+            load_wu_damped_deadbeat_pll_projection(wu_ddcpll_evidence)
+        )
+
+    if zhou_czd_evidence is not None:
+        from tools.workbench.paper_zhou_dp_czd_evidence import (
+            DOI,
+            load_zhou_dp_czd_projection,
+            render_local_zhou_dp_czd,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhou DP-CZD requires canonical source paper")
+        path, result_sha, pdf = zhou_czd_evidence
+        local_panels[DOI] = render_local_zhou_dp_czd(
+            load_zhou_dp_czd_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2269,6 +2306,26 @@ def render_catalog(
             load_yuan_spectrum_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if sun_metric_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_sun_source_metrics_evidence import (
+            DOI,
+            load_sun_metric_projection,
+            render_local_sun_metric,
+        )
+        if portfolio is None:
+            raise ValueError("Sun source metrics requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Sun source metrics requires canonical fixed24 paper")
+        path, result_sha, pdf = sun_metric_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_sun_metric(
+            load_sun_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
     if ichikawa_ipm_evidence is not None:
         from tools.workbench.paper_ichikawa_ipm_fig89_evidence import (
             DOI,
@@ -2519,6 +2576,23 @@ def render_catalog(
                 load_briz_l_sensitivity_projection(path, result_sha, pdf, matches[0])
             )
         )
+    if briz_fig21_evidence is not None:
+        from tools.workbench.paper_briz_induction_fig21_evidence import (
+            load_briz_induction_fig21_projection,
+            render_local_briz_induction_fig21,
+        )
+        if portfolio is None:
+            raise ValueError("Briz Fig21 evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.1"]
+        if len(matches) != 1:
+            raise ValueError("Briz Fig21 evidence requires canonical classic 5.1")
+        path, result_sha, pdf = briz_fig21_evidence
+        key = "classic:5.1"
+        local_panels[key] = local_panels.get(key, "") + render_local_briz_induction_fig21(
+            load_briz_induction_fig21_projection(path, result_sha, pdf, matches[0])
+        )
+
     if deluca_passivity_evidence is not None:
         from tools.workbench.paper_deluca_passivity_evidence import (
             load_deluca_passivity_projection,
@@ -2879,6 +2953,8 @@ def main(argv=None):
     parser.add_argument("--local-kovbasa-gan", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-skarolek-gan", type=Path, help="reviewed result root")
     parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wu-ddcpll", type=Path, help="reviewed result root")
+    parser.add_argument("--local-zhou-czd", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2886,6 +2962,8 @@ def main(argv=None):
     parser.add_argument("--local-deluca-balloon", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-colgate-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yuan-spectrum", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-briz-fig21", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3094,6 +3172,8 @@ def main(argv=None):
         kovbasa_gan_evidence=args.local_kovbasa_gan,
         skarolek_gan_evidence=args.local_skarolek_gan,
         zhu_prediction_evidence=args.local_zhu_prediction,
+        wu_ddcpll_evidence=args.local_wu_ddcpll,
+        zhou_czd_evidence=args.local_zhou_czd,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,
         gao_metric_evidence=args.local_gao_metric,
@@ -3101,6 +3181,8 @@ def main(argv=None):
         deluca_balloon_evidence=args.local_deluca_balloon,
         colgate_fig3_evidence=args.local_colgate_fig3,
         yuan_spectrum_evidence=args.local_yuan_spectrum,
+        sun_metric_evidence=args.local_sun_metric,
+        briz_fig21_evidence=args.local_briz_fig21,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

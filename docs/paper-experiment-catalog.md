@@ -529,3 +529,15 @@ cadence, voltage proxies, holdout and current-sign boundaries. They do not
 qualify author hardware or original controllers. [Yuan Fig13 spectrum](yuan-source-spectrum.md)
 and [Colgate Fig3 extrema](classic-colgate-figure3.md) extend historical evidence
 without replacing old experiments and retain negative/unknown source display cases.
+
+[Sun source metrics](sun-source-metrics.md) appends printed spectral and
+elapsed-time comparisons to the prior original-figure audit, preserving
+source caption/prose ambiguity and all previous scientific gates. The
+operator-local original file is not bundled or distributed.
+
+[Wu low-switching-frequency DDCPLL](../benchmarks/wu_damped_deadbeat_pll.md)
+and [Zhou deadbeat zero-crossing](../benchmarks/frontier_zhou_dp_czd.md) add
+source and conditional recurrence/held-input evidence, retaining HIL versus
+physical hardware and source-THD versus native-current boundaries.
+[Briz Fig21 induction motor](classic-briz-induction-fig21.md) appends ink-union
+and conditional dual-grid model checks without a full original motor claim.

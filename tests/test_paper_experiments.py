@@ -192,9 +192,16 @@ class PaperExperimentCatalogTest(unittest.TestCase):
     def test_duplicate_and_mutations_fail_closed(self):
         doc = load_manifest()
         duplicate = copy.deepcopy(doc)
-        duplicate["entries"].append(duplicate["entries"][0])
+        # Isolate duplicate identity rejection from the V1 row-count boundary.
+        # Appending to a full 128-row catalog would test capacity instead.
+        duplicate["entries"] = [copy.deepcopy(doc["entries"][0]) for _ in range(2)]
         with self.assertRaisesRegex(ValueError, "duplicate DOI"):
             validate_manifest(duplicate)
+        overflow = copy.deepcopy(doc)
+        overflow["schema"] = "oeal.paper-experiment-manifest/1"
+        overflow["entries"] = [copy.deepcopy(doc["entries"][0]) for _ in range(129)]
+        with self.assertRaisesRegex(ValueError, "invalid manifest row count"):
+            validate_manifest(overflow)
         for mutation in ("command", "gate", "blocked", "private"):
             bad = copy.deepcopy(doc)
             rows = indexed(bad)

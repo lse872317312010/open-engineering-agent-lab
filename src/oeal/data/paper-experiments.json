@@ -5152,6 +5152,83 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.20535/1813-5420.3.2026.367385",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19071660",
+      "label": "Wu damped deadbeat PLL and low-switching frequency source recurrence audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF and local page pins, numerical source facts and conditional model only; no original source graphics/raw HIL.",
+      "scope": "20 conditional native branches, 2000 held current periods, independent integral and Eq32 recurrence; source sign, cross-axis, saliency and HIL PLL ramp/display boundaries.",
+      "remaining_gate": "Actual source HIL model, observer implementation, initial condition, gains and complete recorded HIL/physical data unavailable; conditional PLL/current model is not full original HIL or physical hardware.",
+      "entrypoint": {
+        "module": "benchmarks.wu_damped_deadbeat_pll",
+        "path": "benchmarks/wu_damped_deadbeat_pll.py",
+        "sha256": "9dd4821f5ee13bbece40a25acd68f5851b3f09408bed13590b531850c17afc61",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.wu_damped_deadbeat_pll",
+          "--pdf",
+          "{source_pdf}",
+          "--pages",
+          "{source_pages}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate",
+        "reviewed receipt completion marker"
+      ],
+      "documentation": "benchmarks/wu_damped_deadbeat_pll.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19071660",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/wevj12010017",
+      "label": "Zhou VSI deadbeat prediction current zero-crossing source and held-axis diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF and equation/FFT page identities; numerical source facts and conditional model only, no source graphics or raw hardware.",
+      "scope": "30 conditional cases,36000 native holds and288000 RK4 substeps; source measured THD labels separate from no local FFT, mismatch/threshold, source LMS sign/q cross and held-versus-oracle input negatives.",
+      "remaining_gate": "Author actual LMS gains, current/voltage ports, thresholds, PWM/measurement conditions, raw measurements unavailable; nondeployable oracle and conditional current model not original controller or hardware.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zhou_dp_czd",
+        "path": "benchmarks/frontier_zhou_dp_czd.py",
+        "sha256": "82b718d429fde899e720d8da93fc19bf76e6f5b47dadc53fbbac7b91e17e2c3d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhou_dp_czd",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_zhou_dp_czd.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/wevj12010017",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

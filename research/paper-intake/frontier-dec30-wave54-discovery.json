@@ -1,0 +1,32 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready discrete-time current and zero-crossing diagnostics",
+    "url": "https://doi.org/10.3390/en19071660",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19071660",
+        "title": "Dynamic Performance Optimization of Sensorless PMSM System with Low Switching Frequency Based on Improved Deadbeat Control PLL",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready discrete-time current and zero-crossing diagnostics",
+    "url": "https://doi.org/10.3390/wevj12010017",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/wevj12010017",
+        "title": "VSI Nonlinearity Compensation of a PMSM Drive System Using Deadbeat Prediction Based Current Zero-Crossing Detection",
+        "year": 2021
+      }
+    ]
+  }
+]

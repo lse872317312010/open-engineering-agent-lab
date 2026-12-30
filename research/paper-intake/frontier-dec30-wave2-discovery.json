@@ -1,0 +1,137 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://www.jpier.org/issues/volume.html?paper=26011701",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.2528/PIERB26011701",
+        "title": "A Delay-Compensated Predictive Current Control for PMSM Using a Luenberger Observer",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://arxiv.org/abs/2608.14937",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.48550/arXiv.2608.14937",
+        "title": "From Continuous Design to Delay-Aware Discrete Synthesis: Guaranteed High-Bandwidth Joint Control for PMSM Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://www.mdpi.com/2079-9292/14/22/4542",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics14224542",
+        "title": "Model-Free Current Controller for PMSM Based on Super-Twisting Sliding Mode Observer",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://www.mdpi.com/1996-1073/18/11/2894",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en18112894",
+        "title": "Improved Discrete-Time Active Disturbance Rejection Control for Enhancing Dynamics of Current Loop in LC-Filtered SPMSM Drive System",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://fis.uni-stuttgart.de/converis/portal/detail/Publication/54499832?lang=en_US",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/IECON58223.2025.11221072",
+        "title": "Lubricant Temperature Observer for Gearboxes in Industrial Robots",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://fis.uni-stuttgart.de/converis/portal/detail/Publication/47113126?lang=en_US",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/ICIT63637.2025.10965256",
+        "title": "Modeling Load-, Velocity-, and Temperature-Dependent Transmission Errors of Cycloidal Drives for Industrial Robots Using Fourier Series",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://roboticsproceedings.org/rss22/p159.html",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.15607/RSS.2026.XXII.159",
+        "title": "NeuralActuator: Neural Actuation Modeling for Robot Dynamics and External Force Perception",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://link.springer.com/article/10.1007/s10846-025-02303-7",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1007/s10846-025-02303-7",
+        "title": "Dynamic Modeling and Parameter Identification of a SCARA Robot Including Nonlinear Friction and Ball Screw Spline Coupling",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave 2 source-first motor and joint drive intake",
+    "url": "https://ieeexplore.ieee.org/document/11162538",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/ACCESS.2025.3609303",
+        "title": "An Auto Bandwidth Boost Tuning Method of Current Control for Servo Motor Drives Considering Time Delay",
+        "year": 2025
+      }
+    ]
+  }
+]

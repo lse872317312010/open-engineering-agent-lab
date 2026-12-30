@@ -498,7 +498,7 @@ def render_catalog(
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
-    han_confirmation=None, zwerger_confirmation=None,
+    han_confirmation=None, zwerger_confirmation=None, zwerger_port_links=None,
     katz_thermal_evidence=None,
     tnn_reciprocity_evidence=None,
     liu_series_evidence=None,
@@ -611,7 +611,9 @@ def render_catalog(
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
+    haddadin_fig6_momentum_evidence=None,
     wensing_sea_forced_evidence=None,
+    wensing_geometry_evidence=None,
     hu_budget_evidence=None,
     hu_fig15_vector_evidence=None,
     zmood_fig12_evidence=None,
@@ -638,6 +640,16 @@ def render_catalog(
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
     local_panels = {}
+    if zwerger_port_links is not None:
+        if (
+            not isinstance(zwerger_port_links, (tuple, list)) or len(zwerger_port_links) != 2
+            or any(
+                not isinstance(v, (str, Path)) or not str(v).strip() for v in zwerger_port_links
+            )
+        ):
+            raise ValueError("Zwerger port links require exact PDF and case")
+        if zwerger_confirmation is None:
+            raise ValueError("Zwerger port links require exact confirmation archive")
     if type(lc_port_links) is not bool:
         raise ValueError("LC port links flag must be boolean")
     if lc_port_links and (lc_evidence is None or lc_confirmation is None):
@@ -3002,6 +3014,32 @@ def render_catalog(
             load_wensing_sea_forced_projection(path, result_sha, pdf, matches[0], canonical[0])
         )
 
+    if wensing_geometry_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_wensing_geometry_evidence import (
+            DOI,
+            load_wensing_geometry_projection,
+            render_local_wensing_geometry,
+        )
+        if portfolio is None:
+            raise ValueError("Wensing Fig5 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        key = DOI.lower()
+        historical = [row for row in classic_rows if row["id"] == "8.2"]
+        current = [row for row in entries if row["doi"] == key]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == key]
+        canonical = canonical_catalog(doi=key)["entries"]
+        if not all(len(rows) == 1 for rows in (historical, current, raw, canonical)):
+            raise ValueError("Wensing Fig5 requires canonical classic 8.2")
+        # _match_manifest has already verified every non-queue field of current.
+        path, result_sha, pdf = wensing_geometry_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_wensing_geometry(
+            load_wensing_geometry_projection(
+                path, result_sha, pdf, historical[0], raw[0], canonical[0]
+            )
+        )
+
     if he_sweep_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_he_source_sweep_evidence import (
@@ -3573,6 +3611,16 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_zwerger_confirmation(
             load_zwerger_confirmation_projection(root, ledger_sha, matches[0])
         )
+        if zwerger_port_links is not None:
+            from tools.workbench.paper_zwerger_port_links import (
+                load_zwerger_port_links,
+                render_zwerger_port_links,
+            )
+
+            pdf, case = zwerger_port_links
+            local_panels[DOI] += render_zwerger_port_links(
+                load_zwerger_port_links(root, ledger_sha, pdf, case, matches[0])
+            )
     if singer_shaping_evidence is not None:
         from tools.workbench.paper_singer_input_shaping_evidence import (
             load_singer_input_shaping_projection,
@@ -3641,6 +3689,27 @@ def render_catalog(
         key = "classic:5.1"
         local_panels[key] = local_panels.get(key, "") + render_local_briz_induction_fig20(
             load_briz_induction_fig20_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if haddadin_fig6_momentum_evidence is not None:
+        from tools.workbench.paper_haddadin_fig6_momentum_evidence import (
+            load_haddadin_fig6_momentum_projection,
+            render_local_haddadin_fig6_momentum,
+        )
+        if portfolio is None:
+            raise ValueError("Haddadin Fig6 requires historical inventory")
+        option = haddadin_fig6_momentum_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Haddadin Fig6 requires result, SHA256 and archive")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.1"]
+        if len(matches) != 1:
+            raise ValueError("Haddadin Fig6 requires canonical classic 8.1")
+        path, result_sha, archive = option
+        key = "classic:8.1"
+        local_panels[key] = local_panels.get(key, "") + render_local_haddadin_fig6_momentum(
+            load_haddadin_fig6_momentum_projection(path, result_sha, archive, matches[0])
         )
 
     if deluca_passivity_evidence is not None:
@@ -3949,6 +4018,7 @@ def main(argv=None):
     parser.add_argument("--local-he-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-wang-rst-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-zwerger-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-zwerger-port-links", nargs=2, metavar=("PDF", "CASE"))
     parser.add_argument("--local-lugre-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-briz-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-han-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
@@ -4092,7 +4162,11 @@ def main(argv=None):
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-haddadin-fig6-momentum", nargs=3, metavar=("JSON", "SHA256", "ARCHIVE")
+    )
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wensing-geometry", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-fig15-vector", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "ARCHIVE_ROOT"))
@@ -4269,6 +4343,7 @@ def main(argv=None):
         he_confirmation=args.local_he_confirmation,
         wang_rst_confirmation=args.local_wang_rst_confirmation,
         zwerger_confirmation=args.local_zwerger_confirmation,
+        zwerger_port_links=args.local_zwerger_port_links,
         lugre_confirmation=args.local_lugre_confirmation,
         briz_confirmation=args.local_briz_confirmation,
         han_confirmation=args.local_han_confirmation,
@@ -4373,7 +4448,9 @@ def main(argv=None):
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,
+        haddadin_fig6_momentum_evidence=args.local_haddadin_fig6_momentum,
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
+        wensing_geometry_evidence=args.local_wensing_geometry,
         hu_budget_evidence=args.local_hu_budget,
         hu_fig15_vector_evidence=args.local_hu_fig15_vector,
         zmood_fig12_evidence=args.local_zmood_fig12,

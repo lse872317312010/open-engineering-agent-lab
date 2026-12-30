@@ -478,7 +478,8 @@ def render_catalog(
     lc_port_links=False,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
-    yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
+    yepes_evidence=None, yepes_continuous_evidence=None,
+    zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
     liu_cta_test234_evidence=None,
     liu_cta_test4_evidence=None,
     wang_vfs_fig13_evidence=None,
@@ -588,6 +589,7 @@ def render_catalog(
     oltem_comparator_evidence=None,
     lugre_pid_fig8_evidence=None,
     zezula_fig5_transients_evidence=None,
+    zezula_effective_residual_evidence=None,
     zhao_hold_display_evidence=None,
     gao_pid_scaling_evidence=None,
     tnn_holdout_evidence=None,
@@ -611,6 +613,7 @@ def render_catalog(
     wensing_fig11_evidence=None,
     wensing_sea_forced_evidence=None,
     hu_budget_evidence=None,
+    hu_fig15_vector_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     mtpa_motor2_fig16_rotation_evidence=None,
@@ -765,6 +768,26 @@ def render_catalog(
         path, result_sha, source_root = yepes_evidence
         local_panels[DOI] = render_local_yepes(
             load_yepes_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if yepes_continuous_evidence is not None:
+        from tools.workbench.paper_yepes_continuous_evidence import (
+            DOI,
+            load_yepes_continuous_projection,
+            render_local_yepes_continuous,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Yepes continuous evidence requires canonical paper")
+        path, result_sha, source_root = yepes_continuous_evidence
+        # The manifest has already authenticated all non-join fields.
+        # Queue metadata is display-only; the source-bound loader sees the exact unjoined row.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yepes_continuous(
+            load_yepes_continuous_projection(path, result_sha, source_root, row)
         )
 
     if zezula_evidence is not None:
@@ -1062,6 +1085,22 @@ def render_catalog(
         path, result_sha, pdf = zezula_fig5_transients_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_zezula_fig5_transients(
             load_zezula_fig5_transients_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zezula_effective_residual_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zezula_effective_residual_evidence import (
+            DOI,
+            load_zezula_effective_residual_projection,
+            render_local_zezula_effective_residual,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Zezula effective evidence requires canonical source paper")
+        path, result_sha, source_root = zezula_effective_residual_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zezula_effective_residual(
+            load_zezula_effective_residual_projection(path, result_sha, source_root, canonical[0])
         )
 
     if wang_rst_evidence is not None:
@@ -2628,6 +2667,31 @@ def render_catalog(
             load_hu_budget_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if hu_fig15_vector_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_hu_fig15_vector_evidence import (
+            DOI,
+            load_hu_fig15_vector_projection,
+            render_local_hu_fig15_vector,
+        )
+
+        option = hu_fig15_vector_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 4
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Hu Fig15 evidence requires result, SHA256, PDF and archive root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "fixed24"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI
+               and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Hu Fig15 evidence requires canonical fixed24 paper")
+        # _match_manifest already validated the catalog row's source and capability
+        # fields. Use the original manifest row, not queue/run-state projection.
+        result, result_sha, pdf, archive_root = option
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_fig15_vector(
+            load_hu_fig15_vector_projection(result, result_sha, pdf, archive_root, raw[0])
+        )
+
     if huo_bode_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_huo_source_sim_bode_evidence import (
@@ -3814,6 +3878,9 @@ def main(argv=None):
     parser.add_argument("--yepes-result", type=Path, help="existing Yepes aggregate JSON")
     parser.add_argument("--yepes-result-sha256", help="previously trusted Yepes result digest")
     parser.add_argument("--yepes-source-root", type=Path, help="exact pinned author source files")
+    parser.add_argument(
+        "--local-yepes-continuous", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
     parser.add_argument("--zezula-result", type=Path, help="existing Zezula aggregate JSON")
     parser.add_argument("--zezula-result-sha256", help="previously trusted Zezula result digest")
     parser.add_argument("--zezula-source-root", type=Path, help="exact pinned author source files")
@@ -3994,6 +4061,9 @@ def main(argv=None):
     parser.add_argument(
         "--local-zezula-fig5-transients", nargs=3, metavar=("JSON", "SHA256", "PDF")
     )
+    parser.add_argument(
+        "--local-zezula-effective-residual", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
     parser.add_argument("--local-zhao-hold-display", type=Path, help="reviewed result root")
     parser.add_argument("--local-gao-pid-scaling", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-tnn-holdout", nargs=5,
@@ -4024,6 +4094,8 @@ def main(argv=None):
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-hu-fig15-vector", nargs=4,
+                        metavar=("JSON", "SHA256", "PDF", "ARCHIVE_ROOT"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument(
         "--local-mtpa-motor2-fig16", nargs=4, metavar=("JSON", "SHA256", "PDF", "PRIOR")
@@ -4160,6 +4232,7 @@ def main(argv=None):
         kang_evidence=kang if all(value is not None for value in kang) else None,
         liu_evidence=liu if all(value is not None for value in liu) else None,
         yepes_evidence=yepes if all(value is not None for value in yepes) else None,
+        yepes_continuous_evidence=args.local_yepes_continuous,
         zezula_evidence=zezula if all(value is not None for value in zezula) else None,
         liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
         liu_cta_test234_evidence=args.local_liu_cta_test234,
@@ -4279,6 +4352,7 @@ def main(argv=None):
         oltem_comparator_evidence=args.local_oltem_comparator,
         lugre_pid_fig8_evidence=args.local_lugre_pid_fig8,
         zezula_fig5_transients_evidence=args.local_zezula_fig5_transients,
+        zezula_effective_residual_evidence=args.local_zezula_effective_residual,
         zhao_hold_display_evidence=args.local_zhao_hold_display,
         gao_pid_scaling_evidence=args.local_gao_pid_scaling,
         tnn_holdout_evidence=args.local_tnn_holdout,
@@ -4301,6 +4375,7 @@ def main(argv=None):
         wensing_fig11_evidence=args.local_wensing_fig11,
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
         hu_budget_evidence=args.local_hu_budget,
+        hu_fig15_vector_evidence=args.local_hu_fig15_vector,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         mtpa_motor2_fig16_rotation_evidence=args.local_mtpa_motor2_fig16,

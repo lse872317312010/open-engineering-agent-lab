@@ -412,21 +412,36 @@ def _portfolio_data(document, entries):
     return fixed, classic, frontier, supplements, count
 
 
-def render_catalog(document, *, include_historical=False, lc_evidence=None):
+def render_catalog(document, *, include_historical=False, lc_evidence=None, scara_evidence=None):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
-    local_panel = None
-    local_doi = None
+    local_panels = {}
     if lc_evidence is not None:
         from tools.workbench.paper_lc_evidence import DOI, load_lc_projection, render_local_lc
 
-        matches = [row for row in entries if row["doi"] == DOI
-                   and row["intake_cohort"] == "frontier_dec30"]
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
         if len(matches) != 1:
             raise ValueError("LC local evidence requires its canonical paper in the catalog")
         root, ledger_sha, case = lc_evidence
-        local_panel = render_local_lc(load_lc_projection(root, ledger_sha, case, matches[0]))
-        local_doi = DOI
+        local_panels[DOI] = render_local_lc(load_lc_projection(root, ledger_sha, case, matches[0]))
+    if scara_evidence is not None:
+        from tools.workbench.paper_scara_evidence import (
+            DOI,
+            load_scara_projection,
+            render_local_scara,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("SCARA local evidence requires its canonical paper in the catalog")
+        root, ledger_sha, case = scara_evidence
+        local_panels[DOI] = render_local_scara(
+            load_scara_projection(root, ledger_sha, case, matches[0])
+        )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
@@ -451,9 +466,10 @@ def render_catalog(document, *, include_historical=False, lc_evidence=None):
     if len(anchors) != len(set(anchors)):
         raise ValueError("duplicate canonical HTML anchor")
     read_scope = (
-        "目录基线不读取历史私有源或凭证；本次另行核对操作者指定 LC 文件。"
+        "目录基线不读取历史私有源或凭证；本次另行核对操作者指定实验文件。"
         "不执行命令、不评定任何门槛通过；"
-        if local_panel else "本页不执行命令、不读取私有源或凭证，不评定任何门槛通过；"
+        if local_panels
+        else "本页不执行命令、不读取私有源或凭证，不评定任何门槛通过；"
     )
     states = Counter(row["availability"] for row in entries)
     joins = Counter(row["queue_match"] for row in entries)
@@ -469,9 +485,11 @@ def render_catalog(document, *, include_historical=False, lc_evidence=None):
         '<p class="muted">统一来源、模型、实验与证据能力索引 · 离线只读视图</p>',
         '<section class="panel" aria-label="范围和证据">检索记录、可执行入口、'
         "归档条件实验、数学确认、原生仿真、原论文数值复现及独立硬件验证是不同门槛。",
-        read_scope + (
+        read_scope
+        + (
             "历史四门槛照录现有清单，目录补充不覆盖原始来源或实验状态。"
-            if portfolio else "原60篇历史清单仍独立保留。"
+            if portfolio
+            else "原60篇历史清单仍独立保留。"
         ),
         '<div class="metrics">',
     ]
@@ -538,8 +556,9 @@ def render_catalog(document, *, include_historical=False, lc_evidence=None):
                 sections.append(_historical_card(row, key, supplement))
         else:
             sections.extend(
-                _row(row, local_lc_panel=local_panel if row["doi"] == local_doi else None)
-                for row in entries if row["intake_cohort"] == key
+                _row(row, local_lc_panel=local_panels.get(row["doi"]))
+                for row in entries
+                if row["intake_cohort"] == key
             )
         sections.append("</section>")
     sections.append("</main></body></html>\n")
@@ -558,13 +577,29 @@ def main(argv=None):
     parser.add_argument("--lc-evidence", type=Path, help="existing operator-local synthetic LC run")
     parser.add_argument("--lc-ledger-sha256", help="previously trusted LC ledger object digest")
     parser.add_argument("--lc-case", help="one recorded LC benchmark case")
+    parser.add_argument(
+        "--scara-evidence", type=Path, help="existing operator-local SCARA static study"
+    )
+    parser.add_argument(
+        "--scara-ledger-sha256", help="previously trusted SCARA ledger object digest"
+    )
+    parser.add_argument(
+        "--scara-case", choices=("printed", "reciprocal"), help="one recorded static convention"
+    )
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
         parser.error("LC local evidence requires --lc-evidence, --lc-ledger-sha256 and --lc-case")
+    scara = (args.scara_evidence, args.scara_ledger_sha256, args.scara_case)
+    if any(value is not None for value in scara) and not all(value is not None for value in scara):
+        parser.error(
+            "SCARA local evidence requires --scara-evidence, --scara-ledger-sha256 and --scara-case"
+        )
     page = render_catalog(
-        read_json(args.catalog), include_historical=args.include_historical,
+        read_json(args.catalog),
+        include_historical=args.include_historical,
         lc_evidence=opt if all(value is not None for value in opt) else None,
+        scara_evidence=scara if all(value is not None for value in scara) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

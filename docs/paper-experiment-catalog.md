@@ -118,10 +118,10 @@ read-only and non-executing.
 
 ### Dec 30 source-first experimental intake
 
-The current inventory includes 29 frontier identities, with original 24 fixed
-and 36 classic rows unchanged (89 total); 72 deduplicated discovery candidates
-remain a separate metadata quantity. The 37 reviewed catalog entries include
-15 bundled, 17 operator-local and 5 blocked or archival-only identities.
+The current inventory includes 30 frontier identities, with original 24 fixed
+and 36 classic rows unchanged (90 total); 73 deduplicated discovery candidates
+remain a separate metadata quantity. The 38 reviewed catalog entries include
+16 bundled, 17 operator-local and 5 blocked or archival-only identities.
 The new callable diagnostic scopes are:
 
 - Albu stiffness: source-transcribed fixed-point and stability checks, plus
@@ -173,3 +173,13 @@ The Gao classic 6.2 supplement adds the distinct Fig.2 held plotted-branch
 diagnostic with an exact authorized PDF; positive/negative marks are from
 the same original acquisition rather than independent hardware. Its
 conservative digitization interval overlap is retained.
+
+- [Operator-local SCARA static evidence projection](paper-scara-local-evidence.md).
+
+Ferkl's recent dual-servo preload paper is included as a source-transcribed
+local three-inertia graph benchmark. It uses existing OEAL RK4 and an
+independent FRF reference while preserving wrong-channel normalization,
+frequency grid, dwell and finite-excitation failure evidence.
+
+The fixed24 Sun source-math row links the additional local PDF figure
+audit without creating a duplicate DOI or changing any prior gate.

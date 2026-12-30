@@ -14,15 +14,17 @@ PRINTED = [58.47, 288.28, 90.17]
 
 
 def experiment(pdf):
-    from PIL import Image
-    from scipy.optimize import least_squares
-
     if (
         pdf.is_symlink()
         or not pdf.is_file()
         or hashlib.sha256(pdf.read_bytes()).hexdigest() != PDF_SHA
     ):
         raise ValueError("exact source PDF required")
+    try:
+        from PIL import Image
+        from scipy.optimize import least_squares
+    except ImportError as exc:
+        raise ValueError("optional Pillow and SciPy required for exact source replay") from exc
     with tempfile.TemporaryDirectory() as tmp:
         prefix = Path(tmp) / "page"
         subprocess.run(

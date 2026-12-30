@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "63ead1dc2b22c561bb49854565349f0180024bfe",
+  "reviewed_base": "e683d1537a371beb815736366ac51186441b8ca7",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -505,7 +505,7 @@
       "entrypoint": {
         "module": "benchmarks.classic_gao_fig2",
         "path": "benchmarks/classic_gao_fig2.py",
-        "sha256": "146e168af844cb095cd39fbefe0f8471ded93e5bd2956f02ccacac56cf950a53",
+        "sha256": "e395e9cf19bb7f129e5687eca1d3839eb08f5d46073754f6286b514f58986285",
         "argv": [
           "python",
           "-m",
@@ -545,8 +545,8 @@
       "source_status": "exact_source_pdf_required",
       "input_policy": "operator_local",
       "rights": "Authorized operator-local exact paper; no raw paper redistribution.",
-      "scope": "Scoped source math witness and compiler only.",
-      "remaining_gate": "Original nonlinear compensation choices and author hardware remain unverified.",
+      "scope": "Scoped source math witness and compiler, plus exact original-PDF figure geometry supplement: 16 near-identical Fig7/8 path translations, overlaid figure layers, table/prose numeric conflict, and visible-current statistic ambiguity.",
+      "remaining_gate": "Author raw condition-specific traces, nonlinear compensation definitions, filter/limiter choices and independent hardware remain unverified; published plot geometry does not establish raw-data identity or author error. See linked source-figure audit.",
       "entrypoint": {
         "module": "benchmarks.ab8_sun_source_math",
         "path": "benchmarks/ab8_sun_source_math.py",
@@ -1314,6 +1314,40 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/machines14091041",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/machines14121511",
+      "label": "Ferkl dual-servo preload local FRF negative witness",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "CC BY publisher indexed equations/table transcription, binary PDF not acquired; no raw logs or figures redistributed.",
+      "scope": "553014 local three-inertia FRF evaluations and 100000 native RK4 steps; Master vs table speed, per-motor input, finite-window and linearization invalidity retained.",
+      "remaining_gate": "Raw logs/actual nonlinear finite-excitation scheduling, torque LPF/active loops and estimator unknown; no original FRF amplitude match or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.ferkl_preload_frf",
+        "path": "benchmarks/ferkl_preload_frf.py",
+        "sha256": "e0a9b1798616d40b533147760940d671dbd8e71925dd31cd630f7754ca65312b",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.ferkl_preload_frf",
+          "--out",
+          "{output_file}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "ferkl-result.json"
+      ],
+      "documentation": "docs/ferkl-preload-frf.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/machines14121511",
       "intake_cohort": "frontier_dec30"
     },
     {

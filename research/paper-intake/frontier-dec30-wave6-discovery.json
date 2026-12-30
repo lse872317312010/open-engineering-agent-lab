@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave6 source-bound dual-servo preload FRF",
+    "url": "https://www.mdpi.com/2075-1702/14/12/1511",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/machines14121511",
+        "title": "A Method for Direct Identification of Nonlinear Torsional Characteristics in Drives with Electrically Preloaded Master–Slave Pinions",
+        "year": 2026
+      }
+    ]
+  }
+]

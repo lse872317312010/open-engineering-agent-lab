@@ -1,9 +1,11 @@
 """Source-bound Fig. 2 gate; actual author PDF is optional and never bundled."""
 
+import builtins
 import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from benchmarks import classic_gao_fig2 as gao
 
@@ -13,7 +15,17 @@ class GaoFig2(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "wrong.pdf"
             source.write_bytes(b"%PDF-1.7\nwrong source")
-            with self.assertRaises(ValueError):
+            original_import = builtins.__import__
+
+            def without_optional(name, *args, **kwargs):
+                if name.split(".")[0] in {"PIL", "scipy"}:
+                    raise ModuleNotFoundError(name)
+                return original_import(name, *args, **kwargs)
+
+            with (
+                patch("builtins.__import__", side_effect=without_optional),
+                self.assertRaisesRegex(ValueError, "exact source PDF required"),
+            ):
                 gao.experiment(source)
 
     @unittest.skipUnless(os.environ.get("OEAL_GAO_PDF"), "authorized exact PDF required")

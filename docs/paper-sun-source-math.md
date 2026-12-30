@@ -99,3 +99,11 @@ the execution-provenance record distinguishes the historical reference
 from the verified local Git identity (or unknown). Neither the
 registry's fingerprint syntax nor an execution receipt is a signed
 attestation, original experimental data, or a scientific admission.
+
+### Original PDF figure geometry supplement
+The [source figure diagnostic](frontier-sun-figures.md) independently
+verifies exact local PDF path geometry and visible-current statistics.
+Different labeled conditions exhibit near-translated plotted paths, and
+a table/prose discrepancy is retained. Do not infer raw data identity,
+actual measurement schedule, author intent, or misconduct. This
+supplement does not change the confirmed source-math or model gates.

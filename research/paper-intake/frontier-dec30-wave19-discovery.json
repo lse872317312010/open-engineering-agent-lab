@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave20 exact author Zezula discrete-time fault model steady-state data",
+    "url": "https://doi.org/10.5281/zenodo.15233529",
+    "status": "ok",
+    "observed_via": "api",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tie.2025.3591680",
+        "title": "Discrete-Time Modeling of Interturn Short Circuits in Interior PMSMs",
+        "year": 2025
+      }
+    ]
+  }
+]

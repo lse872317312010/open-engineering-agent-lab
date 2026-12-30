@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 27
+CATALOG_COUNT = FRONTIER_COUNT + 29
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -113,6 +113,84 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         parser = parsed(page)
         self.assertFalse(parser.duplicate_ids)
         self.assertFalse(parser.bad_attrs)
+
+    def test_wang_rst_requires_canonical_row_and_complete_options(self):
+        with self.assertRaisesRegex(ValueError, "canonical fixed24 paper"):
+            render_catalog(catalog(doi="10.3390/en19153621"),
+                           wang_rst_evidence=("unused", "0" * 64))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(SystemExit):
+                main(["--catalog", str(root / "unused.json"),
+                      "--output", str(root / "out.html"), "--wang-rst-evidence", "unused"])
+            self.assertFalse((root / "out.html").exists())
+
+    def test_wang_rst_actual_panel_if_available(self):
+        root = os.getenv("OEAL_WANG_RST_EVIDENCE_ROOT")
+        if not root:
+            self.skipTest("Operator-supplied pinned Wang RST run omitted")
+        from tools.workbench.paper_wang_rst_fig15_evidence import RECEIPT_SHA
+
+        document = catalog(doi="10.1631/fitee.1601390")
+        opt = (root, RECEIPT_SHA)
+        page = render_catalog(document, wang_rst_evidence=opt)
+        self.assertEqual(page, render_catalog(document, wang_rst_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(RECEIPT_SHA, page)
+        self.assertNotIn(str(Path(root).resolve()), page)
+        self.assertFalse(parsed(page).duplicate_ids)
+
+    def test_han_and_zezula_dtm_require_canonical_rows(self):
+        d = catalog(doi="10.3390/en19153621")
+        for opt in (
+            {"han_evidence": ("unused", "0" * 64, "unused-pdf")},
+            {"zezula_dtm_evidence": ("unused", "0" * 64, "unused-root")},
+        ):
+            with self.assertRaisesRegex(ValueError, "canonical"):
+                render_catalog(d, **opt)
+
+    def test_han_and_zezula_dtm_incomplete_options_no_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for flag in ("--han-result", "--zezula-dtm-result"):
+                with self.assertRaises(SystemExit):
+                    main(["--catalog", str(root / "unused.json"),
+                          "--output", str(root / "out.html"), flag, "unused"])
+                self.assertFalse((root / "out.html").exists())
+
+    def test_han_actual_historical_panel_if_available(self):
+        path = os.getenv("OEAL_HAN_FULL_EVIDENCE_RESULT")
+        pdf = os.getenv("OEAL_HAN_PDF")
+        if not path or not pdf:
+            self.skipTest("Operator-supplied exact Han aggregate/source omitted")
+        from tools.workbench.paper_han_full_adrc_evidence import REVIEWED_RESULT_SHA
+
+        document = catalog()
+        opt = (path, REVIEWED_RESULT_SHA, pdf)
+        page = render_catalog(document, include_historical=True, han_evidence=opt)
+        self.assertEqual(
+            page, render_catalog(document, include_historical=True, han_evidence=opt)
+        )
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(REVIEWED_RESULT_SHA, page)
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(pdf).resolve()), page)
+
+    def test_zezula_dtm_actual_panel_if_available(self):
+        path = os.getenv("OEAL_ZEZULA_DTM_EVIDENCE_RESULT")
+        root = os.getenv("OEAL_ZEZULA_DTM_EVIDENCE_SOURCE")
+        if not path or not root:
+            self.skipTest("Operator-supplied pinned Zezula DTM aggregate/source omitted")
+        from tools.workbench.paper_zezula_isc_dtm_evidence import REVIEWED_RESULT_SHA
+
+        document = catalog(doi="10.1109/tie.2025.3591680")
+        opt = (path, REVIEWED_RESULT_SHA, root)
+        page = render_catalog(document, zezula_dtm_evidence=opt)
+        self.assertEqual(page, render_catalog(document, zezula_dtm_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn(REVIEWED_RESULT_SHA, page)
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(root).resolve()), page)
 
     def test_wensing_mtpa_long_require_canonical_rows(self):
         d = catalog(doi="10.3390/en19153621")
@@ -487,7 +565,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 14, "fixed24": 13},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 15, "fixed24": 14},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -718,7 +796,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 27)
+        self.assertEqual(parser.supplements, 29)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

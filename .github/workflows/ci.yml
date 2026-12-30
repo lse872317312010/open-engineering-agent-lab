@@ -89,11 +89,13 @@ jobs:
           historical=true
           if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0{40}$ ]]; then
             if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+              # Read-only catalog metadata does not affect native/historical physics.
               if git diff --quiet "$BASE_SHA" HEAD -- \
                 src/oeal/ pyproject.toml examples/foc_view_negative.json \
                 benchmarks/build_p6_report.py benchmarks/validate_native_view_ui.py \
                 benchmarks/p6-requirements.txt tests/test_model_view.py \
-                reports/p6-dashboard.html .github/workflows/ci.yml; then
+                reports/p6-dashboard.html .github/workflows/ci.yml \
+                ':(exclude,literal)src/oeal/data/paper-experiments.json'; then
                 run=false
               fi
               # Historical acceptance depends on these native, adapter and fixture paths.
@@ -108,7 +110,8 @@ jobs:
                 tests/test_historical_lanes.py docs/historical-validation.md \
                 examples/foc_step.json examples/studies/native_joint_v1.json \
                 'examples/paper/track_e_*' reports/p6-dashboard.html LICENSE \
-                'docs/track-f*' pyproject.toml .github/workflows/ci.yml; then
+                'docs/track-f*' pyproject.toml .github/workflows/ci.yml \
+                ':(exclude,literal)src/oeal/data/paper-experiments.json'; then
                 historical=false
               fi
             fi

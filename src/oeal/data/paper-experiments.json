@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "ec070207fec66a3e621dd5a7896a8b2066c949be",
+  "reviewed_base": "3d23e1eb3869ce623690be848b7bbf9302a659dd",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -915,6 +915,52 @@
       "intake_cohort": "classic36"
     },
     {
+      "doi": "10.1109/tie.2008.2011621",
+      "label": "Han classic 2.4 complete nonlinear ADRC Eq26 scoped assembly",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local IEEE PDF; derived native conditions only.",
+      "scope": "Source TD/nonlinear fal ESO/fhan and disturbance cancellation assembled with normalized second-order native plant:16 cases 65,222 native holds, independent reference, literal vs dimensional d and saturation branch.",
+      "remaining_gate": "Source actual gains/scheduling/author waveform unavailable; independently evolved listed b0=.5 mismatch, large commands and raw-command-feedback abort retained. No full paper or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_han_full_adrc",
+        "path": "benchmarks/classic_han_full_adrc.py",
+        "sha256": "98fb8fb7afbfab2c371a68d87e07e7331bc4d75f2c2af9226d4e0a65b84d7764",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_han_full_adrc",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON native condition audit"
+      ],
+      "documentation": "docs/classic-han-full-adrc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "2.4",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "2.4"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tie.2008.2011621",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/tie.2010.2054055",
       "label": "Liu classic 3.2 Fig.5/6 parameter-error source audit",
       "source_status": "exact_source_pdf_required",
@@ -1013,6 +1059,39 @@
       },
       "source_url": "https://doi.org/10.1109/tie.2025.3552258",
       "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/tie.2025.3591680",
+      "label": "Zezula discrete-time ISC model exact author original comparison",
+      "source_status": "author_preprint_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact author arXiv v1 and selected CC BY 4.0 author Zenodo dataset local bytes; direct VOR PDF unavailable, indexed version distinguished. No raw redistribution.",
+      "scope": "14 named 250001-point sampled signals at100us, one-second settled source new-vs-Euler and measured torque/current RMSE, 1000 actual compiler probes and Eq28 native-independent timestep/epoch negatives.",
+      "remaining_gate": "Actual measured-state one-step fault-current residual .3024A, model/voltage epoch/window scope only; source original full DTM, closed-loop and independent hardware not accepted.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zezula_isc_dtm",
+        "path": "benchmarks/frontier_zezula_isc_dtm.py",
+        "sha256": "b348094deffaa7390ef70a6ff9fe127c2eeb9b33256614d50222d4edd3f660c7",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zezula_isc_dtm",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON aggregate"
+      ],
+      "documentation": "docs/frontier-zezula-isc-dtm.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2025.3591680",
+      "intake_cohort": "frontier_dec30"
     },
     {
       "doi": "10.1109/tie.2026.3688838",
@@ -1448,6 +1527,53 @@
         ]
       },
       "source_url": "https://doi.org/10.15938/j.emc.2024.09.014",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1631/fitee.1601390",
+      "label": "Wang 2DOF RST fixed24 original Fig15 parameter mismatch native hold",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized publisher PDF supplied locally; derived aperture ranges and native metrics only.",
+      "scope": "Source Fig14/15 200Hz electrical at100us, 0.7R/1.3L bias, eight 1000-tick conditional native RST runs, independent rational transfer, matched/voltage clipping/memory negatives, source current display intervals.",
+      "remaining_gate": "Actual source bus/PI port calibration and raw data missing; widened source q-delta guard still below native in early biased condition; 360V fixture not actual source bus. No full original or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.wang_rst_fig15",
+        "path": "benchmarks/wang_rst_fig15.py",
+        "sha256": "c5ae99003f01cd5b93e1dfd552dec3329cce9e2a21b03ace8c9b924ab8ab52a5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.wang_rst_fig15",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/wang_rst_fig15.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1631/fitee.1601390",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1631/fitee.1601390"
+        ]
+      },
+      "source_url": "https://doi.org/10.1631/fitee.1601390",
       "intake_cohort": "fixed24"
     },
     {

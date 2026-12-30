@@ -281,3 +281,9 @@ voltage, finite derivative and held-flow estimator conditions.
 [Long regenerative loss-model identifiability](frontier-long-regen.md) uses actual
 manufacturer-transcribed and bench source logs; retains rank deficiency and
 comparison-domain negatives without claiming a dynamic closed loop.
+
+Wave32 source-only: [Han full nonlinear ADRC](classic-han-full-adrc.md),
+[Zezula original ISC discrete-model data](frontier-zezula-isc-dtm.md), and
+[Wang 2DOF RST source Fig15 parameter mismatch](../benchmarks/wang_rst_fig15.md).
+This preserves source-specific limits, independent numerical comparisons and
+conditional failures without claiming original hardware acceptance.

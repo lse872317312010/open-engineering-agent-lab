@@ -42,3 +42,14 @@ gates, manual dispatch, and packaging marker remain unchanged. The static
 matcher cannot establish hosted path matching under GitHub's server-side
 large-diff limits, or branch-protection required-check settings. Previous
 physical evidence remains bound to its actual generating revision.
+
+## Ordinary CI auxiliary steps
+
+Ordinary CI still lints and runs the complete unit suite in every matrix. The
+3.12 native-view and historical replay detectors exclude the same exact read-only
+catalog JSON from their Git pathspecs. This avoids regenerating independent
+physical/historical evidence for an index-only change. No other source, unknown
+path, dependency, fixture, or workflow path is excluded by this refinement.
+A missing/invalid base, failed fetch/diff, or manual dispatch retains both
+auxiliary gates. The existing tests verify the catalog consumer boundary and
+run the detector itself against a disposable Git index, with no network access.

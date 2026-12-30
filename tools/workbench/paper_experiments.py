@@ -480,6 +480,7 @@ def render_catalog(
     yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
     jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
+    han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -792,6 +793,65 @@ def render_catalog(
             load_long_regen_projection(path, result_sha, source_root, matches[0])
         )
 
+    if han_evidence is not None:
+        from tools.workbench.paper_han_full_adrc_evidence import (
+            DOI,
+            load_han_full_adrc_projection,
+            render_local_han_full_adrc,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "classic36"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Han evidence requires its canonical classic36 paper in the catalog")
+        path, result_sha, pdf = han_evidence
+        local_panels[DOI] = render_local_han_full_adrc(
+            load_han_full_adrc_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zezula_dtm_evidence is not None:
+        from tools.workbench.paper_zezula_isc_dtm_evidence import (
+            DOI,
+            load_zezula_isc_dtm_projection,
+            render_local_zezula_isc_dtm,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Zezula DTM evidence requires its canonical paper in the catalog")
+        path, result_sha, source_root = zezula_dtm_evidence
+        local_panels[DOI] = render_local_zezula_isc_dtm(
+            load_zezula_isc_dtm_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if wang_rst_evidence is not None:
+        from tools.workbench.paper_wang_rst_fig15_evidence import (
+            ENTRY,
+            ENTRY_SHA,
+            load_wang_rst_fig15_projection,
+            render_local_wang_rst_fig15,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [
+            row for row in entries if row["doi"] == doi and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                "Wang RST evidence requires its canonical fixed24 paper in the catalog"
+            )
+        entry = matches[0]["entrypoint"]
+        if entry is None or entry["path"] != ENTRY or entry["sha256"] != ENTRY_SHA:
+            raise ValueError("Wang RST reviewed entrypoint differs")
+        root, receipt_sha = wang_rst_evidence
+        local_panels[doi] = render_local_wang_rst_fig15(
+            load_wang_rst_fig15_projection(root, receipt_sha)
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
     if portfolio:
@@ -986,6 +1046,16 @@ def main(argv=None):
     parser.add_argument("--long-result", type=Path, help="existing Long loss aggregate JSON")
     parser.add_argument("--long-result-sha256", help="trusted Long result digest")
     parser.add_argument("--long-source-root", type=Path, help="exact pinned Long source inputs")
+    parser.add_argument("--han-result", type=Path, help="existing Han full ADRC aggregate")
+    parser.add_argument("--han-result-sha256", help="trusted Han result digest")
+    parser.add_argument("--han-source-pdf", type=Path, help="exact authorized Han PDF")
+    parser.add_argument("--zezula-dtm-result", type=Path, help="existing Zezula DTM aggregate")
+    parser.add_argument("--zezula-dtm-result-sha256", help="trusted Zezula DTM digest")
+    parser.add_argument(
+        "--zezula-dtm-source-root", type=Path, help="exact pinned Zezula DTM inputs"
+    )
+    parser.add_argument("--wang-rst-evidence", type=Path, help="existing Wang RST conditional run")
+    parser.add_argument("--wang-rst-receipt-sha256", help="trusted Wang RST receipt digest")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -1068,6 +1138,20 @@ def main(argv=None):
         parser.error(
             "Long evidence requires --long-result, --long-result-sha256 and --long-source-root"
         )
+    han = (args.han_result, args.han_result_sha256, args.han_source_pdf)
+    if any(v is not None for v in han) and not all(v is not None for v in han):
+        parser.error("Han evidence requires --han-result, --han-result-sha256 and --han-source-pdf")
+    zezula_dtm = (
+        args.zezula_dtm_result, args.zezula_dtm_result_sha256, args.zezula_dtm_source_root
+    )
+    if any(v is not None for v in zezula_dtm) and not all(v is not None for v in zezula_dtm):
+        parser.error(
+            "Zezula DTM evidence requires --zezula-dtm-result, --zezula-dtm-result-sha256 "
+            "and --zezula-dtm-source-root"
+        )
+    wang_rst = (args.wang_rst_evidence, args.wang_rst_receipt_sha256)
+    if any(v is not None for v in wang_rst) and not all(v is not None for v in wang_rst):
+        parser.error("Wang RST evidence requires --wang-rst-evidence and --wang-rst-receipt-sha256")
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -1090,6 +1174,9 @@ def main(argv=None):
         wensing_evidence=wensing if all(v is not None for v in wensing) else None,
         mtpa_evidence=mtpa if all(v is not None for v in mtpa) else None,
         long_evidence=long if all(v is not None for v in long) else None,
+        han_evidence=han if all(v is not None for v in han) else None,
+        zezula_dtm_evidence=zezula_dtm if all(v is not None for v in zezula_dtm) else None,
+        wang_rst_evidence=wang_rst if all(v is not None for v in wang_rst) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

@@ -298,6 +298,15 @@ def build(download=False):
                         writer.writerow(result["columns"])
                         writer.writerows(result["samples"])
                     index_file(folder, entry, rel[:-5] + ".csv")
+        if key == "current-loop":
+            if __package__:
+                from .p3_native_view import render_pair
+            else:
+                from p3_native_view import render_pair
+
+            for rel in render_pair(root, folder):
+                index_file(folder, entry, rel)
+            entry["html"] = "p3-native-pass-2000.html"
         catalog.append(entry)
     (HERE / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), "utf8")
     print(len(catalog), "experiments,", sum(len(e["series"]) for e in catalog), "CSV tables")

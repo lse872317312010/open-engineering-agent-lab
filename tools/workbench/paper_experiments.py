@@ -14,6 +14,7 @@ import re
 from collections import Counter
 from html import escape
 from pathlib import Path
+from typing import Literal, NamedTuple
 from urllib.parse import urlsplit
 
 from oeal.paper_experiments import catalog
@@ -473,9 +474,59 @@ def _pipeline_overview(entries, portfolio, local_panels):
     return "".join(out)
 
 
+class _FrontierObservation(NamedTuple):
+    """A request-local scope from a successful existing loader, never a gate pass."""
+
+    dimension: Literal["source", "algorithm", "native", "publication", "hardware", "diagnostic"]
+    scope: str
+    identities: tuple[tuple[str, str], ...] = ()
+
+
+def _frontier_evidence_index(entries, checked):
+    unknown = "本次未加载相应核验凭证"
+    columns = (("source", "原始来源身份"), *GATE_NAMES.items(), ("diagnostic", "限定诊断与反例"))
+    frontier = [r for r in entries if r["intake_cohort"] == "frontier_dec30"]
+    parts = [
+        '<section class="panel" aria-label="前沿按论文核验范围" data-frontier-evidence-index="1">',
+        "<h2>前沿逐篇证据 · 本次加载范围</h2>",
+        "<p>入口、来源前提和既有目录状态不是运行凭证。仅列本次指定且通过既有加载器核验的限定证据；"
+        "未加载或尚未分类不代表未做、失败或通过，不改原四级门槛。"
+        "一篇论文可有多个独立范围，不汇总为通过率；完整论文和硬件不能由局部诊断推定。</p>",
+        '<div style="overflow-x:auto"><table><thead><tr><th>前沿论文／声明入口</th>',
+    ]
+    parts.extend(f"<th>{_h(label)}</th>" for _, label in columns)
+    parts.append("</tr></thead><tbody>")
+    for row in frontier:
+        doi = row["doi"]
+        observations = checked.get(doi, ())
+        parts.append(
+            f'<tr data-frontier-index-doi="{_h(doi)}"><td>'
+            f'<a href="#{_h(_catalog_anchor(row))}">{_h(row["label"])}</a>'
+            f'<br><code>{_h(row["availability"])}</code>'
+            f'<br>声明来源：{_h(row["source_status"])}'
+            f'<br>下一门槛：{_h(row["remaining_gate"])}</td>'
+        )
+        for dimension, _ in columns:
+            items = [o for o in observations if o.dimension == dimension]
+            parts.append(f'<td data-frontier-dimension="{dimension}">')
+            if not items:
+                parts.append(f'<span data-frontier-unknown="1">{unknown}</span>')
+            else:
+                for item in items:
+                    parts.append(f'<p data-frontier-scoped="1">{_h(item.scope)}</p>')
+                    parts.extend(
+                        f'<p>{_h(label)} <code>{_h(digest)}</code></p>'
+                        for label, digest in item.identities
+                    )
+            parts.append("</td>")
+        parts.append("</tr>")
+    parts.append("</tbody></table></div></section>")
+    return "".join(parts)
+
+
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
-    lc_port_links=False,
+    lc_port_links=False, frontier_evidence_index=False,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, yepes_continuous_evidence=None,
@@ -565,6 +616,7 @@ def render_catalog(
     wang_iasmo_sampled_evidence=None,
     chen_affrls_evidence=None,
     chen_idv_evidence=None,
+    chen_table3_evidence=None,
     zhou_variable_flux_evidence=None,
     ju_flexible_evidence=None,
     lu_composite_evidence=None,
@@ -640,6 +692,9 @@ def render_catalog(
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
     local_panels = {}
+    checked_scopes = {}
+    if type(frontier_evidence_index) is not bool:
+        raise ValueError("frontier evidence index flag must be boolean")
     if zwerger_port_links is not None:
         if (
             not isinstance(zwerger_port_links, (tuple, list)) or len(zwerger_port_links) != 2
@@ -663,12 +718,23 @@ def render_catalog(
         if len(matches) != 1:
             raise ValueError("LC local evidence requires its canonical paper in the catalog")
         root, ledger_sha, case = lc_evidence
-        local_panels[DOI] = render_local_lc(
-            load_lc_projection(
-                root, ledger_sha, case, matches[0],
-                port_confirmation=lc_confirmation if lc_port_links else None,
-            )
+        projection = load_lc_projection(
+            root, ledger_sha, case, matches[0],
+            port_confirmation=lc_confirmation if lc_port_links else None,
         )
+        local_panels[DOI] = render_local_lc(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation("source", "本次核对来源转写及编译绑定；非原始 PDF 核验。"),
+                _FrontierObservation(
+                    "native", f"条件仿真记录：{projection['case']} / {projection['status']}；"
+                    f"{projection['count']} 拍，Ts={projection['period']:g} s。"
+                    "完整闭环与论文不准入；保护停止不算完成。",
+                    (("模型", projection["model_sha"]), ("账本", projection["ledger_sha"]),
+                     ("原生时序", projection["native_stream_sha"]),
+                     ("数字递推记录", projection["controller_trace_sha"])),
+                ),
+            ))
     if scara_evidence is not None:
         from tools.workbench.paper_scara_evidence import (
             DOI,
@@ -1340,9 +1406,20 @@ def render_catalog(
         # The manifest already authenticated every non-join field. Queue metadata
         # is display-only; pass the exact unjoined row to the source-bound loader.
         row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
-        local_panels[DOI] = render_local_mai_mixed_holonomy(
-            load_mai_mixed_holonomy_projection(result, result_sha, source_root, row)
-        )
+        projection = load_mai_mixed_holonomy_projection(result, result_sha, source_root, row)
+        local_panels[DOI] = render_local_mai_mixed_holonomy(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对四份原始 FEM 数据身份；非作者实测。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "540 个电流/角度混合矩形数值诊断；"
+                    "保留经验求积非零范围；非保守性、原生模型与硬件未获准入。",
+                    (("运行器", projection["code_sha256"]),),
+                ),
+            ))
 
     confirmation_options = (
         ("zhang", zhang_confirmation), ("lc", lc_confirmation), ("zezula", zezula_confirmation)
@@ -1362,9 +1439,22 @@ def render_catalog(
             if len(matches) != 1:
                 raise ValueError("confirmation evidence requires its canonical paper")
             root, ledger_sha = option
-            local_panels[doi] = local_panels.get(doi, "") + render_local_confirmation(
-                load_confirmation_projection(root, ledger_sha, profile, matches[0])
-            )
+            projection = load_confirmation_projection(root, ledger_sha, profile, matches[0])
+            local_panels[doi] = local_panels.get(doi, "") + render_local_confirmation(projection)
+            if frontier_evidence_index:
+                checked_scopes.setdefault(doi, []).extend((
+                    _FrontierObservation(
+                        "source", "历史包装器核验过来源身份；本次核对既有凭证，未重新读取 PDF。",
+                        (("历史来源", projection["source_sha"]),),
+                    ),
+                    _FrontierObservation(
+                        "algorithm", f"限定递推确认：{projection['scope']} "
+                        f"{projection['ticks']} 拍；{projection['cases']} 个独立状态检查。"
+                        "仅数字递推，不含物理被控对象。",
+                        (("模型", projection["model_sha"]), ("账本", projection["ledger_sha"])),
+                    ),
+                    _FrontierObservation("diagnostic", projection["negative"]),
+                ))
 
     if tnn_reciprocity_evidence is not None:
         from tools.workbench.paper_tnn_reciprocity_evidence import (
@@ -2299,6 +2389,25 @@ def render_catalog(
         path, result_sha, pdf = chen_affrls_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_idv_affrls_loop(
             load_chen_idv_affrls_loop_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if chen_table3_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_chen_table3_evidence import (
+            DOI,
+            load_chen_table3_projection,
+            render_local_chen_table3,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if not all(len(rows) == 1 for rows in (matches, raw, canonical)):
+            raise ValueError("Chen Table3 requires canonical source paper")
+        # _match_manifest has checked every non-queue field before normalizing the display join.
+        path, result_sha, pdf = chen_table3_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_table3(
+            load_chen_table3_projection(path, result_sha, pdf, raw[0], canonical[0])
         )
 
     if zhou_variable_flux_evidence is not None:
@@ -3881,6 +3990,8 @@ def render_catalog(
         sections.append(f'<a href="#{_h(key)}">{_h(name)}（{count}）</a>')
     sections.append("</nav>")
     sections.append(_pipeline_overview(entries, portfolio, local_panels))
+    if frontier_evidence_index:
+        sections.append(_frontier_evidence_index(entries, checked_scopes))
     for key, name, count in display_groups:
         sections.append(f'<section id="{_h(key)}"><h2>{_h(name)}（{count}）</h2>')
         if portfolio and key != "frontier_dec30":
@@ -3920,6 +4031,8 @@ def main(argv=None):
     parser.add_argument("--lc-evidence", type=Path, help="existing operator-local synthetic LC run")
     parser.add_argument("--lc-ledger-sha256", help="previously trusted LC ledger object digest")
     parser.add_argument("--lc-case", help="one recorded LC benchmark case")
+    parser.add_argument("--frontier-evidence-index", action="store_true",
+                        help="show scoped evidence loaded in this invocation only")
     parser.add_argument(
         "--scara-evidence", type=Path, help="existing operator-local SCARA static study"
     )
@@ -4102,6 +4215,7 @@ def main(argv=None):
     parser.add_argument("--local-wang-iasmo-sampled", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-affrls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-chen-table3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4339,6 +4453,7 @@ def main(argv=None):
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,
+        frontier_evidence_index=args.frontier_evidence_index,
         zezula_confirmation=args.local_zezula_confirmation,
         he_confirmation=args.local_he_confirmation,
         wang_rst_confirmation=args.local_wang_rst_confirmation,
@@ -4402,6 +4517,7 @@ def main(argv=None):
         wang_iasmo_sampled_evidence=args.local_wang_iasmo_sampled,
         chen_affrls_evidence=args.local_chen_affrls,
         chen_idv_evidence=args.local_chen_idv,
+        chen_table3_evidence=args.local_chen_table3,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
         ju_flexible_evidence=args.local_ju_flexible,
         lu_composite_evidence=args.local_lu_composite,

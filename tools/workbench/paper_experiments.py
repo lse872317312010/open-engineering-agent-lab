@@ -479,6 +479,9 @@ def render_catalog(
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
     liu_cta_test234_evidence=None,
+    liu_cta_test4_evidence=None,
+    wang_vfs_fig13_evidence=None,
+    lan_source_bode_evidence=None,
     jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
@@ -797,6 +800,52 @@ def render_catalog(
         path, receipt, pdf, result_sha = liu_cta_test234_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test234_metrics(
             load_liu_source_test234_metrics_projection(path, receipt, pdf, result_sha, canonical[0])
+        )
+
+    if liu_cta_test4_evidence is not None:
+        from tools.workbench.paper_liu_source_test4_evidence import (
+            DOI,
+            load_liu_source_test4_projection,
+            render_local_liu_source_test4,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Liu CTA Test4 requires canonical fixed24 paper")
+        cta, cta_sha, standard, standard_sha, modified, modified_sha, pdf = liu_cta_test4_evidence
+        paths = dict(cta=cta, standard=standard, modified=modified)
+        digests = dict(cta=cta_sha, standard=standard_sha, modified=modified_sha)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test4(
+            load_liu_source_test4_projection(paths, digests, pdf, matches[0])
+        )
+
+    if wang_vfs_fig13_evidence is not None:
+        from tools.workbench.paper_wang_vfs_fig13_evidence import (
+            DOI,
+            load_wang_vfs_fig13_projection,
+            render_local_wang_vfs_fig13,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang VFS Fig13 requires canonical fixed24 paper")
+        path, receipt, pdf, pages, result_sha = wang_vfs_fig13_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_vfs_fig13(
+            load_wang_vfs_fig13_projection(path, receipt, pdf, pages, result_sha, matches[0])
+        )
+
+    if lan_source_bode_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_lan_source_bode_evidence import (
+            DOI,
+            load_lan_source_bode_projection,
+            render_local_lan_source_bode,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Lan source Bode requires canonical fixed24 paper")
+        path, receipt, pdf, result_sha = lan_source_bode_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lan_source_bode(
+            load_lan_source_bode_projection(path, receipt, pdf, result_sha, canonical[0])
         )
 
     if wu_evidence is not None:
@@ -3581,6 +3630,13 @@ def main(argv=None):
     parser.add_argument("--liu-cta-receipt-sha256", help="trusted Liu CTA receipt digest")
     parser.add_argument("--local-liu-cta-test234", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
+    parser.add_argument("--local-liu-cta-test4", nargs=7,
+                        metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
+                                 "MODIFIED", "MODIFIED_SHA", "PDF"))
+    parser.add_argument("--local-wang-vfs-fig13", nargs=5,
+                        metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
+    parser.add_argument("--local-lan-source-bode", nargs=4,
+                        metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
     parser.add_argument("--wu-result", type=Path, help="existing Wu HRPWM aggregate JSON")
     parser.add_argument("--wu-result-sha256", help="trusted Wu HRPWM result digest")
     parser.add_argument("--wu-source-pdf", type=Path, help="exact pinned Wu publisher PDF")
@@ -3899,6 +3955,9 @@ def main(argv=None):
         zezula_evidence=zezula if all(value is not None for value in zezula) else None,
         liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
         liu_cta_test234_evidence=args.local_liu_cta_test234,
+        liu_cta_test4_evidence=args.local_liu_cta_test4,
+        wang_vfs_fig13_evidence=args.local_wang_vfs_fig13,
+        lan_source_bode_evidence=args.local_lan_source_bode,
         wu_evidence=wu if all(v is not None for v in wu) else None,
         jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
         lugre_evidence=lugre if all(v is not None for v in lugre) else None,

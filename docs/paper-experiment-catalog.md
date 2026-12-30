@@ -444,3 +444,20 @@ earlier evidence or claiming original hardware reproduction.
 [Hu model-free direct speed control](../benchmarks/frontier_hu_mfpdsc.md)
 adds exact source display diagnostics and conditional endpoint/delay/internal
 state counterexamples; the author's measured stable experiment is not denied.
+
+[MTPA Motor 2 source display](mtpa-motor2-source.md) supplements the fixed24 source
+with same-map torque comparisons, retaining original curve mismatch and
+separating Motor 1 standstill evidence from Motor 2 trajectory.
+[LuGre Fig.3 friction lag](classic-lugre-fig3-lag.md) compares seven source
+display apertures with a conditional velocity fixture and a memoryless
+negative; the exact author input and hardware data remain unconfirmed.
+
+[Sun observer pre-synchronization](../benchmarks/frontier_sun_presync.md)
+distinguishes source display transitions and conditional observer/angle tests;
+[Kim single-shunt HF injection](../benchmarks/kim_single_shunt_hfi.md) retains
+dimensional, comparator and measurement-epoch uncertainty.
+[Physical impact shadow](physical-impact-shadow.md) describes existing physical
+workflow matches and test parity gaps, with no skip or dispatch authority.
+[Wrobel Table1/2 metric audit](wrobel-metric-audit.md) supplements Fig.7 with
+source rounding comparisons and conditional cost/weight negatives, not new
+author hardware or observer implementation acceptance.

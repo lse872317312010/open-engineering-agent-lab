@@ -1,0 +1,1343 @@
+{
+  "closure_pins": {
+    "benchmarks/build_p6_report.py": "fe7df0b0d91a32b0c83379a082e103c6c88e8dd225fae884ea6a31ffacff36da",
+    "benchmarks/evidence_manifest.py": "87d2e95af1eb524b32aed18a44a81fe745a7a01f66ea087690d7ac25dc10079d",
+    "benchmarks/fmi_servo_reference.py": "2cecdd99c394943dfb62fafc33c6287dc682a33918e8fe757bff6c61669d7671",
+    "benchmarks/joint_fmi_reference.py": "1e614869533c96768974ea19746316b46b8c6cbe185f85220c854fbade97133b",
+    "benchmarks/validate_configurable_fmi.py": "f69aa10f9fb6c0d625c9d9456c87bf0cb8ac04e7cef31627b796a959ad5d316c",
+    "benchmarks/validate_coupling.py": "74b8187012fc17d2d72a69190e57f38a972b4cfc4feaf3e4fc9d37310eed515b",
+    "benchmarks/validate_design_iteration.py": "78bc682f451c34b613620a2c7c25bf507a43ff99fe9ae88005f9f476ed1fa233",
+    "benchmarks/validate_energy_accounting.py": "a27b83100c9ce9b2afcde1290148cd6381a57a028675377ca8c3979d61f5391d",
+    "benchmarks/validate_fmi_thermal.py": "d4419370feaaaf5118063a534e5e304ee0488108572d95cd855c96bedcaf33e0",
+    "benchmarks/validate_joint_fmi.py": "d355af66459169a20079f99ea4b29d71bb8da75a7c7fc01761b1904cee06e364",
+    "benchmarks/validate_open_models.py": "be621498eb961ff5f13977f2dbe415389fb9d1ce52a5b46ae0fc5b8986e1f103",
+    "benchmarks/validate_p6.py": "385a299c623fe867f4ddd8209e749ac89888dbd3bd6140ae18c855df94057f2d",
+    "benchmarks/validate_report_ui.py": "3930721e9080387fcb3ef7dfcfde3413119ce64421c7ecbbaf01e03dd19a3729",
+    "benchmarks/validate_thermal_endurance.py": "91c852482fbd1a5ff3e2781b81c752bf45de2cef8f7c21f9cfeeb6d3f732ba37",
+    "benchmarks/validate_unified_studies.py": "9ee7909c9949309d08d00bd9d63c75b292d5e66af9b413155a0737056f1c1e94",
+    "src/oeal/__init__.py": "c919376461f083fe3128151bba96e468fd115a842f08b2740a824dcb54d148ed",
+    "src/oeal/agent_tools.py": "9f20ec66ae574d41f795ca1800579849fdb3c209563667c9bab6aa4db619f1ce",
+    "src/oeal/algorithm_model.py": "4b626f9d96cc4f3763f6da2e11defc82e1c9fd8143d8a8885c1410b8c85d5984",
+    "src/oeal/backends/__init__.py": "d1b338584619663fa3980d368cd51e0716b48e985f92d0c0a49e28d225189521",
+    "src/oeal/backends/energy.py": "0cd7434e6ccd01dd7acbb475928c477c8b9195037edca477797fdb1681836a96",
+    "src/oeal/backends/fmi_joint.py": "962a0aff7d26b69e20a636c8ab5649d8abcc48d450b3f3c7dc55bb74b34ab833",
+    "src/oeal/backends/fmi_servo.py": "31a6b501004a7a51bbc821146391a223a1c8462dee88b9b09e041a2aae0d0c33",
+    "src/oeal/backends/motulator.py": "f43b802c68c0b2ede405e5abec110b1133f52286c3679cc08b7cadae2f1f55b6",
+    "src/oeal/backends/robot.py": "83d8d66bc89a0386a6188fe63228f1f1bf9574eef8fd684fc21e53ed52df3c69",
+    "src/oeal/calibration.py": "c97304086691b22215b20a892e402fcd03b7aa354680a9a01b8688b0cf3b7dbe",
+    "src/oeal/cli.py": "3b0d536ec8074756825fbd51cdf9aafbb316e38a409486def44541bdac402b79",
+    "src/oeal/coupling.py": "05752449276ea4ba1d6cd3d459ad413ad7022915186d9fab14760599c172a206",
+    "src/oeal/current_control.py": "a8c89170cd9243892352890c0420cf34aaf6b621a5280b63f0079293ccbc9ff2",
+    "src/oeal/design_analysis.py": "cb91c9aa2e1e4e5e7e7944917e5bad8851cf5490a26deef52e760b65d66307fe",
+    "src/oeal/energy.py": "2dd78a50dc7626d0a90d29dc4aa3ea5ffa1199a4c4618dfd50fba61e7baa9856",
+    "src/oeal/entrypoint.py": "12349306338d86624f7a50a1cbab58fb83f7a8fbc9ba4e1f1c08db8b0e668dc0",
+    "src/oeal/experiments.py": "7c0a636b1e85b148a8524e063f2e6de48a99da51de5615b8eb3e4bbd95b474e1",
+    "src/oeal/foc.py": "5f826e246a32898c933fd27ec14594d5f71fbd71b721461c0626a5b35494837c",
+    "src/oeal/foc_io.py": "58f08c3c9b58c1452bd275b9f85ae10fb8eced47b035b2006029137d36fe10e5",
+    "src/oeal/hinkkanen_confirmation.py": "fe786be4cc43251f6291110c620484a9c0a4cf149a9d5cf183d1bdf95dd7e72f",
+    "src/oeal/ir.py": "cd48428285886634162285207235cc74f1ee97beb807a164664359f28302f54b",
+    "src/oeal/joint_io.py": "5b1b5275dc7644301b0c9984b4dcea4f21b8053952dab102dbe9ba81a1ca92fd",
+    "src/oeal/metrics.py": "97812e5ce9e63428baf8f24595ad3200750d463fbfdf8c8633bb2e8de91d121b",
+    "src/oeal/model_view.py": "a1234a7dd493a6bf59e43db647b50089b5b01fff52509dcb24a0b098bb240432",
+    "src/oeal/models/__init__.py": "e2b59295bde93e12b922876d581058f3fa578d72234d1a7ee72aa74938fbe57d",
+    "src/oeal/models/pmsm.py": "494ca5dd0bfeb062340ed3f2d67f814ad6afdd3f65e3fa44fcf35eb05e0e404f",
+    "src/oeal/multiphysics.py": "093bd7a0374a262343661903f5908a4833d64a8906ba0d7c24ae35df684cbcae",
+    "src/oeal/paper_confirmation.py": "02ed8e6836dc372c40ab9dcef1999895eed448655268e894b2f913a0bf2576b6",
+    "src/oeal/paper_experiments.py": "0a6e173ada5effec8203a68a394b9e2832294733cb1cfdfcc6e2958d8bf142a5",
+    "src/oeal/paper_metadata.py": "9d438b95e4eec9a60dde247048f6ce1acd17cabd0ee11f46474dc30cdf56ec17",
+    "src/oeal/paper_pdf_audit.py": "c441c0cb837fd7e83af8fddaa588dcffe9e12f8f642b478f790438955794fb79",
+    "src/oeal/paper_pipeline.py": "4e517c93a3de18e58a0d8cc53195eaa4ccc6805dbb43c35316697e168a0bb40f",
+    "src/oeal/paper_queue.py": "5147c68387193eff6b2d0992f9bcb7ff096669fc8e75da0ca0df935ae31b0a64",
+    "src/oeal/paper_source.py": "811d0f1593726687daa9f559574795ba95f64f44ab8a6fd6c6318df3b4c4b078",
+    "src/oeal/refined_thermal.py": "ad511884658b082029692348f19a4c918587da11bf89953d62ef4ef8e49755ed",
+    "src/oeal/studies.py": "c0c80073b5129969ac97cd3183b1d0db48ccac006130e5cc3c24a4951c194414",
+    "src/oeal/study_tools.py": "05f3710d19d25a6ddc65476916e0b7201dc5a12a07adf801d604530a4dd16d83",
+    "src/oeal/trajectories.py": "e34e5ba7a094adbc3dd2497baa2d9962e815ef45917f457cfc6ba40134ab857a",
+    "src/oeal/transforms.py": "2200ae16d249f61928be4ab471d24d10a01e60d900bc72f2744061f5164e47b0"
+  },
+  "regression_parity": "NOT_ESTABLISHED",
+  "resource_pins": {
+    ".github/workflows/coupling-evidence.yml": "0fde2f1ab12adadbe1d55aee4ec9dbebccb3210bbbfa84c9888eb6a2d6cc8263",
+    ".github/workflows/energy-evidence.yml": "3021128abb9020ce4d63cba0d17818d5b9805d6cb9b6d8169e7dc706ef66bed1",
+    ".github/workflows/p6-evidence.yml": "b66d4c80c6182bc2b41da55670918a4d7a4514141213467d5799413be1d084ce",
+    ".github/workflows/refined-models.yml": "c783a3feabd4c7690d8a4eb8d76bbc804df45fcd826e3032829abd6c70861350",
+    ".github/workflows/thermal-endurance.yml": "f368563e7e73bebc144887ecf5586e8ea74ab5c17517c19bd59363b24d07116d",
+    ".github/workflows/unified-design.yml": "9bfecd2cff4f8df5cb33f01ee5e4e568483b1b49490989371f7a3f90ab562a33",
+    "LICENSE": "e5d810f688481f82fdfb9f036c44d6997718d401c1eb824d772dedb472a3e712",
+    "README.md": "725b146a0baf7a60859908c324ce8d87c3ead728d9da263bcdd817d605faf093",
+    "benchmarks/design-requirements.txt": "9ce0ddf25249f2eead753c5fee1c3abfee358ac005d424c6e76afc8c485997bb",
+    "benchmarks/p6-requirements.txt": "e84b89167101e8a0d023508cb1ebc79d7e837a02e324e4297747b73cfbf42666",
+    "benchmarks/refined-requirements.txt": "f3b92039ab8830e63102ee267d85ee7951f5bfd6f074fb374d1a7bfd34158cb5",
+    "examples/foc_step.json": "c4a47188b78d9e755e0859efc74fbc2d1c76496ef1e65bc16f988877db1371f3",
+    "examples/foc_view_negative.json": "e456fb7ecfa20133603590a27f634c63d76f5889862ba12f8110977c93a5ed27",
+    "examples/ir/foc-experiment.json": "17ecb62ed0a09f3589cbafc802614f63ae745ada3433276a8cd85233c5ffe88b",
+    "examples/p6-joint.json": "13d7098a4acde5b1208c4ac66475559ac15d1382359a4d06903254541d3289df",
+    "examples/p6-open-models.json": "cbbed1f04bfc9b5bdc99905448139043ea292a2a8420aefcff10d39648d149f0",
+    "examples/paper/cd_choi.md": "fa0a7b8141208cfde049fa519a720248f35aa1a56c01015ce16e1f557c40e0ff",
+    "examples/paper/cd_gier.md": "42f7038ee62602b9cfcaac2d2067d6f1072007ba1469cc73cd8b96e633808941",
+    "examples/paper/cd_sun.md": "ccde3d86e47ce64981e667fe918e897ee34ab64c2b5493ca87b9a63ae34b7b00",
+    "examples/paper/cd_wang.md": "a1ca8d6b6c66b96efb5bcc80431b198f139d6ab41f884cc5d970005c726eb64f",
+    "examples/paper/cd_xiang.md": "6821d65bdf751db50f3debca0257ebc49671ba911fa2aef51d7d1f41cac67507",
+    "examples/paper/cd_xiang_synthetic_v1.json": "165f7045a18242e4d9cdfcf37d9e44ae62d6b39c7a36d9e694ea7a43bb1f2e62",
+    "examples/paper/cd_zhu.md": "2deed2cd968c3f65021369e0ecc15e20a2bbfbb61ea3d1f4be09c0282441cd31",
+    "examples/paper/cd_zwerger.md": "344592934a83bc8d918226efe6926348c2953889bee620f3bbeeb40c5e303727",
+    "examples/paper/classic_armstrong_delay.json": "4f64c9f6e621a6762cc4f4b29ad6ca4f833b4a84c76676bbc5e7843e759d0030",
+    "examples/paper/classic_armstrong_delay.md": "90b6e1d30db50e9116a289c934e2d4009fbe14c9745e5423b203cc782c93fa89",
+    "examples/paper/classic_boglietti.json": "4b2ddb337745607bd8b670864aed6227ebd76925c17cd9a900887de177c23224",
+    "examples/paper/classic_boglietti.md": "f6be9d65dde3e99f569c1108f4fb84c6df9ae378fea84d74c440c2916b561aba",
+    "examples/paper/classic_briz.json": "fe4c0a8b86d2caa80347b1addaacf307ccc9b4430339c3030f12c024da832d53",
+    "examples/paper/classic_briz.md": "35461e2a1a05bb652515a72c64ed5e115f064f2dd3f3879474b156eb34c7313d",
+    "examples/paper/classic_colgate.json": "0ea25c5bf3582f7974b008b51cf25d3ef7288f6d0c4cb73830f7a4e0df3f115e",
+    "examples/paper/classic_colgate.md": "ad57bf29b396cafb95052bb9dcfb7016614e9c7425a20d4afd603898b70c8d49",
+    "examples/paper/classic_colgate_slow.json": "58c5acbadf2478d21b25d36e7f53fe2fd296609d4f1333d58235826c12fa6b42",
+    "examples/paper/classic_deluca.json": "3baa8b53e41b5166ecb87a1fafdadad143e192bf5b15f723d0b3006aca061928",
+    "examples/paper/classic_deluca.md": "1d5493c86a9286d1e4eb330519ab5963d5767c13edbe071e4f2679aa18d0aa1d",
+    "examples/paper/classic_gao.json": "94e99d24c2f0a0969e4bfb9043ea3b99ed7d461a47d3a0a486e344a1fc0082e3",
+    "examples/paper/classic_gao.md": "e9e61434e121c4b754ad5accaf876338e14c756877d961131323eecda32d4f35",
+    "examples/paper/classic_gao_bandwidth.json": "daa8b25378f3ce33682e4ac58e4cfce0bfaf491cf0dc695f93b379c8261e7953",
+    "examples/paper/classic_gao_bandwidth.md": "65b212c1b153f75b86188f24f75570d70aa0ea75d84756e1ebe5b62e8cc83962",
+    "examples/paper/classic_haddadin.json": "ca4aae4dc2feed8d69b5ba82d26a8d339b19f2cb8fc405450302d197de5e2c02",
+    "examples/paper/classic_haddadin.md": "03acbd0e152da1190a7e2efa1089f98df04059a4ed1b044069a5fd32cfcb375b",
+    "examples/paper/classic_han_eso.json": "24f024a84be5bec9af9096cbfc8cb8ffe4fbb6d6cc3abcd502a71278f93257db",
+    "examples/paper/classic_han_eso.md": "10f355f7a88262761de9a040f964f6240cd187328d8ac6d07dad8877102dfcf4",
+    "examples/paper/classic_ichikawa.json": "258c37d38737b4e1698ef054e11e9c747310e2b2d748a9d2e2f79ea778a68ab5",
+    "examples/paper/classic_ichikawa.md": "d01c030a9a8e96d9bbc4923cae8e996cfb655d45ec89258c866a5b11b6751338",
+    "examples/paper/classic_jansen.json": "31bf6d56117250ce69c6e6bfba6bc7693b28adc761ec0c3b26d96ea8b165938f",
+    "examples/paper/classic_jansen.md": "d6550154093a13cfbeba3f9eef653448b1795189937ecd6907f9d21ad4b92a95",
+    "examples/paper/classic_katz.md": "7684bf6315e6c0a6331201169de0f1dcabec5e3b175bb31623f43eb9615421ae",
+    "examples/paper/classic_katz_new.json": "703265abf83dc91386c8873bca63cd48a0de7b641df07b1200e6d1c9a41ff7f4",
+    "examples/paper/classic_katz_old.json": "8ec96e8d6d10f6db9edecd57e705fead56b628544bb27d206dae9fc1754fdc62",
+    "examples/paper/classic_kircanski.md": "193be9ac0d161e2604c79a8185b4231b7a0db4e6926eab961d64f0d6eabf95df",
+    "examples/paper/classic_kircanski_literal.json": "7af9555284037073e6658a85d8b2108e2af37530bb5e3b74d57a21debca393ee",
+    "examples/paper/classic_kircanski_ports.json": "bf77ef7470a1007da483140166394a80229457acab1c77f38e84eb62b4997d4e",
+    "examples/paper/classic_letien.json": "00e34376fa281cff560223b956cb38104307e44eb1397ec8baa108bc0135f95b",
+    "examples/paper/classic_letien.md": "c488fe247a3659f7bc9b1d663c68f934e224d42a896fcdc6f761b6650112bd4f",
+    "examples/paper/classic_liu_adaline.json": "23579a21c83832fc8663a3cad819b2b24caacf406f156a4d563b0cbe8b7e49e1",
+    "examples/paper/classic_liu_adaline.md": "999e9be70950bacc6921b9d627f0aafa9e4270604fb9e2066ef05cb4077e3d8e",
+    "examples/paper/classic_lugre.json": "e9f67fca8892822210a3e61b568b9172e1a9864d252d8100c293c8fe6009eb42",
+    "examples/paper/classic_lugre.md": "ac431e36e6560673d5c52dd609e8730f0182ee7ac6d75a85e6e20cb39c38e320",
+    "examples/paper/classic_wallscheid.json": "88b728d6e968c1b0c233b7455d3c8547bacc2b0393d05eabdd0f932c88b6ea1d",
+    "examples/paper/classic_wallscheid.md": "41f4653ffa42a9980b582f5e6b87f337fb4d2568ae9f8fb598736f975a3e4b36",
+    "examples/paper/classic_wensing.json": "1b061ec36bddd9466c3b07f4a06e56d83b8d03afd90427dce3ef4fbd118cf160",
+    "examples/paper/classic_wensing.md": "b735dfff64c112323e7531914f79ee33a5abaa0d78c14e62117494ee63d2e041",
+    "examples/paper/classic_zhu_cogging.json": "b06852b87bd18c15289e61cba9da94a4dd0ac5c88faefc8ed7e630f8ff3e73b9",
+    "examples/paper/classic_zhu_cogging.md": "1da5c009588e416d9cec227f2f4685107b070a7febff4f56b771f503731180cf",
+    "examples/paper/classic_zmood.json": "619713324a6aff5fdbe62647f1263a9077ec7706047b3ef296ce892457191437",
+    "examples/paper/classic_zmood.md": "780d07da08ebacdda3d635eaba2d22108ffdcd06a541a23d43a41e715c06a384",
+    "examples/paper/classic_zmood_half.json": "e5bb9df9a86cdd9ba94f8aef0beb42c85ceb1c6b7174e33acf77781789b3b406",
+    "examples/paper/drive-control-discovery.json": "be7f6f596f908fcff344a2ac95976906d5218f12d1c4a732f84b3895f85f4000",
+    "examples/paper/drive-observers-discovery.json": "8e41160ac4d6410a0a68bd03ffba0b1ff2608fc6d7dfe3e316daefaee6457b62",
+    "examples/paper/fang_mfcc.json": "5ac83d8fc6cd53af131a6d621f8d89e3f2d719285f230893c40d24dffc3980bb",
+    "examples/paper/fang_mfcc.md": "389c099f8f15b68c923cd30dc6a56add0b0d9f45e816318752ffe5384f33f019",
+    "examples/paper/frontier-dec30-discovery.json": "92207cac629a009b439c27dba9806028b2b7f8f1263776845faf49303af14b95",
+    "examples/paper/gier_fem_reference.md": "b9bb3a39f50321f62a8d5396e3674604af86a162f8d2f4b3eb55e51372dd4575",
+    "examples/paper/gierczynski_identification.md": "48ccde2c94957db0d6d51832ef59d59adcc7fc5aefcf00be0f44d2352b88682e",
+    "examples/paper/he_delta.md": "24477ce7087f8b9d9cfe762c4400f8f70769c293ed0813fabaac575e8251ced5",
+    "examples/paper/he_ffrls.md": "d2a569df7e32722c7e08c3ff0e2b37c68af3898217e5a18802a9201777e46b84",
+    "examples/paper/he_zoh_candidate.md": "e9448aadaa621670306b9b7cf1252af784a3dbd5cb07d9583314eec33f8df46d",
+    "examples/paper/hinkkanen_d4.json": "c2dd0e03dcbf3b62fd2507196e8c67f4c112bfdf0783c88d8b4b212a127469f6",
+    "examples/paper/hinkkanen_syrm.md": "db93b60b9c6fe358ef5c7179306bfffb79c4bde50e99acf7792d527e7b0f08f6",
+    "examples/paper/hu-discovery.json": "cc097966d70af51bc91afb56fd6213d5c6c3cdac59d3e20c9fb7bf31f05b1535",
+    "examples/paper/hu_dual-inputs.json": "04d6400b3c26f7f80d621b18b6c9bddf13cba2f90f745e4783dc10629a589037",
+    "examples/paper/hu_dual.json": "1363bc8b1defb7779bc72f48c1136f7f001740a2b798b57a5722ed1a217a301b",
+    "examples/paper/hu_dual.md": "414fadafcbdf011f829a84a9873457736b56d28c779dcb85bb5068c47f98363e",
+    "examples/paper/huo_paper_binding.md": "d7961d4397baabbedb6e6b0505226e378a3d4b0242c1fc64cb3afd94fb42360b",
+    "examples/paper/huo_patent_reconstruction.md": "90d994971da22dcd7827327b820149e554f2eb3718aebc44efaeb70e47277afa",
+    "examples/paper/jiang_inverse_binding.md": "cc9872ddfb29a4c0d767c95eafb8711f0e28512755f320706b4d17760ccce06e",
+    "examples/paper/kang_svs.md": "9f18f41d4f064694cca43fafd3794ade68c476bb216eba296980df8ab2a3f5ab",
+    "examples/paper/lan_adc.md": "3e16700f8086d2c841bc181d1448cfba259f52aa38832244ba5808b0bd8e9db2",
+    "examples/paper/lan_lq_pulse.json": "2e92b11dce3ac493892020c852bc22cb4b6392bb64fd182e848b5f91364804da",
+    "examples/paper/lan_lq_pulse.md": "0ae78c99b8e4cc229c00b241b474581d5c15aaae1e68a7801af7b065203f23a4",
+    "examples/paper/lan_sweep.md": "dfc7e806fe26000c19d103fa396d7939d77a7429cb5c770b6f388b7b15b7c0b0",
+    "examples/paper/li_lc_adrc.md": "1596354befef348f480d4d7544f566d553b0ad307210bdce6ff6e19a9f9849dc",
+    "examples/paper/motor-control-discovery.json": "72f18792754e880912e1d0042455bcd34eebeb2479cf1766423b0b0b6b402663",
+    "examples/paper/pi_unsaturated-inputs.json": "3f4b51a2344420e0960ff17d8f523a2668864275c2ead55e9cc58b514cb3f916",
+    "examples/paper/pi_unsaturated.json": "ca7e63980ba2168304c9b3defc59b454f8b7aeb9622298e891456e6bd5035112",
+    "examples/paper/pi_unsaturated.md": "cd60b8d6a20b5266762a78ef75ff3cae2d34311d3f07716206e4fd5d448d9d67",
+    "examples/paper/sun_scoped_math.md": "746c961e1163d2453c815aac6a13e61482d737d7a53b6b635429eabefcab4895",
+    "examples/paper/track_e_kahsay.md": "25856b4a4908a4b5b60695e9f62e6f5e68384a01aed39cedb1ada112a8788d90",
+    "examples/paper/track_e_kahsay_common_mode.md": "db064c5edf2c74abb65896df105a13934a573aba60734940883470b0f120d2f0",
+    "examples/paper/track_e_liu.md": "ba58e8e73f71dd4db92fbd86b204f0e63539c84d6b167ce6440b9ffea1e18edb",
+    "examples/paper/track_e_round2_diagnostics.md": "284ef39f532dbe83860fc12bd8879af1ee63ff042b31382f5b52f73b057c6814",
+    "examples/paper/track_e_wang.md": "7e68be0e48f997ad86419e9e2c36ff2e1cc018c8d1fa57f83526f8c9d42e330f",
+    "examples/paper/track_e_zhang.md": "d8ac49d542ede21eb47ffb528804e3794e0b714642410f5a2f0f12662450a526",
+    "examples/paper/wang_pwm_split.md": "0f7f61c0a1b7315c6ce8e7e12cae8d03e67d342e307e7b9ed56d86abe5d03acf",
+    "examples/paper/wang_rst_binding.md": "299724e044c8a89aa08adbde5737d8d903d652f5026b043bcd12242287f0a33a",
+    "examples/paper/xiang_dft.md": "216c27dd851a171d9b91f9b12a7f10edb5c4671ec8ba4359d13b87e48836ed75",
+    "examples/paper/yuan_pin_probe.md": "c5e443d70e30ce967a1ee054e35c9f5a78364f459f402e15cb63dc9e4a4540bb",
+    "examples/paper/yuan_rotating.md": "4cd25a8ba573f1198ba4e1732ee251dc487d79f75a3d7ae0300cf3fd999a5ca1",
+    "examples/paper/yuan_standstill.json": "290a0cf23b31ab0f4854852bd690e64438381766d5eb9c95539e84f9631e8715",
+    "examples/paper/yuan_standstill.md": "a91afaf871a5e26a8e1c3bec21a7289871c9f466256091f910e741aef759e641",
+    "examples/paper/zhang_flywheel_discrete.md": "e1e810cc0b2f45045f713ec5c5ffd029052f6e0e658cad55d9baf04882ba4e85",
+    "examples/pmsm_step.json": "915e44c181db2f2bd5fd1196f909056d0b55a5b65f45441521259b1dd41e2f08",
+    "examples/studies/baldor_map_v1.json": "90c5314a91325af5127f7c4f99dd189d3f0fef8054bb0d47f0d898b5e179089c",
+    "examples/studies/energy-capacitor.json": "799e227613544fe96cc4c55cfccb6d8e1bbe65a724ce6b6a0b23b4afbe735d91",
+    "examples/studies/fmi_joint_v1.json": "6acd377b19cbc37f04458730c3b929e9e45b80d8b857a31aad4e4d243c5e509a",
+    "examples/studies/fmi_servo_v2.json": "93756c90fdcf42efd24106f83c1839955a0abfe1ea29eeb9ad311b0f8ab96633",
+    "examples/studies/motulator_pmsm_v1.json": "922e403a93bb8bc386ab9a50f2d7a23ecc14366776f3670bb57a71662a6d3c77",
+    "examples/studies/native_foc_v1.json": "3e21bfe2ee88d5f7fdf535b5743dcaf9c05870d8fc717b8e01b6fd067a6b83dd",
+    "examples/studies/native_joint_v1.json": "b2750a2f17a19b68fc044c75887b6503139ae39ed85fd85bb526da9bb8dfc855",
+    "examples/studies/ur5e-midpoint.json": "c3d499349576ca2ee78f81fc824c738fd868ad6317e58e1433558227903c6674",
+    "examples/studies/ur5e_joint_v1.json": "7adbb74583edeb55c63d4904b51d42ea7601f41bcf58e0038a8f1c8db0e73b2d",
+    "firmware/fmi/configurable_joint.c": "3349128d39aba2fbd2d45c9179adc90c70870f6253fcc6f8309dee0d3d0afd6c",
+    "firmware/fmi/joint.c": "35dc99753f34097f9638ca6f156db5fad50f6dc0df0eddabb06d564d3bd887ce",
+    "firmware/fmi/thermal_rc.c": "626fc05dd9aabfbb58277a0ea26bb99dcf210c2a4298fd5e5d9a3278062406e6",
+    "models/modelica/OEALJointExchange.mo": "853355af1fe920d1ce5b3262a46efa9de2172aeaedc77532283ced0b3af729c6",
+    "models/modelica/OEALMSLCooling.mo": "5db312a2e2080d8a3eaf92f9fb2eb9eac4818fa53f9e2f7ff2187b5a2d436989",
+    "models/modelica/OEALMSLParametric.mo": "9b4a63be16d99748702e794dd42282f381f236ca5cc90dfb8f2bdd2f68565c02",
+    "models/modelica/OEALMSLThermal.mo": "cb424acb7363e72cdfd01b3130594611508c311f5d3ff1bcd7994a976abc132c",
+    "models/modelica/export-msl-cooling.mos": "9f51c3ba0d934c7f3c8ea6d508009162822ec0c98d5ade41ee3960273a6b2089",
+    "models/modelica/export-msl-parametric.mos": "9ce059e0675d7cb118fd8a87483e88d989026a9b9ad6b669d2927b323c1e2065",
+    "models/modelica/export-msl-thermal.mos": "d2aaf9f279e5e4f529e997b4305985c5a7b17600dadd06f3f6e5e43b46627a49",
+    "models/modelica/export.mos": "6f775298cd55bbd01fa68747dc29a85d8ede0cd0b1e472a5763646ea6773897a",
+    "pyproject.toml": "a63ec890361b8ec4e62cbc5676e7741868db4018924942f6f3b4bc63af7df9bb",
+    "reports/p6-dashboard.html": "94629abf5d99a89f3d1138ac04deadc224ddfe95104f491b0a73aafc723a85db",
+    "reports/system-model.json": "92dd91da27c26b9ad7fc6a4419a85655738981c1b4223e6cfad571dff6b1d55f",
+    "research/licenses/FMPy-v0.3.26.txt": "218ffc61af5ce78406a34e87a344878b681b9ec1c1cbe0e5768f05f7f8e3eabb",
+    "research/licenses/MSL-4.0.0.txt": "23516b1191641151fb9a797b72f5532cd58edc09a3459b71b935a0328a68ce18",
+    "research/licenses/OSMC-USAGE-MODE.txt": "869eca1156e62335a8a9bc825035eee9312232a1a80cf6a6d0359db45c3a2f59",
+    "research/licenses/OpenModelica-v1.25.5.txt": "0839c8f6294b5082f6d04374e8d67f54a94f91db0dd1d97a1f81339b7283ab76",
+    "research/licenses/Optuna-4.5.0.txt": "c3df8e8523cf46be4b366ee7dd11578454b10ea5ec5159e57df849513aafe059",
+    "research/licenses/SALib-1.5.2.txt": "954fea77d90439a34c285a0989b31350c6f9c3e32bd44ad373fbe235995e56d1",
+    "research/licenses/SciPy-1.15.3.txt": "c29fb8e5936f33237a8b15256b4c6e93037f05bbf58c3d7b5755aede4c200173",
+    "research/licenses/femm-source-review-AFPL.txt": "3e72aa2cf8a3feb9ad84e4cf240a25d59d09ff96a48e50725d9055698cc43080",
+    "research/licenses/gmsh-4.13.1.txt": "32085d8c954e2e22dc667c089f360049e8f1af955f946fb0a18f29d70390276a",
+    "research/licenses/meshio-5.3.5.txt": "3152e464fdd307cac91bf9668c66f86cb8e02cd40d5b48a8da1a241ae1264e79",
+    "research/licenses/motulator-refinement.txt": "58c19672e810156320c4a022542006fb35cd8ecedb27b6d5a3698fb6882a162f",
+    "research/licenses/mujoco-refinement.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "research/licenses/pyfemm-source-review-AFPL.txt": "c8a0db95fcce25130e84a09150e3c3a6901cc4301a3d2df17a2256804257560d",
+    "research/licenses/pyleecan-Apache2.txt": "5d16b73fe9bd7161d4817affcc430de065044220ab3981100baf3269f9c8e266",
+    "research/licenses/pymor-2026.1.1-LICENSE.txt": "f969f614c62777d00641ffc5bedaa2fa32b518ef0851903028d14704a033d20c",
+    "research/licenses/pymor-2026.1.1-LICENSES_bundled.txt": "c06056691113c6faeba6f53c925077ee34fb2e1a6f347924084326ee727ac843",
+    "research/licenses/python-control-0.10.2.txt": "c60bd121183225d2e215b8a582b11da6012da70fd7e1bc9d647cda4dc3c71aa6",
+    "research/licenses/scidatatool-Apache2.txt": "5d16b73fe9bd7161d4817affcc430de065044220ab3981100baf3269f9c8e266",
+    "research/licenses/scikit-fem-11.0.0.txt": "9cce2a26442705363c052b49394315d36859c77a73362b68f4a54676ee4d326a",
+    "research/licenses/swat-em-MIT.txt": "17bee4e09a9d9a18c04906767b5228c834454d66696b355365a3619e547cd085",
+    "research/licenses/ur5e-refinement.txt": "5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6",
+    "tests/conftest.py": null,
+    "tests/test_energy_references.py": "7e17b9501e0a98fa2de5487389f4236f33fa2fc0eb359ecf279bc4ca36522c45",
+    "tests/test_refined_thermal.py": "029410f521546947dfb8a51559c62e8e59084302bd9c024a6a5d5ae109cdde10"
+  },
+  "review_base": "5b5679964810f06b4da2d6f3191478f8d65b0a35",
+  "reviewed_paper_pins": {
+    "benchmarks/frontier_kic_thermal_epigraph.py": "5cdee81c9134e10eb689ba899dcf6c393f4432611c909a12ea4f910645222aaa",
+    "benchmarks/zhang_svd_decoupling.md": "b84a0c71afb0fc1100f21526bb83d6431cb564c84e4b8ae1dcc7f458d42bf548",
+    "benchmarks/zhang_svd_decoupling.py": "d6f07d1cf507c9e1522897d1d84cafe1096fa9faf60897da72ab87edaf1a4651",
+    "docs/frontier-kic-thermal-epigraph.md": "4d536ea8ca5d3fead295ed88e4c705abf5d95503b318abc626dec93e253c64dc",
+    "tests/test_frontier_kic_thermal_epigraph.py": "184d94e56b3a67d36b06c60ffbd1fad33480d301abb66e89d358c6994363c8c8",
+    "tests/test_paper_kic_thermal_epigraph_evidence.py": "a4b40630ad2dc91bd390f0a2b81b0a10880ac93f22fb8299ad66c10748570805",
+    "tests/test_paper_zhang_svd_decoupling_evidence.py": "39721b99557cd03dceab657365f5a583dfb7162d65ec4c8522625d53bc65ebf6",
+    "tests/test_zhang_svd_decoupling.py": "f80eff6b9a77c1a9d06ac0bc0c8bf83f4285a743b08e41496de06bebfd4121ee",
+    "tools/workbench/paper_kic_thermal_epigraph_evidence.py": "fdd91b6c097c14f5d4007fb740259171b9980e3e29ab2f73dc4675b2e3f99986",
+    "tools/workbench/paper_zhang_svd_decoupling_evidence.md": "0307d62f416f5ba01558c24376c491c5844a97a414ef274b2d8ac74b1b15263f",
+    "tools/workbench/paper_zhang_svd_decoupling_evidence.py": "8a1d5eba0faf5e90186f74cd4786c59df72198c2a76b8feb98245444062f03ba"
+  },
+  "schema": "oeal.physical-impact-review/1",
+  "workflows": {
+    "coupling-evidence": {
+      "environment": {
+        "MPLBACKEND": "Agg",
+        "MUJOCO_GL": "osmesa",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "environment_group": "refined",
+      "job_name": "energy",
+      "physical_entrypoints": [
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/build_p6_report.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_energy_accounting.py",
+        "benchmarks/validate_coupling.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [
+        "tidy_merged_branch"
+      ],
+      "static_python_closure": [
+        "benchmarks/build_p6_report.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_coupling.py",
+        "benchmarks/validate_energy_accounting.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/validate_open_models.py",
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_report_ui.py",
+        "src/oeal/__init__.py",
+        "src/oeal/backends/__init__.py",
+        "src/oeal/backends/energy.py",
+        "src/oeal/backends/fmi_joint.py",
+        "src/oeal/backends/fmi_servo.py",
+        "src/oeal/backends/motulator.py",
+        "src/oeal/backends/robot.py",
+        "src/oeal/calibration.py",
+        "src/oeal/coupling.py",
+        "src/oeal/current_control.py",
+        "src/oeal/energy.py",
+        "src/oeal/experiments.py",
+        "src/oeal/foc.py",
+        "src/oeal/foc_io.py",
+        "src/oeal/ir.py",
+        "src/oeal/metrics.py",
+        "src/oeal/model_view.py",
+        "src/oeal/models/__init__.py",
+        "src/oeal/models/pmsm.py",
+        "src/oeal/multiphysics.py",
+        "src/oeal/refined_thermal.py",
+        "src/oeal/studies.py",
+        "src/oeal/trajectories.py",
+        "src/oeal/transforms.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "path": "vendor/menagerie",
+            "persist-credentials": "false",
+            "ref": "cda5236f98383f6fbaa4820c6b18dba892cd087f",
+            "repository": "google-deepmind/mujoco_menagerie",
+            "sparse-checkout": "universal_robots_ur5e"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install fixed open-model environment",
+          "run": "python -m pip install -r benchmarks/refined-requirements.txt\npython -m pip install -e \".[dev]\"\nsudo apt-get update -qq\nsudo apt-get install -y --no-install-recommends libosmesa6 fonts-noto-cjk\n"
+        },
+        {
+          "name": "Analytic limits and regression",
+          "run": "ruff check . --exclude vendor\npython -m pytest\n"
+        },
+        {
+          "name": "Measure actual energy ports and co-simulation defects",
+          "run": "python benchmarks/validate_energy_accounting.py"
+        },
+        {
+          "name": "Compare fixed coupling methods, integrators and holdouts",
+          "run": "python benchmarks/validate_coupling.py"
+        },
+        {
+          "name": "Build coupling and energy report with baseline evidence",
+          "run": "python benchmarks/validate_p6.py\npython benchmarks/validate_fmi_thermal.py\npython benchmarks/build_p6_report.py\npython benchmarks/validate_report_ui.py\npython benchmarks/evidence_manifest.py\n"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "coupling-report-and-evidence",
+            "path": "outputs/"
+          }
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "coupling-report",
+            "path": "outputs/report/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_coupling.py",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md",
+            ".github/workflows/coupling-evidence.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_coupling.py",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/coupling-evidence.yml"
+    },
+    "energy-evidence": {
+      "environment": {
+        "MPLBACKEND": "Agg",
+        "MUJOCO_GL": "osmesa",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "environment_group": "refined",
+      "job_name": "energy",
+      "physical_entrypoints": [
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/build_p6_report.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_energy_accounting.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [
+        "tidy_merged_branch"
+      ],
+      "static_python_closure": [
+        "benchmarks/build_p6_report.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_energy_accounting.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/validate_open_models.py",
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_report_ui.py",
+        "src/oeal/__init__.py",
+        "src/oeal/backends/__init__.py",
+        "src/oeal/backends/energy.py",
+        "src/oeal/backends/fmi_joint.py",
+        "src/oeal/backends/fmi_servo.py",
+        "src/oeal/backends/motulator.py",
+        "src/oeal/backends/robot.py",
+        "src/oeal/calibration.py",
+        "src/oeal/coupling.py",
+        "src/oeal/current_control.py",
+        "src/oeal/energy.py",
+        "src/oeal/experiments.py",
+        "src/oeal/foc.py",
+        "src/oeal/foc_io.py",
+        "src/oeal/ir.py",
+        "src/oeal/metrics.py",
+        "src/oeal/model_view.py",
+        "src/oeal/models/__init__.py",
+        "src/oeal/models/pmsm.py",
+        "src/oeal/multiphysics.py",
+        "src/oeal/refined_thermal.py",
+        "src/oeal/studies.py",
+        "src/oeal/trajectories.py",
+        "src/oeal/transforms.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "path": "vendor/menagerie",
+            "persist-credentials": "false",
+            "ref": "cda5236f98383f6fbaa4820c6b18dba892cd087f",
+            "repository": "google-deepmind/mujoco_menagerie",
+            "sparse-checkout": "universal_robots_ur5e"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install fixed open-model environment",
+          "run": "python -m pip install -r benchmarks/refined-requirements.txt\npython -m pip install -e \".[dev]\"\nsudo apt-get update -qq\nsudo apt-get install -y --no-install-recommends libosmesa6 fonts-noto-cjk\n"
+        },
+        {
+          "name": "Analytic limits and regression",
+          "run": "ruff check . --exclude vendor\npython -m pytest\n"
+        },
+        {
+          "name": "Measure actual energy ports and co-simulation defects",
+          "run": "python benchmarks/validate_energy_accounting.py"
+        },
+        {
+          "name": "Build energy report with baseline evidence",
+          "run": "python benchmarks/validate_p6.py\npython benchmarks/validate_fmi_thermal.py\npython benchmarks/build_p6_report.py\npython benchmarks/validate_report_ui.py\npython benchmarks/evidence_manifest.py\n"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "energy-report-and-evidence",
+            "path": "outputs/"
+          }
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "energy-report",
+            "path": "outputs/report/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md",
+            ".github/workflows/energy-evidence.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/energy-evidence.yml"
+    },
+    "p6-evidence": {
+      "environment": {
+        "MPLBACKEND": "Agg"
+      },
+      "environment_group": "p6",
+      "job_name": "p6",
+      "physical_entrypoints": [
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/build_p6_report.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/evidence_manifest.py",
+        "src/oeal/entrypoint.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [],
+      "static_python_closure": [
+        "benchmarks/build_p6_report.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_report_ui.py",
+        "src/oeal/__init__.py",
+        "src/oeal/agent_tools.py",
+        "src/oeal/algorithm_model.py",
+        "src/oeal/backends/__init__.py",
+        "src/oeal/backends/energy.py",
+        "src/oeal/backends/fmi_joint.py",
+        "src/oeal/backends/fmi_servo.py",
+        "src/oeal/backends/motulator.py",
+        "src/oeal/backends/robot.py",
+        "src/oeal/calibration.py",
+        "src/oeal/cli.py",
+        "src/oeal/coupling.py",
+        "src/oeal/current_control.py",
+        "src/oeal/energy.py",
+        "src/oeal/entrypoint.py",
+        "src/oeal/experiments.py",
+        "src/oeal/foc.py",
+        "src/oeal/foc_io.py",
+        "src/oeal/hinkkanen_confirmation.py",
+        "src/oeal/ir.py",
+        "src/oeal/joint_io.py",
+        "src/oeal/metrics.py",
+        "src/oeal/model_view.py",
+        "src/oeal/models/__init__.py",
+        "src/oeal/models/pmsm.py",
+        "src/oeal/multiphysics.py",
+        "src/oeal/paper_confirmation.py",
+        "src/oeal/paper_experiments.py",
+        "src/oeal/paper_metadata.py",
+        "src/oeal/paper_pdf_audit.py",
+        "src/oeal/paper_pipeline.py",
+        "src/oeal/paper_queue.py",
+        "src/oeal/paper_source.py",
+        "src/oeal/refined_thermal.py",
+        "src/oeal/studies.py",
+        "src/oeal/study_tools.py",
+        "src/oeal/trajectories.py",
+        "src/oeal/transforms.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install P6 environment",
+          "run": "python -m pip install -r benchmarks/p6-requirements.txt\npython -m pip install -e \".[dev]\"\n"
+        },
+        {
+          "name": "Lint and model regression",
+          "run": "ruff check .\npython -m pytest\n"
+        },
+        {
+          "name": "Independent P6 references and scenarios",
+          "run": "python benchmarks/validate_p6.py"
+        },
+        {
+          "name": "FMI thermal interoperability",
+          "run": "python benchmarks/validate_fmi_thermal.py"
+        },
+        {
+          "name": "Reproduce coupled joint CLI",
+          "run": "oeal simulate-joint examples/p6-joint.json --output outputs/p6/cli"
+        },
+        {
+          "name": "Prepare report fonts and existing Chrome",
+          "run": "sudo apt-get install -y --no-install-recommends fonts-noto-cjk\ngoogle-chrome --version\n"
+        },
+        {
+          "name": "Generate interactive report and PDF figures",
+          "run": "python benchmarks/build_p6_report.py"
+        },
+        {
+          "name": "Exercise report in Chromium",
+          "run": "python benchmarks/validate_report_ui.py"
+        },
+        {
+          "name": "Package standalone report",
+          "run": "python -c \"import shutil; shutil.make_archive('outputs/p6-report', 'zip', 'outputs/report')\""
+        },
+        {
+          "if": "always()",
+          "name": "Hash P6 evidence",
+          "run": "python benchmarks/evidence_manifest.py"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "p6-report-and-evidence",
+            "path": "outputs/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/p6-requirements.txt",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md",
+            ".github/workflows/p6-evidence.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/p6-requirements.txt",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/p6-evidence.yml"
+    },
+    "refined-models": {
+      "environment": {
+        "MPLBACKEND": "Agg",
+        "MUJOCO_GL": "osmesa",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "environment_group": "refined",
+      "job_name": "refined",
+      "physical_entrypoints": [
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/build_p6_report.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_open_models.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [],
+      "static_python_closure": [
+        "benchmarks/build_p6_report.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/validate_open_models.py",
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_report_ui.py",
+        "src/oeal/__init__.py",
+        "src/oeal/backends/__init__.py",
+        "src/oeal/backends/energy.py",
+        "src/oeal/backends/motulator.py",
+        "src/oeal/backends/robot.py",
+        "src/oeal/calibration.py",
+        "src/oeal/coupling.py",
+        "src/oeal/current_control.py",
+        "src/oeal/energy.py",
+        "src/oeal/foc.py",
+        "src/oeal/foc_io.py",
+        "src/oeal/metrics.py",
+        "src/oeal/model_view.py",
+        "src/oeal/models/__init__.py",
+        "src/oeal/models/pmsm.py",
+        "src/oeal/multiphysics.py",
+        "src/oeal/refined_thermal.py",
+        "src/oeal/trajectories.py",
+        "src/oeal/transforms.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "path": "vendor/menagerie",
+            "persist-credentials": "false",
+            "ref": "cda5236f98383f6fbaa4820c6b18dba892cd087f",
+            "repository": "google-deepmind/mujoco_menagerie",
+            "sparse-checkout": "universal_robots_ur5e"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install pinned open-model environment",
+          "run": "python -m pip install -r benchmarks/refined-requirements.txt\npython -m pip install -e \".[dev]\"\nsudo apt-get update -qq\nsudo apt-get install -y --no-install-recommends libosmesa6 fonts-noto-cjk\n"
+        },
+        {
+          "name": "Lint and independent model regression",
+          "run": "ruff check . --exclude vendor\npython -m pytest\n"
+        },
+        {
+          "name": "Execute open-model references and coupled cases",
+          "run": "python benchmarks/validate_open_models.py"
+        },
+        {
+          "name": "Build extended report",
+          "run": "python benchmarks/validate_p6.py\npython benchmarks/validate_fmi_thermal.py\npython benchmarks/build_p6_report.py\n"
+        },
+        {
+          "name": "Verify interactive report",
+          "run": "python benchmarks/validate_report_ui.py"
+        },
+        {
+          "name": "Package report and source evidence",
+          "run": "python -c \"import shutil; shutil.make_archive('outputs/p6-report', 'zip', 'outputs/report')\"\npython benchmarks/evidence_manifest.py\n"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "p6-open-models-report-and-evidence",
+            "path": "outputs/"
+          }
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "p6-open-models-report",
+            "path": "outputs/report/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_open_models.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md",
+            ".github/workflows/refined-models.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/refined-requirements.txt",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_open_models.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/refined-models.yml"
+    },
+    "thermal-endurance": {
+      "environment": {},
+      "environment_group": "thermal",
+      "job_name": "endurance",
+      "physical_entrypoints": [
+        "benchmarks/validate_thermal_endurance.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [],
+      "static_python_closure": [
+        "benchmarks/validate_thermal_endurance.py",
+        "src/oeal/__init__.py",
+        "src/oeal/refined_thermal.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install thermal reference environment",
+          "run": "python -m pip install numpy==2.3.5 scipy==1.17.0\npython -m pip install -e \".[dev]\"\n"
+        },
+        {
+          "name": "Check code and existing thermal regressions",
+          "run": "ruff check benchmarks/validate_thermal_endurance.py\npython -m pytest tests/test_refined_thermal.py tests/test_energy_references.py\n"
+        },
+        {
+          "name": "Fixed one-hour heat-soak and cooldown gate",
+          "run": "python benchmarks/validate_thermal_endurance.py\npython -m pip freeze > outputs/thermal-endurance/environment.txt\n"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "thermal-endurance-evidence",
+            "path": "outputs/thermal-endurance/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/model_view.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "benchmarks/validate_thermal_endurance.py",
+            "!**/*.md",
+            ".github/workflows/thermal-endurance.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "!src/oeal/model_view.py",
+            "!src/oeal/backends/fmi_joint.py",
+            "!src/oeal/backends/fmi_servo.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "benchmarks/validate_thermal_endurance.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/thermal-endurance.yml"
+    },
+    "unified-design": {
+      "environment": {
+        "MPLBACKEND": "Agg",
+        "MUJOCO_GL": "osmesa",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "environment_group": "design",
+      "job_name": "refined",
+      "physical_entrypoints": [
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/build_p6_report.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/validate_open_models.py",
+        "benchmarks/validate_unified_studies.py",
+        "benchmarks/validate_design_iteration.py",
+        "benchmarks/validate_energy_accounting.py",
+        "benchmarks/validate_coupling.py",
+        "src/oeal/entrypoint.py"
+      ],
+      "runner": "ubuntu-24.04",
+      "separate_lifecycle_jobs": [],
+      "static_python_closure": [
+        "benchmarks/build_p6_report.py",
+        "benchmarks/evidence_manifest.py",
+        "benchmarks/fmi_servo_reference.py",
+        "benchmarks/joint_fmi_reference.py",
+        "benchmarks/validate_configurable_fmi.py",
+        "benchmarks/validate_coupling.py",
+        "benchmarks/validate_design_iteration.py",
+        "benchmarks/validate_energy_accounting.py",
+        "benchmarks/validate_fmi_thermal.py",
+        "benchmarks/validate_joint_fmi.py",
+        "benchmarks/validate_open_models.py",
+        "benchmarks/validate_p6.py",
+        "benchmarks/validate_report_ui.py",
+        "benchmarks/validate_unified_studies.py",
+        "src/oeal/__init__.py",
+        "src/oeal/agent_tools.py",
+        "src/oeal/algorithm_model.py",
+        "src/oeal/backends/__init__.py",
+        "src/oeal/backends/energy.py",
+        "src/oeal/backends/fmi_joint.py",
+        "src/oeal/backends/fmi_servo.py",
+        "src/oeal/backends/motulator.py",
+        "src/oeal/backends/robot.py",
+        "src/oeal/calibration.py",
+        "src/oeal/cli.py",
+        "src/oeal/coupling.py",
+        "src/oeal/current_control.py",
+        "src/oeal/design_analysis.py",
+        "src/oeal/energy.py",
+        "src/oeal/entrypoint.py",
+        "src/oeal/experiments.py",
+        "src/oeal/foc.py",
+        "src/oeal/foc_io.py",
+        "src/oeal/hinkkanen_confirmation.py",
+        "src/oeal/ir.py",
+        "src/oeal/joint_io.py",
+        "src/oeal/metrics.py",
+        "src/oeal/model_view.py",
+        "src/oeal/models/__init__.py",
+        "src/oeal/models/pmsm.py",
+        "src/oeal/multiphysics.py",
+        "src/oeal/paper_confirmation.py",
+        "src/oeal/paper_experiments.py",
+        "src/oeal/paper_metadata.py",
+        "src/oeal/paper_pdf_audit.py",
+        "src/oeal/paper_pipeline.py",
+        "src/oeal/paper_queue.py",
+        "src/oeal/paper_source.py",
+        "src/oeal/refined_thermal.py",
+        "src/oeal/studies.py",
+        "src/oeal/study_tools.py",
+        "src/oeal/trajectories.py",
+        "src/oeal/transforms.py"
+      ],
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "path": "vendor/menagerie",
+            "persist-credentials": "false",
+            "ref": "cda5236f98383f6fbaa4820c6b18dba892cd087f",
+            "repository": "google-deepmind/mujoco_menagerie",
+            "sparse-checkout": "universal_robots_ur5e"
+          }
+        },
+        {
+          "uses": "actions/setup-python@v5",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "Install pinned open-model environment",
+          "run": "python -m pip install -r benchmarks/design-requirements.txt\npython -m pip install -e \".[dev]\"\nsudo apt-get update -qq\nsudo apt-get install -y --no-install-recommends libosmesa6 fonts-noto-cjk\n"
+        },
+        {
+          "name": "Lint and independent model regression",
+          "run": "ruff check . --exclude vendor\npython -m pytest\n"
+        },
+        {
+          "name": "Execute open-model references and coupled cases",
+          "run": "python benchmarks/validate_open_models.py"
+        },
+        {
+          "name": "Verify unified IR and backend execution",
+          "run": "python benchmarks/validate_unified_studies.py"
+        },
+        {
+          "name": "Protected control design and independent holdouts",
+          "run": "python benchmarks/validate_design_iteration.py"
+        },
+        {
+          "name": "Verify physical energy ports and robot interface audit",
+          "run": "python benchmarks/validate_energy_accounting.py"
+        },
+        {
+          "name": "Compare midpoint coupling and frozen holdouts",
+          "run": "python benchmarks/validate_coupling.py"
+        },
+        {
+          "name": "Build extended report",
+          "run": "python benchmarks/validate_p6.py\npython benchmarks/validate_fmi_thermal.py\npython benchmarks/build_p6_report.py\n"
+        },
+        {
+          "name": "Verify interactive report",
+          "run": "python benchmarks/validate_report_ui.py"
+        },
+        {
+          "name": "Package report and source evidence",
+          "run": "python -c \"import shutil; shutil.make_archive('outputs/p6-report', 'zip', 'outputs/report')\"\npython benchmarks/evidence_manifest.py\n"
+        },
+        {
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "unified-design-report-and-evidence",
+            "path": "outputs/"
+          }
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "if-no-files-found": "error",
+            "name": "unified-design-report",
+            "path": "outputs/report/"
+          }
+        }
+      ],
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/*design*",
+            "benchmarks/*stud*",
+            "firmware/fmi/**",
+            "tests/*design*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/design-requirements.txt",
+            "benchmarks/validate_coupling.py",
+            "benchmarks/validate_design_iteration.py",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_open_models.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "benchmarks/validate_unified_studies.py",
+            "!**/*.md",
+            ".github/workflows/unified-design.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "src/**",
+            "!src/oeal/data/paper-experiments.json",
+            "!src/oeal/thermal_observation.py",
+            "pyproject.toml",
+            "tests/conftest.py",
+            "benchmarks/evidence_manifest.py",
+            "firmware/fmi/thermal_rc.c",
+            "examples/**",
+            "!examples/paper/classic_*.json",
+            "benchmarks/*p6*",
+            "benchmarks/*thermal*",
+            "!benchmarks/ab8_thermal_clock_alias.py",
+            "benchmarks/*report_ui*",
+            "benchmarks/*energy*",
+            "benchmarks/*coupling*",
+            "benchmarks/*open_models*",
+            "reports/p6-dashboard.html",
+            "reports/system-model.json",
+            "tests/*thermal*",
+            "tests/*energy*",
+            "tests/*p6*",
+            "tests/*coupling*",
+            "benchmarks/*design*",
+            "benchmarks/*stud*",
+            "firmware/fmi/**",
+            "tests/*design*",
+            "benchmarks/build_p6_report.py",
+            "benchmarks/design-requirements.txt",
+            "benchmarks/validate_coupling.py",
+            "benchmarks/validate_design_iteration.py",
+            "benchmarks/validate_energy_accounting.py",
+            "benchmarks/validate_fmi_thermal.py",
+            "benchmarks/validate_open_models.py",
+            "benchmarks/validate_p6.py",
+            "benchmarks/validate_report_ui.py",
+            "benchmarks/validate_unified_studies.py",
+            "!**/*.md"
+          ]
+        },
+        "workflow_dispatch": ""
+      },
+      "workflow_path": ".github/workflows/unified-design.yml"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 IPMSM sensorless source-ready research",
+    "url": "https://doi.org/10.3390/electronics15163526",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15163526",
+        "title": "Observer Pre-Synchronization for Smooth Transition in Wide-Speed-Range Sensorless Control of IPMSM Drives",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 IPMSM sensorless source-ready research",
+    "url": "https://doi.org/10.3390/electronics15163510",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15163510",
+        "title": "High-Frequency Voltage Injection Sensorless Control of Single-Shunt IPMSM Drives Using Simple Voltage Modification in Carrier-Based PWM",
+        "year": 2026
+      }
+    ]
+  }
+]

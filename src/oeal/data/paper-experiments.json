@@ -4481,6 +4481,78 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/act15100549",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15163526",
+      "label": "Sun wide-speed IPMSM observer pre-synchronization and vector blend audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact updated publisher CC BY PDF; source display intervals only, no raw figures/data redistributed.",
+      "scope": "Actual source Fig12/13 display and 63 compiler vector cases; 1600 held native periods/6400 RK4 substeps and independent conditional observer reference, antipodal/edge/sign/epoch/field-weakening negatives.",
+      "remaining_gate": "Author normalized PI/HFI implementation, flux adaptation, raw speed transition and actual hardware timings unverified; conditional results do not reproduce complete author control.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_sun_presync",
+        "path": "benchmarks/frontier_sun_presync.py",
+        "sha256": "3e0314d8ff38fa95e5166e1e585ebfa8a7aa66ea837c95aa9e6fe8eb520aec50",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_sun_presync",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_sun_presync.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15163526",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15163510",
+      "label": "Kim single-shunt high-frequency injection carrier schedule diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher CC BY PDF; source equations and conditional derived results only, no author raw waveform or figure redistribution.",
+      "scope": "1512 conditional native switching cases and 13896 subholds compared to independent integration; Eq14 literal unit rejection, carrier comparator/epoch and minimum aperture, midpoint error counterexamples.",
+      "remaining_gate": "Exact ADC aperture/voltage switching port, actual demodulator/PLL, source hardware data and author sign convention not established; distinct hypotheses retained.",
+      "entrypoint": {
+        "module": "benchmarks.kim_single_shunt_hfi",
+        "path": "benchmarks/kim_single_shunt_hfi.py",
+        "sha256": "15c347e05127409b09df4dd42d950e895b26b13299d574f30ef0ef9cc3a3db0d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.kim_single_shunt_hfi",
+          "{source_pdf}",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/kim_single_shunt_hfi.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15163510",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

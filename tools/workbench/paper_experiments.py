@@ -567,6 +567,10 @@ def render_catalog(
     lugre_pid_fig8_evidence=None,
     zezula_fig5_transients_evidence=None,
     zhao_hold_display_evidence=None,
+    gao_pid_scaling_evidence=None,
+    tnn_protocol_evidence=None,
+    wen_display_evidence=None,
+    wu_hrpwm_display_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -2513,6 +2517,78 @@ def render_catalog(
             )
         )
 
+    if gao_pid_scaling_evidence is not None:
+        from tools.workbench.paper_gao_pid_scaling_fig22_evidence import (
+            load_gao_pid_scaling_fig22_projection,
+            render_local_gao_pid_scaling_fig22,
+        )
+        if portfolio is None:
+            raise ValueError("Gao PID scaling requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "2.3"]
+        if len(matches) != 1:
+            raise ValueError("Gao PID scaling requires canonical classic 2.3")
+        path, result_sha, pdf = gao_pid_scaling_evidence
+        key = "classic:2.3"
+        local_panels[key] = local_panels.get(key, "") + render_local_gao_pid_scaling_fig22(
+            load_gao_pid_scaling_fig22_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if tnn_protocol_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_tnn_source_protocol_evidence import (
+            DOI,
+            load_tnn_source_protocol_projection,
+            render_local_tnn_source_protocol,
+        )
+        if portfolio is None:
+            raise ValueError("TNN protocol requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("TNN protocol requires canonical fixed24 paper")
+        path, result_sha, torch, tf, csv = tnn_protocol_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_tnn_source_protocol(
+            load_tnn_source_protocol_projection(
+                path, result_sha, torch, tf, csv, matches[0], manifest_matches[0]
+            )
+        )
+
+    if wen_display_evidence is not None:
+        from tools.workbench.paper_wen_experimental_display_evidence import (
+            DOI,
+            load_wen_experimental_display_projection,
+            render_local_wen_experimental_display,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wen display requires canonical source paper")
+        path, result_sha, pdf = wen_display_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wen_experimental_display(
+            load_wen_experimental_display_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if wu_hrpwm_display_evidence is not None:
+        from tools.workbench.paper_wu_hrpwm_source_display_evidence import (
+            CORE,
+            DOI,
+            load_wu_hrpwm_source_display_projection,
+            render_local_wu_hrpwm_source_display,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Wu HRPWM display requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/frontier_wu_hrpwm.py"
+                or entry["sha256"] != CORE["benchmarks/frontier_wu_hrpwm.py"]):
+            raise ValueError("Wu HRPWM canonical native entrypoint differs")
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wu_hrpwm_source_display(
+            load_wu_hrpwm_source_display_projection(wu_hrpwm_display_evidence)
+        )
+
     if mtpa_motor2_evidence is not None:
         from tools.workbench.paper_mtpa_motor2_evidence import (
             DOI,
@@ -3047,6 +3123,11 @@ def main(argv=None):
         "--local-zezula-fig5-transients", nargs=3, metavar=("JSON", "SHA256", "PDF")
     )
     parser.add_argument("--local-zhao-hold-display", type=Path, help="reviewed result root")
+    parser.add_argument("--local-gao-pid-scaling", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-tnn-protocol", nargs=5,
+                        metavar=("JSON", "SHA256", "TORCH", "TF", "CSV"))
+    parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wu-hrpwm-display", type=Path, help="reviewed result root")
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3270,6 +3351,10 @@ def main(argv=None):
         lugre_pid_fig8_evidence=args.local_lugre_pid_fig8,
         zezula_fig5_transients_evidence=args.local_zezula_fig5_transients,
         zhao_hold_display_evidence=args.local_zhao_hold_display,
+        gao_pid_scaling_evidence=args.local_gao_pid_scaling,
+        tnn_protocol_evidence=args.local_tnn_protocol,
+        wen_display_evidence=args.local_wen_display,
+        wu_hrpwm_display_evidence=args.local_wu_hrpwm_display,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

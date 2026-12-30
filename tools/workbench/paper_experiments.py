@@ -543,6 +543,7 @@ def render_catalog(
     bauer_direction_evidence=None,
     bam_holdout_evidence=None,
     bam_erob_evidence=None,
+    bam_reversal_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
     hinkkanen_port_case=None,
     mai_mixed_holonomy_evidence=None,
@@ -864,9 +865,21 @@ def render_catalog(
         # The manifest has already authenticated all non-join fields.
         # Queue metadata is display-only; the source-bound loader sees the exact unjoined row.
         row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
-        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yepes_continuous(
-            load_yepes_continuous_projection(path, result_sha, source_root, row)
-        )
+        projection = load_yepes_continuous_projection(path, result_sha, source_root, row)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yepes_continuous(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对五份作者 CC BY 4.0 数据文件；未取得 IEEE 原始 PDF。",
+                    (("结果摘要", projection["result_sha"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"静态连续全角度电流包络：{projection['selected']} 个选中节点；"
+                    "选定节点两阈值均 0 个未判定；精确阈值等号的合成反例未判定。"
+                    "保留浮点裕量，不是动态六相闭环或硬件证据。",
+                    (("运行器", projection["runner_sha"]), ("解码器", projection["decoder_sha"])),
+                ),
+            ))
 
     if zezula_evidence is not None:
         from tools.workbench.paper_zezula_evidence import (
@@ -1177,9 +1190,26 @@ def render_catalog(
         if len(matches) != 1 or len(canonical) != 1:
             raise ValueError("Zezula effective evidence requires canonical source paper")
         path, result_sha, source_root = zezula_effective_residual_evidence
-        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zezula_effective_residual(
-            load_zezula_effective_residual_projection(path, result_sha, source_root, canonical[0])
+        projection = load_zezula_effective_residual_projection(
+            path, result_sha, source_root, canonical[0]
         )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zezula_effective_residual(
+            projection
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 arXiv v1 原文及作者成对 MAT/MLX 数据；"
+                    "非 IEEE VOR，不执行作者代码。",
+                    (("结果摘要", result_sha), ("原文", projection["source_pins"]["paper.pdf"][1])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"有效仿射拟合，{projection['compiled']['probes']} 个编译探针；"
+                    "训练选择滞后分支，留出反例保留。发出电压非端子实测，"
+                    "不辨识真实 Rsc、PWM 延迟或原控制器；不准入硬件。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
 
     if wang_rst_evidence is not None:
         from tools.workbench.paper_wang_rst_fig15_evidence import (
@@ -1296,6 +1326,49 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_bam_momentum_holdout(
             load_bam_momentum_holdout_projection(path, result_sha, source_root, manifest_matches[0])
         )
+
+    if bam_reversal_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_bam_reversal_evidence import (
+            ASSETS,
+            DOI,
+            RUNNER_SHA,
+            load_bam_reversal_projection,
+            render_local_bam_reversal,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if not all(len(rows) == 1 for rows in (matches, raw, canonical)):
+            raise ValueError("BAM reversal requires canonical source paper")
+        # _match_manifest has already authenticated all non-queue fields.
+        path, result_sha, source_root = bam_reversal_evidence
+        projection = load_bam_reversal_projection(
+            path, result_sha, source_root, raw[0], canonical[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bam_reversal(projection)
+        if frontier_evidence_index:
+            pair = projection["paired"]["M1_measured_vs_M6_measured"]["reversal"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对作者 arXiv v1 稿、已插值实测记录档案与 M1/M6 参数；"
+                    "非会议 VOR，数据独立再分发许可未确认，仅操作者本地研究。",
+                    (("原文", ASSETS["manuscript.pdf"]), ("记录档案", ASSETS["erob80_100.tgz"]),
+                     ("结果摘要", projection["result_sha"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "留出 8 条日志、66 次实测换向，49 个配对对照、17 个未匹配；"
+                    "M1/M6 命中 61/65 次，共同命中 "
+                    f"{pair['common_hits']} 次延时 MAE "
+                    f"{pair['a_common_hit_delay_MAE_ms']:.3f}→"
+                    f"{pair['b_common_hit_delay_MAE_ms']:.3f} ms。"
+                    "错误需求量端口反而改善部分指标；各分支条件对照 0/49 假事件，"
+                    "非总体特异性。使用后续已记录反馈电流作回顾性输入，不是在线预测、"
+                    "重新拟合、原始算法验收或独立硬件验证。",
+                    (("运行器", RUNNER_SHA),),
+                ),
+            ))
 
     if bauer_validation_evidence is not None:
         from oeal.paper_experiments import load_manifest
@@ -2396,6 +2469,8 @@ def render_catalog(
         from oeal.paper_experiments import load_manifest as canonical_manifest
         from tools.workbench.paper_chen_table3_evidence import (
             DOI,
+            PDF_SHA,
+            RUNNER_SHA,
             load_chen_table3_projection,
             render_local_chen_table3,
         )
@@ -2406,9 +2481,21 @@ def render_catalog(
             raise ValueError("Chen Table3 requires canonical source paper")
         # _match_manifest has checked every non-queue field before normalizing the display join.
         path, result_sha, pdf = chen_table3_evidence
-        local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_table3(
-            load_chen_table3_projection(path, result_sha, pdf, raw[0], canonical[0])
-        )
+        projection = load_chen_table3_projection(path, result_sha, pdf, raw[0], canonical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_table3(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对出版社 VOR PDF，CC BY 4.0；未取得作者原始曲线。",
+                    (("原文", PDF_SHA), ("结果摘要", projection["result_sha"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"条件同策略聚合：{projection['native']['holds']} 个保持区间，"
+                    "代价排序、并列最优及改变时序/权重反例；Table3 数值区间均未重合。"
+                    "非同次原始原生轨迹或账本凭证，不推定原策略或硬件。",
+                    (("运行器", RUNNER_SHA),),
+                ),
+            ))
 
     if zhou_variable_flux_evidence is not None:
         from tools.workbench.paper_zhou_variable_flux_evidence import (
@@ -4118,6 +4205,7 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-holdout", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-erob", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-bam-reversal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-design2", nargs=2, metavar=("ROOT", "SHA256"))
@@ -4445,6 +4533,7 @@ def main(argv=None):
         bauer_direction_evidence=args.local_bauer_direction,
         bam_holdout_evidence=args.local_bam_holdout,
         bam_erob_evidence=args.local_bam_erob,
+        bam_reversal_evidence=args.local_bam_reversal,
         gao_paired_evidence=args.local_gao_paired,
         hinkkanen_design4_evidence=args.local_hinkkanen_design4,
         hinkkanen_design2_evidence=args.local_hinkkanen_design2,

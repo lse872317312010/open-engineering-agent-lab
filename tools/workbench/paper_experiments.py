@@ -535,6 +535,10 @@ def render_catalog(
     sun_presync_evidence=None,
     kim_single_shunt_evidence=None,
     gu_adaptive_gain_evidence=None,
+    wang_fps_evidence=None,
+    xiang_dual_evidence=None,
+    zhang_idpcc_evidence=None,
+    wang_rst_locus_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     lugre_fig3_evidence=None,
@@ -1734,6 +1738,53 @@ def render_catalog(
             load_gu_adaptive_gain_projection(gu_adaptive_gain_evidence)
         )
 
+    if wang_fps_evidence is not None:
+        from tools.workbench.paper_wang_fps_evidence import (
+            DOI,
+            load_wang_fps_projection,
+            render_local_wang_fps,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang FPS evidence requires canonical source paper")
+        path, result_sha, pdf = wang_fps_evidence
+        local_panels[DOI] = render_local_wang_fps(
+            load_wang_fps_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if xiang_dual_evidence is not None:
+        from tools.workbench.paper_xiang_dual_encoder_evidence import (
+            DOI,
+            load_xiang_dual_encoder_projection,
+            render_local_xiang_dual_encoder,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Xiang dual encoder evidence requires canonical source paper")
+        path, result_sha, pdf = xiang_dual_evidence
+        local_panels[DOI] = render_local_xiang_dual_encoder(
+            load_xiang_dual_encoder_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zhang_idpcc_evidence is not None:
+        from tools.workbench.paper_zhang_idpcc_qrc_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_zhang_idpcc_qrc_projection,
+            render_local_zhang_idpcc_qrc,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Zhang IDPCC requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/zhang_idpcc_qrc.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Zhang IDPCC reviewed entrypoint differs")
+        local_panels[DOI] = render_local_zhang_idpcc_qrc(
+            load_zhang_idpcc_qrc_projection(zhang_idpcc_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1823,6 +1874,23 @@ def render_catalog(
             local_panels[doi] = local_panels.get(doi, "") + render_local_fang_source_plateaus(
                 load_fang_source_plateaus_projection(path, result_sha, pdf, matches[0])
             )
+
+    if wang_rst_locus_evidence is not None:
+        from tools.workbench.paper_wang_rst_fig11_locus_evidence import (
+            DOI,
+            load_wang_rst_fig11_locus_projection,
+            render_local_wang_rst_fig11_locus,
+        )
+        if portfolio is None:
+            raise ValueError("Wang RST Fig11 evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI]) != 1:
+            raise ValueError("Wang RST Fig11 requires canonical fixed24 paper")
+        path, result_sha, pdf = wang_rst_locus_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_rst_fig11_locus(
+            load_wang_rst_fig11_locus_projection(path, result_sha, pdf, matches[0])
+        )
 
     if he_sweep_evidence is not None:
         from oeal.paper_experiments import load_manifest
@@ -2364,6 +2432,10 @@ def main(argv=None):
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
     parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2551,6 +2623,10 @@ def main(argv=None):
         sun_presync_evidence=args.local_sun_presync,
         kim_single_shunt_evidence=args.local_kim_single_shunt,
         gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
+        wang_fps_evidence=args.local_wang_fps,
+        xiang_dual_evidence=args.local_xiang_dual,
+        zhang_idpcc_evidence=args.local_zhang_idpcc,
+        wang_rst_locus_evidence=args.local_wang_rst_locus,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         lugre_fig3_evidence=args.local_lugre_fig3,

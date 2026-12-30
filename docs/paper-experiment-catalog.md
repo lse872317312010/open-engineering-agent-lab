@@ -470,3 +470,12 @@ source magnitude and unknown phase and does not extrapolate the supported
 [Gu virtual-vector adaptive gain](../benchmarks/gu_adaptive_gain.md) separates
 source display and conditional gain identification, retaining normalization,
 excitation, singular input and wrong-voltage-epoch failures.
+
+[Wang finite-position-set PLL](../benchmarks/frontier_wang_fps.md),
+[Xiang dual-encoder servo](frontier-xiang-dual-encoder.md) and
+[Zhang incremental deadbeat/QRC](../benchmarks/zhang_idpcc_qrc.md)
+add exact source and conditional native tests, retaining phase, graphical
+uncertainty, saturation and source-timing negatives.
+[Wang RST Fig11](wang-rst-fig11-locus.md) supplements the existing fixed24
+identity with independent stability lattice and original source zoom
+constraints; parameter conventions and author hardware remain unresolved.

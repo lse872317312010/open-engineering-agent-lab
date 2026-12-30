@@ -4589,6 +4589,116 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/wevj17030145",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/act15030134",
+      "label": "Wang finite-position-set PLL phase search and native epoch diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF; derived source display metrics and conditional native results only, no source raw data or graphics redistributed.",
+      "scope": "1028 phase cases, 41120 compiled costs, 640 native holds comparing fixed/mutating search step, phase port sign/epoch and conditional proof premises; source 4kHz execution timing distinct from hypothetical rates.",
+      "remaining_gate": "Actual author estimator/PLL gains, pole pairs, filter and hardware source logs not established; conditional negative branches do not prove author instability.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wang_fps",
+        "path": "benchmarks/frontier_wang_fps.py",
+        "sha256": "c007c842753bcb03d02e040823d1fa4a8d5eca56dcb0c044ab30578e90a1eaa8",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wang_fps",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_wang_fps.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/act15030134",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/app15052548",
+      "label": "Xiang dual encoder flexible robot servo source display and conditional mechanical timing",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF, derived graphic envelope and conditional mechanical fixture only, no raw/source figures redistributed.",
+      "scope": "Source dual encoder plot color calibration and graphical RMS uncertainty; 3000 existing native RK4 substeps and independent harmonic reference; conditional simultaneous versus skew sampling boundary.",
+      "remaining_gate": "Actual sample clock/serial synchronization, torque constant units, author parameter/gain conventions and raw hardware records absent; no original closed-loop or peak guarantee.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_xiang_dual_encoder",
+        "path": "benchmarks/frontier_xiang_dual_encoder.py",
+        "sha256": "3fdf6bfc97b236e0454d9d9fda7ee49e0744751a1a9f270eb9d863cbfb78acf1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_xiang_dual_encoder",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "docs/frontier-xiang-dual-encoder.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/app15052548",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics15173790",
+      "label": "Zhang incremental deadbeat current and quasi-resonant source display diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF and reviewed source page render; source display observations and conditional numerical results only, no raw/source graphics redistributed.",
+      "scope": "216000 native held intervals in 18 branches, independent exact reference; source FFT interval ambiguity, QRC zero-speed pole, incremental and nonlinear difference negatives; nominal harmonic reduction separated from mismatch clipping and tracking failure.",
+      "remaining_gate": "Actual compensation timing/gains and actor weights/online DDPG implementation unavailable; bounded model counterexamples are not author experiments or hardware validation.",
+      "entrypoint": {
+        "module": "benchmarks.zhang_idpcc_qrc",
+        "path": "benchmarks/zhang_idpcc_qrc.py",
+        "sha256": "fb2d85857ccc3b99405a539ae61920d8bcebbe5b9ff84f7ef19b93b3f9bcf74c",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.zhang_idpcc_qrc",
+          "{source_pdf}",
+          "{source_page_png}",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/zhang_idpcc_qrc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics15173790",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

@@ -1,0 +1,47 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 PMSM and joint-servo source-ready intake",
+    "url": "https://doi.org/10.3390/act15030134",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/act15030134",
+        "title": "Sensorless Strategy for Controlling SPMSM Combining Improved Adaptive SMO and Finite-Position-Set PLL",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 PMSM and joint-servo source-ready intake",
+    "url": "https://doi.org/10.3390/app15052548",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/app15052548",
+        "title": "Vibration Suppression of Collaborative Robot Servo with Dual Encoders",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 PMSM and joint-servo source-ready intake",
+    "url": "https://doi.org/10.3390/electronics15173790",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics15173790",
+        "title": "Research on Improved Incremental Deadbeat Predictive Current Control Method for Low-Speed Permanent Magnet Machine",
+        "year": 2026
+      }
+    ]
+  }
+]

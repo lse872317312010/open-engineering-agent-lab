@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "f45c0aafc0590b4e39f1ca6795c865a8e1698183",
+  "reviewed_base": "3217d4e10ccff882f419957de5bde3d8c2be34d1",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -1361,6 +1361,42 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/eng7080397",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/fractalfract10070491",
+      "label": "Wang fractional-order IRID source and native current-port witness",
+      "source_status": "publisher_text_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY publisher text-derived typed transcription and exact local Figure 11 PNG, no raw source redistribution.",
+      "scope": "Literal fifth-order Eq56 compiler, direct recurrence and independent stationary ZOH reference: 4800 native ideal current-port holds at 300/600/2000 rpm; exact full-resolution Figure 11 nine of 18 magnitude/phase comparisons outside reading tolerance; no actual observer feedback.",
+      "remaining_gate": "Unrounded IRID coefficients, matched FOQR damping, digital observer schedule, actual DC link and original experimental raw data missing. Printed DC gain differs from ideal; full FOQR closed loop or hardware not admitted.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wang_foqr",
+        "path": "benchmarks/frontier_wang_foqr.py",
+        "sha256": "3022a04784e7be3321ec8203a2eee9581a0d97193be4ce084ecbcc1a9bccea92",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wang_foqr",
+          "--fig11",
+          "{source_fig11}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "strict JSON stdout"
+      ],
+      "documentation": "docs/frontier-wang-foqr.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/fractalfract10070491",
       "intake_cohort": "frontier_dec30"
     },
     {

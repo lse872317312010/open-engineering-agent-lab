@@ -201,3 +201,5 @@ two-axis discrete current recurrence and a conditional OEAL native plant
 run. The PDF importer glyph rejection is retained; the reviewed equation
 transcription has its own exact anchors. Nominal cancellation is not the
 unavailable author ESO, and saturation/timing/mismatch failures remain.
+
+- [Operator-local Zhang flywheel evidence projection](paper-zhang-local-evidence.md).

@@ -417,6 +417,7 @@ def _portfolio_data(document, entries):
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
+    zhang_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -473,6 +474,23 @@ def render_catalog(
             )
         archive, case = sun_evidence
         local_panels[DOI] = render_local_sun(load_sun_projection(archive, case, matches[0]))
+
+    if zhang_evidence is not None:
+        from tools.workbench.paper_zhang_evidence import (
+            DOI,
+            load_zhang_projection,
+            render_local_zhang,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Zhang local evidence requires its canonical paper in the catalog")
+        root, receipt_sha, case = zhang_evidence
+        local_panels[DOI] = render_local_zhang(
+            load_zhang_projection(root, receipt_sha, case, matches[0])
+        )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
@@ -625,6 +643,9 @@ def main(argv=None):
     parser.add_argument("--fcs-case", help="one recorded mismatch/mode pair (e.g. nominal/ACSMDO)")
     parser.add_argument("--sun-native-archive", type=Path, help="existing sealed Sun archive")
     parser.add_argument("--sun-native-case", help="recorded Sun case e.g. 400-ab_positive")
+    parser.add_argument("--zhang-evidence", type=Path, help="existing Zhang native run")
+    parser.add_argument("--zhang-receipt-sha256", help="previously trusted Zhang receipt digest")
+    parser.add_argument("--zhang-case", help="recorded Zhang protocol case")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -642,6 +663,11 @@ def main(argv=None):
     sun = (args.sun_native_archive, args.sun_native_case)
     if any(value is not None for value in sun) and not all(value is not None for value in sun):
         parser.error("Sun local evidence requires --sun-native-archive and --sun-native-case")
+    zhang = (args.zhang_evidence, args.zhang_receipt_sha256, args.zhang_case)
+    if any(value is not None for value in zhang) and not all(value is not None for value in zhang):
+        parser.error(
+            "Zhang evidence requires --zhang-evidence, --zhang-receipt-sha256 and --zhang-case"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -649,6 +675,7 @@ def main(argv=None):
         scara_evidence=scara if all(value is not None for value in scara) else None,
         fcs_evidence=fcs if all(value is not None for value in fcs) else None,
         sun_evidence=sun if all(value is not None for value in sun) else None,
+        zhang_evidence=zhang if all(value is not None for value in zhang) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

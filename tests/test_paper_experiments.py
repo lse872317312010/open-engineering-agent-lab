@@ -53,6 +53,7 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.3390/machines14121511", latest_dois)
         self.assertIn("10.1109/icra55743.2025.11128710", latest_dois)
         self.assertIn("10.3390/en13061458", latest_dois)
+        self.assertIn("10.3390/fractalfract10070491", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
         self.assertEqual(len(rows), len(latest_dois) + 9)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
@@ -79,6 +80,7 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.3390/machines14121511"]["input_policy"], "bundled")
         self.assertEqual(rows["10.1109/icra55743.2025.11128710"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.3390/en13061458"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.3390/fractalfract10070491"]["input_policy"], "operator_local")
         self.assertTrue(all(
             r["entrypoint"] is None for r in rows.values() if r["input_policy"] == "blocked"
         ))

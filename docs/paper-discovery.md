@@ -120,3 +120,9 @@ cmp outputs/paper/hu-source.json outputs/paper/hu-checked.json
 
 重读本地材料后比对来源类型、原始散列、提取器、逐页内容及散列。冲突时不写出新清单。
 未审核的清单不能自证正确。该入口不访问外网、不授予全文使用权，也不确认模型或论文结果。
+
+### Invalid PDF control-glyph extraction
+An explicitly selected PDF that cannot pass strict `paper-ingest` due to
+embedded invalid C0 glyphs can be inspected via the separate
+[review-only PDF extraction audit](paper-pdf-audit.md). It never creates
+an admissible source manifest or relaxes the existing confirmation gates.

@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave9 sensorless fractional quasi-resonant ESO source",
+    "url": "https://www.mdpi.com/2504-3110/10/7/491",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/fractalfract10070491",
+        "title": "Fractional-Order Quasi-Resonant Extended State Observer for Position Error Compensation in PMSM Sensorless Control",
+        "year": 2026
+      }
+    ]
+  }
+]

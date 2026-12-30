@@ -64,3 +64,7 @@ OEAL_ZHANG_FLYWHEEL_SOURCE=/authorized/source-files PYTHONPATH=src:. \
 
 Pillow and Poppler for the scoped source readback. Source full loop,
 ESO, hardware and scientific acceptance remain false.
+
+Source-bound StudyTools/B1 integration preflight: [exact receipt-based rejection
+and minimal profile proposal](zhang_study_preflight.md). This does not create
+a registered B1 experiment or claim its score.

@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 19
+CATALOG_COUNT = FRONTIER_COUNT + 21
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -105,6 +105,40 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         opt = (path, digest, source_root)
         page = render_catalog(document, yepes_evidence=opt)
         self.assertEqual(page, render_catalog(document, yepes_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertEqual(page.count("not_evaluated_by_catalog"),
+                         baseline.count("not_evaluated_by_catalog"))
+        self.assertNotIn(str(Path(path).resolve()), page)
+        self.assertNotIn(str(Path(source_root).resolve()), page)
+        parser = parsed(page)
+        self.assertFalse(parser.duplicate_ids)
+        self.assertFalse(parser.bad_attrs)
+
+    def test_zezula_requires_canonical_row(self):
+        with self.assertRaisesRegex(ValueError, "canonical paper in the catalog"):
+            render_catalog(catalog(doi="10.3390/en19153621"),
+                           zezula_evidence=("unused", "0" * 64, "unused-root"))
+
+    def test_incomplete_zezula_options_no_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(SystemExit):
+                main(["--catalog", str(root / "unused.json"),
+                      "--output", str(root / "out.html"), "--zezula-result", "unused.json"])
+            self.assertFalse((root / "out.html").exists())
+
+    def test_zezula_actual_panel_if_available(self):
+        path = os.getenv("OEAL_ZEZULA_EVIDENCE_RESULT")
+        source_root = os.getenv("OEAL_ZEZULA_EVIDENCE_SOURCE")
+        if not path or not source_root:
+            self.skipTest("Operator-supplied exact Zezula aggregate/source omitted")
+        from tools.workbench.paper_zezula_evidence import REVIEWED_RESULT_SHA
+
+        document = catalog(doi="10.1109/tie.2026.3755345")
+        baseline = render_catalog(document)
+        opt = (path, REVIEWED_RESULT_SHA, source_root)
+        page = render_catalog(document, zezula_evidence=opt)
+        self.assertEqual(page, render_catalog(document, zezula_evidence=opt))
         self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
         self.assertEqual(page.count("not_evaluated_by_catalog"),
                          baseline.count("not_evaluated_by_catalog"))
@@ -208,7 +242,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 10, "fixed24": 9},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 11, "fixed24": 10},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -414,7 +448,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 19)
+        self.assertEqual(parser.supplements, 21)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

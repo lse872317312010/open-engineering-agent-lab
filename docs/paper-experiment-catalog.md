@@ -238,3 +238,14 @@ and [Kahsay DOB Fig.12](../benchmarks/kahsay_source_fig12.md).
 These expose uncertainty, censored peaks, and unresolved raw-data and
 hardware gates; neither creates another paper identity or claims original
 experimental reproduction. Both point to local authorized source PDFs.
+
+Wave 25 adds the [Zezula paired author-log diagnostic](../benchmarks/frontier_zezula_fault.md)
+and [operator-local aggregate evidence panel](paper-zezula-local-evidence.md),
+a separate [Liu 2011 source-display audit](classic-liu-error-fig56.md), and
+[Zhang source-receipt B1 preflight](../benchmarks/zhang_study_preflight.md).
+The latter preserves the existing Zhang DOI, rejects incompatible current-only
+streams and does not claim registered B1 acceptance.
+
+The existing fixed24 [Huo Fig.11/12 DAC display audit](../benchmarks/huo_source_dac.md)
+keeps the paper's phase-based bandwidth statement distinct from magnitude
+bandwidth and compares the existing pinned native hypotheses without fitting.

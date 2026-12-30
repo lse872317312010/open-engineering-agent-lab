@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave14 interturn fault paired author logs",
+    "url": "https://doi.org/10.5281/zenodo.21717722",
+    "status": "ok",
+    "observed_via": "api",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tie.2026.3755345",
+        "title": "Interturn Short Circuit Fault Mitigation in PMSMs",
+        "year": 2026
+      }
+    ]
+  }
+]

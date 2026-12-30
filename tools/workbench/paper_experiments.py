@@ -418,7 +418,7 @@ def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
-    yepes_evidence=None,
+    yepes_evidence=None, zezula_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -544,6 +544,23 @@ def render_catalog(
         path, result_sha, source_root = yepes_evidence
         local_panels[DOI] = render_local_yepes(
             load_yepes_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if zezula_evidence is not None:
+        from tools.workbench.paper_zezula_evidence import (
+            DOI,
+            load_zezula_projection,
+            render_local_zezula,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Zezula evidence requires its canonical paper in the catalog")
+        path, result_sha, source_root = zezula_evidence
+        local_panels[DOI] = render_local_zezula(
+            load_zezula_projection(path, result_sha, source_root, matches[0])
         )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
@@ -710,6 +727,9 @@ def main(argv=None):
     parser.add_argument("--yepes-result", type=Path, help="existing Yepes aggregate JSON")
     parser.add_argument("--yepes-result-sha256", help="previously trusted Yepes result digest")
     parser.add_argument("--yepes-source-root", type=Path, help="exact pinned author source files")
+    parser.add_argument("--zezula-result", type=Path, help="existing Zezula aggregate JSON")
+    parser.add_argument("--zezula-result-sha256", help="previously trusted Zezula result digest")
+    parser.add_argument("--zezula-source-root", type=Path, help="exact pinned author source files")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -747,6 +767,12 @@ def main(argv=None):
         parser.error(
             "Yepes evidence requires --yepes-result, --yepes-result-sha256 and --yepes-source-root"
         )
+    zezula = (args.zezula_result, args.zezula_result_sha256, args.zezula_source_root)
+    if any(v is not None for v in zezula) and not all(v is not None for v in zezula):
+        parser.error(
+            "Zezula evidence requires --zezula-result, --zezula-result-sha256 "
+            "and --zezula-source-root"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -759,6 +785,7 @@ def main(argv=None):
         kang_evidence=kang if all(value is not None for value in kang) else None,
         liu_evidence=liu if all(value is not None for value in liu) else None,
         yepes_evidence=yepes if all(value is not None for value in yepes) else None,
+        zezula_evidence=zezula if all(value is not None for value in zezula) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

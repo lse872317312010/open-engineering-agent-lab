@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "7607ade6d0c14c1a6ffe1f3e1e71d1614d93d20c",
+  "reviewed_base": "3012fa57395afccc33a1dbcf9959ff2896f5668b",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -870,6 +870,51 @@
       "intake_cohort": "classic36"
     },
     {
+      "doi": "10.1109/tie.2010.2054055",
+      "label": "Liu classic 3.2 Fig.5/6 parameter-error source audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized author manuscript; derived selected source-display intervals only.",
+      "scope": "Original Fig5 analytical Eq6 16/16 and Eq7 4/14 finite, two zero singular windows; original Fig6 13 measured markers and 52 source-illustrative OEAL generated Eq5/independent solve branches.",
+      "remaining_gate": "Experimental q current and true flux/inductance not fully known; no unique injection optimum or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_liu_error_fig56",
+        "path": "benchmarks/classic_liu_error_fig56.py",
+        "sha256": "e63ad0244bde8bfb07179053769f117e656f1377d500bd6941f749471cee74cc",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_liu_error_fig56",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON display audit"
+      ],
+      "documentation": "docs/classic-liu-error-fig56.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "3.2",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "3.2"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tie.2010.2054055",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/tie.2025.3552258",
       "label": "Sun source math",
       "source_status": "exact_source_pdf_required",
@@ -972,6 +1017,38 @@
       "pipeline_stages": [],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1109/tie.2026.3741226",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tie.2026.3755345",
+      "label": "Zezula interturn short circuit paired author experiment",
+      "source_status": "author_preprint_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "CC BY 4.0 exact author preprint and three pinned local dataset assets; no source bytes or raw traces redistributed.",
+      "scope": "One actual paired Fig.5 6/25 turns, 1400 electrical rad/s, 1 Nm; separate analyzer/controller clocks, selected windows 22.284% Pin and 18.288% Pseg mitigation; 640 compiled Eq2/3 sample steps and sign/epoch negatives.",
+      "remaining_gate": "Not journal VOR; Pseg/Pout reconstructed, measured-terminal voltage and full original observer absent; selected Pin slightly below article aggregate lower bound; no independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zezula_fault",
+        "path": "benchmarks/frontier_zezula_fault.py",
+        "sha256": "839225667d891bba4cd62b186a8265d1dba68b75e25b13644d8369c217969a00",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zezula_fault",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON aggregate"
+      ],
+      "documentation": "benchmarks/frontier_zezula_fault.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2026.3755345",
       "intake_cohort": "frontier_dec30"
     },
     {
@@ -1148,6 +1225,63 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.15938/j.emc.2024.09.014",
+      "label": "Huo single-sampling double-update original Fig.11/12 DAC bandwidth audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact locally authorized journal OA PDF; no redistribution license asserted or raw source figures included.",
+      "scope": "Six published DAC panels, 36 display variants each; source 712/1250 Hz near 45 degree phase criterion differs from default magnitude bandwidth; existing pinned locked-shaft native hypotheses compared, failures retained.",
+      "remaining_gate": "Unknown actual motor/PI/selected increment/DAC filters and switching epochs; source printed phase outside selected display guard is not proof of source error; no original full loop or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.huo_source_dac",
+        "path": "benchmarks/huo_source_dac.py",
+        "sha256": "99326e6dc0b0cf6e4770c87214e39bcf552109b7c3f1d715482e35b8f63e9eb1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.huo_source_dac",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}",
+          "--with-native"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.huo_source_dac",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}",
+          "--with-native",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/huo_source_dac.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.15938/j.emc.2024.09.014",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.15938/j.emc.2024.09.014"
+        ]
+      },
+      "source_url": "https://doi.org/10.15938/j.emc.2024.09.014",
+      "intake_cohort": "fixed24"
+    },
+    {
       "doi": "10.2528/pierb26011701",
       "label": "LO-DPCC delay benchmark",
       "source_status": "source_equations_transcription",
@@ -1314,7 +1448,7 @@
       "input_policy": "operator_local",
       "rights": "Exact CC BY 4.0 publisher PDF and four source figures supplied locally; explicit reviewed equation transcription, no raw redistribution.",
       "scope": "Generated real two-axis complex recurrence with exact source clock; 12 native cases/12000 periods, nominal Eq25 reference, saturation, parameter and timing failures retained.",
-      "remaining_gate": "Author ESO gains/initialization, measured firmware and raw current traces missing; exact source PDF importer rejects glyph controls and uses separately reviewed transcription; high-speed high-gain clips and source plot envelope mismatch retained; no complete author-loop or hardware acceptance.",
+      "remaining_gate": "Author ESO gains/initialization, measured firmware and raw current traces missing; exact source PDF importer rejects glyph controls and uses separately reviewed transcription; high-speed high-gain clips and source plot envelope mismatch retained; no complete author-loop or hardware acceptance. Exact authenticated StudyTools/B1 preflight rejects unregistered profile, missing endpoint/port stream and incompatible step/initial hold; see benchmarks/zhang_study_preflight.md. No B1 score.",
       "entrypoint": {
         "module": "benchmarks.frontier_zhang_flywheel",
         "path": "benchmarks/frontier_zhang_flywheel.py",

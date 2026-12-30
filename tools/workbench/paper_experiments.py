@@ -482,6 +482,7 @@ def render_catalog(
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
+    bam_holdout_evidence=None,
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
@@ -574,6 +575,8 @@ def render_catalog(
     gier_transfer_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
+    wang_foqr_observer_evidence=None,
+    li_acsmdo_load_evidence=None,
     frikha_dq_evidence=None,
     wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
@@ -588,6 +591,7 @@ def render_catalog(
     wrobel_metric_evidence=None,
     he_table4_evidence=None,
     he_sweep_evidence=None,
+    jansen_fig13_evidence=None,
     jansen_fig8_evidence=None,
     xiang_vector_evidence=None,
     wang_ssfm_evidence=None,
@@ -1049,6 +1053,23 @@ def render_catalog(
         path, result_sha, source_root = bam_erob_evidence
         local_panels[DOI] = render_local_bam_erob(
             load_bam_erob_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if bam_holdout_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_bam_momentum_holdout_evidence import (
+            DOI,
+            load_bam_momentum_holdout_projection,
+            render_local_bam_momentum_holdout,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("BAM momentum holdout requires canonical source paper")
+        path, result_sha, source_root = bam_holdout_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bam_momentum_holdout(
+            load_bam_momentum_holdout_projection(path, result_sha, source_root, manifest_matches[0])
         )
 
     if gao_paired_evidence is not None:
@@ -2510,6 +2531,26 @@ def render_catalog(
             load_jansen_fig8_loading_projection(path, result_sha, pdf, matches[0])
         )
 
+    if jansen_fig13_evidence is not None:
+        from oeal.paper_experiments import catalog
+        from tools.workbench.paper_jansen_fig13_kinematics_evidence import (
+            DOI,
+            load_jansen_fig13_kinematics_projection,
+            render_local_jansen_fig13_kinematics,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Jansen Fig13 requires canonical classic 5.5")
+        canonical = catalog(doi=DOI)["entries"]
+        if (len(canonical) != 1
+                or matches[0]["queue_match"] not in {"not_requested", "not_in_queue"}
+                or dict(matches[0], queue_match="not_requested") != canonical[0]):
+            raise ValueError("Jansen Fig13 enriched catalog identity differs")
+        path, result_sha, pdf = jansen_fig13_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jansen_fig13_kinematics(
+            load_jansen_fig13_kinematics_projection(path, result_sha, pdf, canonical[0])
+        )
+
     if wrobel_metric_evidence is not None:
         from tools.workbench.paper_wrobel_metric_audit_evidence import (
             DOI,
@@ -2729,6 +2770,34 @@ def render_catalog(
         path, result_sha, pdf = frikha_dq_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_frikha_dq_sampled(
             load_frikha_dq_sampled_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if wang_foqr_observer_evidence is not None:
+        from tools.workbench.paper_wang_foqr_observer_evidence import (
+            DOI,
+            load_wang_foqr_observer_projection,
+            render_local_wang_foqr_observer,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("FOQR observer requires canonical source paper")
+        path, result_sha, pdf = wang_foqr_observer_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_foqr_observer(
+            load_wang_foqr_observer_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if li_acsmdo_load_evidence is not None:
+        from tools.workbench.paper_li_acsmdo_load_evidence import (
+            DOI,
+            load_li_acsmdo_load_projection,
+            render_local_li_acsmdo_load,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Li ACSMDO source load requires canonical source paper")
+        path, receipt, pdf, result_sha = li_acsmdo_load_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_li_acsmdo_load(
+            load_li_acsmdo_load_projection(path, receipt, pdf, result_sha, matches[0])
         )
 
     if mtpa_motor2_evidence is not None:
@@ -3179,6 +3248,7 @@ def main(argv=None):
     parser.add_argument("--local-colgate-unilateral", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-bassani-avc", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gier-fig16", type=Path, help="operator-local verified Fig16 root")
+    parser.add_argument("--local-bam-holdout", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-erob", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
@@ -3293,6 +3363,9 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wang-foqr-observer", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-li-acsmdo-load", nargs=4,
+                        metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
     parser.add_argument("--local-frikha-dq", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3307,6 +3380,7 @@ def main(argv=None):
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-jansen-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3438,6 +3512,7 @@ def main(argv=None):
         colgate_unilateral_evidence=args.local_colgate_unilateral,
         bassani_avc_evidence=args.local_bassani_avc,
         gier_fig16_evidence=args.local_gier_fig16,
+        bam_holdout_evidence=args.local_bam_holdout,
         bam_erob_evidence=args.local_bam_erob,
         gao_paired_evidence=args.local_gao_paired,
         hinkkanen_design4_evidence=args.local_hinkkanen_design4,
@@ -3528,6 +3603,8 @@ def main(argv=None):
         gier_transfer_evidence=args.local_gier_transfer,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
+        wang_foqr_observer_evidence=args.local_wang_foqr_observer,
+        li_acsmdo_load_evidence=args.local_li_acsmdo_load,
         frikha_dq_evidence=args.local_frikha_dq,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,
@@ -3542,6 +3619,7 @@ def main(argv=None):
         wrobel_metric_evidence=args.local_wrobel_metric,
         he_table4_evidence=args.local_he_table4,
         he_sweep_evidence=args.local_he_sweep,
+        jansen_fig13_evidence=args.local_jansen_fig13,
         jansen_fig8_evidence=args.local_jansen_fig8,
         xiang_vector_evidence=args.local_xiang_vector,
         wang_ssfm_evidence=args.local_wang_ssfm,

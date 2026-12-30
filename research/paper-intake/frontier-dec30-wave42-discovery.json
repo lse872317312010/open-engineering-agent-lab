@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 high-ratio Wolfrom mechanical joint transfer",
+    "url": "https://doi.org/10.3389/frobt.2026.1793978",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3389/frobt.2026.1793978",
+        "title": "Torque-sensorless control of a high-ratio, backdrivable Wolfrom-gearbox for safe human-centered robotics",
+        "year": 2026
+      }
+    ]
+  }
+]

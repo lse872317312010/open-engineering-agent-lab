@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-FIXED_CATALOG_COUNT = 20
+FIXED_CATALOG_COUNT = 21
 CLASSIC_CATALOG_COUNT = 16
 HISTORICAL_SUPPLEMENT_COUNT = FIXED_CATALOG_COUNT + CLASSIC_CATALOG_COUNT
 CATALOG_COUNT = FRONTIER_COUNT + HISTORICAL_SUPPLEMENT_COUNT

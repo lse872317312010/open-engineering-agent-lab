@@ -4285,6 +4285,86 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/act15070356",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en17112649",
+      "label": "Fang MFCC original parameter mismatch display and native candidate",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized publisher PDF; bounded derived source display observations only, no source chart or waveform redistributed.",
+      "scope": "Fig13 four conditional P1/P3 mismatch cases, nominal tick intervals and clock aperture, prior OEAL native complex recurrence; Fig9 and Fig12 supplemental source display separate.",
+      "remaining_gate": "Original current traces, actual controller timing/limiting and author conditions not established; P3 2.5× inductance source observed oscillation not reproduced by conditional stable model; no hardware or full-science acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.fang_source_fig13",
+        "path": "benchmarks/fang_source_fig13.py",
+        "sha256": "c1eeacfd0a5aa14c04e0dfb6ab79fa9cc4328d872412fdb350a15eb6c16c7c76",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.fang_source_fig13",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped aggregate"
+      ],
+      "documentation": "docs/fang-source-fig13.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/en17112649",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/en17112649"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/en17112649",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3389/frobt.2026.1793978",
+      "label": "Wolfrom gearbox load torque transfer conditional native bandwidth",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher CC BY source PDF; independently formulated transfer math; no source imagery or raw hardware logs redistributed.",
+      "scope": "18 ratio/inertia configurations, 432 native frequency input evaluations and 6144 conditional RK4 ticks, exact analytical roots, damping, DC sensitivity and reflected inertia split negatives.",
+      "remaining_gate": "Source total reflected inertia does not identify individual motor/load split, ideal crossing above undamped pole not a continuous usable sensing bandwidth, original hardware/load observer performance and safety qualification not verified.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wolfrom_bandwidth",
+        "path": "benchmarks/frontier_wolfrom_bandwidth.py",
+        "sha256": "57bb7b3f84451c049560ef66fed3fcb89f0234d0e1e3b13620ded70024eee81d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wolfrom_bandwidth",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped aggregate"
+      ],
+      "documentation": "docs/frontier-wolfrom-bandwidth.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3389/frobt.2026.1793978",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

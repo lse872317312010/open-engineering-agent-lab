@@ -526,6 +526,9 @@ def render_catalog(
     indy7_evidence=None,
     chen_dclink_evidence=None,
     cui_harmonics_evidence=None,
+    fang_fig13_evidence=None,
+    fang_source_plateaus_evidence=None,
+    wolfrom_evidence=None,
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
 ):
@@ -1610,6 +1613,20 @@ def render_catalog(
             load_cui_harmonics_projection(path, result_sha, pdf, matches[0])
         )
 
+    if wolfrom_evidence is not None:
+        from tools.workbench.paper_wolfrom_bandwidth_evidence import (
+            DOI,
+            load_wolfrom_projection,
+            render_local_wolfrom,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wolfrom evidence requires canonical source paper")
+        path, result_sha, pdf = wolfrom_evidence
+        local_panels[DOI] = render_local_wolfrom(
+            load_wolfrom_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1672,6 +1689,33 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_choi_source_display(
             load_choi_source_display_projection(path, result_sha, source_root, matches[0])
         )
+
+    if fang_fig13_evidence is not None or fang_source_plateaus_evidence is not None:
+        if portfolio is None:
+            raise ValueError("Fang evidence requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        doi = "10.3390/en17112649"
+        matches = [row for row in fixed_rows if row["doi"] == doi]
+        if len(matches) != 1:
+            raise ValueError("Fang evidence requires canonical fixed24 paper")
+        if fang_fig13_evidence is not None:
+            from tools.workbench.paper_fang_fig13_evidence import (
+                load_fang_fig13_projection,
+                render_local_fang_fig13,
+            )
+            path, result_sha, pdf = fang_fig13_evidence
+            local_panels[doi] = local_panels.get(doi, "") + render_local_fang_fig13(
+                load_fang_fig13_projection(path, result_sha, pdf, matches[0])
+            )
+        if fang_source_plateaus_evidence is not None:
+            from tools.workbench.paper_fang_source_plateaus_evidence import (
+                load_fang_source_plateaus_projection,
+                render_local_fang_source_plateaus,
+            )
+            path, result_sha, pdf = fang_source_plateaus_evidence
+            local_panels[doi] = local_panels.get(doi, "") + render_local_fang_source_plateaus(
+                load_fang_source_plateaus_projection(path, result_sha, pdf, matches[0])
+            )
 
     if briz_confirmation is not None:
         from tools.workbench.paper_briz_confirmation_evidence import (
@@ -2078,6 +2122,9 @@ def main(argv=None):
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
@@ -2249,6 +2296,9 @@ def main(argv=None):
         indy7_evidence=args.local_indy7,
         chen_dclink_evidence=args.local_chen_dclink,
         cui_harmonics_evidence=args.local_cui_harmonics,
+        fang_fig13_evidence=args.local_fang_fig13,
+        fang_source_plateaus_evidence=args.local_fang_plateaus,
+        wolfrom_evidence=args.local_wolfrom,
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,
         sorrentino_evidence=args.local_sorrentino_friction,

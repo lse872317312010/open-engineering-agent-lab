@@ -428,3 +428,8 @@ skip policy; dependency-rich test parity is not yet established.
 [Cui harmonic current averaging](../benchmarks/frontier_cui_harmonics.md)
 retain original timing, current estimator, source figure and harmonic-sequence
 limitations without admitting a full hardware replay.
+
+[Fang Fig.13](fang-source-fig13.md) and [Fang Fig.9/12](fang-source-plateaus.md)
+supplement the fixed original current-loop source with retained mismatches.
+[Wolfrom gearbox transfer audit](frontier-wolfrom-bandwidth.md) distinguishes
+normalized ideal bandwidth from usable load-sensing sensitivity.

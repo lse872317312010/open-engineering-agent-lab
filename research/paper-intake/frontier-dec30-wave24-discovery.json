@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 exact source PMSM predictive position control and inertia variations",
+    "url": "https://doi.org/10.2478/pead-2026-0032",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.2478/pead-2026-0032",
+        "title": "Performance Analysis of PMSM Servo-drive with Model Predictive Control Schemes for Moment of Inertia Variations",
+        "year": 2026
+      }
+    ]
+  }
+]

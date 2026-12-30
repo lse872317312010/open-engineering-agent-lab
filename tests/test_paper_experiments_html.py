@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-FIXED_CATALOG_COUNT = 15
+FIXED_CATALOG_COUNT = 17
 CLASSIC_CATALOG_COUNT = 15
 HISTORICAL_SUPPLEMENT_COUNT = FIXED_CATALOG_COUNT + CLASSIC_CATALOG_COUNT
 CATALOG_COUNT = FRONTIER_COUNT + HISTORICAL_SUPPLEMENT_COUNT
@@ -859,6 +859,10 @@ class PaperCatalogHTMLTests(unittest.TestCase):
                       by_key["classic36", "9.1"])
         self.assertIn("TNN actual author data: reciprocal thermal-rate constraint audit",
                       by_key["fixed24", "10.1016/j.engappai.2022.105537"])
+        self.assertIn("Wang joint ADRC original measurement-display and reported-ratio audit",
+                      by_key["fixed24", "10.3390/app15105476"])
+        self.assertIn("Yuan PIN source speed-ramp and failed amplitude comparison",
+                      by_key["fixed24", "10.1109/tie.2025.3567673"])
 
     def test_portfolio_requires_full_catalog_and_keeps_unverified_queue_count_unknown(self):
         page = render_catalog(catalog(), include_historical=True)

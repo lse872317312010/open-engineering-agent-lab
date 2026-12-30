@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 exact indexed RV reducer torsional measurement calibration and fixture compliance",
+    "url": "https://www.nature.com/articles/s41598-022-25683-4",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1038/s41598-022-25683-4",
+        "title": "Calibration of the angle measurement error caused by the industrial reducer performance test instrument torsional deformation",
+        "year": 2022
+      }
+    ]
+  }
+]

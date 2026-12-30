@@ -487,6 +487,14 @@ def render_catalog(
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     katz_thermal_evidence=None,
     tnn_reciprocity_evidence=None,
+    liu_series_evidence=None,
+    deluca_passivity_evidence=None,
+    laksar_evidence=None,
+    wang_joint_source_evidence=None,
+    jansen_pwm_evidence=None,
+    lisinski_evidence=None,
+    yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
+    wohlleben_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -999,7 +1007,170 @@ def render_catalog(
             load_tnn_reciprocity_projection(tnn_reciprocity_evidence)
         )
 
+    if liu_series_evidence is not None:
+        from tools.workbench.paper_liu_series_resistor_evidence import (
+            DOI,
+            load_liu_series_resistor_projection,
+            render_local_liu_series_resistor,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Liu evidence requires canonical classic3.2 paper")
+        path, result_sha, pdf = liu_series_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_series_resistor(
+            load_liu_series_resistor_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if laksar_evidence is not None:
+        from tools.workbench.paper_laksar_fivephase_evidence import (
+            DOI,
+            load_laksar_fivephase_projection,
+            render_local_laksar_fivephase,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Laksar evidence requires its canonical paper")
+        path, result_sha, source_root = laksar_evidence
+        local_panels[DOI] = render_local_laksar_fivephase(
+            load_laksar_fivephase_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if wang_joint_source_evidence is not None:
+        from tools.workbench.paper_wang_joint_source_evidence import (
+            ENTRY_SHA,
+            load_wang_joint_source_projection,
+            render_local_wang_joint_source,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("Wang joint source evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/wang_joint_source_measurements.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Wang joint reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_wang_joint_source(
+            load_wang_joint_source_projection(wang_joint_source_evidence)
+        )
+
+    if jansen_pwm_evidence is not None:
+        from tools.workbench.paper_jansen_pwm_clock_evidence import (
+            DOI,
+            load_jansen_pwm_clock_projection,
+            render_local_jansen_pwm_clock,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Jansen evidence requires canonical classic5.5 paper")
+        path, result_sha, pdf = jansen_pwm_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jansen_pwm_clock(
+            load_jansen_pwm_clock_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if lisinski_evidence is not None:
+        from tools.workbench.paper_lisinski_mppc_evidence import (
+            DOI,
+            load_lisinski_mppc_projection,
+            render_local_lisinski_mppc,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Lisiński evidence requires its canonical paper")
+        path, result_sha, pdf = lisinski_evidence
+        local_panels[DOI] = render_local_lisinski_mppc(
+            load_lisinski_mppc_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if yuan_ramp_evidence is not None:
+        from tools.workbench.paper_yuan_source_ramp_evidence import (
+            ENTRY_SHA,
+            load_yuan_source_ramp_projection,
+            render_local_yuan_source_ramp,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("Yuan source evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/yuan_source_speed_ramp.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Yuan reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_yuan_source_ramp(
+            load_yuan_source_ramp_projection(yuan_ramp_evidence)
+        )
+
+    if kircanski_current_evidence is not None:
+        from tools.workbench.paper_kircanski_free_current_evidence import (
+            DOI,
+            load_kircanski_free_current_projection,
+            render_local_kircanski_free_current,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kircanski evidence requires canonical classic7.4 paper")
+        path, result_sha, pdf = kircanski_current_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kircanski_free_current(
+            load_kircanski_free_current_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if yu_hao_rv_evidence is not None:
+        from tools.workbench.paper_yu_hao_rv_evidence import (
+            DOI,
+            load_yu_hao_rv_projection,
+            render_local_yu_hao_rv,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Yu/Hao evidence requires canonical source paper")
+        path, result_sha = yu_hao_rv_evidence
+        local_panels[DOI] = render_local_yu_hao_rv(
+            load_yu_hao_rv_projection(path, result_sha, matches[0])
+        )
+
+    if wohlleben_evidence is not None:
+        from tools.workbench.paper_wohlleben_fourbar_evidence import (
+            DOI,
+            load_wohlleben_fourbar_projection,
+            render_local_wohlleben_fourbar,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wohlleben evidence requires canonical source paper")
+        path, result_sha, source_root = wohlleben_evidence
+        local_panels[DOI] = render_local_wohlleben_fourbar(
+            load_wohlleben_fourbar_projection(path, result_sha, source_root, matches[0])
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
+    if deluca_passivity_evidence is not None:
+        from tools.workbench.paper_deluca_passivity_evidence import (
+            load_deluca_passivity_projection,
+            render_local_deluca_passivity,
+        )
+
+        if portfolio is None:
+            raise ValueError("De Luca evidence requires the full historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.5"]
+        if len(matches) != 1:
+            raise ValueError("De Luca evidence requires canonical historical classic 8.5")
+        path, result_sha, pdf = deluca_passivity_evidence
+        local_panels["classic:8.5"] = render_local_deluca_passivity(
+            load_deluca_passivity_projection(path, result_sha, pdf, matches[0])
+        )
     if katz_thermal_evidence is not None:
         from tools.workbench.paper_katz_measured_thermal_evidence import (
             load_katz_measured_thermal_projection,
@@ -1233,6 +1404,20 @@ def main(argv=None):
     parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-katz-thermal", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO"))
     parser.add_argument("--local-tnn-reciprocity", type=Path, help="reviewed summary root")
+    parser.add_argument("--local-liu-series", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-deluca-passivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-laksar-fivephase", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
+    parser.add_argument("--local-wang-joint-source", type=Path, help="reviewed result root")
+    parser.add_argument("--local-jansen-pwm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lisinski-mppc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-yuan-ramp", type=Path, help="reviewed result root")
+    parser.add_argument("--local-kircanski-current", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument(
+        "--local-wohlleben-fourbar", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -1366,6 +1551,16 @@ def main(argv=None):
         zezula_confirmation=args.local_zezula_confirmation,
         katz_thermal_evidence=args.local_katz_thermal,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
+        liu_series_evidence=args.local_liu_series,
+        deluca_passivity_evidence=args.local_deluca_passivity,
+        laksar_evidence=args.local_laksar_fivephase,
+        wang_joint_source_evidence=args.local_wang_joint_source,
+        jansen_pwm_evidence=args.local_jansen_pwm,
+        lisinski_evidence=args.local_lisinski_mppc,
+        yuan_ramp_evidence=args.local_yuan_ramp,
+        kircanski_current_evidence=args.local_kircanski_current,
+        yu_hao_rv_evidence=args.local_yu_hao_rv,
+        wohlleben_evidence=args.local_wohlleben_fourbar,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

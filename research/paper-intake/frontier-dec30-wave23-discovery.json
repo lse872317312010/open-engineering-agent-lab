@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 author original five-phase optimal-current numerical map and measured data",
+    "url": "https://doi.org/10.5281/zenodo.21467737",
+    "status": "ok",
+    "observed_via": "api",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tie.2025.3618891",
+        "title": "Analysis and Taxonomy of Optimal Current Setpoints for Five-Phase Synchronous Motor Drives",
+        "year": 2026
+      }
+    ]
+  }
+]

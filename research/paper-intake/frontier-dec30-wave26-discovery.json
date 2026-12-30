@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 original four-bar hybrid discrepancy experiment data",
+    "url": "https://doi.org/10.18419/DARUS-4152",
+    "status": "ok",
+    "observed_via": "api",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1002/pamm.202400027",
+        "title": "Hybrid modeling of multibody systems: Comparison of two discrepancy models for trajectory prediction",
+        "year": 2024
+      }
+    ]
+  }
+]

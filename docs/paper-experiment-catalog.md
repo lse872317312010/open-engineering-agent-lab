@@ -316,3 +316,33 @@ source-bound standalone entries and preserve legacy verifier hashes.
 [TNN measured thermal reciprocity](paper-tnn-reciprocity.md) adds a historical
 fixed-cohort source data entry with held-out profiles, not the authors’ trained
 TNN or physically identified capacities.
+
+[Laksar five-phase map and measured waveform audit](frontier-laksar-fivephase.md)
+and [Liu series resistor and winding heat ambiguity](classic-liu-series-resistor.md)
+retain source cross-asset mismatches and terminal observability limits.
+
+[Wang joint ADRC source display and ratio audit](../benchmarks/wang_joint_source_measurements.md)
+adds the original fixed-cohort displayed measurements, retaining condition ambiguity.
+[De Luca storage passivity audit](classic-deluca-passivity.md) complements
+classic 8.5’s prior residual diagnosis; no robot safety acceptance.
+
+[Lisiński predictive gradient and PVVS causal horizon](frontier-lisinski-mppc.md)
+adds independently computed horizon/voltage normalization variants with scoped
+native current control and original source timing unknown.
+
+[Jansen source-clock PWM branch](classic-jansen-pwm-clock.md) complements the
+classic 5.5 source figure evidence, retaining sampling-phase and zero-saliency
+negative-sequence counterexamples without a full induction-machine claim.
+
+[Yuan PIN source speed ramp and native failed amplitude comparison](../benchmarks/yuan_source_speed_ramp.md)
+retains the actual display-width uncertainty and source time-unit ambiguity.
+
+[Yu/Hao RV metrology](frontier-yu-hao-rv-metrology.md) adds exact indexed
+source-conditioned compensation and fixture sensitivity, with conditional stiffness
+comparison and no raw measurement or hardware acceptance.
+[Kircanski free-current/velocity](classic-kircanski-free-current.md) extends prior
+classic7.4 original source figures without replacing the canonical Fig14 audit.
+
+[Wohlleben actual four-bar data integrity and grouped discrepancy replay](frontier-wohlleben-fourbar.md)
+retains exact unsigned current anomalies, independent conditional holdout and
+original author model limits.

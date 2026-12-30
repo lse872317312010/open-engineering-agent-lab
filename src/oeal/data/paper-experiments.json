@@ -3222,6 +3222,235 @@
       },
       "source_url": "https://doi.org/10.1016/j.engappai.2022.105537",
       "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/tie.2025.3618891",
+      "label": "Laksar five-phase numerical map and measured waveform audit",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "operator_local",
+      "rights": "Exact institutional journal index and author code/map; author dataset CC BY 4.0, no raw source files redistributed, author code license unconfirmed.",
+      "scope": "616,088 finite actual Machine2 map nodes, independent torque/constraint checks, 3,791 stratified waveform maxima, 3 million actual scope samples, cross-asset rational fit mismatch retained.",
+      "remaining_gate": "VOR PDF not downloaded; generated LUT fit-data binding unknown, source Ch7 physical scale and measured operating point not identified, no complete author control or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_laksar_fivephase",
+        "path": "benchmarks/frontier_laksar_fivephase.py",
+        "sha256": "4c44d96fdd7ba1f5d5006f886dee6261695bc14d43b807551d30e251d07f034a",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_laksar_fivephase",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local numerical map audit and measured harmonic aggregate JSON stdout"
+      ],
+      "documentation": "docs/frontier-laksar-fivephase.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2025.3618891",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/app15105476",
+      "label": "Wang joint ADRC original measurement-display and reported-ratio audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher PDF reviewed; source author raw arrays on request, no original images or digitized path data distributed.",
+      "scope": "Six actual embedded source images with bounded display calibration; Fig14/17 angle half spans, Fig15 ADRC speed plateau and Table2/3 residual ratio comparison. Prior native conditional experiment remains separate.",
+      "remaining_gate": "Original raw traces and controller gains unavailable, Table3 condition ambiguity 300 vs 400 mm/s retained; no matched original closed loop, author error or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.wang_joint_source_measurements",
+        "path": "benchmarks/wang_joint_source_measurements.py",
+        "sha256": "5c7bf23e9915f0811de92aae462142bffe0d0e051a90ba4ff9808b146d28bc39",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.wang_joint_source_measurements",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local result and receipt of bounded display audit"
+      ],
+      "documentation": "benchmarks/wang_joint_source_measurements.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/app15105476",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/app15105476"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/app15105476",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.2478/pead-2026-0032",
+      "label": "Lisiński/Tarczewski fast-gradient causal horizon and PVVS audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY4 publisher VOR; derived scoped comparisons only; no original PDF or measurement archive redistributed.",
+      "scope": "27 independently differentiated causal gradient cases, normalized voltage chain, strict vs sequential integration horizon and 7,200 native conditional PVVS holds with varying inertia.",
+      "remaining_gate": "Exact author optimization timing/normalization and raw position chirp unavailable. Conditional discrepancy is not an author error claim, full position MPC or independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_lisinski_mppc",
+        "path": "benchmarks/frontier_lisinski_mppc.py",
+        "sha256": "3144f9dda7578c02a94ee7d3b2da06001c84c5ba819760743eabde2a67789b72",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_lisinski_mppc",
+          "{source_pdf}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source and native audit JSON stdout"
+      ],
+      "documentation": "docs/frontier-lisinski-mppc.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.2478/pead-2026-0032",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tie.2025.3567673",
+      "label": "Yuan PIN source speed-ramp and failed amplitude comparison",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized institutional accepted manuscript; no source figures or raw author waveforms distributed.",
+      "scope": "Source Fig12 displayed speed-width guards and 5,805 conditional native periods, retained severe mismatch and stale epoch, six current amplitudes fail visible source intervals.",
+      "remaining_gate": "Exact author measured plant, command, bus, load, gain and waveform unavailable. Printed settling µs versus 100µs clock and inductance caption/prose conflict retained; no matched author closed loop or independent hardware.",
+      "entrypoint": {
+        "module": "benchmarks.yuan_source_speed_ramp",
+        "path": "benchmarks/yuan_source_speed_ramp.py",
+        "sha256": "1255e94569cd03c3e6d1dea075e1ff2ba73ec1d3d4a45c9d8de30c903bf79729",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.yuan_source_speed_ramp",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local result and receipt for bounded source/native comparison"
+      ],
+      "documentation": "benchmarks/yuan_source_speed_ramp.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1109/tie.2025.3567673",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1109/tie.2025.3567673"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tie.2025.3567673",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1038/s41598-022-25683-4",
+      "label": "Yu/Hao RV metrology and fixture compliance sensitivity",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "Exact indexed publisher and official manufacturer references, independently reviewed equation transcription; no PDF bytes or measured raw records redistributed.",
+      "scope": "4,428 source-conditioned synthetic compensation evaluations, 54 scenarios, 36 sensitivity intervals, independent exact static reference. Table unit/segment and fixture residual comparisons.",
+      "remaining_gate": "Original raw curve, exact conditions/segmentation & calibration stiffness and original author estimator unknown. Apparent stiffness discrepancy between source quantities not author error or model default; no physical metrology acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_yu_hao_rv_metrology",
+        "path": "benchmarks/frontier_yu_hao_rv_metrology.py",
+        "sha256": "0a7ce67d109e3fc51bcd855903e5e271c6027e6a554c2dbc7297c7d2ef010b6f",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_yu_hao_rv_metrology",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_yu_hao_rv_metrology",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "source-conditioned synthetic aggregate and interval JSON"
+      ],
+      "documentation": "docs/frontier-yu-hao-rv-metrology.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1038/s41598-022-25683-4",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1002/pamm.202400027",
+      "label": "Wohlleben four-bar actual dataset current integrity and grouped holdout",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY-NC article and CC BY 4.0 author datasets verified; no original PDF or raw data redistributed.",
+      "scope": "149,963 actual measured values, 12 logs and two schedules, 19 unsigned sign-wrap current candidates, 1,996 actual held-out compiler probes and 108 grouped conditional surrogate comparisons.",
+      "remaining_gate": "Original Neweul parameters, GPR discrepancy network and author train/test membership not recovered; repair only exact count-compatible current values, no original model or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wohlleben_fourbar",
+        "path": "benchmarks/frontier_wohlleben_fourbar.py",
+        "sha256": "4f2661432dfeb4524ec44ab5478e8a8f2ceec6946434b3c0524b5d576b76edfb",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wohlleben_fourbar",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local aggregate data integrity and conditional holdout JSON stdout"
+      ],
+      "documentation": "docs/frontier-wohlleben-fourbar.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1002/pamm.202400027",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

@@ -60,3 +60,6 @@ mathematical witness, not a prescription for larger negative current.
 Actual admissible current, irreversible demagnetization limits,
 inverter/estimator details and synchronized experimental data
 remain unknown. No hardware or full scientific acceptance.
+
+Complementary [Fig.9/Table I series-resistor study](classic-liu-series-resistor.md)
+retains terminal-equivalent resistance and distinct winding heating.

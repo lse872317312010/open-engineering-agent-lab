@@ -486,3 +486,11 @@ native epoch/gain mismatch checks. [Wensing Fig11 response](classic-wensing-fig1
 adds source vector display and modal holdout failure, not measured FRF.
 [Hu computational budget](hu-source-budget.md) distinguishes source mean
 execution/CPU load from local slot feasibility, without asserting WCET.
+
+[Ortatepe sequential RLS](../benchmarks/frontier_ortatepe_srls.md) and
+[Alzayed direct-voltage MTPA](../benchmarks/alzayed_direct_voltage.md)
+add source-scoped rank, epoch, voltage feasibility and conditional native
+results while retaining source convention and model failures.
+[Ichikawa IPM Fig8/9](classic-ichikawa-ipm-fig89.md) supplements the
+historical identity with source display and reference-voltage
+non-identifiability witnesses, not actual physical loss attribution.

@@ -4736,6 +4736,80 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics15173814",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.54287/gujsa.1891854",
+      "label": "Ortatepe sequential RLS estimator source timing and rank diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public publisher CC BY-SA PDF, derived source numbers and synthetic source-conditioned inputs only; no source original data or image redistribution.",
+      "scope": "12000 native held periods and 54 estimator branches; source q-derivative, timing, rank, voltage feasibility, filtered epoch and condition protection witness; independent weighted batch and joint fit comparisons.",
+      "remaining_gate": "Actual source FOC, firmware, epoch/filter policy and raw records not bound; initial-condition gate failures conditional, not a claim of author hardware instability.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_ortatepe_srls",
+        "path": "benchmarks/frontier_ortatepe_srls.py",
+        "sha256": "fe336c23be426ac24c54a60d5fd93a3acb27f8f9fc88190244a1f91d472bf373",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_ortatepe_srls",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_ortatepe_srls.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.54287/gujsa.1891854",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/designs10040068",
+      "label": "Alzayed direct-voltage MTPA source equations and native conditional current diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher PDF and exact source page render; source display intervals only, no source images or raw author data redistributed.",
+      "scope": "102051 conditional voltage-grid points and 23062 native holds in 16 branches, source transient reduction intervals, inverse sign/dimension/torque normalization checks and five current guard exits.",
+      "remaining_gate": "Actual source speed-loop inertia, voltage and current normalization, controller implementation and hardware data unavailable; conditional fixed speed not complete author system.",
+      "entrypoint": {
+        "module": "benchmarks.alzayed_direct_voltage",
+        "path": "benchmarks/alzayed_direct_voltage.py",
+        "sha256": "839ff7554cb62b435024ae562ee7e261911efa9af1c0deccb7b58d6d41ce0d00",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.alzayed_direct_voltage",
+          "{source_pdf}",
+          "{source_page11_png}",
+          "{source_page12_png}",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/alzayed_direct_voltage.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/designs10040068",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

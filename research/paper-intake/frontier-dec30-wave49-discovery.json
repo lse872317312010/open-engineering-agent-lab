@@ -1,0 +1,32 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 SRLS and direct voltage motor control source-ready",
+    "url": "https://doi.org/10.54287/gujsa.1891854",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.54287/gujsa.1891854",
+        "title": "A Computationally Efficient Sequential RLS Estimator for PMSM Parameters: Algorithm Design and Experimental Verification",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 SRLS and direct voltage motor control source-ready",
+    "url": "https://doi.org/10.3390/designs10040068",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/designs10040068",
+        "title": "Dynamic Direct Voltage Control Under Maximum Torque per Ampere for Interior PMSMs",
+        "year": 2026
+      }
+    ]
+  }
+]

@@ -540,6 +540,9 @@ def render_catalog(
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
     lisinski_pvvs_evidence=None,
+    ortatepe_srls_evidence=None,
+    alzayed_direct_voltage_evidence=None,
+    ichikawa_ipm_evidence=None,
     wensing_fig11_evidence=None,
     hu_budget_evidence=None,
     zmood_fig12_evidence=None,
@@ -1802,6 +1805,39 @@ def render_catalog(
             load_lisinski_pvvs_projection(path, result_sha, pdf, matches[0])
         )
 
+    if ortatepe_srls_evidence is not None:
+        from tools.workbench.paper_ortatepe_srls_evidence import (
+            DOI,
+            load_ortatepe_srls_projection,
+            render_local_ortatepe_srls,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Ortatepe SRLS evidence requires canonical source paper")
+        path, result_sha, pdf = ortatepe_srls_evidence
+        local_panels[DOI] = render_local_ortatepe_srls(
+            load_ortatepe_srls_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if alzayed_direct_voltage_evidence is not None:
+        from tools.workbench.paper_alzayed_direct_voltage_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_alzayed_direct_voltage_projection,
+            render_local_alzayed_direct_voltage,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Alzayed direct-voltage requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/alzayed_direct_voltage.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Alzayed direct-voltage reviewed entrypoint differs")
+        local_panels[DOI] = render_local_alzayed_direct_voltage(
+            load_alzayed_direct_voltage_projection(alzayed_direct_voltage_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1927,6 +1963,24 @@ def render_catalog(
         path, result_sha, pdf = hu_budget_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_budget(
             load_hu_budget_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if ichikawa_ipm_evidence is not None:
+        from tools.workbench.paper_ichikawa_ipm_fig89_evidence import (
+            DOI,
+            load_ichikawa_ipm_fig89_projection,
+            render_local_ichikawa_ipm_fig89,
+        )
+        if portfolio is None:
+            raise ValueError("Ichikawa IPM evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "3.3"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI.lower()]) != 1:
+            raise ValueError("Ichikawa IPM requires canonical classic 3.3")
+        path, result_sha, pdf = ichikawa_ipm_evidence
+        key = DOI.lower()
+        local_panels[key] = local_panels.get(key, "") + render_local_ichikawa_ipm_fig89(
+            load_ichikawa_ipm_fig89_projection(path, result_sha, pdf, matches[0])
         )
 
     if wensing_fig11_evidence is not None:
@@ -2492,6 +2546,9 @@ def main(argv=None):
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
+    parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -2686,6 +2743,9 @@ def main(argv=None):
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
+        ortatepe_srls_evidence=args.local_ortatepe_srls,
+        alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
+        ichikawa_ipm_evidence=args.local_ichikawa_ipm,
         wensing_fig11_evidence=args.local_wensing_fig11,
         hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,

@@ -541,3 +541,12 @@ source and conditional recurrence/held-input evidence, retaining HIL versus
 physical hardware and source-THD versus native-current boundaries.
 [Briz Fig21 induction motor](classic-briz-induction-fig21.md) appends ink-union
 and conditional dual-grid model checks without a full original motor claim.
+
+[OLTEM comparator profiles](oltem-comparator-profiles.md),
+[LuGre PID Fig8](classic-lugre-pid-fig8.md),
+[Zezula Fig5 transient displays](../benchmarks/zezula_fig5_transients.md), and
+[Zhao HOLD source display](../benchmarks/zhao_hold_source_display.md) extend
+existing identities only. Original temperature-profile identities, simulated
+position envelopes, plotted transient errors and observable recovery/quantization
+bounds remain separate from raw measurements, complete controller reproduction,
+and independent physical hardware acceptance. Manifest V1 remains unchanged.

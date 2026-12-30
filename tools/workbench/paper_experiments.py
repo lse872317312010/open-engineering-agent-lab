@@ -563,6 +563,10 @@ def render_catalog(
     yuan_spectrum_evidence=None,
     sun_metric_evidence=None,
     briz_fig21_evidence=None,
+    oltem_comparator_evidence=None,
+    lugre_pid_fig8_evidence=None,
+    zezula_fig5_transients_evidence=None,
+    zhao_hold_display_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -920,6 +924,20 @@ def render_catalog(
         path, result_sha, source_root = zezula_dtm_evidence
         local_panels[DOI] = render_local_zezula_isc_dtm(
             load_zezula_isc_dtm_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if zezula_fig5_transients_evidence is not None:
+        from tools.workbench.paper_zezula_fig5_transients_evidence import (
+            DOI,
+            load_zezula_fig5_transients_projection,
+            render_local_zezula_fig5_transients,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zezula Fig5 transients require canonical source paper")
+        path, result_sha, pdf = zezula_fig5_transients_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zezula_fig5_transients(
+            load_zezula_fig5_transients_projection(path, result_sha, pdf, matches[0])
         )
 
     if wang_rst_evidence is not None:
@@ -2053,6 +2071,25 @@ def render_catalog(
             load_zhou_dp_czd_projection(path, result_sha, pdf, matches[0])
         )
 
+    if zhao_hold_display_evidence is not None:
+        from tools.workbench.paper_zhao_hold_source_display_evidence import (
+            CORE,
+            DOI,
+            load_zhao_hold_source_display_projection,
+            render_local_zhao_hold_source_display,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                    and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Zhao HOLD display requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/frontier_zhao_voltage.py"
+                or entry["sha256"] != CORE["benchmarks/frontier_zhao_voltage.py"]):
+            raise ValueError("Zhao HOLD canonical native entrypoint differs")
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhao_hold_source_display(
+            load_zhao_hold_source_display_projection(zhao_hold_display_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2435,6 +2472,45 @@ def render_catalog(
         path, result_sha, pdf = lugre_fig3_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_lugre_fig3_lag(
             load_lugre_fig3_lag_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if lugre_pid_fig8_evidence is not None:
+        from tools.workbench.paper_lugre_pid_fig8_evidence import (
+            DOI,
+            load_lugre_pid_fig8_projection,
+            render_local_lugre_pid_fig8,
+        )
+        if portfolio is None:
+            raise ValueError("LuGre Fig8 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "6.1"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI]) != 1:
+            raise ValueError("LuGre Fig8 requires canonical classic 6.1")
+        path, result_sha, pdf = lugre_pid_fig8_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lugre_pid_fig8(
+            load_lugre_pid_fig8_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if oltem_comparator_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_oltem_comparator_evidence import (
+            DOI,
+            load_oltem_comparator_projection,
+            render_local_oltem_comparator,
+        )
+        if portfolio is None:
+            raise ValueError("OLTEM comparator requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("OLTEM comparator requires canonical fixed24 paper")
+        path, result_sha, pdf, csv, prior = oltem_comparator_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_oltem_comparator(
+            load_oltem_comparator_projection(
+                path, result_sha, pdf, csv, prior, matches[0], manifest_matches[0]
+            )
         )
 
     if mtpa_motor2_evidence is not None:
@@ -2964,6 +3040,13 @@ def main(argv=None):
     parser.add_argument("--local-yuan-spectrum", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-briz-fig21", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-oltem-comparator", nargs=5,
+                        metavar=("JSON", "SHA256", "PDF", "CSV", "PRIOR"))
+    parser.add_argument("--local-lugre-pid-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-zezula-fig5-transients", nargs=3, metavar=("JSON", "SHA256", "PDF")
+    )
+    parser.add_argument("--local-zhao-hold-display", type=Path, help="reviewed result root")
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3183,6 +3266,10 @@ def main(argv=None):
         yuan_spectrum_evidence=args.local_yuan_spectrum,
         sun_metric_evidence=args.local_sun_metric,
         briz_fig21_evidence=args.local_briz_fig21,
+        oltem_comparator_evidence=args.local_oltem_comparator,
+        lugre_pid_fig8_evidence=args.local_lugre_pid_fig8,
+        zezula_fig5_transients_evidence=args.local_zezula_fig5_transients,
+        zhao_hold_display_evidence=args.local_zhao_hold_display,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

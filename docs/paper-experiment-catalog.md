@@ -80,7 +80,7 @@ must be rendered with its corresponding reviewed checkout.
 To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
-embeds the eight overlapping catalog supplements without counting them twice.
+embeds the nine overlapping catalog supplements without counting them twice.
 The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
@@ -118,10 +118,10 @@ read-only and non-executing.
 
 ### Dec 30 source-first experimental intake
 
-The current inventory includes 31 frontier identities, with original 24 fixed
-and 36 classic rows unchanged (91 total); 74 deduplicated discovery candidates
-remain a separate metadata quantity. The 39 reviewed catalog entries include
-16 bundled, 18 operator-local and 5 blocked or archival-only identities.
+The current inventory includes 32 frontier identities, with original 24 fixed
+and 36 classic rows unchanged (92 total); 75 deduplicated discovery candidates
+remain a separate metadata quantity. The 41 reviewed catalog entries include
+16 bundled, 20 operator-local and 5 blocked or archival-only identities.
 The new callable diagnostic scopes are:
 
 - Albu stiffness: source-transcribed fixed-point and stability checks, plus
@@ -159,7 +159,7 @@ The fixed24 Xiang supplement now provides a local Fig.13/14 source-figure
 calibration diagnostic, not a new paper identity or promoted historical
 scientific gate. See `docs/frontier-xiang-figures.md` for image identity,
 digitization uncertainty, nominal-condition mismatch and unavailable FFNN
-weights/measurement traces. Eight historical supplements remain counted once.
+weights/measurement traces. Nine historical supplements remain counted once.
 
 The He fixed24 supplement audits displayed activation envelopes in four
 published experimental rasters, including unresolved asynchronous plot
@@ -191,3 +191,13 @@ Spot configurations to audit contact-nullspace projection and observability.
 Contact velocity residuals and source timing ambiguity remain explicit;
 this is not full inertial identification, contact force reconstruction,
 or motor current-control acceptance.
+
+- [Operator-local Sun archived native evidence projection](paper-sun-local-evidence.md).
+
+Wallscheid classic 9.1 now includes an exact author-PDF Fig.5–8 histogram/bias diagnostic; the conditional displayed mean discrepancies are retained without attributing any author error or promoting thermal model gates.
+
+Zhang's exact 2020 publisher source supports a source-bound generated
+two-axis discrete current recurrence and a conditional OEAL native plant
+run. The PDF importer glyph rejection is retained; the reviewed equation
+transcription has its own exact anchors. Nominal cancellation is not the
+unavailable author ESO, and saturation/timing/mismatch failures remain.

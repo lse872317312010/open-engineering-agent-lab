@@ -280,7 +280,7 @@ def _row(row, *, embedded=False, local_lc_panel=None):
     return "".join(parts)
 
 
-def _historical_card(row, cohort, supplement):
+def _historical_card(row, cohort, supplement, *, local_panel=None):
     """Project only canonical inventory fields, never its raw receipts or paths."""
     fixed = cohort == "fixed24"
     paper_id = row["doi"] if fixed else row["id"]
@@ -357,6 +357,8 @@ def _historical_card(row, cohort, supplement):
             "原始 PDF 状态或本次运行凭证。</p>"
         )
         parts.append(_row(supplement, embedded=True))
+    if local_panel is not None:
+        parts.append(local_panel)
     parts.append("</article>")
     return "".join(parts)
 
@@ -413,7 +415,8 @@ def _portfolio_data(document, entries):
 
 
 def render_catalog(
-    document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None
+    document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
+    sun_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -457,6 +460,19 @@ def render_catalog(
         local_panels[DOI] = render_local_fcs(
             load_fcs_projection(root, receipt_sha, case, matches[0])
         )
+
+    if sun_evidence is not None:
+        from tools.workbench.paper_sun_evidence import DOI, load_sun_projection, render_local_sun
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                "Sun local evidence requires its canonical fixed24 paper in the catalog"
+            )
+        archive, case = sun_evidence
+        local_panels[DOI] = render_local_sun(load_sun_projection(archive, case, matches[0]))
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
@@ -568,7 +584,10 @@ def render_catalog(
             for row in historical:
                 identity = row["doi"] if key == "fixed24" else row["id"]
                 supplement = supplements.get((kind, identity))
-                sections.append(_historical_card(row, key, supplement))
+                sections.append(_historical_card(
+                    row, key, supplement,
+                    local_panel=local_panels.get(row["doi"]) if key == "fixed24" else None,
+                ))
         else:
             sections.extend(
                 _row(row, local_lc_panel=local_panels.get(row["doi"]))
@@ -604,6 +623,8 @@ def main(argv=None):
     parser.add_argument("--fcs-evidence", type=Path, help="existing operator-local FCS native run")
     parser.add_argument("--fcs-receipt-sha256", help="previously trusted FCS receipt byte digest")
     parser.add_argument("--fcs-case", help="one recorded mismatch/mode pair (e.g. nominal/ACSMDO)")
+    parser.add_argument("--sun-native-archive", type=Path, help="existing sealed Sun archive")
+    parser.add_argument("--sun-native-case", help="recorded Sun case e.g. 400-ab_positive")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -618,12 +639,16 @@ def main(argv=None):
         parser.error(
             "FCS local evidence requires --fcs-evidence, --fcs-receipt-sha256 and --fcs-case"
         )
+    sun = (args.sun_native_archive, args.sun_native_case)
+    if any(value is not None for value in sun) and not all(value is not None for value in sun):
+        parser.error("Sun local evidence requires --sun-native-archive and --sun-native-case")
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
         lc_evidence=opt if all(value is not None for value in opt) else None,
         scara_evidence=scara if all(value is not None for value in scara) else None,
         fcs_evidence=fcs if all(value is not None for value in fcs) else None,
+        sun_evidence=sun if all(value is not None for value in sun) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

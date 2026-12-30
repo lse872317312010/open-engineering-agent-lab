@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave8 high-speed discrete current control source",
+    "url": "https://www.mdpi.com/1996-1073/13/6/1458",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en13061458",
+        "title": "An Accurate Discrete Current Controller for High-Speed PMSMs/Gs in Flywheel Applications",
+        "year": 2020
+      }
+    ]
+  }
+]

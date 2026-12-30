@@ -40,3 +40,8 @@ PYTHONPATH=src:. python -m oeal paper-discover --offline \
 
 - [Bauer transmission-error subset](../benchmarks/bauer_transmission_subset.md)：仅使用经字节身份核验的15个原始CSV，12个正向辨识条件训练、3个独立留出；严格区分周期误差与DC柔顺性。原生模型编译算术通过，不代表完整关节闭环或作者全部试验。
 - [NeuralActuator force-x diagnostic](../benchmarks/neuralactuator_force_diagnostic.md)：操作者提供准确作者提交的四个CSV和schema，仅训练两条明确训练轨迹；留出独立，未测量哨兵不计误差，原生编译与独立标量计算一致。独立诊断不等同Transformer或真实执行器扭矩。
+
+## 独立二次审计：端口/时序组件与模型边界
+
+- `benchmarks.frontier_delay_audit` (`python -m benchmarks.frontier_delay_audit --output /private/new-export`)：LO-DPCC、ST-MFCC、Pozo v1 的九个源绑定规格转录放在 `research/paper-intake/frontier_delay/`；两个量纲不成立的规格明确拒绝。独立复核 36 条受限固定速分支、38766 个物理区间、1465 个 CLI 映射时刻，113 个可比文件字节一致；不是论文原作者整机、关节或硬件验收。
+- [SCARA source-scoped port study](../experiments/boschetti_scara/README.md)：使用现有编译器、study 与证据账本检验两种传动比方向、摩擦坐标、虚功与读图。不引入平滑或编造温度参数；独立复跑21个CSV共1490行（18个原生端口计算、18个独立参考、其余为辅助读图、代数扫描与反例）。完整动态植物/闭环与硬件均未准入。

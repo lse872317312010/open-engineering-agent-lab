@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>SCARA 550 · 传动与摩擦核验 | OEAL</title>
+<style>
+:root{--fg:#152e35;--muted:#4c6566;--paper:#f4f4ed;--white:#fffefa;--edge:#ced8d1;--teal:#006b65;--rust:#a63e20}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:var(--paper);font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}
+main,header,footer{max-width:1190px;margin:auto;padding:0 4vw}header{padding-top:30px}footer{padding-block:14px 34px;color:var(--muted);font-size:13px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.05em;line-height:1.25}h2{font-size:21px;line-height:1.4}h3{font-size:16px}
+a{color:var(--teal)}small,.muted,summary{color:var(--muted)}small{font-size:13px}code,.mono,.key{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.key{color:var(--teal);letter-spacing:.09em;font-weight:700;font-size:12px}.top,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top{margin-bottom:20px}
+.danger{color:var(--rust);font-weight:700}.tag{background:#f7e2d5;padding:4px 10px;border-radius:5px;font-size:13px}
+nav{justify-content:start;border-bottom:1px solid var(--edge);gap:25px;margin:22px 0 20px}button,select,a.download{font:inherit;padding:8px 12px;border:1px solid var(--edge);background:var(--white);border-radius:6px;color:var(--fg);cursor:pointer;max-width:100%;text-decoration:none}
+button:hover,select:hover,a.download:hover{border-color:var(--teal);color:var(--teal)}button:focus-visible,select:focus-visible{outline:3px solid #eeb994}nav button{border:none;background:none;border-bottom:3px solid transparent;border-radius:0;padding:9px 2px;font-weight:650}
+nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}article,.panel{padding:21px 23px;background:var(--white);border:1px solid var(--edge);border-radius:12px;min-width:0}
+.grid,.stats{display:grid;grid-template-columns:1.2fr 1fr;gap:15px;margin:15px 0}.stats{grid-template-columns:repeat(3,1fr)}
+.stats article{padding:16px 20px}.stats strong{display:block;font-size:clamp(24px,3vw,32px);font-variant-numeric:tabular-nums;letter-spacing:-.025em;line-height:1.35}
+.flow{display:flex;gap:10px;align-items:center;margin:17px 0 12px}.flow button{flex:1;text-align:left;padding:13px 15px;background:#edf6f2;font-size:15px;font-weight:650}.flow button small{display:block;font-weight:normal}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:7px 9px;border-bottom:1px solid #dde5df;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--muted)}
+.scroller{overflow:auto}.scroller td,.scroller th{white-space:nowrap}.note{border-left:3px solid #cf7443;padding:8px 13px;background:#fbefe6;color:#74351f;margin:13px 0}
+.formula{background:#edf4f0;padding:12px;font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;margin:9px 0}
+section[hidden]{display:none}.mt{margin-top:15px}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:300px;overflow:auto}
+select{font:14px/1.4 system-ui}svg{display:block;width:100%;margin:auto;max-height:370px}svg text{font:12px ui-monospace,monospace;fill:var(--muted)}
+#legend{display:flex;gap:17px;flex-wrap:wrap;font-size:13px}#legend b:before{content:"● ";font-size:15px}
+.range{display:flex;gap:10px;align-items:center}input{min-width:0;flex:1;accent-color:var(--teal)}.mono{font-size:12px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:6px 15px}
+.cols div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--edge);gap:6px;flex-wrap:wrap}.cols b{font-family:monospace;overflow-wrap:anywhere}
+br[role=presentation]{display:none}
+@media(max-width:710px){header{padding-top:18px}main,header,footer{padding-inline:14px}.stats,.grid{grid-template-columns:1fr;gap:9px}.stats article{padding:11px 15px}.stats strong{font-size:24px}
+article,.panel{padding:15px}.flow{display:grid;gap:5px}.flow span{display:none}.flow button{width:100%}.flow button small{display:inline;margin-left:8px}nav{justify-content:space-between;gap:3px}nav button{font-size:14px}
+td,th{padding:6px 4px}h2{font-size:18px}.row{gap:7px}select{max-width:100%;width:100%}}
+</style>
+<header><div class="top"><div class="key">OEAL &nbsp;/&nbsp; MECHANICS &nbsp;·&nbsp; SCARA 550</div><div class="tag danger">仅组件核算 · 整机与硬件未验证</div></div>
+<h1>丝杠与花键如何分担力矩</h1>
+<p class="muted">Boschetti &amp; Sinico · 2025 &nbsp; / &nbsp; 刚性双端口、四轴摩擦与载荷偏置</p>
+<nav aria-label="证据层级"><button data-page="system">01　系统边界</button><button data-page="equations">02　方程与反例</button><button data-page="traces">03　原始证据</button></nav></header>
+<main>
+<section id="system">
+<div class="stats">
+<article><small>式 38–39 按印刷比例换算</small><strong class="danger" id="literal"></strong><small>与式 42 的 −12.0166 N 冲突</small></article>
+<article><small>按减速比的倒数换算</small><strong id="inverse"></strong><small>符合重力数值，第四轴仍待判别</small></article>
+<article><small>表 7 近零负耗散</small><strong class="danger">1、2、4 轴</strong><small>按式 44 原符号保留失败样本</small></article>
+</div>
+<article><h2>同一对电机，两种减速比约定</h2>
+<p>取向下为正。直线位移由两螺母转角的和决定，末端转动只由花键螺母决定。点击端口可追到原始行。</p>
+<div class="flow">
+<button data-go="reciprocal">两台电机<small>ω₃、ω₄　rad/s</small></button><span>⇄</span>
+<button data-go="placement">螺母和花键<small>减速与摩擦位置</small></button><span>⇄</span>
+<button data-go="reciprocal_si">末端运动与载荷<small>m/s、rad/s、N、Nm</small></button></div>
+<div class="note">两个矩阵只要各自采用转置传力，就都能守恒虚功。论文报告的电机 3 空载值 −0.0255 Nm 才能区分两种第三轴比例。经验重力偏置单独核算。</div>
+<div class="scroller"><table><thead><tr><th>方向假设</th><th>推算质量 kg</th><th>功率残差峰值 W</th><th>删去交叉项后 W</th><th>折算 M₃₃ kg</th></tr></thead><tbody id="ratio"></tbody></table></div>
+<small>两支各 9 个独立代数输入，使用 OEAL 原生编译和重放。1 ms 只标识样本顺序，未重建 PLC 轨迹。</small></article>
+<div class="grid"><article><h2>一项能区分摩擦位置的测量</h2><p>令电机 3、4 分别以 −0.375 和 12.5 rad/s 转动，末端纯旋转。按轴向速度与按螺母速度计算的电机 3 摩擦力矩分别为 <b id="spin"></b>。</p>
+<p>纯平移时，两种假设的功率完全相同，静止电机 4 的反力矩仍可相差 <b id="reaction"></b>。</p><button data-go="placement">检查两种坐标</button></article>
+<article><h2>证据还缺什么</h2><p>需要同步编码器与电流、第三轴角度定义、实际滤波链和控制器限值。采样率 1 kHz 无法直接实现文中所述 5 kHz 数字低通。</p><p>论文建议环境变化后重新辨识。没有可用的温度系数、基准温度或润滑修正律。</p><small>无作者归档文件、现场数据、柔性轴替代或实机结论。</small></article></div>
+</section>
+<section id="equations" hidden>
+<article><div class="row"><h2>摩擦曲线的三个边界</h2><select id="axis" aria-label="选择轴"><option value="1">第 1 轴</option><option value="2">第 2 轴</option><option value="3">第 3 轴</option><option value="4">第 4 轴</option></select></div>
+<p>各行 φ₃ 都为零。式 44 中 φ₉ 作用在速度比上。式 45 在等号处取内段，外段单独使用 φ₁₀ 到 φ₁₂。表 7 未提供外段。</p>
+<div class="formula">f(v) = ½ φ₁ tanh(½ φ₂ v) + v (φ₄ + φ₅ |v| + φ₆ v²) + (φ₇ − ½ φ₁) sgn(v) exp[−(|v| / φ₈)^φ₉]<br>外段　sgn(v) [φ₁₀ + φ₁₁ (|v| − φ₁₂)]</div>
+<div class="scroller"><table><thead><tr><th>轴</th><th>零速跳变 Nm</th><th>正端速度 rad/s</th><th>正端跳变 Nm</th><th>表 7 正侧过零 rad/s</th></tr></thead><tbody id="jumps"></tbody></table></div>
+<p class="muted mt">前 3 项为表 3 的结果。f(v) 表示驱动端应补偿的摩擦力矩，v f(v) 为耗散功率。表 7 的过零点来自十进制符号夹逼，仅检查近零区间。</p>
+<div class="row"><button id="curve">看表 3 分段与边界</button><button id="negative">检查表 7 功率</button><button id="pixels">看图 7 抽点</button></div>
+<details class="mt"><summary>所选轴参数与判据</summary><pre id="coeff"></pre></details></article>
+<div class="grid">
+<article><h2>图 7 的力矩换算</h2><p>把表 3 角速度按图中度每秒转成弧度每秒，再将力矩除以各轴减速比，四轴都更接近图中蓝色线点。图线和标记重叠，无法分离为原始实测。</p>
+<div class="scroller"><table><thead><tr><th>轴</th><th>抽点</th><th>除以 n</th><th>不缩放</th><th>速度也除以 n</th></tr></thead><tbody id="fig7"></tbody></table></div>
+<small>均为图线平均绝对偏差，单位 Nm。此检查无法单独确认第三轴在复合运动时的坐标。</small></article>
+<article><h2>图 8 的载荷方向</h2><p>从 2.24 kg 增至 3.32 kg，第四轴的 8 对抽点都向下。式 49 给出 <b id="step4"></b>，正文第二次增量却印为正值。</p>
+<p>由两次第三轴增载的印刷值求得平均效率 <b id="eta"></b>。若仅允许力矩偏置末位舍入，区间覆盖原文 0.8237。</p>
+<button data-go="fig8_4">查看第四轴三色读数</button></article></div>
+<article><h2>附录 A 与端口反例</h2><p>只令第四轴角加速度为 1 rad/s²。表 6 下式 A16 的该轴惯性力矩为 <b id="a16"></b>，而按 A26、A32 得 <b id="a26"></b>。另有 A18 速度次数、A25 常数项与 A30 重力重复计入的风险。</p>
+<button data-go="cancellation">检查浮点消差与零速跳变</button>
+<details class="mt"><summary>转子、效率与附录的数值证据</summary><pre id="more"></pre></details>
+<details><summary>OEAL 生成的端口方程与源码锚点</summary><pre id="models"></pre></details></article>
+</section>
+<section id="traces" hidden>
+<article><h2>可下载的逐行证据</h2>
+<div class="row"><select id="stream" aria-label="原始流"></select><select id="column" aria-label="列"></select><a id="csv" class="download">下载 CSV</a></div>
+<p class="muted mt" id="desc"></p><div id="legend"></div>
+<svg id="plot" role="img" aria-label="所选列的原始散点"></svg>
+<div class="range"><label for="cursor">记录行</label><input id="cursor" type="range" min="0" value="0"><b id="position"></b></div>
+<div id="row" class="cols mt"></div><p class="mono mt" id="hash"></p>
+</article>
+<article class="mt"><h2>审计与复算</h2><p class="mono">PYTHONPATH=src:. python -m experiments.boschetti_scara result --verify</p>
+<p id="runtime" class="mono"></p><p id="ledger" class="mono"></p><a id="json" class="download">下载 OEAL evidence.json</a>
+<details class="mt"><summary>源码指纹与四层结论</summary><pre id="provenance"></pre></details></article>
+</section>
+</main>
+<footer>G. Boschetti &amp; T. Sinico, Journal of Intelligent &amp; Robotic Systems 111, 96 (2025) · <a href="https://doi.org/10.1007/s10846-025-02303-7">DOI 10.1007/s10846-025-02303-7</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>依据第 3、6、8–16、24–26 页转录，新增图线抽点、坐标分支和反例。所有图表均读取归档结果。科学验收未评定。</footer>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent), E=JSON.parse(D.evidence_text), S=E.settings,
+  txt=(id,v)=>$(id).textContent=v, fmt=x=>Number(x.toPrecision(6)).toString(),
+  details=(id,v)=>txt(id,JSON.stringify(v,null,2)), runs=E.runs
+function table(id,values){let r=$(id).insertRow();values.forEach(v=>r.insertCell().textContent=v)}
+function parts(name){return D.tables[name].csv.trim().split(/\r?\n/).map(x=>x.split(','))}
+function change(page){
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==page)
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===page))
+ if(page==='traces')draw()
+ window.scrollTo(0,0)
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>change(b.dataset.page))
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openStream(b.dataset.go))
+txt('literal',fmt(runs.printed.eq41_implied_n)+' N')
+txt('inverse',fmt(runs.reciprocal.eq41_implied_n)+' N')
+for (let k of ['printed','reciprocal']){
+ let r=runs[k];table('ratio',[k==='printed'?'印刷比例':'倒数候选',fmt(r.implied_kg),r.work_error_w.toExponential(2),fmt(r.missing_cross_max_w),fmt(r.projected_rotor.m33_kg)])
+}
+const placement=parts('placement')
+txt('spin',fmt(+placement[5][3])+' 和 '+fmt(+placement[5][8])+' Nm')
+txt('reaction',fmt(+placement[2][4])+' Nm')
+for(let i=1;i<=4;i++){
+ const r=S.axes[i],c=S.chart['fig7_'+i]
+ table('jumps',[i,fmt(r.t3_zero_jump_nm),r.limit_rad_s,fmt(r.positive_tail_jump_nm),r.t7_root_rad_s?r.t7_root_rad_s[0].toExponential(4):'未检出'])
+ table('fig7',[i,c.n,fmt(c.divided_mae_nm),fmt(c.unscaled_mae_nm),fmt(c.motor_velocity_mae_nm)])
+}
+function axis(){const i=$('axis').value;details('coeff',{T3:S.parameters['T3.'+i],T7:S.parameters['T7.'+i],checks:S.axes[i]})}
+$('axis').onchange=axis;axis()
+$('curve').onclick=()=>openStream('curve'+$('axis').value)
+$('negative').onclick=()=>openStream('near'+$('axis').value,'power7_w')
+$('pixels').onclick=()=>openStream('fig7_'+$('axis').value)
+txt('step4',fmt(S.payload.steps4_nm[1])+' Nm')
+txt('eta',fmt(S.payload.mean_eta))
+txt('a16',fmt(S.controls.appendix.A6.A16_nm)+' Nm')
+txt('a26',fmt(S.controls.appendix.A6.A26_A32_nm)+' Nm')
+details('more',{...S.controls,payload:S.payload,figures:S.chart})
+details('models',E.models)
+details('provenance',{...S.provenance,gates:S.gates,blockers:E.blockers,checks:E.checks,source:S.source_data})
+txt('runtime','Git '+S.provenance.producer+' · Python '+E.python+' · NumPy '+E.numpy)
+txt('ledger','Ledger SHA-256  '+E.ledger_object_sha256)
+const labels={printed:'印刷比例 · 原生方程',reciprocal:'反比候选 · 原生方程',printed_si:'印刷比例 · SI 独立参考',reciprocal_si:'反比候选 · SI 独立参考',
+ placement:'两种摩擦坐标',cancellation:'零速消差反例',payload:'载荷偏置与理想重力',fig8_3:'图 8 · 第 3 轴',fig8_4:'图 8 · 第 4 轴'}
+for(let i=1;i<=4;i++){
+ labels['curve'+i]='表 3 分段 · 第 '+i+' 轴';labels['near'+i]='近零 · 第 '+i+' 轴';labels['fig7_'+i]='图 7 · 第 '+i+' 轴'
+}
+const sel=$('stream'),col=$('column'),scrub=$('cursor'),colors=['#006b65','#b34a24','#57549e']
+for(let k of Object.keys(D.tables))sel.add(new Option(labels[k]+' / '+k,k))
+let rows=[],names=[],mode='',focus=[],xdata=[],domain=''
+function download(id,name,body){
+ const a=$(id);if(a.href)URL.revokeObjectURL(a.href)
+ a.download=name;a.href=URL.createObjectURL(new Blob([body],{type:name.endsWith('csv')?'text/csv':'application/json'}))
+}
+download('json','evidence.json',D.evidence_text)
+function openStream(k,field){
+ sel.value=k
+ const [keys,...values]=parts(k);names=keys;rows=values.map(r=>r.map(Number))
+ const indexed=keys[0]!=='speed_rad_s'&&keys[0]!=='weight_n'
+ xdata=rows.map((r,i)=>indexed?i+1:r[0]);domain=indexed?'记录行':keys[0]
+ col.replaceChildren(new Option('并列查看','auto'));keys.forEach(n=>col.add(new Option(n,n)));col.value=field||'auto'
+ mode=k.startsWith('near')?'near':k.startsWith('curve')?'curve':k.startsWith('fig7')?'fig7':k.startsWith('fig8')?'fig8':k.endsWith('_si')?'si':k
+ const hints={near:'式 44 的近零检查。选 power7_w 检查功率符号。',curve:'式 45。正负分界的内点、等号及相邻浮点值均保留。',
+ fig7:'蓝色图线的像素中位读数与减速换算。pixel_nm 为每个纵向像素的量值。',fig8:'蓝、红、绿依次是 0、2.24、3.32 kg。列 second_nm 为绿色减红色。',
+ si:'SI 参考按原生序列行号对应。omit_cross_w 为删去交叉力矩时的功率差。',placement:'两种坐标的力矩与功率。第 2 行为纯平移，第 5 行为纯旋转。',payload:'三次独立静态核算。经验力矩未与理想传动相加。',
+ cancellation:'等价算式在抵消点受舍入影响。未加入死区或平滑。'}
+ txt('desc',hints[mode]||'原生编译器方程记录。tick 从零起算，time_s 仅为代数样本索引。')
+ txt('hash',D.tables[k].path+' · SHA-256  '+D.tables[k].sha256)
+ download('csv',k+'.csv',D.tables[k].csv)
+ scrub.max=rows.length-1;scrub.value=k==='placement'?4:mode==='near'?134:0
+ change('traces')
+}
+function unit(n){
+ const info=D.signals.find(s=>s.run===sel.value&&s.column===n)
+ if(info)return info.unit
+ if(mode==='si')return ({down_m_s:'m/s',spin_rad_s:'rad/s',axial_n:'N'})[n]||(n.endsWith('_w')?'W':'N*m')
+ const z=n.split('.').pop()
+ if(z==='tick')return '1'
+ if(z==='time_s')return 's'
+ if(z.endsWith('Power'))return 'W'
+ if(['lead','spin','t3','t4'].includes(z))return 'N*m'
+ return z==='i3'||z==='i4'?'A':'rad/s'
+}
+function draw(){
+ if(!rows.length)return
+ const defaults={near:['t3_nm','t7_nm'],curve:['t3_nm','decimal_nm'],fig7:['blue_nm','divided_nm'],fig8:['blue_nm','red_nm','green_nm'],
+ si:['residual_w','omit_cross_w'],placement:['axial_t3_nm','nut_t3_nm'],payload:['hold3_nm','hold4_nm'],cancellation:['ordered_nm','grouped_nm']}
+ focus=col.value==='auto'?defaults[mode]||['output.motorPower','output.loadPower']:[col.value]
+ const legend=$('legend');legend.replaceChildren()
+ focus.forEach((n,i)=>{let b=document.createElement('b');b.style.color=colors[i];b.textContent=n+' ['+unit(n)+']';legend.append(b)})
+ const v=focus.map(n=>rows.map(r=>r[names.indexOf(n)])),all=v.flat()
+ const l=Math.min(...xdata),h=Math.max(...xdata),bottom=Math.min(...all),top=Math.max(...all)
+ const pad=(top-bottom)*.08||Math.abs(top)*.05||.001,lo=bottom-pad,hi=top+pad
+ const svg=$('plot'),w=Math.max(300,svg.clientWidth),ht=w<600?255:310,margin=75
+ svg.setAttribute('viewBox','0 0 '+w+' '+ht);svg.replaceChildren()
+ const X=x=>margin+(w-margin-22)*(x-l)/(h-l),Y=y=>12+(ht-64)*(hi-y)/(hi-lo)
+ function node(t,attrs,label){const p=document.createElementNS('http://www.w3.org/2000/svg',t);for(let [a,b] of Object.entries(attrs))p.setAttribute(a,b);if(label)p.textContent=label;svg.append(p)}
+ const tick=x=>Number(x.toPrecision(3)).toString()
+ for(let j=0;j<5;j++){
+  const y=lo+(hi-lo)*j/4
+  node('line',{x1:margin,x2:w-21,y1:Y(y),y2:Y(y),stroke:'#dde5df'})
+  node('text',{x:margin-6,y:Y(y)+4,'text-anchor':'end'},tick(y))
+ }
+ for(let j of (w<600?[0,.5,1]:[0,.25,.5,.75,1])){
+  const x=l+j*(h-l)
+  node('text',{x:X(x),y:ht-32,'text-anchor':'middle'},tick(x))
+ }
+ node('text',{x:(w+margin)/2,y:ht-9,'text-anchor':'middle'},domain)
+ if(lo<=0&&hi>=0)node('line',{x1:margin,x2:w-21,y1:Y(0),y2:Y(0),stroke:'#849f96'})
+ const k=+scrub.value
+ node('line',{x1:X(xdata[k]),x2:X(xdata[k]),y1:8,y2:ht-50,stroke:'#344955','stroke-dasharray':'4 3'})
+ v.forEach((a,j)=>a.forEach((y,i)=>node('circle',{cx:X(xdata[i]),cy:Y(y),r:(k===i?5:rows.length>50?2:3.7)-j*.35,
+ fill:j===0?colors[j]:'none',stroke:colors[j],'stroke-width':1.3})))
+ txt('position',(k+1)+' / '+rows.length)
+ const fields=$('row');fields.replaceChildren()
+ const literals=parts(sel.value)[k+1]
+ names.forEach((n,i)=>{let d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b')
+  a.textContent=n+' ['+unit(n)+']';b.textContent=literals[i];d.append(a,b);fields.append(d)})
+}
+sel.onchange=()=>openStream(sel.value);col.onchange=draw;scrub.oninput=draw
+window.onresize=()=>{if(!$('traces').hidden)draw()}
+openStream('near1','power7_w');change('system')
+</script></html>

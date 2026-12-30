@@ -3451,6 +3451,128 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1002/pamm.202400027",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tte.2025.3619989",
+      "label": "Hu FSCD Fig13 source per-epoch holdout comparison",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized institutional source PDF, personal research input only; no source figures or original waveform redistribution.",
+      "scope": "104 source displayed apertures, 936 uncertainty variants; eight narrow native fractional delay branches and 344 intervals, source d/q holdout comparisons with mismatches retained.",
+      "remaining_gate": "Exact author plant, AR, flux map and raw waveform unknown; conditional visible-interval matches not full paper reproduction or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.hu_fig13_source_holdout",
+        "path": "benchmarks/hu_fig13_source_holdout.py",
+        "sha256": "aae483cc9eda215139175bfbaee5a5ae42acccd6a1a8566dbb7e5f99889a8172",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.hu_fig13_source_holdout",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local result and receipt of native and original display aperture audit"
+      ],
+      "documentation": "benchmarks/hu_fig13_source_holdout.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1109/tte.2025.3619989",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1109/tte.2025.3619989"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/tte.2025.3619989",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/humanoids58906.2024.10769966",
+      "label": "Sorrentino harmonic-drive measured friction input and port audit",
+      "source_status": "author_preprint_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact author arXiv v1 and public static code plus two exact BSD training MAT assets; no source files or measured sequences redistributed.",
+      "scope": "120,629 actual resampled records, 43 chunks, global versus chunk-wise current filter, signed gear ratio, 2,000 compiled torque-algebra probes and fractional-power/port counterexamples.",
+      "remaining_gate": "Independent true joint load, exact inverse dynamics/URDF, authored PINN weights and original fit binding unavailable; no measured torque or author full closed-loop/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_sorrentino_friction",
+        "path": "benchmarks/frontier_sorrentino_friction.py",
+        "sha256": "6b6b21e7f31f3c24d03f98907b5811b5915bf0baae1401a692a41c7eb5a8e7dc",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_sorrentino_friction",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local port and filtering aggregate JSON stdout"
+      ],
+      "documentation": "docs/frontier-sorrentino-friction.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/humanoids58906.2024.10769966",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1016/j.isatra.2024.12.037",
+      "label": "Zwerger EKF original HIL plateau and operation-count display audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized institutional source VOR; derived displayed intervals and arithmetic only, no original source figures or raw arrays redistributed.",
+      "scope": "Four original visible HIL torque plateaus, Ld/Lq guarded intervals, wider calibration sensitivity, conditional native Eq7 corner consistency and printed Table1/2 operation counts.",
+      "remaining_gate": "Original HIL raw data, exact curve/estimator setup and torque ripple definition unavailable; wider 150Nm gap disappears, no author-error, matched HIL or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.zwerger_hil_source_plateaus",
+        "path": "benchmarks/zwerger_hil_source_plateaus.py",
+        "sha256": "1212d36ba6550f011bd32239dc32388d652cd6f1456c90c385e912a8b950ba0b",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.zwerger_hil_source_plateaus",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local original display and conditional Eq7 aggregate result/receipt"
+      ],
+      "documentation": "benchmarks/zwerger_hil_source_plateaus.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.1016/j.isatra.2024.12.037",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.1016/j.isatra.2024.12.037"
+        ]
+      },
+      "source_url": "https://doi.org/10.1016/j.isatra.2024.12.037",
+      "intake_cohort": "fixed24"
     }
   ]
 }

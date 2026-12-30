@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 author prerecorded harmonic-drive friction training data",
+    "url": "https://arxiv.org/abs/2410.12685v1",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/humanoids58906.2024.10769966",
+        "title": "Physics-Informed Learning for the Friction Modeling of High-Ratio Harmonic Drives",
+        "year": 2024
+      }
+    ]
+  }
+]

@@ -495,6 +495,11 @@ def render_catalog(
     lisinski_evidence=None,
     yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
     wohlleben_evidence=None,
+    katz_cross_evidence=None,
+    hu_fig13_evidence=None,
+    zhu_pole_arc_evidence=None,
+    sorrentino_evidence=None,
+    zhu_measured_evidence=None, zwerger_hil_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1154,6 +1159,91 @@ def render_catalog(
             load_wohlleben_fourbar_projection(path, result_sha, source_root, matches[0])
         )
 
+    if hu_fig13_evidence is not None:
+        from tools.workbench.paper_hu_fig13_evidence import (
+            ENTRY_SHA,
+            load_hu_fig13_projection,
+            render_local_hu_fig13,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("Hu evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/hu_fig13_source_holdout.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Hu reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_hu_fig13(load_hu_fig13_projection(hu_fig13_evidence))
+
+    if zhu_pole_arc_evidence is not None:
+        from tools.workbench.paper_zhu_pole_arc_evidence import (
+            DOI,
+            load_zhu_pole_arc_projection,
+            render_local_zhu_pole_arc,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhu pole-arc evidence requires canonical classic4.4 paper")
+        path, result_sha, pdf = zhu_pole_arc_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhu_pole_arc(
+            load_zhu_pole_arc_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if sorrentino_evidence is not None:
+        from tools.workbench.paper_sorrentino_friction_evidence import (
+            DOI,
+            load_sorrentino_friction_projection,
+            render_local_sorrentino_friction,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Sorrentino evidence requires canonical source paper")
+        path, result_sha, source_root = sorrentino_evidence
+        local_panels[DOI] = render_local_sorrentino_friction(
+            load_sorrentino_friction_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if zhu_measured_evidence is not None:
+        from tools.workbench.paper_zhu_measured_fig2_evidence import (
+            DOI,
+            load_zhu_measured_fig2_projection,
+            render_local_zhu_measured_fig2,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhu measured evidence requires canonical classic4.4 paper")
+        path, result_sha, pdf = zhu_measured_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhu_measured_fig2(
+            load_zhu_measured_fig2_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if zwerger_hil_evidence is not None:
+        from tools.workbench.paper_zwerger_hil_source_evidence import (
+            ENTRY_SHA,
+            load_zwerger_hil_source_projection,
+            render_local_zwerger_hil_source,
+            source,
+        )
+
+        doi = source.DOI.lower()
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("Zwerger HIL evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/zwerger_hil_source_plateaus.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Zwerger HIL reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_zwerger_hil_source(
+            load_zwerger_hil_source_projection(zwerger_hil_evidence)
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
     if deluca_passivity_evidence is not None:
         from tools.workbench.paper_deluca_passivity_evidence import (
@@ -1186,6 +1276,24 @@ def render_catalog(
         path, result_sha, author_repo = katz_thermal_evidence
         local_panels["classic:8.3"] = render_local_katz_measured_thermal(
             load_katz_measured_thermal_projection(path, result_sha, matches[0], author_repo)
+        )
+    if katz_cross_evidence is not None:
+        from tools.workbench.paper_katz_cross_block_evidence import (
+            load_katz_cross_block_projection,
+            render_local_katz_cross_block,
+        )
+
+        if portfolio is None:
+            raise ValueError("Katz cross-block evidence requires full historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.3"]
+        if len(matches) != 1:
+            raise ValueError("Katz cross-block evidence requires canonical classic 8.3")
+        path, result_sha, author_repo = katz_cross_evidence
+        local_panels["classic:8.3"] = local_panels.get(
+            "classic:8.3", ""
+        ) + render_local_katz_cross_block(
+            load_katz_cross_block_projection(path, result_sha, matches[0], author_repo)
         )
     cohorts = Counter(row["intake_cohort"] for row in entries)
     if portfolio:
@@ -1403,6 +1511,9 @@ def main(argv=None):
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-katz-thermal", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO"))
+    parser.add_argument(
+        "--local-katz-cross-block", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO")
+    )
     parser.add_argument("--local-tnn-reciprocity", type=Path, help="reviewed summary root")
     parser.add_argument("--local-liu-series", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-deluca-passivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -1417,6 +1528,13 @@ def main(argv=None):
     parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument(
         "--local-wohlleben-fourbar", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
+    parser.add_argument("--local-hu-fig13", type=Path, help="reviewed result root")
+    parser.add_argument("--local-zhu-pole-arc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhu-measured", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zwerger-hil", type=Path, help="reviewed result root")
+    parser.add_argument(
+        "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
@@ -1550,6 +1668,12 @@ def main(argv=None):
         lc_confirmation=args.local_lc_confirmation,
         zezula_confirmation=args.local_zezula_confirmation,
         katz_thermal_evidence=args.local_katz_thermal,
+        katz_cross_evidence=args.local_katz_cross_block,
+        hu_fig13_evidence=args.local_hu_fig13,
+        zhu_pole_arc_evidence=args.local_zhu_pole_arc,
+        zhu_measured_evidence=args.local_zhu_measured,
+        zwerger_hil_evidence=args.local_zwerger_hil,
+        sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,
         deluca_passivity_evidence=args.local_deluca_passivity,

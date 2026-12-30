@@ -346,3 +346,19 @@ classic7.4 original source figures without replacing the canonical Fig14 audit.
 [Wohlleben actual four-bar data integrity and grouped discrepancy replay](frontier-wohlleben-fourbar.md)
 retains exact unsigned current anomalies, independent conditional holdout and
 original author model limits.
+
+[Katz cross-block held-out support](classic-katz-cross-block.md) separately
+compares exact author log blocks using training-only near-neighbor support
+and preserves the voltage-matching limitation and unmeasured temperatures.
+
+[Hu source Fig13 per-epoch holdout](../benchmarks/hu_fig13_source_holdout.md)
+and [Zhu pole-arc source audit](classic-zhu-pole-arc.md) retain failed native
+source comparisons and independently bounded display readings.
+
+[Sorrentino harmonic-drive friction input and port audit](frontier-sorrentino-friction.md)
+adds actual sampled source records and filtering/signed-port negatives without
+inventing independent joint torque or author learned model.
+
+[Zwerger original HIL plateau and arithmetic audit](../benchmarks/zwerger_hil_source_plateaus.md)
+and [Zhu source measured vs FE display](classic-zhu-measured-fig2.md)
+add measured-display bounds without inventing raw measurements.

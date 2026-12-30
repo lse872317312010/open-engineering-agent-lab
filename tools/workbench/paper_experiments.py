@@ -485,6 +485,9 @@ def render_catalog(
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
+    he_confirmation=None, wang_rst_confirmation=None,
+    lugre_confirmation=None, briz_confirmation=None,
+    han_confirmation=None, zwerger_confirmation=None,
     katz_thermal_evidence=None,
     tnn_reciprocity_evidence=None,
     liu_series_evidence=None,
@@ -1399,7 +1402,104 @@ def render_catalog(
             load_hebala_mechanical_period_projection(hebala_period_evidence)
         )
 
+    if he_confirmation is not None:
+        from tools.workbench.paper_he_ffrls_confirmation_evidence import (
+            DOI,
+            load_he_ffrls_confirmation_projection,
+            render_local_he_ffrls_confirmation,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("He confirmation requires its canonical fixed24 paper")
+        root, ledger_sha = he_confirmation
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_ffrls_confirmation(
+            load_he_ffrls_confirmation_projection(root, ledger_sha, matches[0])
+        )
+
+    if wang_rst_confirmation is not None:
+        from tools.workbench.paper_wang_rst_confirmation_evidence import (
+            DOI,
+            load_wang_rst_confirmation_projection,
+            render_local_wang_rst_confirmation,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang RST confirmation requires its canonical fixed24 paper")
+        root, ledger_sha = wang_rst_confirmation
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_rst_confirmation(
+            load_wang_rst_confirmation_projection(root, ledger_sha, matches[0])
+        )
+
+    if lugre_confirmation is not None:
+        from tools.workbench.paper_lugre_confirmation_evidence import (
+            DOI,
+            load_lugre_confirmation_projection,
+            render_local_lugre_confirmation,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("LuGre confirmation requires canonical classic6.1 paper")
+        root, ledger_sha = lugre_confirmation
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lugre_confirmation(
+            load_lugre_confirmation_projection(root, ledger_sha, matches[0])
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
+    if briz_confirmation is not None:
+        from tools.workbench.paper_briz_confirmation_evidence import (
+            load_briz_confirmation_projection,
+            render_local_briz_confirmation,
+        )
+        if portfolio is None:
+            raise ValueError("Briz confirmation requires the historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.1"]
+        if len(matches) != 1:
+            raise ValueError("Briz confirmation requires canonical classic5.1")
+        root, ledger_sha = briz_confirmation
+        local_panels["classic:5.1"] = local_panels.get("classic:5.1", "") + (
+            render_local_briz_confirmation(
+                load_briz_confirmation_projection(root, ledger_sha, matches[0])
+            )
+        )
+    if han_confirmation is not None:
+        from tools.workbench.paper_han_eso_confirmation_evidence import (
+            load_han_eso_confirmation_projection,
+            render_local_han_eso_confirmation,
+        )
+        if portfolio is None:
+            raise ValueError("Han confirmation requires the historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "2.4"]
+        if len(matches) != 1:
+            raise ValueError("Han confirmation requires canonical classic2.4")
+        root, ledger_sha = han_confirmation
+        doi = "10.1109/tie.2008.2011621"
+        local_panels[doi] = local_panels.get(doi, "") + (
+            render_local_han_eso_confirmation(
+                load_han_eso_confirmation_projection(root, ledger_sha, matches[0])
+            )
+        )
+    if zwerger_confirmation is not None:
+        from tools.workbench.paper_zwerger_confirmation_evidence import (
+            DOI,
+            load_zwerger_confirmation_projection,
+            render_local_zwerger_confirmation,
+        )
+
+        if portfolio is None:
+            raise ValueError("Zwerger evidence requires the full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zwerger evidence requires canonical fixed24 Group D paper")
+        root, ledger_sha = zwerger_confirmation
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zwerger_confirmation(
+            load_zwerger_confirmation_projection(root, ledger_sha, matches[0])
+        )
     if briz_sensitivity_evidence is not None:
         from tools.workbench.paper_briz_l_sensitivity_evidence import (
             load_briz_l_sensitivity_projection,
@@ -1413,8 +1513,10 @@ def render_catalog(
         if len(matches) != 1:
             raise ValueError("Briz evidence requires canonical historical classic 5.1")
         path, result_sha, pdf = briz_sensitivity_evidence
-        local_panels["classic:5.1"] = render_local_briz_l_sensitivity(
-            load_briz_l_sensitivity_projection(path, result_sha, pdf, matches[0])
+        local_panels["classic:5.1"] = local_panels.get("classic:5.1", "") + (
+            render_local_briz_l_sensitivity(
+                load_briz_l_sensitivity_projection(path, result_sha, pdf, matches[0])
+            )
         )
     if deluca_passivity_evidence is not None:
         from tools.workbench.paper_deluca_passivity_evidence import (
@@ -1681,6 +1783,12 @@ def main(argv=None):
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-zezula-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-he-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-wang-rst-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-zwerger-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-lugre-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-briz-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
+    parser.add_argument("--local-han-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-katz-thermal", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO"))
     parser.add_argument(
         "--local-katz-cross-block", nargs=3, metavar=("JSON", "SHA256", "AUTHOR_REPO")
@@ -1848,6 +1956,12 @@ def main(argv=None):
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         zezula_confirmation=args.local_zezula_confirmation,
+        he_confirmation=args.local_he_confirmation,
+        wang_rst_confirmation=args.local_wang_rst_confirmation,
+        zwerger_confirmation=args.local_zwerger_confirmation,
+        lugre_confirmation=args.local_lugre_confirmation,
+        briz_confirmation=args.local_briz_confirmation,
+        han_confirmation=args.local_han_confirmation,
         katz_thermal_evidence=args.local_katz_thermal,
         katz_cross_evidence=args.local_katz_cross_block,
         hu_fig13_evidence=args.local_hu_fig13,

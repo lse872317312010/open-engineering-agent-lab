@@ -118,10 +118,10 @@ read-only and non-executing.
 
 ### Dec 30 source-first experimental intake
 
-The current inventory includes 30 frontier identities, with original 24 fixed
-and 36 classic rows unchanged (90 total); 73 deduplicated discovery candidates
-remain a separate metadata quantity. The 38 reviewed catalog entries include
-16 bundled, 17 operator-local and 5 blocked or archival-only identities.
+The current inventory includes 31 frontier identities, with original 24 fixed
+and 36 classic rows unchanged (91 total); 74 deduplicated discovery candidates
+remain a separate metadata quantity. The 39 reviewed catalog entries include
+16 bundled, 18 operator-local and 5 blocked or archival-only identities.
 The new callable diagnostic scopes are:
 
 - Albu stiffness: source-transcribed fixed-point and stability checks, plus
@@ -183,3 +183,11 @@ frequency grid, dwell and finite-excitation failure evidence.
 
 The fixed24 Sun source-math row links the additional local PDF figure
 audit without creating a duplicate DOI or changing any prior gate.
+
+- [Operator-local FCS native receipt evidence projection](paper-fcs-local-evidence.md).
+
+Khorshidi's 2025 paper supplement uses the exact author AAM and recorded
+Spot configurations to audit contact-nullspace projection and observability.
+Contact velocity residuals and source timing ambiguity remain explicit;
+this is not full inertial identification, contact force reconstruction,
+or motor current-control acceptance.

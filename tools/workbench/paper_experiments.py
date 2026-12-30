@@ -412,7 +412,9 @@ def _portfolio_data(document, entries):
     return fixed, classic, frontier, supplements, count
 
 
-def render_catalog(document, *, include_historical=False, lc_evidence=None, scara_evidence=None):
+def render_catalog(
+    document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None
+):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
     local_panels = {}
@@ -441,6 +443,19 @@ def render_catalog(document, *, include_historical=False, lc_evidence=None, scar
         root, ledger_sha, case = scara_evidence
         local_panels[DOI] = render_local_scara(
             load_scara_projection(root, ledger_sha, case, matches[0])
+        )
+
+    if fcs_evidence is not None:
+        from tools.workbench.paper_fcs_evidence import DOI, load_fcs_projection, render_local_fcs
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("FCS local evidence requires its canonical paper in the catalog")
+        root, receipt_sha, case = fcs_evidence
+        local_panels[DOI] = render_local_fcs(
+            load_fcs_projection(root, receipt_sha, case, matches[0])
         )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
@@ -586,6 +601,9 @@ def main(argv=None):
     parser.add_argument(
         "--scara-case", choices=("printed", "reciprocal"), help="one recorded static convention"
     )
+    parser.add_argument("--fcs-evidence", type=Path, help="existing operator-local FCS native run")
+    parser.add_argument("--fcs-receipt-sha256", help="previously trusted FCS receipt byte digest")
+    parser.add_argument("--fcs-case", help="one recorded mismatch/mode pair (e.g. nominal/ACSMDO)")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -595,11 +613,17 @@ def main(argv=None):
         parser.error(
             "SCARA local evidence requires --scara-evidence, --scara-ledger-sha256 and --scara-case"
         )
+    fcs = (args.fcs_evidence, args.fcs_receipt_sha256, args.fcs_case)
+    if any(value is not None for value in fcs) and not all(value is not None for value in fcs):
+        parser.error(
+            "FCS local evidence requires --fcs-evidence, --fcs-receipt-sha256 and --fcs-case"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
         lc_evidence=opt if all(value is not None for value in opt) else None,
         scara_evidence=scara if all(value is not None for value in scara) else None,
+        fcs_evidence=fcs if all(value is not None for value in fcs) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

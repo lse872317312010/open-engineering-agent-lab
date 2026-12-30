@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave7 author source contact-nullspace data intake",
+    "url": "https://www.hrl.uni-bonn.de/publications/2025/khorshidi25icra",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/icra55743.2025.11128710",
+        "title": "Physically-Consistent Parameter Identification of Robots in Contact",
+        "year": 2025
+      }
+    ]
+  }
+]

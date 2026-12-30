@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "e683d1537a371beb815736366ac51186441b8ca7",
+  "reviewed_base": "3b301bf992dee4e61a17839c427f14b176c0d45a",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -447,6 +447,51 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1109/icit63637.2025.10965256",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/icra55743.2025.11128710",
+      "label": "Khorshidi measured Spot contact-nullspace diagnostic",
+      "source_status": "author_manuscript_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact local author AAM and public BSD-3-Clause author repository source; no raw data redistribution or VOR substitution.",
+      "scope": "10500 actual contact records, 1050 sampled configurations, analytic/finite-difference Jacobian and SVD/QR projection, contact/actuation rank and residuals retained.",
+      "remaining_gate": "Exact IEEE VOR, timestamps, body/joint velocity epoch, measured forces and full inverse-dynamics regressor/LMI/NLS/plant unverified; no hardware or motor-current-loop claim.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_khorshidi_spot_contact",
+        "path": "benchmarks/frontier_khorshidi_spot_contact.py",
+        "sha256": "a788d4479006f0d14adf6b5ba89b2a2794d927e12a3c10d9df1c76ad31eb127f",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_khorshidi_spot_contact",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_khorshidi_spot_contact",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_khorshidi_spot_contact.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/icra55743.2025.11128710",
       "intake_cohort": "frontier_dec30"
     },
     {

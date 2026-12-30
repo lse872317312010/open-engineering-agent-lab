@@ -1,0 +1,45 @@
+{
+  "closure": {
+    "benchmarks/build_msl_identification_report.py": "f9d000c93bdc6037cfa5b99aaacc163fd1e02e713c9dc3b201b4a39fe057136b",
+    "benchmarks/build_msl_parametric.py": "1b7b3ffdc54cccc9a999619b663400514487379417d5b12ad3ee135a1d7ed351",
+    "benchmarks/build_msl_thermal.py": "71f9ca43f81ed1deb78d4f8c5dc5416d13cab923ebe52c6d23335f125ca011b6",
+    "benchmarks/build_openmodelica.py": "65387d7d6b5ed66e3a80bfd03412be100fc566e1762896eecbeab6d33db7106e",
+    "benchmarks/fit_msl_identification.py": "7c2874be0955d2b70f83ba1611dff0bbf5df406f669daaf54d83ff1f78aa56cc",
+    "benchmarks/generate_msl_identification.py": "1a6767f51d2bb4dc89c8d22faa1be238fcd4dabf68b8ec1cfff612608d377883",
+    "benchmarks/msl_cooling_drive_parameters.py": "923c3c5383034a443445bd26b6cd0197967bbe3d32e54a21db982f8cf0cf1652",
+    "benchmarks/msl_cooling_drive_reference.py": "3d58a1bb0d561a068db79787eea72347ae66aa3df8ef9b8f8b7036728640e5d8",
+    "benchmarks/msl_cooling_reference.py": "8302c6e6e37101ad418cc2848a51e486e2da756d12aa906d97a8f84daac57875",
+    "benchmarks/msl_identification_protocol.py": "3edc4111c5987c7cc09bc4d2aca3cd0602e98221cd44d112ddaaccc894350be2",
+    "benchmarks/msl_identification_simulator.py": "5119012e6c8730ffdec43d6e912fc5fb4269d6884054bcbb2f56c8c4d7143843",
+    "benchmarks/msl_parametric_drive_adapter.py": "dd50f899057e1c3ebcc7af253d135ef3429611df29a0ebf10bb7804c52c42519",
+    "benchmarks/msl_rc_parameters.py": "401799de86e8ec1f77c13eed51a773b388c827bae5c9c596f33160a3f4eb5c9e",
+    "benchmarks/msl_rc_reference.py": "5310070ec95276f6bf84a8e3c8ea4c2c3cca7ebbb14a4568c504af68e087dc56",
+    "benchmarks/msl_thermal_reference.py": "0445ae42417c1a855a3f0f49d3d55f863ef9852e0eee106a3bc8bc1519797710",
+    "benchmarks/validate_msl_identification.py": "a84677801205acc78327e02aabad50e5ba92d9d762d6f1c83c7e7522e7fa1f4b",
+    "src/oeal/__init__.py": "c919376461f083fe3128151bba96e468fd115a842f08b2740a824dcb54d148ed",
+    "src/oeal/thermal_identification.py": "79f2a7fe891f948befe7ce7d0e9edf1441a3927c711ada459fb3f0f547637004"
+  },
+  "resources": {
+    ".github/workflows/msl-identification.yml": "0e558ab9b66f9078dd4445d7fcc5d977de3b5192c04ad36f0eaaca1dad0905ae",
+    "LICENSE": "e5d810f688481f82fdfb9f036c44d6997718d401c1eb824d772dedb472a3e712",
+    "README.md": "725b146a0baf7a60859908c324ce8d87c3ead728d9da263bcdd817d605faf093",
+    "benchmarks/p6-requirements.txt": "e84b89167101e8a0d023508cb1ebc79d7e837a02e324e4297747b73cfbf42666",
+    "docs/msl-identification-contract.md": "1c38126176dbebaf74b2c1d346ffb8e1b0afeb00cc5a093e26367c03620990d0",
+    "docs/msl-rc-contract.md": "c994bb5ca7b8aedd31504d0ed20b9d55e26c28b2a91a2156fd468ad3630b5a1d",
+    "models/modelica/OEALMSLParametric.mo": "9b4a63be16d99748702e794dd42282f381f236ca5cc90dfb8f2bdd2f68565c02",
+    "models/modelica/export-msl-parametric.mos": "9ce059e0675d7cb118fd8a87483e88d989026a9b9ad6b669d2927b323c1e2065",
+    "pyproject.toml": "a63ec890361b8ec4e62cbc5676e7741868db4018924942f6f3b4bc63af7df9bb",
+    "reports/msl-identification.html": "a5d96c3cfdc0a6f9426a5c9029cd0f93e636dd3a03aa4f673e6eb38d28cdce2e",
+    "research/licenses/MSL-4.0.0.txt": "23516b1191641151fb9a797b72f5532cd58edc09a3459b71b935a0328a68ce18",
+    "research/licenses/OSMC-USAGE-MODE.txt": "869eca1156e62335a8a9bc825035eee9312232a1a80cf6a6d0359db45c3a2f59",
+    "research/licenses/OpenModelica-v1.25.5.txt": "0839c8f6294b5082f6d04374e8d67f54a94f91db0dd1d97a1f81339b7283ab76",
+    "tests/test_thermal_identification.py": "f7a8c22b6e547c3206f1ea3409e8a77c3fbee30142a031be6abc146a2a261a10",
+    "tests/test_thermal_identification_reference.py": "98bfcc1d55f7396c79b5c920c2a1498c95e714245ed28bf1c602ccc5c207f67d",
+    "tests/test_thermal_identification_scale.py": "513b472cb466d8c61c7e53e4fbf0cb55388085dbaee45c0ab52b2cdafdbf1a92"
+  },
+  "review_base": "019238c852ebd38383f84ddd0ea2332b9861f1b3",
+  "reviewed_gaz": {
+    "benchmarks/frontier_gaz_panda_identification.py": "3bb278d3e991f2c468cd92f9a2a85394624afe4bb63793b03bdec4ca5b186de3"
+  },
+  "schema": "oeal.msl-impact-shadow-review/1"
+}

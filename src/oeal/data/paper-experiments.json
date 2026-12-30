@@ -4128,6 +4128,89 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.2478/pead-2026-0002",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/s22249708",
+      "label": "Indy7 source parameter table and conditional friction bristle audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY4 original publisher PDF, source displayed parameters reviewed; no source figures/raw logs bundled.",
+      "scope": "116 source parameter differences and 36 reported RMSE comparisons, rounding/display direction ambiguities; 5400 native synthetic bristle holds with source sigma0/sigma1, even viscous negative power and step-size instability.",
+      "remaining_gate": "Raw calibration trajectories, author implementation and timings/units unresolved; conditional model signs do not prove author intent or original hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_indy7_friction_audit",
+        "path": "benchmarks/frontier_indy7_friction_audit.py",
+        "sha256": "258e4bab60c6fdb51cf4f1201a05d456e22d66a9b84c0d50d0d55d4f1e0f6984",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_indy7_friction_audit",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_indy7_friction_audit",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped aggregate"
+      ],
+      "documentation": "docs/frontier-indy7-friction-audit.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/s22249708",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.20965/jrm.2026.p0928",
+      "label": "Wang SSFM source friction display and conditional compensation",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized publisher CC BY-ND4 source PDF kept operator-local. Numeric display interval observations only; no original or derivative figure/source log redistribution.",
+      "scope": "33 displayed marker locations and positive vs signed R² ambiguity; 4001 compiled probes, 2000 conditional independent Kalman steps, 1280 native PMSM holds, sign/units/viscosity negatives.",
+      "remaining_gate": "Source sampling, angular-vs-linear units, raw independent negative motion, torque constant/inertia/controller missing; no original logged fit or physical source acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wang_ssfm",
+        "path": "benchmarks/frontier_wang_ssfm.py",
+        "sha256": "ecee5ac65d0dbdbfb4066a4d740a753233268cd3c0643e0f436e5301c6efb70c",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wang_ssfm",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local numeric source-scoped aggregate"
+      ],
+      "documentation": "benchmarks/frontier_wang_ssfm.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.20965/jrm.2026.p0928",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

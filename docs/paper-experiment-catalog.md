@@ -412,3 +412,14 @@ without implying measured absolute pose.
 compares displayed results with conditional estimator timing.
 [Kahsay source difference balance](kahsay-sim-difference-balance.md)
 retains conditional shaft-port and inertia ambiguity.
+
+[Indy7 source friction parameter audit](frontier-indy7-friction-audit.md)
+separates source table arithmetic and graphical rounding from conditional
+native bristle and dissipativity counterexamples.
+
+[Wang SSFM source friction audit](../benchmarks/frontier_wang_ssfm.md)
+retains source fit and unit discrepancies, and
+[Choi source display audit](choi-source-display.md) supplements the existing
+fixed24 paper without implying source PDF or hardware admission.
+[MSL impact shadow](msl-impact-shadow.md) is diagnostic-only, not a physical
+skip policy; dependency-rich test parity is not yet established.

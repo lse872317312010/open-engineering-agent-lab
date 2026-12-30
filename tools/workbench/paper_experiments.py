@@ -523,6 +523,9 @@ def render_catalog(
     kircanski_stiffness_evidence=None,
     kahsay_difference_evidence=None,
     teler_evidence=None,
+    indy7_evidence=None,
+    wang_ssfm_evidence=None,
+    choi_source_display_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1544,6 +1547,34 @@ def render_catalog(
             load_teler_current_projection(path, result_sha, pdf, matches[0])
         )
 
+    if indy7_evidence is not None:
+        from tools.workbench.paper_indy7_friction_audit_evidence import (
+            DOI,
+            load_indy7_projection,
+            render_local_indy7,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Indy7 evidence requires canonical source paper")
+        path, result_sha, pdf = indy7_evidence
+        local_panels[DOI] = render_local_indy7(
+            load_indy7_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if wang_ssfm_evidence is not None:
+        from tools.workbench.paper_wang_ssfm_evidence import (
+            DOI,
+            load_wang_ssfm_projection,
+            render_local_wang_ssfm,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang SSFM evidence requires canonical source paper")
+        path, result_sha, pdf = wang_ssfm_evidence
+        local_panels[DOI] = render_local_wang_ssfm(
+            load_wang_ssfm_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1590,6 +1621,23 @@ def render_catalog(
         )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
+    if choi_source_display_evidence is not None:
+        from tools.workbench.paper_choi_source_display_evidence import (
+            DOI,
+            load_choi_source_display_projection,
+            render_local_choi_source_display,
+        )
+        if portfolio is None:
+            raise ValueError("Choi evidence requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Choi evidence requires canonical fixed24 paper")
+        path, result_sha, source_root = choi_source_display_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_choi_source_display(
+            load_choi_source_display_projection(path, result_sha, source_root, matches[0])
+        )
+
     if briz_confirmation is not None:
         from tools.workbench.paper_briz_confirmation_evidence import (
             load_briz_confirmation_projection,
@@ -1992,6 +2040,9 @@ def main(argv=None):
     parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-teler", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -2158,6 +2209,9 @@ def main(argv=None):
         kircanski_stiffness_evidence=args.local_kircanski_stiffness,
         kahsay_difference_evidence=args.local_kahsay_difference,
         teler_evidence=args.local_teler,
+        indy7_evidence=args.local_indy7,
+        wang_ssfm_evidence=args.local_wang_ssfm,
+        choi_source_display_evidence=args.local_choi_display,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

@@ -1,46 +1,30 @@
 import copy
-import csv
 import importlib.util
-import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from benchmarks.confirm_zwerger_body import NATIVE_INPUTS, publish, reviewed
+from benchmarks.confirm_zwerger_body import (
+    FIXTURE,
+    NATIVE_INPUTS,
+    publish,
+    reviewed,
+    verify_native_regression,
+)
 from oeal.ir import document_hash
 from oeal.paper_pipeline import generate_algorithm
-from oeal.paper_source import ingest_source, read_json
 from oeal.zwerger_confirmation import _fixture, _positive_inductances, _rational_reference, confirm
 
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
-FIXTURE = os.environ.get("OEAL_CONFIRMATION_ZWERGER")
 
 
 class ZwergerConfirmationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if HAS_SCIPY:
-            cls.model, cls.source, cls.sequence, cls.info, cls.negative = reviewed()
-        elif FIXTURE:
-            root = Path(FIXTURE)
-            cls.model = read_json(root / "model.json")
-            cls.source = ingest_source(
-                Path(__file__).resolve().parents[1] / "examples/paper/cd_zwerger.md",
-                citation="Zwerger 10.1016/j.isatra.2024.12.037, Eqs17–18,33–46,60–69, Listing 1",
-                source_kind="transcription",
-            )
-            with (root / "trace.csv").open() as f:
-                cls.sequence = {
-                    "inputs": [
-                        {n[6:]: float(v) for n, v in row.items() if n.startswith("input.")}
-                        for row in csv.DictReader(f)
-                    ]
-                }
-            if document_hash(cls.sequence) != NATIVE_INPUTS:
-                raise ValueError("actual fixture input identity differs")
-            cls.info = cls.negative = None
-        else:
-            raise unittest.SkipTest("SciPy or exact operator replay fixture unavailable")
+        cls.model, cls.source, cls.sequence, cls.info, cls.negative = reviewed()
+        if document_hash(cls.sequence) != NATIVE_INPUTS:
+            raise ValueError("actual fixture input identity differs")
 
     def test_actual_native_and_negative(self):
         report, witnesses, _, rows = confirm(self.model, self.source, self.sequence)
@@ -51,11 +35,42 @@ class ZwergerConfirmationTest(unittest.TestCase):
         self.assertLess(checks["arbitrary_relative_max_error"], 1e-12)
         self.assertGreater(checks["listing_same_old_state_prior_L_difference_H"], 1e-8)
         self.assertGreater(checks["min_covariance_eigenvalue"], 0.0)
-        if HAS_SCIPY:
-            self.assertEqual(self.negative["status"], "estimate_stop")
-            self.assertEqual(self.negative["steps"], 18)
+        self.assertEqual(self.negative["status"], "estimate_stop")
+        self.assertEqual(self.negative["steps"], 18)
         self.assertFalse(report["scope"]["author_identification_confirmed"])
         self.assertEqual(report["scientific_acceptance"], "not_evaluated")
+
+    @unittest.skipUnless(HAS_SCIPY, "optional native regression requires SciPy")
+    def test_fresh_native_regression_with_platform_rounding(self):
+        from benchmarks import cd_zwerger as z
+
+        args = self.model, self.source, self.sequence, self.info, self.negative
+        self.assertLessEqual(verify_native_regression(*args), 2e-7)
+        original = z.simulate(
+            self.source, "body", family="full", ticks=200, speed=150.0, tuned=True, high=True
+        )
+        negative = z.simulate(self.source, "body", family="full", ticks=200)
+        # Simulate platform-level drift in native samples *without* admitting it to
+        # the exact fixed confirmation. Fresh behavioral checks are a separate scope.
+        fresh = copy.deepcopy(original)
+        fresh[1][0][-1]["meas"] += 1e-10
+        with patch.object(z, "simulate", side_effect=[fresh, negative]):
+            self.assertLessEqual(verify_native_regression(*args), 2e-7)
+        with self.assertRaisesRegex(ValueError, "exact reviewed Zwerger native input"):
+            confirm(self.model, self.source, {"inputs": fresh[1][0]})
+        fresh[1][0][-1]["meas"] += 0.01
+        with patch.object(z, "simulate", return_value=fresh):
+            with self.assertRaisesRegex(ValueError, "fresh trajectory exceeds"):
+                verify_native_regression(*args)
+
+    def test_fixture_single_byte_tamper(self):
+        raw = bytearray(FIXTURE.read_bytes())
+        raw[len(raw) // 2] ^= 1
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.json"
+            path.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError, "fixture bytes differ"):
+                reviewed(path)
 
     def test_changed_final_negative_L_attack_rejected(self):
         seq = copy.deepcopy(self.sequence)

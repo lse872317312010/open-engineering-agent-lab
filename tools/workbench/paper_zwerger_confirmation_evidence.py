@@ -12,8 +12,8 @@ from tools.workbench.paper_lc_evidence import _digest, _file, _h, require
 ROOT = Path(__file__).resolve().parents[2]
 DOI = "10.1016/j.isatra.2024.12.037"
 HISTORICAL_ROW = "38c6ae29dfc4e59b8afd07a6581659dd8b5143a24ef48464039f8122c93ff975"
-REPORT = "64589b7e17ab8017132df868a94a3af18dc8dde89ed130cade4c2e58a5dab605"
-LEDGER = "937ab2da012e5d279e0292d12192c8b1047db96d8ba882edef3fffc3b4900675"
+REPORT = "216fe3fabc4e8dc3294c56ba521ff987a43aad7f2a3327322a6ee8cc55618f7c"
+LEDGER = "71c21dfc40db593d379637a413ff4e32ebd168c2f57041362fd3cd5f4c885c90"
 MODEL = "8d99dfd0d9bf09f9983516935e8bb0044942dbefdfa59ced8c6363d7a769d625"
 PDF = "43f2043edd49095e97a75ddccaa68fbdbb6175c2348c3544040a87ce2ed8ebb6"
 SEQ = "3126c7564e1df650a979e140201b648e8eeecf4b92bf7911c8820c665aea3190"
@@ -45,6 +45,10 @@ def load_zwerger_confirmation_projection(root, ledger_sha, historical_row):
         and report["input_sequence_sha256"] == report["native_input_identity"] == SEQ
         and report["pdf_identity_checked_by_wrapper"] is True
         and report["source_pdf_reverified_by_this_profile"] is False
+        and report["native_acquisition_scope"] == "archived reviewed synthetic model and samples"
+        and report["fresh_native_behavioral_revalidation"] is True
+        and report["reviewed_synthetic_fixture_sha256"]
+        == "9e61863be67d77fb992f3eba885b0355e54566d01329ff154f078713c146ddc2"
         and report["model_confirmation"] == "confirmed_scoped_recurrence"
         and report["closed_loop_admission"] == "blocked_experimental_binding_only"
         and report["scientific_acceptance"] == "not_evaluated",
@@ -54,6 +58,7 @@ def load_zwerger_confirmation_projection(root, ledger_sha, historical_row):
         ("src/oeal/zwerger_confirmation.py", "verifier_sha256"),
         ("src/oeal/algorithm_model.py", "compiler_sha256"),
         ("benchmarks/confirm_zwerger_body.py", "publication_wrapper_sha256"),
+        ("benchmarks/fixtures/zwerger_body_reviewed.json", "reviewed_synthetic_fixture_sha256"),
         ("benchmarks/cd_zwerger.py", "native_acquisition_code_sha256"),
     ):
         require(
@@ -191,7 +196,8 @@ def render_local_zwerger_confirmation(projection):
     return (
         '<section class="paper-local-confirmation"><h4>正文 d 轴 EKF 条件递推确认（本地）</h4>'
         "<p>100 µs；19 个非线性中间方程、24 组独立正定协方差状态。"
-        "有理数局部参考和 Joseph 协方差更新；原生仿真输入 200 拍。"
+        "有理数局部参考和 Joseph 协方差更新；锁定的历史合成原生输入 200 拍。"
+        "另行完成新原生行为复核，不以平台浮点差异替换精确历史输入。"
         "Fig4 曲线为数字化近似拟合，λ 与过程噪声为合成调参，并非作者原参数。</p>"
         "<table><thead><tr><th>确认或反例</th><th>记录结果</th></tr></thead><tbody>"
         f"<tr><td>独立局部相对最大差值</td><td>{c['arbitrary_relative_max_error']:.4g}</td></tr>"

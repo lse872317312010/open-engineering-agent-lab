@@ -5075,6 +5075,83 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics981325",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/electronics11091503",
+      "label": "Skarolek GaN short-pulse omission and carrier-vs-control cadence source audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open source PDF and page pins, strict control glyph refusal retained; numerical facts and independent conditional comparisons only, no raw/source graphics.",
+      "scope": "Measured source input power, temperature and LUT display separated from 100kHz PWM/25kHz control; native 31500 differential carrier holds, exact SVPWM, clipping/epoch/THD interpretation negatives.",
+      "remaining_gate": "Original GaN switching losses, current controller and hardware/raw measured waveforms unavailable; conditional differential native response not actual source control or THD.",
+      "entrypoint": {
+        "module": "benchmarks.skarolek_gan_pulse",
+        "path": "benchmarks/skarolek_gan_pulse.py",
+        "sha256": "de29a7784208a07166d8ac167ce841596fca5b1e4c6ee76c4e7be7def74a2d61",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.skarolek_gan_pulse",
+          "--pdf",
+          "{source_pdf}",
+          "--pages",
+          "{source_pages}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate",
+        "reviewed receipt completion marker"
+      ],
+      "documentation": "benchmarks/skarolek_gan_pulse.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/electronics11091503",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.20535/1813-5420.3.2026.367385",
+      "label": "Kovbasa GaN inverter dead-time correction and source proxy/holdout diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher Ukrainian CC BY 4.0 PDF pinned, numerical aggregate and independent calculations only, no source graphics or raw hardware records.",
+      "scope": "60 source summary values, first-three deadtimes calibration and last-three heldout, two induction motors; 162 native sign transforms and 60480 conditional phase-grid compiler cases, crossing/epoch/noise/residual negatives.",
+      "remaining_gate": "Original IM dynamics, raw voltage/waveforms, Table1 provenance and sensed voltage unavailable; transfer Ri proxy not direct voltage, no PMSM hardware extrapolation.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_kovbasa_gan_deadtime",
+        "path": "benchmarks/frontier_kovbasa_gan_deadtime.py",
+        "sha256": "15222955002d6823b533a82e6a49db14a295017ee2e2d79399b5e54b3070660f",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kovbasa_gan_deadtime",
+          "--pdf",
+          "{source_pdf}",
+          "--output",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_kovbasa_gan_deadtime.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.20535/1813-5420.3.2026.367385",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

@@ -549,12 +549,16 @@ def render_catalog(
     lu_composite_evidence=None,
     liu_angle_evidence=None,
     yu_lns_evidence=None,
+    kovbasa_gan_evidence=None,
+    skarolek_gan_evidence=None,
     zhu_prediction_evidence=None,
     kircanski_contact_evidence=None,
     zhu_slot_evidence=None,
     gao_metric_evidence=None,
     kahsay_fitness_evidence=None,
     deluca_balloon_evidence=None,
+    colgate_fig3_evidence=None,
+    yuan_spectrum_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -952,6 +956,20 @@ def render_catalog(
         path, result_sha = colgate_unilateral_evidence
         local_panels[DOI] = render_local_colgate_unilateral(
             load_colgate_unilateral_projection(path, result_sha, matches[0])
+        )
+
+    if colgate_fig3_evidence is not None:
+        from tools.workbench.paper_colgate_figure3_evidence import (
+            DOI,
+            load_colgate_figure3_projection,
+            render_local_colgate_figure3,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Colgate Fig3 requires canonical classic 8.7")
+        path, result_sha, pdf = colgate_fig3_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_colgate_figure3(
+            load_colgate_figure3_projection(path, result_sha, pdf, matches[0])
         )
 
     if bassani_avc_evidence is not None:
@@ -1965,6 +1983,39 @@ def render_catalog(
             load_zhu_deadbeat_prediction_projection(zhu_prediction_evidence)
         )
 
+    if kovbasa_gan_evidence is not None:
+        from tools.workbench.paper_kovbasa_gan_evidence import (
+            DOI,
+            load_kovbasa_gan_projection,
+            render_local_kovbasa_gan,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kovbasa GaN requires canonical source paper")
+        path, result_sha, pdf = kovbasa_gan_evidence
+        local_panels[DOI] = render_local_kovbasa_gan(
+            load_kovbasa_gan_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if skarolek_gan_evidence is not None:
+        from tools.workbench.paper_skarolek_gan_pulse_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_skarolek_gan_pulse_projection,
+            render_local_skarolek_gan_pulse,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                    and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Skarolek GaN requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/skarolek_gan_pulse.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Skarolek GaN reviewed entrypoint differs")
+        local_panels[DOI] = render_local_skarolek_gan_pulse(
+            load_skarolek_gan_pulse_projection(skarolek_gan_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -2196,6 +2247,26 @@ def render_catalog(
         path, result_sha, pdf = kahsay_fitness_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_kahsay_fitness(
             load_kahsay_fitness_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if yuan_spectrum_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_yuan_source_spectrum_evidence import (
+            DOI,
+            load_yuan_spectrum_projection,
+            render_local_yuan_spectrum,
+        )
+        if portfolio is None:
+            raise ValueError("Yuan spectrum requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Yuan spectrum requires canonical fixed24 paper")
+        path, result_sha, pdf = yuan_spectrum_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yuan_spectrum(
+            load_yuan_spectrum_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
     if ichikawa_ipm_evidence is not None:
@@ -2805,12 +2876,16 @@ def main(argv=None):
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
     parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-kovbasa-gan", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-skarolek-gan", type=Path, help="reviewed result root")
     parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-fitness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-deluca-balloon", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-colgate-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-yuan-spectrum", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3016,12 +3091,16 @@ def main(argv=None):
         lu_composite_evidence=args.local_lu_composite,
         liu_angle_evidence=args.local_liu_angle,
         yu_lns_evidence=args.local_yu_lns,
+        kovbasa_gan_evidence=args.local_kovbasa_gan,
+        skarolek_gan_evidence=args.local_skarolek_gan,
         zhu_prediction_evidence=args.local_zhu_prediction,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,
         gao_metric_evidence=args.local_gao_metric,
         kahsay_fitness_evidence=args.local_kahsay_fitness,
         deluca_balloon_evidence=args.local_deluca_balloon,
+        colgate_fig3_evidence=args.local_colgate_fig3,
+        yuan_spectrum_evidence=args.local_yuan_spectrum,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

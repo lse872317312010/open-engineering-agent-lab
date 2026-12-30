@@ -521,3 +521,11 @@ all original-source, gain, current and observer limits.
 [De Luca balloon display](classic-deluca-balloon-display.md) extend original
 source data/figure evidence without replacing existing historical panels or
 asserting author optimization, true contact torque/work, or hardware acceptance.
+
+[Skarolek GaN PWM pulse omission](../benchmarks/skarolek_gan_pulse.md) and
+[Kovbasa GaN inverter dead-time correction](../benchmarks/frontier_kovbasa_gan_deadtime.md)
+add measured-source and conditional numerical witnesses with distinct PWM/control
+cadence, voltage proxies, holdout and current-sign boundaries. They do not
+qualify author hardware or original controllers. [Yuan Fig13 spectrum](yuan-source-spectrum.md)
+and [Colgate Fig3 extrema](classic-colgate-figure3.md) extend historical evidence
+without replacing old experiments and retain negative/unknown source display cases.

@@ -1,0 +1,32 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready GaN PWM and deadtime compensation",
+    "url": "https://doi.org/10.3390/electronics11091503",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/electronics11091503",
+        "title": "Current Collapse Conduction Losses Minimization in GaN Based PMSM Drive",
+        "year": 2022
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 source-ready GaN PWM and deadtime compensation",
+    "url": "https://doi.org/10.20535/1813-5420.3.2026.367385",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.20535/1813-5420.3.2026.367385",
+        "title": "Experimental Study of the Dead-Time Compensation Algorithm for GaN HEMT Based Inverter for AC Electric Drives",
+        "year": 2026
+      }
+    ]
+  }
+]

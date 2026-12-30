@@ -417,7 +417,7 @@ def _portfolio_data(document, entries):
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
-    zhang_evidence=None, gier_evidence=None, kang_evidence=None,
+    zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -513,6 +513,19 @@ def render_catalog(
         root, receipt_sha, case = kang_evidence
         local_panels[DOI] = render_local_kang(
             load_kang_projection(root, receipt_sha, case, matches[0])
+        )
+
+    if liu_evidence is not None:
+        from tools.workbench.paper_liu_evidence import DOI, load_liu_projection, render_local_liu
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Liu evidence requires its canonical paper in the catalog")
+        path, result_sha, case = liu_evidence
+        local_panels[DOI] = render_local_liu(
+            load_liu_projection(path, result_sha, case, matches[0])
         )
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
@@ -673,6 +686,9 @@ def main(argv=None):
     parser.add_argument("--kang-evidence", type=Path, help="existing Kang static reference run")
     parser.add_argument("--kang-receipt-sha256", help="previously trusted Kang receipt digest")
     parser.add_argument("--kang-case", help="recorded static model-speed pair, e.g. B-750")
+    parser.add_argument("--liu-result", type=Path, help="existing Liu aggregate result JSON")
+    parser.add_argument("--liu-result-sha256", help="previously trusted Liu result byte digest")
+    parser.add_argument("--liu-case", help="recorded static reference ID, e.g. 0.66")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -700,6 +716,11 @@ def main(argv=None):
         parser.error(
             "Kang evidence requires --kang-evidence, --kang-receipt-sha256 and --kang-case"
         )
+    liu = (args.liu_result, args.liu_result_sha256, args.liu_case)
+    if any(value is not None for value in liu) and not all(value is not None for value in liu):
+        parser.error(
+            "Liu evidence requires --liu-result, --liu-result-sha256 and --liu-case"
+        )
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -710,6 +731,7 @@ def main(argv=None):
         zhang_evidence=zhang if all(value is not None for value in zhang) else None,
         gier_evidence=args.gier_evidence_archive,
         kang_evidence=kang if all(value is not None for value in kang) else None,
+        liu_evidence=liu if all(value is not None for value in liu) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

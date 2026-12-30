@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 14
+CATALOG_COUNT = FRONTIER_COUNT + 15
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -81,6 +81,37 @@ def parsed(html):
 
 
 class PaperCatalogHTMLTests(unittest.TestCase):
+    def test_liu_requires_canonical_row(self):
+        with self.assertRaisesRegex(ValueError, "canonical paper in the catalog"):
+            render_catalog(catalog(doi="10.3390/en19153621"),
+                           liu_evidence=("unused", "0" * 64, "0.66"))
+
+    def test_incomplete_liu_options_no_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(SystemExit):
+                main(["--catalog", str(root / "unused.json"),
+                      "--output", str(root / "out.html"), "--liu-case", "0.66"])
+            self.assertFalse((root / "out.html").exists())
+
+    def test_liu_actual_panel_if_available(self):
+        path = os.getenv("OEAL_LIU_EVIDENCE_TEST_RESULT")
+        digest = os.getenv("OEAL_LIU_EVIDENCE_TEST_SHA256")
+        if not path or not digest:
+            self.skipTest("Operator-supplied exact Liu aggregate omitted")
+        document = catalog(doi="10.3390/machines14080896")
+        baseline = render_catalog(document)
+        opt = (path, digest, "0.66")
+        page = render_catalog(document, liu_evidence=opt)
+        self.assertEqual(page, render_catalog(document, liu_evidence=opt))
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertEqual(page.count("not_evaluated_by_catalog"),
+                         baseline.count("not_evaluated_by_catalog"))
+        self.assertNotIn(str(Path(path).resolve()), page)
+        parser = parsed(page)
+        self.assertFalse(parser.duplicate_ids)
+        self.assertFalse(parser.bad_attrs)
+
     def test_kang_local_projection_requires_canonical_row(self):
         with self.assertRaisesRegex(ValueError, "canonical paper in the catalog"):
             render_catalog(catalog(doi="10.3390/en13061458"),
@@ -144,7 +175,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 8, "fixed24": 6},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 8, "fixed24": 7},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -350,7 +381,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 14)
+        self.assertEqual(parser.supplements, 15)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

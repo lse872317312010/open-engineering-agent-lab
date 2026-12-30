@@ -56,8 +56,9 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.3390/fractalfract10070491", latest_dois)
         self.assertIn("10.3390/en19153621", latest_dois)
         self.assertIn("10.3390/machines14080896", latest_dois)
+        self.assertIn("10.1109/jestpe.2023.3292526", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 14)
+        self.assertEqual(len(rows), len(latest_dois) + 15)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {
@@ -83,7 +84,9 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.1109/tpel.2003.810852"]["cohort_ref"]["id"], "4.2")
         self.assertEqual(rows["10.3390/en17010147"]["cohort_ref"]["group"], "fixed24")
         self.assertEqual(rows["10.3390/machines13110995"]["cohort_ref"]["group"], "fixed24")
+        self.assertEqual(rows["10.3390/en18164306"]["cohort_ref"]["group"], "fixed24")
         self.assertEqual(rows["10.3390/machines14080896"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.1109/jestpe.2023.3292526"]["input_policy"], "bundled")
         self.assertEqual(rows["10.1109/tec.2015.2473673"]["cohort_ref"]["id"], "9.1")
         self.assertEqual(rows["10.3390/machines14121511"]["input_policy"], "bundled")
         self.assertEqual(rows["10.1109/icra55743.2025.11128710"]["input_policy"], "operator_local")

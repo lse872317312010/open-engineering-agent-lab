@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 wave12 PMSM issued-reference voltage epoch",
+    "url": "https://nottingham-repository.worktribe.com/OutputFile/43097959",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/jestpe.2023.3292526",
+        "title": "Nonintrusive Parameter Identification of IoT-Embedded Isotropic PMSM Drives",
+        "year": 2023
+      }
+    ]
+  }
+]

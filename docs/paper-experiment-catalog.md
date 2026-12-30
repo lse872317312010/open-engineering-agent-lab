@@ -80,7 +80,7 @@ must be rendered with its corresponding reviewed checkout.
 To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
-embeds the fourteen overlapping catalog supplements without counting them twice.
+embeds the fifteen overlapping catalog supplements without counting them twice.
 The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
@@ -217,3 +217,9 @@ unavailable author ESO, and saturation/timing/mismatch failures remain.
 - [Operator-local Kang SVS static model and constraint evidence](paper-kang-local-evidence.md), from three actual generated arithmetic models and exact receipt-bound static scans; no physical sampling clock or dynamic experiment is inferred.
 
 - [Jiang original staged current display](../benchmarks/jiang_source_ink.md) and [Liu cross-cycle single-shunt geometry](frontier-liu-mdz.md) retain current-rating, ADC-epoch and voltage-hexagon failures.
+
+- [Lan Fig.6 source vector diagnostic](../benchmarks/lan_source_fig6.md) compares conditional current-derived resistance and inductance bounds without reconstructing author ADC epochs.
+
+- [Operator-local Liu static geometry and aggregate ADC evidence](paper-liu-local-evidence.md): actual canonical result digest and regenerated compiler-description binding; no producer-code receipt or time trace claimed.
+
+- [Brescia isotropic PMSM issued-reference epoch/conditioning](frontier-brescia-epoch.md) uses exact institutional indexed source text and a typed recurrence, not original PDF bytes or author logs.

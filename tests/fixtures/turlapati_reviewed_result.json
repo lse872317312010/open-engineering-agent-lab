@@ -1,0 +1,461 @@
+{
+  "assumptions": {
+    "basis_names": [
+      "viscous",
+      "coulomb_plus",
+      "coulomb_minus",
+      "inertia",
+      "cos1",
+      "cos2",
+      "sin1",
+      "sin2",
+      "offset"
+    ],
+    "gauge_vector": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "synthetic_alpha": [
+      1.5,
+      6.0,
+      100.0
+    ],
+    "synthetic_weights": [
+      0.02,
+      0.1,
+      -0.3,
+      0.001,
+      0.15,
+      -0.04,
+      0.03,
+      0.02,
+      -0.1189
+    ],
+    "two_harmonics": true
+  },
+  "author_basis_count_alpha_and_gate_unverified": true,
+  "cases": [
+    {
+      "alpha": 1.5,
+      "gauge_max": 0.0,
+      "mode": "literal_sum",
+      "rank": 5,
+      "residual_rms_Nm": 1.901168765740377e-16,
+      "samples": 3001,
+      "singular_values": [
+        97.98741501589934,
+        39.63011985940337,
+        39.54375877493595,
+        38.301910800810184,
+        37.30945415018343,
+        2.603743404446906e-13,
+        2.5906963483356805e-15,
+        1.6086153196497777e-15,
+        1.58924193561449e-42
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": -0.01615509414702977
+    },
+    {
+      "alpha": 1.5,
+      "gauge_max": 0.14185106490048782,
+      "mode": "piecewise_gated",
+      "rank": 5,
+      "residual_rms_Nm": 1.2810233939733573e-16,
+      "samples": 3001,
+      "singular_values": [
+        97.67884918673327,
+        39.630119859403365,
+        39.54375839627505,
+        38.30191080081018,
+        37.30932894626601,
+        2.551629402345357e-13,
+        2.730858064952679e-15,
+        5.166832278417537e-16,
+        6.579758459264231e-28
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": -0.0028601720329663348
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 0.0,
+      "mode": "literal_sum",
+      "rank": 5,
+      "residual_rms_Nm": 5.128247140389012e-17,
+      "samples": 3001,
+      "singular_values": [
+        101.62468150441487,
+        39.630119859403365,
+        39.54376292250669,
+        38.30191080081016,
+        37.31082721406067,
+        1.4744281731492738e-13,
+        2.728296519977591e-15,
+        2.7400195337986036e-16,
+        1.7594305829941341e-43
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": 0.0013964158270441047
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 0.0007460288338366761,
+      "mode": "piecewise_gated",
+      "rank": 5,
+      "residual_rms_Nm": 4.7443102817504185e-17,
+      "samples": 3001,
+      "singular_values": [
+        101.62467328782589,
+        39.63011985940335,
+        39.54376292249791,
+        38.30191080081019,
+        37.31082721115911,
+        1.4749840401350296e-13,
+        2.1442417528300156e-15,
+        2.863830120405271e-16,
+        2.7896597853134326e-28
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": 0.0014615049281502931
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 0.0,
+      "mode": "literal_sum",
+      "rank": 5,
+      "residual_rms_Nm": 1.0766693329046694e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.64669022589514,
+        39.63011985940335,
+        39.54376294594785,
+        38.30191080081018,
+        37.310834983041126,
+        1.1186618774713509e-13,
+        1.7480193425953643e-15,
+        1.2025087276663326e-15,
+        1.8317463036307824e-42
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": 0.0014825581395348853
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 0.0,
+      "mode": "piecewise_gated",
+      "rank": 5,
+      "residual_rms_Nm": 8.220966854727755e-17,
+      "samples": 3001,
+      "singular_values": [
+        101.64669022589514,
+        39.63011985940337,
+        39.54376294594784,
+        38.30191080081018,
+        37.31083498304112,
+        1.1163072276214324e-13,
+        5.035198741343612e-16,
+        2.911971604095018e-16,
+        5.453071092444699e-28
+      ],
+      "state_family": "constant_positive",
+      "synthetic_fit_offset_Nm": 0.0014825581395348847
+    },
+    {
+      "alpha": 1.5,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 5.669395420156081e-17,
+      "samples": 3001,
+      "singular_values": [
+        101.65574164384465,
+        77.91075611611338,
+        62.374304150204544,
+        37.00906100458148,
+        23.233360148666197,
+        6.569341927874829,
+        2.88405032214019,
+        1.32596174983849,
+        3.639440535060232e-15
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.14593333333333333
+    },
+    {
+      "alpha": 1.5,
+      "gauge_max": 0.4997872601334957,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 2.5969377262286434e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.63688546392666,
+        74.09941928428248,
+        64.49729355193189,
+        36.91478601914092,
+        23.19662653945793,
+        10.243423415688202,
+        6.5566756989144945,
+        2.705262006507051,
+        1.2101824959828251
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.11889999999999998
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 2.3001598297044077e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.66831581360279,
+        77.97819918512131,
+        66.54485711301679,
+        37.00960532550846,
+        23.23482200304868,
+        12.14975072323148,
+        6.562411501852488,
+        1.3260881656941095,
+        1.2461099958182358e-14
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.1459333333333332
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 0.49914904130424076,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 1.7688410497470473e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.65737386401504,
+        76.93658689346064,
+        66.90557439153069,
+        36.90011663353331,
+        23.216053474426847,
+        14.470722779279837,
+        6.601946721542241,
+        3.068377903575384,
+        1.2363259109064733
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.11889999999999994
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 2.101752114574629e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.67376386889164,
+        78.0235530895403,
+        67.39687261896513,
+        37.00972863156814,
+        23.252754514480145,
+        17.247163165410026,
+        6.559475769301137,
+        1.3264572027647963,
+        4.829419597612253e-15
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.14593333333333333
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 0.4858211439009634,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 1.4925480273614737e-16,
+      "samples": 3001,
+      "singular_values": [
+        101.67295644832308,
+        77.97727656301163,
+        67.40529468194384,
+        37.00132796735183,
+        23.245571616124188,
+        17.357051706480245,
+        6.560147397382066,
+        1.3461266874756384,
+        0.892773102072193
+      ],
+      "state_family": "alternating",
+      "synthetic_fit_offset_Nm": -0.11889999999999996
+    },
+    {
+      "alpha": 1.5,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 1.1367575083794684e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.77985605540222,
+        79.33560156865896,
+        62.38474547289609,
+        37.81921977048876,
+        24.03280571570966,
+        6.639037835824816,
+        2.8845091071100986,
+        1.349721068879537,
+        1.949732619153451e-14
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.14593333333333358
+    },
+    {
+      "alpha": 1.5,
+      "gauge_max": 1.0,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 2.6546619031185584e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.75342442364051,
+        75.09145017841247,
+        64.51775906864438,
+        37.70233614763125,
+        24.02478253102317,
+        10.2441353699248,
+        6.712912645503437,
+        5.73166791091877,
+        1.2753656377466354
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.11890000000000073
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 1.6322483452773997e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.79254664800516,
+        79.39101637254268,
+        66.56724576799834,
+        37.819674484079194,
+        24.03416561729917,
+        12.150590277015091,
+        6.632494077703099,
+        1.3498422510193075,
+        1.2902004338213042e-14
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.1459333333333331
+    },
+    {
+      "alpha": 6.0,
+      "gauge_max": 1.0,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 3.0911769152430947e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.77533083712717,
+        77.81574542603376,
+        66.92673542645556,
+        37.715537513120076,
+        24.073364011940633,
+        14.471998356889312,
+        7.1837747311444975,
+        6.081386047802805,
+        1.2795714047330213
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.1189000000000002
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 1.1102230246251565e-16,
+      "mode": "literal_sum",
+      "rank": 8,
+      "residual_rms_Nm": 1.5400711213949154e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.79809748229718,
+        79.42839888809719,
+        67.42713386065427,
+        37.81996133216074,
+        24.048311202109314,
+        17.25221311892568,
+        6.629840258675502,
+        1.3501930328568177,
+        1.1028057642716565e-14
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.1459333333333334
+    },
+    {
+      "alpha": 100.0,
+      "gauge_max": 1.0,
+      "mode": "piecewise_gated",
+      "rank": 9,
+      "residual_rms_Nm": 2.136438291042604e-16,
+      "samples": 3101,
+      "singular_values": [
+        101.79198722172302,
+        78.81559396522387,
+        67.42539096521793,
+        37.85123731415724,
+        24.118492080691176,
+        17.362209344554177,
+        6.774015222117203,
+        5.882001740729036,
+        1.2833573704978183
+      ],
+      "state_family": "rest_and_alternating",
+      "synthetic_fit_offset_Nm": -0.11889999999999999
+    }
+  ],
+  "fitted_offset_Nm": -0.1459333333333332,
+  "full_paper_acceptance": false,
+  "hardware_acceptance": false,
+  "max_external_residual_Nm": 5.828670879282072e-16,
+  "max_gauge_prediction_difference_Nm": 4.440892098500626e-16,
+  "max_native_vs_reference_Nm": 1.1102230246251565e-16,
+  "model_description_sha256": "ce552c36a92e2c37004b953db2568b786c0761ddffc3fd36700b3028cf52ba6e",
+  "native_holdout_evaluations": 6002,
+  "paper_doi": "10.3390/s24237465",
+  "shifted_offset_Nm": -0.8459333333333332,
+  "source_measured_raw_rows": 0,
+  "source_reported": {
+    "benchmark_RMS_after_percent": 11,
+    "benchmark_RMS_before_percent": 27,
+    "command_torque_range_Nm": [
+      1,
+      3
+    ],
+    "no_load_duration_s": 30,
+    "no_load_filter_Hz": 1,
+    "reported_friction_extrema_Nm": [
+      -0.3,
+      0.1
+    ],
+    "reported_offset_Nm": -0.1189,
+    "reported_ripple_amplitude_Nm": 0.2,
+    "robot": "Kinova Gen3 joint7",
+    "source_data_code": "publisher link points to institutional private URL; CAPTCHA blocked"
+  },
+  "source_status": "publisher exact full text reviewed; no local PDF or author dataset bytes",
+  "source_transcription_sha256": "f0d47a9f73e55a1c79cafc7cd7b374888927d104a7ea7aaca84d0febdaff252d",
+  "source_url": "https://www.mdpi.com/1424-8220/24/23/7465",
+  "synthetic_load_contamination_Nm": 0.15,
+  "synthetic_load_contamination_residual_max_Nm": 3.885780586188048e-16,
+  "synthetic_trace_sha256": "352936abed7ce49b2a34d617cf4d91ea3cb89f627bdcb0f4d8d6dee999425356",
+  "zero_velocity_literal_coulomb_Nm": -0.09999999999999999,
+  "zero_velocity_piecewise_coulomb_Nm": 0.0
+}

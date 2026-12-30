@@ -20,8 +20,31 @@ def row():
 class TurlapatiPanelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.raw=source.canonical(source.run())
+        # Reviewed synthetic aggregate, not a platform-dependent recomputation.
+        fixture=Path(__file__).resolve().parent/"fixtures"/"turlapati_reviewed_result.json"
+        cls.raw=fixture.read_bytes()
         cls.result=json.loads(cls.raw)
+
+    def test_portable_regeneration(self):
+        # BLAS/SVD last bits can differ; scientific invariants must not.
+        r=source.run()
+        self.assertEqual(r["source_transcription_sha256"],panel.SOURCE_SHA)
+        self.assertEqual(r["model_description_sha256"],panel.MODEL_SHA)
+        self.assertEqual(r["native_holdout_evaluations"],6002)
+        self.assertEqual(r["source_measured_raw_rows"],0)
+        self.assertFalse(r["hardware_acceptance"])
+        self.assertFalse(r["full_paper_acceptance"])
+        for case in r["cases"]:
+            rank=5 if case["state_family"]=="constant_positive" else (
+                8 if case["mode"]=="literal_sum" else 9)
+            self.assertEqual(case["rank"],rank)
+        self.assertEqual(len(r["cases"]),18)
+        for key in ("max_native_vs_reference_Nm","max_gauge_prediction_difference_Nm",
+                    "max_external_residual_Nm","synthetic_load_contamination_residual_max_Nm"):
+            self.assertLessEqual(r[key],1e-12)
+        self.assertAlmostEqual(r["fitted_offset_Nm"]-r["shifted_offset_Nm"],.7)
+        self.assertAlmostEqual(r["zero_velocity_literal_coulomb_Nm"],-.1)
+        self.assertEqual(r["zero_velocity_piecewise_coulomb_Nm"],0.)
 
     def test_semantics_and_render(self):
         panel._bind(row())

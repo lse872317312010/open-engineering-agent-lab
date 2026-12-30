@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "13089426f1d8ac67856891e1e18ffb229d56059a",
+  "reviewed_base": "16ee3aed32eced3660cf187d3bc334fd26417e4d",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -649,15 +649,43 @@
     {
       "doi": "10.3390/electronics15245954",
       "label": "Wan overmodulation",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived voltage-hold comparisons only, including negative duty out-of-domain.",
-      "remaining_gate": "No reviewed merged executable; source Eq18/20 and pole pairs unresolved.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "480 paired voltage-hold conditions, 960 native holds; negative out-of-domain duties retained, independent local current reference.",
+      "remaining_gate": "Source Eq18/20 and pole pairs unresolved; original waveform and hardware unaccepted.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wan_overmodulation",
+        "path": "benchmarks/frontier_wan_overmodulation.py",
+        "sha256": "8fb538b5fbcd9c23f0a79e4f307638a02960d14f0a12995f6f38ac8c4493f919",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wan_overmodulation",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wan_overmodulation",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "summary.json",
+        "trace.csv",
+        "receipt.json",
+        "source-transcription.txt"
+      ],
+      "documentation": "docs/frontier-wan-overmodulation.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics15245954",
       "intake_cohort": "frontier_dec30"
@@ -760,15 +788,41 @@
     {
       "doi": "10.3390/en19163745",
       "label": "Wen online RLS",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived fixed-speed and offline conditional RLS checks; rank deficiency retained.",
-      "remaining_gate": "No reviewed merged executable; source R, bus voltage and actual measured data missing.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "3600 native held intervals, 54 offline RLS cases; ranks, timing, voltage and parameter confounding retained.",
+      "remaining_gate": "Source resistance, bus, actual measurement and full author closed loop missing.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wen_rls",
+        "path": "benchmarks/frontier_wen_rls.py",
+        "sha256": "c86b6ca675e336d2c1b120f535d44351b3f6585232c5f72a81fe25da67c6e862",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wen_rls"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wen_rls",
+          "--verify",
+          "{receipt_json}",
+          "--verify-trace",
+          "{trace_csv}"
+        ]
+      },
+      "expected_artifacts": [
+        "stdout JSON",
+        "stdout CSV via --trace-only"
+      ],
+      "documentation": "docs/frontier-wen-rls.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en19163745",
       "intake_cohort": "frontier_dec30"
@@ -812,15 +866,42 @@
     {
       "doi": "10.3390/en19235672",
       "label": "Li FCS-MPCC",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived 36 fixed-speed conditions and local contraction certificate; mismatch can worsen performance.",
-      "remaining_gate": "No reviewed merged executable; original speed PI/load and switching residual conditions remain open.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "36 fixed-speed native conditions, 32400 intervals; local contraction witness and six worsening parameter mismatch branches retained.",
+      "remaining_gate": "Original speed PI/load and switching residual, global stability and hardware remain open.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_li_fcs_mpc",
+        "path": "benchmarks/frontier_li_fcs_mpc.py",
+        "sha256": "31f6affaf8ef4a8ec1ba193378a8868c3cfbe235177fd7c54cb47813cd887bd4",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_li_fcs_mpc",
+          "--output-dir",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_li_fcs_mpc",
+          "--output-dir",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_li_fcs_mpc.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en19235672",
       "intake_cohort": "frontier_dec30"
@@ -828,15 +909,45 @@
     {
       "doi": "10.3390/en19235925",
       "label": "Zhu sixth-harmonic compensation",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived fixed-speed 15-condition scoped check; 9 completion and 6 bounded stops, low-speed comparison worsened.",
-      "remaining_gate": "No reviewed merged executable; original author VSI, sample timing and waveform pending.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "15 scoped fixed-speed conditions, 51396 ticks; 9 complete, 6 current protection stops, low-speed deterioration retained.",
+      "remaining_gate": "Original author VSI, exact sampling timing and waveform/hardware pending.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zhu_harmonic",
+        "path": "benchmarks/frontier_zhu_harmonic.py",
+        "sha256": "8c3793801450275f7d50b5e3e947311101e91907b7adbefca6fed50d85961e6d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhu_harmonic",
+          "--out",
+          "{output_dir}",
+          "--trace"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhu_harmonic",
+          "--out",
+          "{output_dir}",
+          "--trace",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_zhu_harmonic.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en19235925",
       "intake_cohort": "frontier_dec30"
@@ -844,15 +955,40 @@
     {
       "doi": "10.3390/en19245979",
       "label": "Sarigiannidis field weakening",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived bounded field-weakening conditions; resistance-unit and infeasible voltage cases retained.",
-      "remaining_gate": "No reviewed merged executable; original feedback and source measurement conditions incomplete.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "72 fixed-speed conditions, 28800 native holds; printed resistance-unit ambiguity and infeasible voltage references retained.",
+      "remaining_gate": "Source regulator/feedback, PLL and original measured waveforms/hardware not evaluated.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_sarigiannidis_fw",
+        "path": "benchmarks/frontier_sarigiannidis_fw.py",
+        "sha256": "2b58af3acc221ef6e17f8dcfdb1919bcf79e233960cc8a7f9e6bf3ce7e7705b1",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_sarigiannidis_fw"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_sarigiannidis_fw",
+          "--verify",
+          "{receipt_json}",
+          "--verify-trace",
+          "{trace_csv}"
+        ]
+      },
+      "expected_artifacts": [
+        "stdout JSON",
+        "stdout CSV via --trace-only"
+      ],
+      "documentation": "benchmarks/frontier_sarigiannidis_fw.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en19245979",
       "intake_cohort": "frontier_dec30"
@@ -860,15 +996,45 @@
     {
       "doi": "10.3390/machines14091041",
       "label": "Zhao voltage compensation observer",
-      "source_status": "exact_online_source_scoped_archive",
-      "input_policy": "blocked",
+      "source_status": "source_equations_transcription",
+      "input_policy": "bundled",
       "rights": "Public source-derived conditional evidence; no raw data or source redistribution.",
-      "scope": "Archived scoped voltage-disturbance comparisons; sampled branch can lose excitation.",
-      "remaining_gate": "No reviewed merged executable; actual ASMO/PLL and author waveform pending.",
-      "entrypoint": null,
-      "expected_artifacts": [],
-      "documentation": "docs/paper-frontier-intake-20261230.md",
-      "pipeline_stages": [],
+      "scope": "7272 native holds, 54 fast observer cases and 16000 slow updates; nonsmooth worsening and loss of excitation retained.",
+      "remaining_gate": "Actual ASMO/PLL, author voltage/timing/measurement and hardware pending.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_zhao_voltage",
+        "path": "benchmarks/frontier_zhao_voltage.py",
+        "sha256": "d3267f6dc25474feb779db51a94fd05e444cb4bc428c1c25afacd11ecb2bbf66",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhao_voltage",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_zhao_voltage",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "trace.csv",
+        "smooth_trace.csv",
+        "slow_trace.csv",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_zhao_voltage.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/machines14091041",
       "intake_cohort": "frontier_dec30"

@@ -1,7 +1,9 @@
 # Paper experiment entrypoints (read-only catalog)
 
 The catalog is a deterministic routing projection of the reviewed entrypoints in
-commit `13089426f1d8ac67856891e1e18ffb229d56059a`. It does not replace the
+a reviewed base snapshot. Each entrypoint SHA pins its reviewed bytes,
+including additions relative to that base; the catalog is not a claim that
+every entrypoint existed at the earlier base commit. It does not replace the
 paper discovery queue, the fixed24 / classic36 historical inventory, the model
 compiler, studies, or evidence ledger. Its row count is **not** a coverage or
 acceptance count.
@@ -86,3 +88,16 @@ a thin package entrypoint; all previous commands are delegated to the
 unchanged scientific CLI. No historical source digest, threshold, or trace
 layout is replaced. The installed `oeal` command and `python -m oeal`
 use the same router.
+
+### Dec 30 archive-to-entrypoint consolidation
+
+The six previously archived frontier scopes now each have a reviewed bounded
+entrypoint: Wan voltage-hold overmodulation, Wen offline RLS, Li FCS-MPCC,
+Zhu sixth-harmonic compensation, Sarigiannidis field weakening and Zhao
+voltage compensation. The 29 catalog identities are unchanged; the number
+of documented repository entries is 14, operator-local entries 9, and
+entries without a callable benchmark 6. The 84-paper workbench and 67
+metadata candidates are separate counts. These conditional experiments
+retain all negative cases and are not full original numerical or hardware
+acceptance. Commands only route to reviewed modules; the catalog remains
+read-only and non-executing.

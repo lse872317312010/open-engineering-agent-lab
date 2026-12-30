@@ -54,7 +54,16 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(len(rows), 29)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
-        self.assertIsNone(rows["10.3390/en19235672"]["entrypoint"])
+        added = {
+            "10.3390/electronics15245954", "10.3390/en19163745", "10.3390/en19235672",
+            "10.3390/en19235925", "10.3390/en19245979", "10.3390/machines14091041",
+        }
+        for doi in added:
+            self.assertEqual(rows[doi]["availability"], "documented_checkout_entrypoint")
+            self.assertIsNotNone(rows[doi]["entrypoint"])
+        self.assertEqual(sum(r["input_policy"] == "bundled" for r in rows.values()), 14)
+        self.assertEqual(sum(r["input_policy"] == "operator_local" for r in rows.values()), 9)
+        self.assertEqual(sum(r["input_policy"] == "blocked" for r in rows.values()), 6)
         self.assertEqual(self.queue, unchanged)
         self.assertEqual(report["queue_sha256"], document_hash(unchanged))
         self.assertEqual(rows[LC]["queue_match"], "matched")

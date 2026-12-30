@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "3217d4e10ccff882f419957de5bde3d8c2be34d1",
+  "reviewed_base": "886215ca718dbc883e30a655a708a86297204457",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -540,6 +540,59 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.1109/iros.2008.4651049",
+      "label": "Le Tien classic 6.4 point-to-point seven-axis Fig.12 vector audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact local DLR archived author source; display-path aggregate diagnostic only, no raw PDF or source figure redistribution.",
+      "scope": "Independent vector-path source audit: 7 axes ×2 traces ×521 common display-grid points; all observer RMS intervals lower under declared display uncertainty; late residual bias retained. Earlier native observer and Fig.7–9 source gates remain separate.",
+      "remaining_gate": "Different original experiment runs; exact raw clocks, torque streams, matched controller gains and failed model-only limit-cycle run absent; no seven-axis closed-loop/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_letien_fig12",
+        "path": "benchmarks/classic_letien_fig12.py",
+        "sha256": "25b231465df45b1fc6eef113f815815d553b0279d0b7e2a7e31582aa801b8956",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_letien_fig12",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_letien_fig12",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-selected JSON display audit"
+      ],
+      "documentation": "docs/classic-letien-fig12.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "6.4",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "6.4"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/iros.2008.4651049",
+      "intake_cohort": "classic36"
+    },
+    {
       "doi": "10.1109/iros.2017.8206141",
       "label": "Gao Fig.2 held friction plot-branch diagnostic",
       "source_status": "exact_source_pdf_required",
@@ -582,6 +635,60 @@
         ]
       },
       "source_url": "https://doi.org/10.1109/iros.2017.8206141",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/robot.1994.351077",
+      "label": "Colgate/Brown classic 8.7 original Figure 4 Z-width audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local conference PDF; derived display marker audit, no original PDF or figures redistributed.",
+      "scope": "Original one-subject 16 configurations / 102 plotted vector markers. Independent Eq1 grid and Eq4/6 numerical comparison, 32 admitted generated component checks. Matched damper comparisons and passivity-screen limitations retained.",
+      "remaining_gate": "Gross human-interaction stability is not passive stability; actual total inherent damping, filter coefficients and measured trial data unknown; no author hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_colgate_figure4",
+        "path": "benchmarks/classic_colgate_figure4.py",
+        "sha256": "a7778bad00d25bf6dddbaecc15e2fd81e3c7a82a3389fa874fedaa7a3972b5d5",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_colgate_figure4",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_colgate_figure4",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local JSON display-marker audit"
+      ],
+      "documentation": "docs/classic-colgate-figure4.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "8.7",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "8.7"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/robot.1994.351077",
       "intake_cohort": "classic36"
     },
     {
@@ -1122,6 +1229,58 @@
       ],
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/en18112894",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/en19153621",
+      "label": "Kang/Choi speed and voltage margin PMSM reference scheduling",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY PDF and two official MATLAB supplement scripts provided locally; code-specific license not separately declared; raw source not redistributed.",
+      "scope": "9 published static cases ×61 commands ×2 schedules =1098 candidate points /2196 compiler calls; 366 native Model A equilibrium probes; independent polynomial feasible projection, 32/54 printed table numbers match rounding, 16 raw SVS infeasible; sag/underestimated parameter negatives retained.",
+      "remaining_gate": "Source is simulation-only. Original referenced PCG64 noise/time-series, dynamic and sag CSVs absent from script ZIP. No author dynamic replay, measured hardware, or complete scientific acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_kang_svs",
+        "path": "benchmarks/frontier_kang_svs.py",
+        "sha256": "e602f78ebfd986d29d0c739be498b7ebb76b493d6e5e16e68c028cabb8874b59",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kang_svs",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_kang_svs",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "A.generated.json",
+        "B.generated.json",
+        "C.generated.json",
+        "result.json",
+        "trace.csv",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/frontier_kang_svs.md",
+      "pipeline_stages": [
+        "paper-ingest",
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/en19153621",
       "intake_cohort": "frontier_dec30"
     },
     {

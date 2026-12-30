@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -25,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 9
+CATALOG_COUNT = FRONTIER_COUNT + 11
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -80,6 +81,29 @@ def parsed(html):
 
 
 class PaperCatalogHTMLTests(unittest.TestCase):
+    def test_gier_local_projection_requires_canonical_row(self):
+        with self.assertRaisesRegex(ValueError, "canonical fixed24 paper"):
+            render_catalog(catalog(doi="10.3390/en13061458"), gier_evidence="unused.zip")
+
+    def test_gier_actual_opt_in_panel_if_available(self):
+        archive = os.getenv("OEAL_GIER_EQ13_ARCHIVE")
+        if not archive:
+            self.skipTest("Operator-supplied sealed Gier evidence archive not configured")
+        document = catalog(doi="10.3390/en17236096")
+        baseline = render_catalog(document)
+        page = render_catalog(document, gier_evidence=archive)
+        self.assertEqual(page, render_catalog(document, gier_evidence=archive))
+        self.assertNotIn("data-evidence=", baseline)
+        self.assertEqual(page.count('data-local-evidence="selected-artifact-binding"'), 1)
+        self.assertIn("gier-eq13-archived-aggregate", page)
+        self.assertIn("163.364", page)
+        self.assertNotIn(str(Path(archive).resolve()), page)
+        self.assertEqual(page.count("not_evaluated_by_catalog"),
+                         baseline.count("not_evaluated_by_catalog"))
+        parser = parsed(page)
+        self.assertFalse(parser.duplicate_ids)
+        self.assertFalse(parser.bad_attrs)
+
     def test_actual_catalog_exact_rows_and_offline_navigation(self):
         queue = build_queue(load_batches(FIXTURES))
         document = catalog(queue=queue)
@@ -89,7 +113,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 5, "fixed24": 4},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 7, "fixed24": 4},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -295,7 +319,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 9)
+        self.assertEqual(parser.supplements, 11)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

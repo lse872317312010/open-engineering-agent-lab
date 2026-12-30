@@ -54,8 +54,9 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertIn("10.1109/icra55743.2025.11128710", latest_dois)
         self.assertIn("10.3390/en13061458", latest_dois)
         self.assertIn("10.3390/fractalfract10070491", latest_dois)
+        self.assertIn("10.3390/en19153621", latest_dois)
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 9)
+        self.assertEqual(len(rows), len(latest_dois) + 11)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {
@@ -76,11 +77,14 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.3390/s26031072"]["cohort_ref"]["group"], "fixed24")
         self.assertEqual(rows["10.4230/oasics.dx.2024.18"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.1109/iros.2017.8206141"]["cohort_ref"]["id"], "6.2")
+        self.assertEqual(rows["10.1109/iros.2008.4651049"]["cohort_ref"]["id"], "6.4")
+        self.assertEqual(rows["10.1109/robot.1994.351077"]["cohort_ref"]["id"], "8.7")
         self.assertEqual(rows["10.1109/tec.2015.2473673"]["cohort_ref"]["id"], "9.1")
         self.assertEqual(rows["10.3390/machines14121511"]["input_policy"], "bundled")
         self.assertEqual(rows["10.1109/icra55743.2025.11128710"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.3390/en13061458"]["input_policy"], "operator_local")
         self.assertEqual(rows["10.3390/fractalfract10070491"]["input_policy"], "operator_local")
+        self.assertEqual(rows["10.3390/en19153621"]["input_policy"], "operator_local")
         self.assertTrue(all(
             r["entrypoint"] is None for r in rows.values() if r["input_policy"] == "blocked"
         ))

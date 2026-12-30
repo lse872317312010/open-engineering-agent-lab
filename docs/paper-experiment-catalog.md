@@ -80,7 +80,7 @@ must be rendered with its corresponding reviewed checkout.
 To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
-embeds the nine overlapping catalog supplements without counting them twice.
+embeds the eleven overlapping catalog supplements without counting them twice.
 The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
@@ -159,7 +159,7 @@ The fixed24 Xiang supplement now provides a local Fig.13/14 source-figure
 calibration diagnostic, not a new paper identity or promoted historical
 scientific gate. See `docs/frontier-xiang-figures.md` for image identity,
 digitization uncertainty, nominal-condition mismatch and unavailable FFNN
-weights/measurement traces. Nine historical supplements remain counted once.
+weights/measurement traces. Historical supplements remain counted once.
 
 The He fixed24 supplement audits displayed activation envelopes in four
 published experimental rasters, including unresolved asynchronous plot
@@ -203,3 +203,11 @@ transcription has its own exact anchors. Nominal cancellation is not the
 unavailable author ESO, and saturation/timing/mismatch failures remain.
 
 - [Operator-local Zhang flywheel evidence projection](paper-zhang-local-evidence.md).
+
+- [Le Tien classic 6.4 point-to-point source display audit](classic-letien-fig12.md). The seven-axis display intervals remain separate from prior native observer evidence and original raw measurement acceptance.
+
+- [Operator-local Gier historical Eq13 aggregate projection](paper-gier-local-evidence.md), from a pinned archived result, not a new raw source replay.
+
+- [Colgate/Brown classic 8.7 original Z-width display audit](classic-colgate-figure4.md): plotted human-interaction stability is not a certified passive operating envelope.
+
+- [Kang/Choi SVS current-reference and voltage-limit scheduling](../benchmarks/frontier_kang_svs.md) adds three generated static arithmetic models and original source-table comparisons; dynamic/hardware gates remain open.

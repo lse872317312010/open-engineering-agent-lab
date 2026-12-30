@@ -107,6 +107,23 @@ oeal confirm-algorithm outputs/paper/fang-model.json \
 同一 FOC/关节的 studies 及三层对照报告。其他论文沿用方法但必须有各自独立 profile，
 不能继承本例的确认结论。
 
+### 3.3 Fang 来源角色复核 v2（2026-12-30）
+
+第 3.2 节原命令保留给历史证据重放，不修改其代码哈希或 AB 锁定清单。
+新版确认应显式使用下列版本化入口；拒绝正确的内容哈希指向错误公式段，
+也拒绝虽含正确公式但超出审定范围的更宽锚点。该检查是在同一固定源转录/数学
+递推上增加 8 个审核方程的来源角色绑定，不推测源公式或原作者参数。
+
+```sh
+PYTHONPATH=src:. python -m oeal.fang_confirmation_v2 outputs/paper/fang-model.json \
+  --source outputs/paper/fang-source.json --paper examples/paper/fang_mfcc.md \
+  --output outputs/paper/fang-confirmation-v2
+```
+
+新的 `fang-mfcc-fixed-recurrence-v2` 报告绑定新版验算入口和原历史 verifier 的
+SHA-256，保持 33 个独立工况、120 拍递推证据及旧有模型边界；在错误但哈希有效的
+锚点下不创建确认输出。既有确认原件不被改写，重放结果不被升级为闭环/论文/硬件验收。
+
 ## 4. MFCC 固定转速植物接入预检（2026-12-28）
 
 这是 **实验性绑定见证，不是已准入的正式 study，也不是论文或硬件性能验收**。

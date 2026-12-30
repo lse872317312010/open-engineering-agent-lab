@@ -417,7 +417,7 @@ def _portfolio_data(document, entries):
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
-    zhang_evidence=None,
+    zhang_evidence=None, gier_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -491,6 +491,16 @@ def render_catalog(
         local_panels[DOI] = render_local_zhang(
             load_zhang_projection(root, receipt_sha, case, matches[0])
         )
+
+    if gier_evidence is not None:
+        from tools.workbench.paper_gier_evidence import DOI, load_gier_projection, render_gier_panel
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Gier evidence requires its canonical fixed24 paper in the catalog")
+        local_panels[DOI] = render_gier_panel(load_gier_projection(gier_evidence, matches[0]))
 
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
@@ -646,6 +656,7 @@ def main(argv=None):
     parser.add_argument("--zhang-evidence", type=Path, help="existing Zhang native run")
     parser.add_argument("--zhang-receipt-sha256", help="previously trusted Zhang receipt digest")
     parser.add_argument("--zhang-case", help="recorded Zhang protocol case")
+    parser.add_argument("--gier-evidence-archive", type=Path, help="existing sealed Gier archive")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -676,6 +687,7 @@ def main(argv=None):
         fcs_evidence=fcs if all(value is not None for value in fcs) else None,
         sun_evidence=sun if all(value is not None for value in sun) else None,
         zhang_evidence=zhang if all(value is not None for value in zhang) else None,
+        gier_evidence=args.gier_evidence_archive,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

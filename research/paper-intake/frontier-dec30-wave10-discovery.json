@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave10 PMSM SVS voltage margin scheduling",
+    "url": "https://www.mdpi.com/1996-1073/19/15/3621",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/en19153621",
+        "title": "Low-Complexity SVS Current-Reference Generation for PMSMs with and Without MTPV Endpoints",
+        "year": 2026
+      }
+    ]
+  }
+]

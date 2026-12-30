@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 original author backlash virtual sensor simulation workbook",
+    "url": "https://iris.polito.it/retrieve/e384c434-6cb3-d4b2-e053-9f05fe0a1d67/Giovannitti_et_al-2022-Journal_of_Intelligent_Manufacturing.pdf",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1007/s10845-022-01934-z",
+        "title": "A virtual sensor for backlash in robotic manipulators",
+        "year": 2022
+      }
+    ]
+  }
+]

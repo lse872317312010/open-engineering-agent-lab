@@ -500,6 +500,12 @@ def render_catalog(
     zhu_pole_arc_evidence=None,
     sorrentino_evidence=None,
     zhu_measured_evidence=None, zwerger_hil_evidence=None,
+    wensing_force_evidence=None,
+    liu_lptn_evidence=None,
+    wolf_iskandar_evidence=None,
+    briz_sensitivity_evidence=None,
+    oltem_fingerprint_evidence=None,
+    giovannitti_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1244,7 +1250,103 @@ def render_catalog(
             load_zwerger_hil_source_projection(zwerger_hil_evidence)
         )
 
+    if wensing_force_evidence is not None:
+        from tools.workbench.paper_wensing_force_tracking_evidence import (
+            DOI,
+            load_wensing_force_tracking_projection,
+            render_local_wensing_force_tracking,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wensing evidence requires canonical classic8.2 paper")
+        path, result_sha, pdf = wensing_force_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wensing_force_tracking(
+            load_wensing_force_tracking_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if liu_lptn_evidence is not None:
+        from tools.workbench.paper_liu_lptn_evidence import (
+            DOI,
+            load_liu_lptn_projection,
+            render_local_liu_lptn,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Liu LPTN evidence requires canonical source paper")
+        path, result_sha, source_root = liu_lptn_evidence
+        local_panels[DOI] = render_local_liu_lptn(
+            load_liu_lptn_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if wolf_iskandar_evidence is not None:
+        from tools.workbench.paper_wolf_iskandar_evidence import (
+            DOI,
+            load_wolf_iskandar_projection,
+            render_local_wolf_iskandar,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wolf evidence requires canonical source paper")
+        path, result_sha = wolf_iskandar_evidence
+        local_panels[DOI] = render_local_wolf_iskandar(
+            load_wolf_iskandar_projection(path, result_sha, matches[0])
+        )
+
+    if oltem_fingerprint_evidence is not None:
+        from tools.workbench.paper_oltem_source_fingerprint_evidence import (
+            ENTRY_SHA,
+            load_oltem_source_fingerprint_projection,
+            render_local_oltem_source_fingerprint,
+        )
+
+        doi = "10.3390/ai6080173"
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1:
+            raise ValueError("OL TEM evidence requires canonical fixed24 paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/oltem_source_profile_fingerprint.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("OL TEM reviewed evidence entrypoint differs")
+        local_panels[doi] = render_local_oltem_source_fingerprint(
+            load_oltem_source_fingerprint_projection(oltem_fingerprint_evidence)
+        )
+
+    if giovannitti_evidence is not None:
+        from tools.workbench.paper_giovannitti_evidence import (
+            DOI,
+            load_giovannitti_projection,
+            render_local_giovannitti,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Giovannitti evidence requires canonical source paper")
+        path, result_sha, source_root = giovannitti_evidence
+        local_panels[DOI] = render_local_giovannitti(
+            load_giovannitti_projection(path, result_sha, source_root, matches[0])
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
+    if briz_sensitivity_evidence is not None:
+        from tools.workbench.paper_briz_l_sensitivity_evidence import (
+            load_briz_l_sensitivity_projection,
+            render_local_briz_l_sensitivity,
+        )
+
+        if portfolio is None:
+            raise ValueError("Briz evidence requires the full historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.1"]
+        if len(matches) != 1:
+            raise ValueError("Briz evidence requires canonical historical classic 5.1")
+        path, result_sha, pdf = briz_sensitivity_evidence
+        local_panels["classic:5.1"] = render_local_briz_l_sensitivity(
+            load_briz_l_sensitivity_projection(path, result_sha, pdf, matches[0])
+        )
     if deluca_passivity_evidence is not None:
         from tools.workbench.paper_deluca_passivity_evidence import (
             load_deluca_passivity_projection,
@@ -1533,6 +1635,12 @@ def main(argv=None):
     parser.add_argument("--local-zhu-pole-arc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-measured", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zwerger-hil", type=Path, help="reviewed result root")
+    parser.add_argument("--local-wensing-force", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-liu-lptn", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-wolf-iskandar", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-briz-sensitivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-oltem-fingerprint", type=Path, help="reviewed result root")
+    parser.add_argument("--local-giovannitti", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -1673,6 +1781,12 @@ def main(argv=None):
         zhu_pole_arc_evidence=args.local_zhu_pole_arc,
         zhu_measured_evidence=args.local_zhu_measured,
         zwerger_hil_evidence=args.local_zwerger_hil,
+        wensing_force_evidence=args.local_wensing_force,
+        liu_lptn_evidence=args.local_liu_lptn,
+        wolf_iskandar_evidence=args.local_wolf_iskandar,
+        briz_sensitivity_evidence=args.local_briz_sensitivity,
+        oltem_fingerprint_evidence=args.local_oltem_fingerprint,
+        giovannitti_evidence=args.local_giovannitti,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

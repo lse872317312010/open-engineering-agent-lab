@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 original author IPMSM hybrid thermal code and data",
+    "url": "https://github.com/Zirui24/lptn_informed_LSTM",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tpel.2024.3409388",
+        "title": "Hybrid Thermal Modeling With LPTN-Informed Neural Network for Multinode Temperature Estimation in PMSM",
+        "year": 2024
+      }
+    ]
+  }
+]

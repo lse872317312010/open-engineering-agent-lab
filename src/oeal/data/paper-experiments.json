@@ -3573,6 +3573,173 @@
       },
       "source_url": "https://doi.org/10.1016/j.isatra.2024.12.037",
       "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/tpel.2024.3409388",
+      "label": "Liu LPTN author-data thermal replay and preprocessing diagnostic",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact MIT software Git snapshot and author public CSV identity; data license separately unconfirmed, no original source notebook/CSV files redistributed.",
+      "scope": "16 source profiles,97,725 actual rows and saved thermal data, reciprocal source 3-node Euler and independent energy balance, held-out test6/15 and input normalization diagnostics.",
+      "remaining_gate": "Exact VOR full text and original retained LSTM weights unavailable; timestamps absent; duplicate-d feature and scaler/skip differences do not establish published model error or independent hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_liu_lptn",
+        "path": "benchmarks/frontier_liu_lptn.py",
+        "sha256": "a426761741e91cb276137c1a92995a6e30f05976696b07568ae62872e9ceedaf",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_liu_lptn",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local author data identity and thermal/model diagnostics JSON stdout"
+      ],
+      "documentation": "docs/frontier-liu-lptn.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tpel.2024.3409388",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/icra.2018.8460613",
+      "label": "Wolf/Iskandar source friction and endpoint correlation audit",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "Official DLR public indexed author source and reviewed factual scalar coefficients; no source PDF bytes, waveform or code copied.",
+      "scope": "1,659 source-conditioned OEAL static evaluations and 96,000 native correlation products; current/endpoints, direction history, torque constant and signed denominator negatives; original visible marker bounds separate.",
+      "remaining_gate": "Original dynamic friction/neural parameter sets and measured traces unavailable; TableII motor vs reducer distinct, conditional static/correlation only, no author dynamic/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wolf_iskandar_friction",
+        "path": "benchmarks/frontier_wolf_iskandar_friction.py",
+        "sha256": "c46b4dc29d7d694fb81e059165d0b7fe4b5aba3ca80e34c73d3bb200f9e7ad6c",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wolf_iskandar_friction",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wolf_iskandar_friction",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "deterministic source-conditioned static/correlation and visual reference aggregate JSON"
+      ],
+      "documentation": "docs/frontier-wolf-iskandar-friction.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/icra.2018.8460613",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/ai6080173",
+      "label": "OLTEM Fig12 independent actual-data holdout fingerprint",
+      "source_status": "exact_source_pdf_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY4 source PDF and author CC BY-SA4 measured dataset; source chart images and raw temperature tracks remain operator local.",
+      "scope": "27 source display uncertainty variants independently rank all69 profiles; three uniquely inferred holdout IDs 60/62/74 corroborated by separate stator channels and separator length bounds, contextual prior baseline comparisons.",
+      "remaining_gate": "Author holdout metadata, train/validation split/seed/preprocessing and original weights not supplied. Inferred IDs do not prove original OLTEM or apples-to-apples metrics; Fig12/Table3 discrepancy retained, no hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.oltem_source_profile_fingerprint",
+        "path": "benchmarks/oltem_source_profile_fingerprint.py",
+        "sha256": "e5c3dff056d916ebc94ddd75244d31913699399013ad8138fcc286b4000e7f3d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.oltem_source_profile_fingerprint",
+          "--source-pdf",
+          "{source_pdf}",
+          "--dataset",
+          "{source_csv}",
+          "--baseline-result",
+          "{baseline_json}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local result and receipt for source fingerprint and contextual summary"
+      ],
+      "documentation": "benchmarks/oltem_source_profile_fingerprint.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/ai6080173",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/ai6080173"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/ai6080173",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1007/s10845-022-01934-z",
+      "label": "Giovannitti backlash virtual sensor optimizer-receipt replay",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public author EUPL1.2 repository input workbook/notebook, institutional paper read online; no raw source or code redistributed.",
+      "scope": "30 saved author simulation optimizer receipts over 2,401 samples each, independent reference, local minima, paper vs notebook timing and cubic calibration input-unit negative.",
+      "remaining_gate": "Source workbook is simulation, not independent measured backlash. Exact article PDF bytes not pinned, source calibration-unit interpretation and model parameter correspondence unresolved; no physical hardware or full reproduction.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_giovannitti_backlash",
+        "path": "benchmarks/frontier_giovannitti_backlash.py",
+        "sha256": "a1de4ea94905bd62f18ee3e780c0f9b740f6ae332bad37785559f345de71e360",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_giovannitti_backlash",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_giovannitti_backlash",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local exact source-derived simulation receipt aggregate"
+      ],
+      "documentation": "docs/frontier-giovannitti-backlash.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1007/s10845-022-01934-z",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

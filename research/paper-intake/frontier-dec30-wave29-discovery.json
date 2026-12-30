@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 exact DLR source motor and harmonic gear friction model temperature",
+    "url": "https://elib.dlr.de/120472/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/icra.2018.8460613",
+        "title": "Extending a Dynamic Friction Model with Nonlinear Viscous and Thermal Dependency for a Motor and Harmonic Drive Gear",
+        "year": 2018
+      }
+    ]
+  }
+]

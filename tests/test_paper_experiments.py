@@ -69,7 +69,7 @@ class PaperExperimentCatalogTest(unittest.TestCase):
         self.assertEqual(rows["10.1109/robot.1994.351077"]["entrypoint"]["module"],
                          "benchmarks.classic_colgate_figure4")
         self.assertEqual(projected_dois, latest_dois)
-        self.assertEqual(len(rows), len(latest_dois) + 34)
+        self.assertEqual(len(rows), len(latest_dois) + 35)
         self.assertEqual(rows["10.48550/arxiv.2608.14937"]["pipeline_stages"],
                          ["paper-ingest", "generate-algorithm"])
         added = {

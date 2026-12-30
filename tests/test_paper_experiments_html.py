@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-FIXED_CATALOG_COUNT = 19
+FIXED_CATALOG_COUNT = 20
 CLASSIC_CATALOG_COUNT = 15
 HISTORICAL_SUPPLEMENT_COUNT = FIXED_CATALOG_COUNT + CLASSIC_CATALOG_COUNT
 CATALOG_COUNT = FRONTIER_COUNT + HISTORICAL_SUPPLEMENT_COUNT
@@ -867,6 +867,8 @@ class PaperCatalogHTMLTests(unittest.TestCase):
                       by_key["fixed24", "10.1109/tte.2025.3619989"])
         self.assertIn("Zwerger EKF original HIL plateau and operation-count display audit",
                       by_key["fixed24", "10.1016/j.isatra.2024.12.037"])
+        self.assertIn("OLTEM Fig12 independent actual-data holdout fingerprint",
+                      by_key["fixed24", "10.3390/ai6080173"])
 
     def test_portfolio_requires_full_catalog_and_keeps_unverified_queue_count_unknown(self):
         page = render_catalog(catalog(), include_historical=True)

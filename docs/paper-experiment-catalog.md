@@ -362,3 +362,20 @@ inventing independent joint torque or author learned model.
 [Zwerger original HIL plateau and arithmetic audit](../benchmarks/zwerger_hil_source_plateaus.md)
 and [Zhu source measured vs FE display](classic-zhu-measured-fig2.md)
 add measured-display bounds without inventing raw measurements.
+
+[Liu LPTN author dataset thermal replay](frontier-liu-lptn.md) and
+[Wensing bounding force tracking display](classic-wensing-force-tracking.md)
+retain input normalization/metric semantics and original model limitations.
+
+[Wolf/Iskandar motor and harmonic-drive friction](frontier-wolf-iskandar-friction.md)
+adds source-conditioned static/correlation conditions and visible source marker
+bounds without claiming real dynamic measurement or hardware acceptance.
+
+[OLTEM source holdout fingerprint](../benchmarks/oltem_source_profile_fingerprint.md)
+independently infers likely display IDs, without author split/weights;
+[Briz original L sensitivity](classic-briz-l-sensitivity.md) complements
+historical classic 5.1 under exact author PDF.
+
+[Giovannitti original simulation optimizer replay](frontier-giovannitti-backlash.md)
+adds actual saved source-objective reproduction, timing and calibration-unit
+ambiguity while preserving physical tests as separate source reports.

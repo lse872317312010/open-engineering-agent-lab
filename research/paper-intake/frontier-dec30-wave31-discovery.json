@@ -1,0 +1,47 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 joint torque, adaptive current prediction and eccentricity finite element data",
+    "url": "https://www.mdpi.com/1424-8220/24/23/7465",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/s24237465",
+        "title": "Identification of Intrinsic Friction and Torque Ripple for a Robotic Joint with Integrated Torque Sensors with Application to Wheel-Bearing Characterization",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "source": "repository",
+    "query": "2026-12-30 joint torque, adaptive current prediction and eccentricity finite element data",
+    "url": "https://www.researchgate.net/publication/399713026_Adaptive_Ridge_Regression-Based_Data-Driven_Current_Prediction_Modeling_for_PMSM_Drives_With_High_Robustness_Against_Data_Noises",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1109/tie.2025.3629372",
+        "title": "Adaptive Ridge Regression-Based Data-Driven Current Prediction Modeling for PMSM Drives With High Robustness Against Data Noises",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "source": "publisher",
+    "query": "2026-12-30 joint torque, adaptive current prediction and eccentricity finite element data",
+    "url": "https://mdpi-res.com/d_attachment/data/data-11-00327/article_deploy/data-11-00327.pdf",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/data11120327",
+        "title": "An Electromagnetic Finite-Element Dataset of an Interior Permanent Magnet Synchronous Motor Under Static, Dynamic, and Mixed Rotor Eccentricity",
+        "year": 2026
+      }
+    ]
+  }
+]

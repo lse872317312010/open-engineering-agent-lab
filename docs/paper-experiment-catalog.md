@@ -379,3 +379,11 @@ historical classic 5.1 under exact author PDF.
 [Giovannitti original simulation optimizer replay](frontier-giovannitti-backlash.md)
 adds actual saved source-objective reproduction, timing and calibration-unit
 ambiguity while preserving physical tests as separate source reports.
+
+[Wallscheid best-fit source display](classic-wallscheid-best-fit.md)
+retains original measured-estimate deviation envelopes and PM sign conflict.
+[Turlapati torque basis](frontier-turlapati-torque-basis.md),
+[Ma conditional ridge prediction](../benchmarks/frontier_ma_arr.md), and
+[Hebala mechanical-period necessary bound](../benchmarks/hebala_mechanical_period_guard.md)
+add scoped identifiability, prediction, and mixed-eccentricity display gates;
+they do not substitute for original measured or FEM data.

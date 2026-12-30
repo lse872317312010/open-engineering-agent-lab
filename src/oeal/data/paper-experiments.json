@@ -3740,6 +3740,114 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1007/s10845-022-01934-z",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/s24237465",
+      "label": "Turlapati joint torque regression structural identifiability",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "CC BY4 publisher full text and original PDF visually reviewed (exact local PDF byte identity unavailable), independently typed equation anchor; no source PDF or author dataset bundled.",
+      "scope": "18 regression cases, 6002 native heldout calculations, complementary sigmoid gauge and piecewise gate alternative, calibration contamination and zero speed negative.",
+      "remaining_gate": "Author data, fitted coefficient gauge convention, actual piecewise implementation and hardware remain unavailable; no source experiment reproduction.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_turlapati_torque_basis",
+        "path": "benchmarks/frontier_turlapati_torque_basis.py",
+        "sha256": "834c6341ec8a9c5ea53c0896e7b5bce78dcb5371215d5fcd219813e76a8ed695",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_turlapati_torque_basis",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_turlapati_torque_basis",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "source-scoped aggregate report; no raw records"
+      ],
+      "documentation": "docs/frontier-turlapati-torque-basis.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/s24237465",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/tie.2025.3629372",
+      "label": "Ma adaptive ridge current prediction conditional native audit",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "Author-uploaded indexed text, independent mathematical notes; publisher copyright, no original source binary or raw data redistributed.",
+      "scope": "48 conditional prediction cases and 2400 OEAL native samples; generated predictor and independent least squares/ZOH, rank rejection and conflicting ridge factor range, unit and hold order counterexamples.",
+      "remaining_gate": "Original author logs, VDC, current/voltage timings, MPC excitation and coefficient conventions unavailable; no author numerical or hardware reproduction.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_ma_arr",
+        "path": "benchmarks/frontier_ma_arr.py",
+        "sha256": "5d789e8802afee2ecf2228c726dc539b8f73596368c2fd6930911edff1272c32",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_ma_arr"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "source-scoped aggregate report; no raw records"
+      ],
+      "documentation": "benchmarks/frontier_ma_arr.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2025.3629372",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/data11120327",
+      "label": "Hebala mixed-eccentricity mechanical-period necessary error bound",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY4 source PDF; original embedded figure and FEM data not redistributed.",
+      "scope": "Original Fig13 6 conservative aperture/registration choices per channel; necessary conditional 90 degree mechanical-period minimax bounds 2.870 V and 1.033 Nm.",
+      "remaining_gate": "Required version 3 original FEM dataset bytes unavailable; displayed residual intervals are not raw simulation, closed-loop or hardware verification.",
+      "entrypoint": {
+        "module": "benchmarks.hebala_mechanical_period_guard",
+        "path": "benchmarks/hebala_mechanical_period_guard.py",
+        "sha256": "9783cf20bde0b60f2501323cae8f48927c40691e6b3d183a1c599c52e58fc07b",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.hebala_mechanical_period_guard",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "source-scoped aggregate report; no raw records"
+      ],
+      "documentation": "benchmarks/hebala_mechanical_period_guard.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/data11120327",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

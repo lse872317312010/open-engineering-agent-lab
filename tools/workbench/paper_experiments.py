@@ -506,6 +506,10 @@ def render_catalog(
     briz_sensitivity_evidence=None,
     oltem_fingerprint_evidence=None,
     giovannitti_evidence=None,
+    wallscheid_best_fit_evidence=None,
+    turlapati_evidence=None,
+    ma_arr_evidence=None,
+    hebala_period_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1330,6 +1334,71 @@ def render_catalog(
             load_giovannitti_projection(path, result_sha, source_root, matches[0])
         )
 
+    if wallscheid_best_fit_evidence is not None:
+        from tools.workbench.paper_wallscheid_best_fit_evidence import (
+            DOI,
+            load_wallscheid_best_fit_projection,
+            render_local_wallscheid_best_fit,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wallscheid best-fit evidence requires canonical classic9.1")
+        path, result_sha, pdf = wallscheid_best_fit_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wallscheid_best_fit(
+            load_wallscheid_best_fit_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if turlapati_evidence is not None:
+        from tools.workbench.paper_turlapati_torque_basis_evidence import (
+            DOI,
+            load_turlapati_projection,
+            render_local_turlapati,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Turlapati evidence requires canonical source paper")
+        path, result_sha = turlapati_evidence
+        local_panels[DOI] = render_local_turlapati(
+            load_turlapati_projection(path, result_sha, matches[0])
+        )
+
+    if ma_arr_evidence is not None:
+        from tools.workbench.paper_ma_arr_evidence import (
+            DOI,
+            load_ma_arr_projection,
+            render_local_ma_arr,
+        )
+
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Ma ARR evidence requires canonical source paper")
+        path, result_sha = ma_arr_evidence
+        local_panels[DOI] = render_local_ma_arr(
+            load_ma_arr_projection(path, result_sha, matches[0])
+        )
+
+    if hebala_period_evidence is not None:
+        from tools.workbench.paper_hebala_mechanical_period_evidence import (
+            ENTRY_SHA,
+            load_hebala_mechanical_period_projection,
+            render_local_hebala_mechanical_period,
+        )
+
+        doi = "10.3390/data11120327"
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Hebala evidence requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/hebala_mechanical_period_guard.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Hebala original display evidence entrypoint differs")
+        local_panels[doi] = render_local_hebala_mechanical_period(
+            load_hebala_mechanical_period_projection(hebala_period_evidence)
+        )
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
     if briz_sensitivity_evidence is not None:
         from tools.workbench.paper_briz_l_sensitivity_evidence import (
@@ -1641,6 +1710,10 @@ def main(argv=None):
     parser.add_argument("--local-briz-sensitivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-oltem-fingerprint", type=Path, help="reviewed result root")
     parser.add_argument("--local-giovannitti", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-wallscheid-best-fit", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-turlapati", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-ma-arr", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-hebala-period", type=Path, help="reviewed result root")
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -1787,6 +1860,10 @@ def main(argv=None):
         briz_sensitivity_evidence=args.local_briz_sensitivity,
         oltem_fingerprint_evidence=args.local_oltem_fingerprint,
         giovannitti_evidence=args.local_giovannitti,
+        wallscheid_best_fit_evidence=args.local_wallscheid_best_fit,
+        turlapati_evidence=args.local_turlapati,
+        ma_arr_evidence=args.local_ma_arr,
+        hebala_period_evidence=args.local_hebala_period,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

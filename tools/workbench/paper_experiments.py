@@ -568,10 +568,13 @@ def render_catalog(
     zezula_fig5_transients_evidence=None,
     zhao_hold_display_evidence=None,
     gao_pid_scaling_evidence=None,
+    tnn_holdout_evidence=None,
+    kircanski_friction_fig13_evidence=None,
     tnn_protocol_evidence=None,
     gier_transfer_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
+    frikha_dq_evidence=None,
     wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
     wu_hrpwm_display_evidence=None,
@@ -583,6 +586,7 @@ def render_catalog(
     mtpa_motor2_evidence=None,
     lugre_fig3_evidence=None,
     wrobel_metric_evidence=None,
+    he_table4_evidence=None,
     he_sweep_evidence=None,
     jansen_fig8_evidence=None,
     xiang_vector_evidence=None,
@@ -2296,6 +2300,26 @@ def render_catalog(
             load_kircanski_contact_ramps_projection(path, result_sha, pdf, matches[0])
         )
 
+    if kircanski_friction_fig13_evidence is not None:
+        from oeal.paper_experiments import catalog
+        from tools.workbench.paper_kircanski_friction_fig13_evidence import (
+            DOI,
+            load_kircanski_friction_fig13_projection,
+            render_local_kircanski_friction_fig13,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kircanski Fig13 requires canonical classic 7.4")
+        canonical = catalog(doi=DOI)["entries"]
+        if (len(canonical) != 1
+                or matches[0]["queue_match"] not in {"not_requested", "not_in_queue"}
+                or dict(matches[0], queue_match="not_requested") != canonical[0]):
+            raise ValueError("Kircanski Fig13 enriched catalog identity differs")
+        path, result_sha, pdf = kircanski_friction_fig13_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kircanski_friction_fig13(
+            load_kircanski_friction_fig13_projection(path, result_sha, pdf, canonical[0])
+        )
+
     if zhu_slot_evidence is not None:
         from tools.workbench.paper_zhu_slot_factor_evidence import (
             DOI,
@@ -2446,6 +2470,29 @@ def render_catalog(
             load_he_sweep_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if he_table4_evidence is not None:
+        from tools.workbench.paper_he_table4_excitation_evidence import (
+            DOI,
+            load_he_table4_excitation_projection,
+            render_local_he_table4_excitation,
+        )
+        if portfolio is None:
+            raise ValueError("He Table4 requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI
+                           and row["intake_cohort"] == "fixed24"]
+        if len(matches) != 1 or len(catalog_matches) != 1:
+            raise ValueError("He Table4 requires canonical fixed24 paper")
+        entry = catalog_matches[0]["entrypoint"]
+        reviewed = "1fd88bfa53b35506fcec950729db1444403a575e4dcb31ea496655047df01aad"
+        if (entry is None or entry["path"] != "benchmarks/he_source_activation.py"
+                or entry["sha256"] != reviewed):
+            raise ValueError("He Table4 canonical source entrypoint differs")
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_table4_excitation(
+            load_he_table4_excitation_projection(he_table4_evidence)
+        )
+
     if jansen_fig8_evidence is not None:
         from tools.workbench.paper_jansen_fig8_loading_evidence import (
             DOI,
@@ -2579,6 +2626,28 @@ def render_catalog(
             )
         )
 
+    if tnn_holdout_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_tnn_article_fold_holdout_evidence import (
+            DOI,
+            load_tnn_article_fold_holdout_projection,
+            render_local_tnn_article_fold_holdout,
+        )
+        if portfolio is None:
+            raise ValueError("TNN holdout requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("TNN holdout requires canonical fixed24 paper")
+        path, result_sha, csv, protocol, prior = tnn_holdout_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_tnn_article_fold_holdout(
+            load_tnn_article_fold_holdout_projection(
+                path, result_sha, csv, protocol, prior, matches[0], manifest_matches[0]
+            )
+        )
+
     if wen_display_evidence is not None:
         from tools.workbench.paper_wen_experimental_display_evidence import (
             DOI,
@@ -2646,6 +2715,20 @@ def render_catalog(
         path, result_sha, pdf = wen_fcs_staged_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_wen_fcs_staged(
             load_wen_fcs_staged_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if frikha_dq_evidence is not None:
+        from tools.workbench.paper_frikha_dq_sampled_evidence import (
+            DOI,
+            load_frikha_dq_sampled_projection,
+            render_local_frikha_dq_sampled,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Frikha sampled dq requires canonical source paper")
+        path, result_sha, pdf = frikha_dq_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_frikha_dq_sampled(
+            load_frikha_dq_sampled_projection(path, result_sha, pdf, matches[0])
         )
 
     if mtpa_motor2_evidence is not None:
@@ -3183,6 +3266,8 @@ def main(argv=None):
     parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
     parser.add_argument("--local-wu-ddcpll", type=Path, help="reviewed result root")
     parser.add_argument("--local-zhou-czd", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-kircanski-friction-fig13", nargs=3,
+                        metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3200,12 +3285,15 @@ def main(argv=None):
     )
     parser.add_argument("--local-zhao-hold-display", type=Path, help="reviewed result root")
     parser.add_argument("--local-gao-pid-scaling", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-tnn-holdout", nargs=5,
+                        metavar=("JSON", "SHA256", "CSV", "PROTOCOL", "PRIOR"))
     parser.add_argument("--local-tnn-protocol", nargs=5,
                         metavar=("JSON", "SHA256", "TORCH", "TF", "CSV"))
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
+    parser.add_argument("--local-frikha-dq", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wu-hrpwm-display", type=Path, help="reviewed result root")
@@ -3217,6 +3305,7 @@ def main(argv=None):
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
@@ -3419,6 +3508,7 @@ def main(argv=None):
         zhu_prediction_evidence=args.local_zhu_prediction,
         wu_ddcpll_evidence=args.local_wu_ddcpll,
         zhou_czd_evidence=args.local_zhou_czd,
+        kircanski_friction_fig13_evidence=args.local_kircanski_friction_fig13,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,
         gao_metric_evidence=args.local_gao_metric,
@@ -3433,10 +3523,12 @@ def main(argv=None):
         zezula_fig5_transients_evidence=args.local_zezula_fig5_transients,
         zhao_hold_display_evidence=args.local_zhao_hold_display,
         gao_pid_scaling_evidence=args.local_gao_pid_scaling,
+        tnn_holdout_evidence=args.local_tnn_holdout,
         tnn_protocol_evidence=args.local_tnn_protocol,
         gier_transfer_evidence=args.local_gier_transfer,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
+        frikha_dq_evidence=args.local_frikha_dq,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,
         wu_hrpwm_display_evidence=args.local_wu_hrpwm_display,
@@ -3448,6 +3540,7 @@ def main(argv=None):
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         lugre_fig3_evidence=args.local_lugre_fig3,
         wrobel_metric_evidence=args.local_wrobel_metric,
+        he_table4_evidence=args.local_he_table4,
         he_sweep_evidence=args.local_he_sweep,
         jansen_fig8_evidence=args.local_jansen_fig8,
         xiang_vector_evidence=args.local_xiang_vector,

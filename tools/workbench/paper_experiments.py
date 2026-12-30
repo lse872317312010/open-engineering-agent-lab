@@ -509,6 +509,7 @@ def render_catalog(
     zhu_measured_evidence=None, zwerger_hil_evidence=None,
     wensing_force_evidence=None,
     liu_lptn_evidence=None,
+    liu_lptn_holdout_evidence=None,
     wolf_iskandar_evidence=None,
     briz_sensitivity_evidence=None,
     oltem_fingerprint_evidence=None,
@@ -527,6 +528,7 @@ def render_catalog(
     kircanski_stiffness_evidence=None,
     kahsay_difference_evidence=None,
     teler_evidence=None,
+    teler_commissioning_evidence=None,
     indy7_evidence=None,
     chen_dclink_evidence=None,
     cui_harmonics_evidence=None,
@@ -537,6 +539,7 @@ def render_catalog(
     shi_evidence=None,
     hu_mfpdsc_evidence=None,
     sun_presync_evidence=None,
+    sun_hfi_carrier_loop_evidence=None,
     kim_single_shunt_evidence=None,
     gu_adaptive_gain_evidence=None,
     wang_fps_evidence=None,
@@ -1476,6 +1479,24 @@ def render_catalog(
             load_liu_lptn_projection(path, result_sha, source_root, matches[0])
         )
 
+    if liu_lptn_holdout_evidence is not None:
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_liu_lptn_holdout_evidence import (
+            DOI,
+            load_liu_lptn_holdout_projection,
+            render_local_liu_lptn_holdout,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Liu LPTN holdout requires canonical source paper")
+        path, result_sha, source_root, prior = liu_lptn_holdout_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_lptn_holdout(
+            load_liu_lptn_holdout_projection(
+                path, result_sha, source_root, prior, manifest_matches[0]
+            )
+        )
+
     if wolf_iskandar_evidence is not None:
         from tools.workbench.paper_wolf_iskandar_evidence import (
             DOI,
@@ -1723,6 +1744,22 @@ def render_catalog(
             load_teler_current_projection(path, result_sha, pdf, matches[0])
         )
 
+    if teler_commissioning_evidence is not None:
+        from tools.workbench.paper_teler_inverter_commissioning_evidence import (
+            DOI,
+            load_teler_inverter_commissioning_projection,
+            render_local_teler_inverter_commissioning,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Teler commissioning requires canonical source paper")
+        path, receipt, source_root, result_sha = teler_commissioning_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_teler_inverter_commissioning(
+            load_teler_inverter_commissioning_projection(
+                path, receipt, source_root, result_sha, matches[0]
+            )
+        )
+
     if indy7_evidence is not None:
         from tools.workbench.paper_indy7_friction_audit_evidence import (
             DOI,
@@ -1852,6 +1889,20 @@ def render_catalog(
         path, result_sha, pdf = sun_presync_evidence
         local_panels[DOI] = render_local_sun_presync(
             load_sun_presync_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if sun_hfi_carrier_loop_evidence is not None:
+        from tools.workbench.paper_sun_hfi_carrier_loop_evidence import (
+            DOI,
+            load_sun_hfi_carrier_loop_projection,
+            render_local_sun_hfi_carrier_loop,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Sun HFI carrier loop requires canonical source paper")
+        path, result_sha, pdf = sun_hfi_carrier_loop_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_sun_hfi_carrier_loop(
+            load_sun_hfi_carrier_loop_projection(path, result_sha, pdf, matches[0])
         )
 
     if kim_single_shunt_evidence is not None:
@@ -3484,6 +3535,8 @@ def main(argv=None):
     parser.add_argument("--local-zwerger-hil", type=Path, help="reviewed result root")
     parser.add_argument("--local-wensing-force", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-lptn", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-liu-lptn-holdout", nargs=4,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT", "PRIOR_JSON"))
     parser.add_argument("--local-wolf-iskandar", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-briz-sensitivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-oltem-fingerprint", type=Path, help="reviewed result root")
@@ -3502,6 +3555,8 @@ def main(argv=None):
     parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-teler", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-teler-commissioning", nargs=4,
+                        metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3512,6 +3567,7 @@ def main(argv=None):
     parser.add_argument("--local-shi", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-hfi-carrier-loop", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
     parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3742,6 +3798,7 @@ def main(argv=None):
         zwerger_hil_evidence=args.local_zwerger_hil,
         wensing_force_evidence=args.local_wensing_force,
         liu_lptn_evidence=args.local_liu_lptn,
+        liu_lptn_holdout_evidence=args.local_liu_lptn_holdout,
         wolf_iskandar_evidence=args.local_wolf_iskandar,
         briz_sensitivity_evidence=args.local_briz_sensitivity,
         oltem_fingerprint_evidence=args.local_oltem_fingerprint,
@@ -3760,6 +3817,7 @@ def main(argv=None):
         kircanski_stiffness_evidence=args.local_kircanski_stiffness,
         kahsay_difference_evidence=args.local_kahsay_difference,
         teler_evidence=args.local_teler,
+        teler_commissioning_evidence=args.local_teler_commissioning,
         indy7_evidence=args.local_indy7,
         chen_dclink_evidence=args.local_chen_dclink,
         cui_harmonics_evidence=args.local_cui_harmonics,
@@ -3770,6 +3828,7 @@ def main(argv=None):
         shi_evidence=args.local_shi,
         hu_mfpdsc_evidence=args.local_hu_mfpdsc,
         sun_presync_evidence=args.local_sun_presync,
+        sun_hfi_carrier_loop_evidence=args.local_sun_hfi_carrier_loop,
         kim_single_shunt_evidence=args.local_kim_single_shunt,
         gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
         wang_fps_evidence=args.local_wang_fps,

@@ -483,6 +483,7 @@ def render_catalog(
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
     bauer_validation_evidence=None,
+    bauer_direction_evidence=None,
     bam_holdout_evidence=None,
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
@@ -597,6 +598,7 @@ def render_catalog(
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
+    wensing_sea_forced_evidence=None,
     hu_budget_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
@@ -1101,6 +1103,24 @@ def render_catalog(
         path, result_sha, source_root = bauer_validation_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_bauer_validation(
             load_bauer_validation_projection(path, result_sha, source_root, manifest_matches[0])
+        )
+
+    if bauer_direction_evidence is not None:
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_bauer_direction_transfer_evidence import (
+            DOI,
+            load_bauer_direction_transfer_projection,
+            render_local_bauer_direction_transfer,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Bauer direction transfer requires canonical source paper")
+        path, result_sha, source_root = bauer_direction_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bauer_direction_transfer(
+            load_bauer_direction_transfer_projection(
+                path, result_sha, source_root, manifest_matches[0]
+            )
         )
 
     if gao_paired_evidence is not None:
@@ -2668,6 +2688,27 @@ def render_catalog(
             load_wensing_fig11_response_projection(path, result_sha, pdf, matches[0])
         )
 
+    if wensing_sea_forced_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_wensing_sea_forced_evidence import (
+            DOI,
+            load_wensing_sea_forced_projection,
+            render_local_wensing_sea_forced,
+        )
+        if portfolio is None:
+            raise ValueError("Wensing SEA requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        key = DOI.lower()
+        matches = [row for row in classic_rows if row["id"] == "8.2"]
+        current = [row for row in entries if row["doi"] == key]
+        canonical = canonical_catalog(doi=key)["entries"]
+        if len(matches) != 1 or len(current) != 1 or len(canonical) != 1:
+            raise ValueError("Wensing SEA requires canonical classic 8.2")
+        path, result_sha, pdf = wensing_sea_forced_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_wensing_sea_forced(
+            load_wensing_sea_forced_projection(path, result_sha, pdf, matches[0], canonical[0])
+        )
+
     if he_sweep_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_he_source_sweep_evidence import (
@@ -3492,6 +3533,8 @@ def main(argv=None):
     parser.add_argument("--local-gier-fig16", type=Path, help="operator-local verified Fig16 root")
     parser.add_argument("--local-bauer-validation", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-bauer-direction", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-holdout", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-erob", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3635,6 +3678,7 @@ def main(argv=None):
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3776,6 +3820,7 @@ def main(argv=None):
         bassani_avc_evidence=args.local_bassani_avc,
         gier_fig16_evidence=args.local_gier_fig16,
         bauer_validation_evidence=args.local_bauer_validation,
+        bauer_direction_evidence=args.local_bauer_direction,
         bam_holdout_evidence=args.local_bam_holdout,
         bam_erob_evidence=args.local_bam_erob,
         gao_paired_evidence=args.local_gao_paired,
@@ -3886,6 +3931,7 @@ def main(argv=None):
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,
+        wensing_sea_forced_evidence=args.local_wensing_sea_forced,
         hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,

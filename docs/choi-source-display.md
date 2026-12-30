@@ -87,3 +87,41 @@ measured worst-case peak). Native corresponding finite-window q spans
 author PWM implementation or noise level. The sign ambiguity, source
 raw clock/hardware, original complete paper and scientific acceptance
 all remain open.
+
+## Reviewed catalog routing and existing aggregate verification
+
+The legacy V1 executable manifest is at its hard 128-row limit. Choi
+remains canonically indexed as fixed24 Group D (historical row SHA256
+820949f15fbe294fecab50d636e6cedf2f68f7b0e75d50fad998097c71d1aeca)
+and already has its historical private evidence panel. Its absence from
+the V1 command catalog is not exclusion from the full paper inventory.
+Do not delete another entry or raise/bypass the cap merely to add this row.
+
+The reviewed existing aggregate (13,276 bytes) has SHA256
+5968ce9e2ca3043059bc555c2d5d325e8002ac46e18a740fc8d02e1919a8dc56.
+To inspect it without repeating the native experiment use the existing
+`load_choi_source_display_projection(result_path,result_sha,source_root,
+historical_row)`, followed by `render_local_choi_source_display`. This
+pins the source identities, canonical row, result bytes and numerical
+limits; does not re-integrate prior trajectories. The existing workbench
+`--include-historical --local-choi-display JSON SHA256 SOURCE_ROOT`
+uses this projector. No separate verify-only flag is implemented in
+the source-display executable. Source assets and derived numerical
+evidence stay private; original CC BY-NC-ND 4.0 figures are not redistributed.
+The CLI exclusive output checks missing source, existing output and
+linked output parent, but is not a transactional hostile-host attestation.
+
+At an independently reviewed, authorized catalog expansion, the minimal
+record can point to the already existing executable without modifying it:
+`source_status=publisher_text_and_data_required`, `input_policy=operator_local`,
+`intake_cohort=fixed24`, DOI unchanged, documentation this file.
+Entrypoint module `benchmarks.choi_source_display`, path
+`benchmarks/choi_source_display.py`, reviewed SHA256
+5fb5237f1ccdf2c859dc4c7b7dd61af2bd5be747499be7fe4244c4951a8af4ee.
+Use argument vector
+`["python","-m","benchmarks.choi_source_display","--source-root","{source_figures}","--out","{output_json}"]`,
+with `verify_argv=null`, one fresh source-display aggregate JSON artifact
+and stages source-pinned-diagnostic/native-model. Canonical fixed24 cohort
+reference uses the existing DOI inventory lookup; no new paper or scientific
+acceptance identity. Exact raw PDF, author data/clock/firmware and hardware
+remain unresolved.

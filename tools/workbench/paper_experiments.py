@@ -624,6 +624,7 @@ def render_catalog(
     xiang_vector_evidence=None,
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
+    zhang_ipf_source_lock_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -2441,6 +2442,25 @@ def render_catalog(
             load_choi_source_display_projection(path, result_sha, source_root, matches[0])
         )
 
+    if zhang_ipf_source_lock_evidence is not None:
+        from tools.workbench.paper_zhang_ipf_source_lock_evidence import (
+            DOI,
+            load_zhang_ipf_source_lock_projection,
+            render_local_zhang_ipf_source_lock,
+        )
+        if portfolio is None:
+            raise ValueError("Zhang IPF evidence requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhang IPF evidence requires canonical fixed24 paper")
+        path, result_sha, pdf, correction = zhang_ipf_source_lock_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhang_ipf_source_lock(
+            load_zhang_ipf_source_lock_projection(
+                path, result_sha, pdf, correction, matches[0]
+            )
+        )
+
     if fang_fig13_evidence is not None or fang_source_plateaus_evidence is not None:
         if portfolio is None:
             raise ValueError("Fang evidence requires full historical inventory")
@@ -3915,6 +3935,9 @@ def main(argv=None):
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-zhang-ipf-source-lock", nargs=4, metavar=("JSON", "SHA256", "PDF", "CORRECTION")
+    )
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
@@ -4181,6 +4204,7 @@ def main(argv=None):
         xiang_vector_evidence=args.local_xiang_vector,
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,
+        zhang_ipf_source_lock_evidence=args.local_zhang_ipf_source_lock,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

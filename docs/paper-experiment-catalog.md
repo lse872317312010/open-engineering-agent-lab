@@ -80,7 +80,7 @@ must be rendered with its corresponding reviewed checkout.
 To combine the original 24 fixed and 36 classic papers with the current frontier
 papers, append `--include-historical` to the HTML projection. It reads the
 canonical pinned inventories, preserves all 240 historical gate values, and
-embeds the fifteen overlapping catalog supplements without counting them twice.
+embeds the seventeen overlapping catalog supplements without counting them twice.
 The metadata candidates are a separate count and appear only when the
 catalog joins the verified local discovery fixtures. The original classic
 raw-PDF status remains separate from additional online-text observations.
@@ -223,3 +223,9 @@ unavailable author ESO, and saturation/timing/mismatch failures remain.
 - [Operator-local Liu static geometry and aggregate ADC evidence](paper-liu-local-evidence.md): actual canonical result digest and regenerated compiler-description binding; no producer-code receipt or time trace claimed.
 
 - [Brescia isotropic PMSM issued-reference epoch/conditioning](frontier-brescia-epoch.md) uses exact institutional indexed source text and a typed recurrence, not original PDF bytes or author logs.
+
+- [Jansen/Lorenz classic5.5 original modulation normalization](classic-jansen-fig10.md) retains the half/full source interpretation disparity without claiming original raw rotor maps.
+
+- [Wang Fig.18 variable-switching source edge audit](../benchmarks/wang_source_fig18.md) checks observed edges and conditional zoom timing, not switch loss or actual raw sampling.
+
+- [Yepes multiphase H9 source LUT](frontier-yepes-lut.md) independently checks original author sampled constraints, stronger all-phase/all-line conditions, and partial interpolation support. It does not infer source Simulink policy or hardware acceptance.

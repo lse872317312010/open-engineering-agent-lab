@@ -26,7 +26,7 @@ FIXTURES = [
     for name in ("hu", "motor-control", "drive-control", "drive-observers")
 ] + frontier_fixture_paths(ROOT)
 FRONTIER_COUNT = len(build_queue(load_batches(frontier_fixture_paths(ROOT)))["candidates"])
-CATALOG_COUNT = FRONTIER_COUNT + 15
+CATALOG_COUNT = FRONTIER_COUNT + 17
 PORTFOLIO_COUNT = FRONTIER_COUNT + 60
 
 
@@ -175,7 +175,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(len(parser.articles), CATALOG_COUNT)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
-            {"frontier_dec30": FRONTIER_COUNT, "classic36": 8, "fixed24": 7},
+            {"frontier_dec30": FRONTIER_COUNT, "classic36": 9, "fixed24": 8},
         )
         self.assertEqual(
             {row["data-doi"] for row in parser.articles},
@@ -381,7 +381,7 @@ class PaperCatalogHTMLTests(unittest.TestCase):
         self.assertEqual(page, render_catalog(document, include_historical=True))
         parser = parsed(page)
         self.assertEqual(len(parser.articles), PORTFOLIO_COUNT)
-        self.assertEqual(parser.supplements, 15)
+        self.assertEqual(parser.supplements, 17)
         self.assertEqual(
             Counter(row["data-cohort"] for row in parser.articles),
             {"frontier_dec30": FRONTIER_COUNT, "classic36": 36, "fixed24": 24},

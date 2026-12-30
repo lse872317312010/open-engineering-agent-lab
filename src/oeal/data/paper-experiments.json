@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "b544037931dc909906308cf2b20e45e5061e7507",
+  "reviewed_base": "5a51a871975342ebb723465bdecf0deea04c687d",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -263,6 +263,60 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1108/compel-11-2024-0462",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1109/28.370269",
+      "label": "Jansen/Lorenz classic 5.5 original Fig.10 modulation normalization audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local institutional archive PDF, derived interval diagnostic only; no raw PDF or plots redistributed.",
+      "scope": "9 original source plot marker groups, half vs full modulation normalization interval comparisons; 6 glyph pairs ambiguous and 3 not overlapping; existing generated Eq13 at admitted 500/1000Hz checks and independent reciprocal tensor arithmetic.",
+      "remaining_gate": "Source plot normalization may mean amplitude vs peak-to-peak; actual carrier response/filter/PWM/rotor maps and current logs unknown. No author correction or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_jansen_fig10",
+        "path": "benchmarks/classic_jansen_fig10.py",
+        "sha256": "b038d57120740100d0e54a3671c9422d2f67ecc3305476afe7a12b953f1e689d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_jansen_fig10",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_jansen_fig10",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local JSON display audit"
+      ],
+      "documentation": "docs/classic-jansen-fig10.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "5.5",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "5.5"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/28.370269",
+      "intake_cohort": "classic36"
     },
     {
       "doi": "10.1109/41.564157",
@@ -824,6 +878,40 @@
       },
       "source_url": "https://doi.org/10.1109/tie.2025.3552258",
       "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.1109/tie.2026.3688838",
+      "label": "Yepes multiphase H9 author lookup table constraint verification",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact author repository CC BY 4.0, direct pinned Git files locally authorized, no raw coefficients/code redistribution.",
+      "scope": "Actual author six-phase H9 LUT 217313 valid nodes at 50 source grid angles; source one phase/selected opposite-line constraints vs strict all-six/15 pair and dense subset;648 compiled static coefficient probes and boundary interpolation failure.",
+      "remaining_gate": "Canonical ZIP transfer timed out; five exact versioned author GitHub files acquired and pinned. Original IEEE PDF and hardware logs unavailable, no native closed-loop or scientific acceptance; selected sampling constraints not continuous/all-phase proof.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_yepes_lut",
+        "path": "benchmarks/frontier_yepes_lut.py",
+        "sha256": "7824b83054ad5de0694bf0e8758ac6488c2894ba828d1f5509de1803ad701327",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_yepes_lut",
+          "--source-dir",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "strict JSON stdout"
+      ],
+      "documentation": "docs/frontier-yepes-lut.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tie.2026.3688838",
+      "intake_cohort": "frontier_dec30"
     },
     {
       "doi": "10.1109/tie.2026.3741226",
@@ -2023,6 +2111,60 @@
         ]
       },
       "source_url": "https://doi.org/10.3390/s26031072",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/wevj14030064",
+      "label": "Wang variable-switch-frequency Fig.18 source edge observation",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact local publisher CC BY PDF, bounded source display diagnostic; no raw PDF or source image redistributed.",
+      "scope": "Original Fig.18 visible pulse edges across two PDF raster resolutions and18 thresholds; existing OEAL edge counter6; conditional pulse fractions and local zoom vs printed time endpoint mismatch.",
+      "remaining_gate": "Actual scope timebase and phase/polarity unconfirmed, hidden narrow transitions and original source raw switching logs unavailable; no measured switching loss, original controller timing or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.wang_source_fig18",
+        "path": "benchmarks/wang_source_fig18.py",
+        "sha256": "5ad5c94eb75a3c572c963ea9baa94de9694691990ba6ca1809bf33c26cee4e10",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.wang_source_fig18",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.wang_source_fig18",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/wang_source_fig18.md",
+      "pipeline_stages": [
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/wevj14030064",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/wevj14030064"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/wevj14030064",
       "intake_cohort": "fixed24"
     },
     {

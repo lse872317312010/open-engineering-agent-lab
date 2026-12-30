@@ -48,3 +48,5 @@ No source model parameters are silently corrected. Raw plots and
 hardware, precise PWM conventions, combined gain mapping, computation
 delay, saturation behavior and actual component calibration remain
 unverified. No full reproduction or hardware acceptance.
+
+Separate native [Table II three-phase switched R-L loop](classic-zmood-switched-rl.md) retains carrier and gain timing hypotheses and high-gain/one-tick failures. It is not the original Fig17 induction hardware.

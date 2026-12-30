@@ -249,3 +249,23 @@ streams and does not claim registered B1 acceptance.
 The existing fixed24 [Huo Fig.11/12 DAC display audit](../benchmarks/huo_source_dac.md)
 keeps the paper's phase-based bandwidth statement distinct from magnitude
 bandwidth and compares the existing pinned native hypotheses without fitting.
+
+Wave 26–27: [Wu hardware timing source](frontier-wu-hrpwm.md),
+[Liu CTA full-history native simulation](../benchmarks/liu_source_test1.md),
+[Kircanski Fig14 display audit](classic-kircanski-fig14.md), and
+[Zhang protected archive replay](../benchmarks/zhang_study_replay.md) /
+[new source-bound selected-case execution](../benchmarks/zhang_study_execute.md).
+The portfolio navigation partitions declared entrypoint capabilities without
+inferring actual scientific acceptance. Historical source gates stay unchanged.
+
+The [two-paper checkout-only typed execution contract](../benchmarks/paper_study.md) calls only reviewed Zhang and LC cases with their own existing solver and evidence identity. It does not execute catalog argv.
+The existing Zmood paper also has a distinct [source-bound switched R-L study](classic-zmood-switched-rl.md), not an additional paper identity.
+
+Existing historical identities additionally expose the [LuGre Eq15 velocity observer](classic-lugre-velocity.md)
+and [Wróbel Fig7 source-conditional predictive observer comparison](../benchmarks/wrobel_figure7.md).
+Neither admits an unidentified original experiment or removes negative cases.
+
+[Jakobeit exact author checkpoint study](frontier-jakobeit-mrl.md)
+independently reconstructs saved held-out contexts and runs a bounded actual
+actor/plant subset. Indexed column/angle alternatives and termination negatives
+remain distinct from source full stochastic and hardware gates.

@@ -414,11 +414,71 @@ def _portfolio_data(document, entries):
     return fixed, classic, frontier, supplements, count
 
 
+def _pipeline_overview(entries, portfolio, local_panels):
+    """Read-only navigation by declared capabilities; never infer scientific gates."""
+    groups = (
+        ("blocked", "无可调用入口",
+         lambda r: r["entrypoint"] is None),
+        ("native", "目录声明原生模型入口",
+         lambda r: r["entrypoint"] is not None and "native-model" in r["pipeline_stages"]),
+        ("bounded", "其他限定入口（未声明原生模型阶段）",
+         lambda r: r["entrypoint"] is not None and "native-model" not in r["pipeline_stages"]),
+    )
+    out = [
+        '<section class="panel" aria-label="管线入口分布">',
+        "<h2>推进索引 · 按可调用范围定位</h2>",
+        "<p>以下按目录声明分组，不代表论文已经复现或从未仿真。"
+        "原生模型入口可能只是组件、静态或条件性实验；历史原清单与本次凭证独立。</p>",
+        '<div class="metrics">',
+    ]
+    for group, label, predicate in groups:
+        rows = [r for r in entries if predicate(r)]
+        out.append(
+            f'<div class="metric" data-portfolio-availability="{_h(group)}" '
+            f'data-count="{len(rows)}"><strong>{len(rows)}</strong><br>{_h(label)}</div>'
+        )
+    out.append(
+        f'<div class="metric" data-portfolio-availability="local-evidence" '
+        f'data-count="{len(local_panels)}"><strong>{len(local_panels)}</strong>'
+        "<br>本次另行核对的操作者证据面板</div></div>"
+    )
+    for _group, label, predicate in groups:
+        rows = [r for r in entries if predicate(r)]
+        if not rows:
+            continue
+        out.append(f"<details><summary>{_h(label)} · {len(rows)}</summary><ul>")
+        out.extend(
+            f'<li><a href="#{_h(_catalog_anchor(r))}">{_h(r["label"])}</a></li>' for r in rows
+        )
+        out.append("</ul></details>")
+    if portfolio:
+        fixed, classic, _, supplements, _ = portfolio
+        pending = [r for r in classic if r["source_status"] == "exact_source_pending"]
+        missing = len(fixed) + len(classic) - len(supplements)
+        out.append(
+            f"<p>历史原清单 {missing} 篇没有独立补充目录入口，"
+            "不等于没有既有模型或历史实验。</p>"
+        )
+        out.append(
+            f'<details><summary>经典原清单精确 PDF 待核 · {len(pending)}</summary><ul>'
+        )
+        for r in pending:
+            note = "（原清单待核，另有补充目录）" if ("classic", r["id"]) in supplements else ""
+            out.append(
+                f'<li><a href="#{_h(_paper_anchor("classic36", r["id"]))}">'
+                f'{_h(r["title"])}</a>{_h(note)}</li>'
+            )
+        out.append("</ul></details>")
+    out.append("</section>")
+    return "".join(out)
+
+
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
-    yepes_evidence=None, zezula_evidence=None,
+    yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
+    jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -563,6 +623,98 @@ def render_catalog(
             load_zezula_projection(path, result_sha, source_root, matches[0])
         )
 
+    if liu_cta_evidence is not None:
+        from tools.workbench.paper_liu_cta_evidence import (
+            DOI,
+            load_liu_cta_projection,
+            render_local_liu_cta,
+            source,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Liu CTA evidence requires its canonical fixed24 paper in the catalog")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/liu_source_test1.py"
+                or source.sha(Path(source.__file__).read_bytes()) != entry["sha256"]):
+            raise ValueError("Liu CTA reviewed entrypoint differs")
+        root, receipt_sha = liu_cta_evidence
+        local_panels[DOI] = render_local_liu_cta(load_liu_cta_projection(root, receipt_sha))
+
+    if wu_evidence is not None:
+        from tools.workbench.paper_wu_hrpwm_evidence import (
+            DOI,
+            load_wu_hrpwm_projection,
+            render_local_wu_hrpwm,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Wu evidence requires its canonical paper in the catalog")
+        path, result_sha, pdf = wu_evidence
+        local_panels[DOI] = render_local_wu_hrpwm(
+            load_wu_hrpwm_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if jakobeit_evidence is not None:
+        from tools.workbench.paper_jakobeit_mrl_evidence import (
+            DOI,
+            load_jakobeit_mrl_projection,
+            render_local_jakobeit_mrl,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "frontier_dec30"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Jakobeit evidence requires its canonical paper in the catalog")
+        path, result_sha, source_root = jakobeit_evidence
+        local_panels[DOI] = render_local_jakobeit_mrl(
+            load_jakobeit_mrl_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if lugre_evidence is not None:
+        from tools.workbench.paper_lugre_velocity_evidence import (
+            DOI,
+            load_lugre_velocity_projection,
+            render_local_lugre_velocity,
+        )
+
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "classic36"
+        ]
+        if len(matches) != 1:
+            raise ValueError("LuGre evidence requires its canonical classic36 paper in the catalog")
+        path, result_sha, pdf = lugre_evidence
+        local_panels[DOI] = render_local_lugre_velocity(
+            load_lugre_velocity_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if wrobel_evidence is not None:
+        from tools.workbench.paper_wrobel_evidence import (
+            ENTRY,
+            ENTRY_SHA,
+            load_wrobel_projection,
+            render_local_wrobel,
+            source,
+        )
+
+        doi = source.DOI
+        matches = [
+            row for row in entries if row["doi"] == doi and row["intake_cohort"] == "fixed24"
+        ]
+        if len(matches) != 1:
+            raise ValueError("Wrobel evidence requires its canonical fixed24 paper in the catalog")
+        entry = matches[0]["entrypoint"]
+        if entry is None or entry["path"] != ENTRY or entry["sha256"] != ENTRY_SHA:
+            raise ValueError("Wrobel reviewed entrypoint differs")
+        root, receipt_sha = wrobel_evidence
+        local_panels[doi] = render_local_wrobel(load_wrobel_projection(root, receipt_sha))
+
     portfolio = _portfolio_data(document, entries) if include_historical else None
     cohorts = Counter(row["intake_cohort"] for row in entries)
     if portfolio:
@@ -665,6 +817,7 @@ def render_catalog(
     for key, name, count in display_groups:
         sections.append(f'<a href="#{_h(key)}">{_h(name)}（{count}）</a>')
     sections.append("</nav>")
+    sections.append(_pipeline_overview(entries, portfolio, local_panels))
     for key, name, count in display_groups:
         sections.append(f'<section id="{_h(key)}"><h2>{_h(name)}（{count}）</h2>')
         if portfolio and key != "frontier_dec30":
@@ -675,7 +828,9 @@ def render_catalog(
                 supplement = supplements.get((kind, identity))
                 sections.append(_historical_card(
                     row, key, supplement,
-                    local_panel=local_panels.get(row["doi"]) if key == "fixed24" else None,
+                    local_panel=local_panels.get(row["doi"]) if key == "fixed24" else (
+                        local_panels.get(supplement["doi"]) if supplement else None
+                    ),
                 ))
         else:
             sections.extend(
@@ -730,6 +885,19 @@ def main(argv=None):
     parser.add_argument("--zezula-result", type=Path, help="existing Zezula aggregate JSON")
     parser.add_argument("--zezula-result-sha256", help="previously trusted Zezula result digest")
     parser.add_argument("--zezula-source-root", type=Path, help="exact pinned author source files")
+    parser.add_argument("--liu-cta-evidence", type=Path, help="existing four-branch Liu CTA run")
+    parser.add_argument("--liu-cta-receipt-sha256", help="trusted Liu CTA receipt digest")
+    parser.add_argument("--wu-result", type=Path, help="existing Wu HRPWM aggregate JSON")
+    parser.add_argument("--wu-result-sha256", help="trusted Wu HRPWM result digest")
+    parser.add_argument("--wu-source-pdf", type=Path, help="exact pinned Wu publisher PDF")
+    parser.add_argument("--jakobeit-result", type=Path, help="existing Jakobeit aggregate JSON")
+    parser.add_argument("--jakobeit-result-sha256", help="trusted Jakobeit aggregate digest")
+    parser.add_argument("--jakobeit-source-root", type=Path, help="exact pinned author inputs")
+    parser.add_argument("--lugre-result", type=Path, help="existing LuGre velocity aggregate")
+    parser.add_argument("--lugre-result-sha256", help="trusted LuGre aggregate digest")
+    parser.add_argument("--lugre-source-pdf", type=Path, help="exact authorized LuGre PDF")
+    parser.add_argument("--wrobel-evidence", type=Path, help="existing Wrobel conditional replay")
+    parser.add_argument("--wrobel-receipt-sha256", help="trusted Wrobel receipt digest")
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
     if any(value is not None for value in opt) and not all(value is not None for value in opt):
@@ -773,6 +941,26 @@ def main(argv=None):
             "Zezula evidence requires --zezula-result, --zezula-result-sha256 "
             "and --zezula-source-root"
         )
+    liu_cta = (args.liu_cta_evidence, args.liu_cta_receipt_sha256)
+    if any(v is not None for v in liu_cta) and not all(v is not None for v in liu_cta):
+        parser.error("Liu CTA evidence requires --liu-cta-evidence and --liu-cta-receipt-sha256")
+    wu = (args.wu_result, args.wu_result_sha256, args.wu_source_pdf)
+    if any(v is not None for v in wu) and not all(v is not None for v in wu):
+        parser.error("Wu evidence requires --wu-result, --wu-result-sha256 and --wu-source-pdf")
+    jakobeit = (args.jakobeit_result, args.jakobeit_result_sha256, args.jakobeit_source_root)
+    if any(v is not None for v in jakobeit) and not all(v is not None for v in jakobeit):
+        parser.error(
+            "Jakobeit evidence requires --jakobeit-result, --jakobeit-result-sha256 "
+            "and --jakobeit-source-root"
+        )
+    lugre = (args.lugre_result, args.lugre_result_sha256, args.lugre_source_pdf)
+    if any(v is not None for v in lugre) and not all(v is not None for v in lugre):
+        parser.error(
+            "LuGre evidence requires --lugre-result, --lugre-result-sha256 and --lugre-source-pdf"
+        )
+    wrobel = (args.wrobel_evidence, args.wrobel_receipt_sha256)
+    if any(v is not None for v in wrobel) and not all(v is not None for v in wrobel):
+        parser.error("Wrobel evidence requires --wrobel-evidence and --wrobel-receipt-sha256")
     page = render_catalog(
         read_json(args.catalog),
         include_historical=args.include_historical,
@@ -786,6 +974,11 @@ def main(argv=None):
         liu_evidence=liu if all(value is not None for value in liu) else None,
         yepes_evidence=yepes if all(value is not None for value in yepes) else None,
         zezula_evidence=zezula if all(value is not None for value in zezula) else None,
+        liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
+        wu_evidence=wu if all(v is not None for v in wu) else None,
+        jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
+        lugre_evidence=lugre if all(v is not None for v in lugre) else None,
+        wrobel_evidence=wrobel if all(v is not None for v in wrobel) else None,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

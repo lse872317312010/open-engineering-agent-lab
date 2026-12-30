@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 wave15 exact CA-HRPWM and measured table source",
+    "url": "https://www.mdpi.com/2076-0825/14/4/181",
+    "status": "ok",
+    "observed_via": "landing_page",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/act14040181",
+        "title": "A Generalized Center-Aligned High-Resolution Pulse Width Modulator Implementation Using an Output Serializer in Field Programmable Gate Arrays",
+        "year": 2025
+      }
+    ]
+  }
+]

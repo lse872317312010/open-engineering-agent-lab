@@ -68,3 +68,13 @@ ESO, hardware and scientific acceptance remain false.
 Source-bound StudyTools/B1 integration preflight: [exact receipt-based rejection
 and minimal profile proposal](zhang_study_preflight.md). This does not create
 a registered B1 experiment or claim its score.
+
+The [protected scheduled-current archive replay profile](zhang_study_replay.md)
+checks three exact source-bound protocols and separate interval metrics without
+claiming B1 acceptance or another solver.
+
+For a new bounded actual native run, use [the one-case source-bound
+execution adapter](zhang_study_execute.md), which reuses the existing
+solver and verifies exact output bytes with another execution.
+
+The [two-paper checkout-local study contract](paper_study.md) routes only explicit reviewed Zhang and LC identities. It preserves the source/clock/receipt and avoids a generic command runner.

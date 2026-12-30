@@ -1,6 +1,6 @@
 {
   "schema": "oeal.paper-experiment-manifest/1",
-  "reviewed_base": "3012fa57395afccc33a1dbcf9959ff2896f5668b",
+  "reviewed_base": "ec49107f529485968d84afde00a7bb78e03cb9e8",
   "entries": [
     {
       "doi": "10.1002/tee.70480",
@@ -422,6 +422,51 @@
         ]
       },
       "source_url": "https://doi.org/10.1109/60.900501",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/9.376053",
+      "label": "LuGre classic 6.1 Eq15 velocity observer native reversal and clock audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local PDF, derived numerical evidence only; no source PDF redistributed.",
+      "scope": "Ten conditional source Table I velocity-observer cases, 330,000 native RK4 steps, independent adaptive/energy reference and parameter/sensor/sample-clock negatives; distinct from earlier Eq12–14 position observer.",
+      "remaining_gate": "Source author H/k, waveform and actual observer experiment unavailable; 20% friction mismatch and 10ms sampling evidence retained, near-zero endpoint not paper verification or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_lugre_velocity",
+        "path": "benchmarks/classic_lugre_velocity.py",
+        "sha256": "8af9c3afde080e6c2602cddcdf4514d95a08b1175b2f0bc34f759addefb47242",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_lugre_velocity",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON native velocity audit"
+      ],
+      "documentation": "docs/classic-lugre-velocity.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "6.1",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "6.1"
+        ]
+      },
+      "source_url": "https://doi.org/10.1109/9.376053",
       "intake_cohort": "classic36"
     },
     {
@@ -1057,8 +1102,8 @@
       "source_status": "exact_source_pdf_required",
       "input_policy": "operator_local",
       "rights": "Exact authorized local IEEE paper, source display diagnostics only; no PDF/plot redistribution.",
-      "scope": "14 original Fig.9 magnitude/phase features, independent oscillator state-space and Fig.11 proportional crossover/plateau comparison. Printed Eq10/double numerator/half damping hypotheses retained.",
-      "remaining_gate": "Published Fig9 peak and Fig11 frequency annotation disagree with literal parameters conditionally; actual PWM port/plant values, raw frequency sweeps and source implementation unknown. Sensitivities not corrections.",
+      "scope": "14 original Fig.9 magnitude/phase features, independent oscillator state-space and Fig.11 proportional crossover/plateau comparison. Printed Eq10/double numerator/half damping hypotheses retained. Separate Table II three-phase switched R-L native loop uses source R/L/voltage and hypothetical gains/carrier clock, 15,000 control ticks, 214,290 integration segments with independent abc reference.",
+      "remaining_gate": "Published Fig9 peak and Fig11 frequency annotation disagree with literal parameters conditionally; actual PWM port/plant values, raw frequency sweeps and source implementation unknown. Sensitivities not corrections. High-gain one-tick PR fundamental error .0122 A but actual RMS6.315 A, 994 clips; source Fig16 actual digital gains/timing and Fig17 induction data unknown. See linked source-bound switched diagnostic.",
       "entrypoint": {
         "module": "benchmarks.classic_zmood_bode",
         "path": "benchmarks/classic_zmood_bode.py",
@@ -1103,6 +1148,39 @@
       },
       "source_url": "https://doi.org/10.1109/tpel.2003.810852",
       "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1109/tpel.2023.3256424",
+      "label": "Jakobeit MRL exact author checkpoints and saved contexts, conditional native replay",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "GPL-3 exact linked author repository, pinned public numerical data and GEM wheel; CC BY indexed accepted manuscript, no VOR PDF. No source/checkpoint bytes redistributed or executed.",
+      "scope": "150 actual parameter/ODE row pairs; 400 saved context values over 50,000 transitions independently reconstructed; 1250 compiler/native probes, 800 bounded episodes (26971 ticks) with exact actual MRL and RL-AM actor and two negative variants.",
+      "remaining_gate": "Indexed source order vs actual code order and angle convention differ; source full stochastic 20k/motor protocol and retraining not reproduced. No independent hardware or general performance assertion.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_jakobeit_mrl",
+        "path": "benchmarks/frontier_jakobeit_mrl.py",
+        "sha256": "4677f34c6d781146b0986df673d4f0c4e6cf942391d814fe034a64075dd65ebe",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_jakobeit_mrl",
+          "{source_root}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON aggregate"
+      ],
+      "documentation": "docs/frontier-jakobeit-mrl.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1109/tpel.2023.3256424",
+      "intake_cohort": "frontier_dec30"
     },
     {
       "doi": "10.1109/tte.2026.3697259",
@@ -1177,6 +1255,51 @@
         ]
       },
       "source_url": "https://doi.org/10.1177/0278364907073776",
+      "intake_cohort": "classic36"
+    },
+    {
+      "doi": "10.1177/027836499701600207",
+      "label": "Kircanski classic 7.4 source Fig14 restrained joint frequency response audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact authorized local original PDF; derived display intervals only, no raw source image redistribution.",
+      "scope": "Source magnitude[dB]×5, selected resonance/phase/relative gain intervals; ideal second-order and native restrained joint response comparison, 28 independent checks.",
+      "remaining_gate": "External compliance, unknown sweep drive/amplitude, hysteresis and saturation; narrowed fixture cannot reproduce full original response or establish source error/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.classic_kircanski_fig14",
+        "path": "benchmarks/classic_kircanski_fig14.py",
+        "sha256": "011bcbec7be13540cb98e83b7734b252df46139aef5c5e6ceb5c4b34d6042eea",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.classic_kircanski_fig14",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local JSON display audit"
+      ],
+      "documentation": "docs/classic-kircanski-fig14.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "classic",
+        "id": "7.4",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--classic-id",
+          "7.4"
+        ]
+      },
+      "source_url": "https://doi.org/10.1177/027836499701600207",
       "intake_cohort": "classic36"
     },
     {
@@ -1318,6 +1441,39 @@
       "intake_cohort": "frontier_dec30"
     },
     {
+      "doi": "10.3390/act14040181",
+      "label": "Wu CA-HRPWM complete command boundary and conditional PI validation",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY 4.0 PDF supplied locally; no raw source figures redistributed.",
+      "scope": "15,982 valid compare commands and 926,552 transition boundary probes, Appendix semantics vs independent pulse interval; printed Eq19 ambiguity; 30 conditional native held-voltage PI runs total 18,000 ticks.",
+      "remaining_gate": "No HDL synthesis or source-specific ADC/clock/phase parameters; measured source ripple does not match conditional current sample ripple. No original experiment or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_wu_hrpwm",
+        "path": "benchmarks/frontier_wu_hrpwm.py",
+        "sha256": "74e5bd7e1c1276173cc97c925d75e995bcc9f4264b3d90a7e09681e5b0cd2587",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_wu_hrpwm",
+          "{source_pdf}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "stdout JSON aggregate"
+      ],
+      "documentation": "docs/frontier-wu-hrpwm.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/act14040181",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
       "doi": "10.3390/electronics14224542",
       "label": "ST-MFCC delay benchmark",
       "source_status": "source_equations_transcription",
@@ -1447,7 +1603,7 @@
       "source_status": "exact_source_pdf_and_data_required",
       "input_policy": "operator_local",
       "rights": "Exact CC BY 4.0 publisher PDF and four source figures supplied locally; explicit reviewed equation transcription, no raw redistribution.",
-      "scope": "Generated real two-axis complex recurrence with exact source clock; 12 native cases/12000 periods, nominal Eq25 reference, saturation, parameter and timing failures retained.",
+      "scope": "Generated real two-axis complex recurrence with exact source clock; 12 native cases/12000 periods, nominal Eq25 reference, saturation, parameter and timing failures retained. Protected scheduled archive replay and one-case new execution adapters independently verify a three-case typed schedule and actual recorded/new endpoint; see linked documentation, not B1. A typed checkout-only two-paper study adapter provides explicit new execution/verify while retaining distinct source policy and receipt identity; see linked benchmark documentation.",
       "remaining_gate": "Author ESO gains/initialization, measured firmware and raw current traces missing; exact source PDF importer rejects glyph controls and uses separately reviewed transcription; high-speed high-gain clips and source plot envelope mismatch retained; no complete author-loop or hardware acceptance. Exact authenticated StudyTools/B1 preflight rejects unregistered profile, missing endpoint/port stream and incompatible step/initial hold; see benchmarks/zhang_study_preflight.md. No B1 score.",
       "entrypoint": {
         "module": "benchmarks.frontier_zhang_flywheel",
@@ -1542,6 +1698,64 @@
         ]
       },
       "source_url": "https://doi.org/10.3390/en17010147",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/en17122974",
+      "label": "Liu CTA fixed24 Test1 full-history native FOC",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY 4.0 PDF locally supplied; generated sparse evidence only, no source PDF redistributed.",
+      "scope": "Four 0–10 s, 5us conditional averaged native FOC runs, 8,000,000 ticks total; four source Test1 metrics and load epoch 8s; separate measured Eq8 vs Fig2 reference branches; receipt recomputes independent retained-sample balances.",
+      "remaining_gate": "Modified STA peak/settling mismatch preserved; sparse receipt not a second full integration. Source switching inverter/actual limiter and theorem conditions not matched; no independent hardware or full publication acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.liu_source_test1",
+        "path": "benchmarks/liu_source_test1.py",
+        "sha256": "d922cb4670da367f18f58cdc23c62b16225c8fb632c14d2cc91bd603b27e29b4",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.liu_source_test1",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.liu_source_test1",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "cta.json",
+        "standard.json",
+        "modified.json",
+        "modified_fig2.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/liu_source_test1.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/en17122974",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/en17122974"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/en17122974",
       "intake_cohort": "fixed24"
     },
     {
@@ -1661,7 +1875,7 @@
       "source_status": "source_equations_transcription",
       "input_policy": "bundled",
       "rights": "Public paper-derived OEAL code and transcription only; no author raw data.",
-      "scope": "Native LC plus sampled compiled ADRC, fixed-speed and explicit timing, not original full plant.",
+      "scope": "Native LC plus sampled compiled ADRC, fixed-speed and explicit timing, not original full plant. A typed checkout-only two-paper study adapter provides explicit new execution/verify while retaining distinct source policy and receipt identity; see linked benchmark documentation.",
       "remaining_gate": "Missing original measured waveform, PWM/dead-time, speed-loop and source timing.",
       "entrypoint": {
         "module": "benchmarks.li_lc_native",
@@ -1746,6 +1960,52 @@
         ]
       },
       "source_url": "https://doi.org/10.3390/en18164306",
+      "intake_cohort": "fixed24"
+    },
+    {
+      "doi": "10.3390/en18236113",
+      "label": "Wróbel fixed24 Fig7 source-conditional two-inertia predictive observer comparison",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY PDF provided locally; no raw PDF/figure redistribution.",
+      "scope": "Exact source 500us simulation clock and normalized Fig7 reference/load, source mechanical parameters, Euler/RK4 and independent recurrence; 6440 conditional native intervals; five early stops independently LP-confirmed positive common slack.",
+      "remaining_gate": "Actual author Q/R/explicit optimizer/weighting parameters and experimental clock unknown; conditional comparison cannot reproduce paper's reported rise-time improvement; no hardware or original optimizer claim.",
+      "entrypoint": {
+        "module": "benchmarks.wrobel_figure7",
+        "path": "benchmarks/wrobel_figure7.py",
+        "sha256": "706da729c72b24e6ecd04a131ec0d7b5d084379cb392ae8b6edc163730dd92c4",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.wrobel_figure7",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "result.json",
+        "receipt.json"
+      ],
+      "documentation": "benchmarks/wrobel_figure7.md",
+      "pipeline_stages": [
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": {
+        "group": "fixed24",
+        "id": "10.3390/en18236113",
+        "inventory_argv": [
+          "python",
+          "-m",
+          "benchmarks.paper_inventory",
+          "--doi",
+          "10.3390/en18236113"
+        ]
+      },
+      "source_url": "https://doi.org/10.3390/en18236113",
       "intake_cohort": "fixed24"
     },
     {

@@ -587,6 +587,7 @@ def render_catalog(
     kircanski_friction_fig13_evidence=None,
     tnn_protocol_evidence=None,
     gier_transfer_evidence=None,
+    gier_s6_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
     kang_svs_dynamic_evidence=None,
@@ -608,6 +609,7 @@ def render_catalog(
     lugre_fig3_evidence=None,
     boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
+    wrobel_fig7_source_metrics_evidence=None,
     he_table4_evidence=None,
     he_sweep_evidence=None,
     jansen_fig13_evidence=None,
@@ -2862,6 +2864,22 @@ def render_catalog(
             load_wrobel_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if wrobel_fig7_source_metrics_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_wrobel_fig7_source_metrics_evidence import (
+            DOI,
+            load_wrobel_fig7_source_metrics_projection,
+            render_local_wrobel_fig7_source_metrics,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Wrobel Fig7 requires canonical source paper")
+        path, result_sha, pdf, prior = wrobel_fig7_source_metrics_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wrobel_fig7_source_metrics(
+            load_wrobel_fig7_source_metrics_projection(path, result_sha, pdf, prior, canonical[0])
+        )
+
     if lugre_fig3_evidence is not None:
         from tools.workbench.paper_lugre_fig3_lag_evidence import (
             DOI,
@@ -3032,6 +3050,22 @@ def render_catalog(
             load_gier_quadrant_transfer_projection(
                 path, result_sha, pdf, measurement, fem, matches[0], manifest_matches[0]
             )
+        )
+
+    if gier_s6_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_gier_s6_evidence import (
+            DOI,
+            load_gier_s6_projection,
+            render_local_gier_s6,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Gier S6 requires canonical source paper")
+        path, result_sha, pdf, companion = gier_s6_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gier_s6(
+            load_gier_s6_projection(path, result_sha, pdf, companion, canonical[0])
         )
 
     if wen_fcs_staged_evidence is not None:
@@ -3713,6 +3747,8 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "CSV", "PROTOCOL", "PRIOR"))
     parser.add_argument("--local-tnn-protocol", nargs=5,
                         metavar=("JSON", "SHA256", "TORCH", "TF", "CSV"))
+    parser.add_argument("--local-gier-s6", nargs=4,
+                        metavar=("JSON", "SHA256", "PDF", "COMPANION_ZIP"))
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3740,6 +3776,8 @@ def main(argv=None):
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-boglietti-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wrobel-fig7-source-metrics", nargs=4,
+                        metavar=("JSON", "SHA256", "PDF", "PRIOR_ROOT"))
     parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3975,6 +4013,7 @@ def main(argv=None):
         tnn_holdout_evidence=args.local_tnn_holdout,
         tnn_protocol_evidence=args.local_tnn_protocol,
         gier_transfer_evidence=args.local_gier_transfer,
+        gier_s6_evidence=args.local_gier_s6,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
         kang_svs_dynamic_evidence=args.local_kang_svs_dynamic,
@@ -3996,6 +4035,7 @@ def main(argv=None):
         lugre_fig3_evidence=args.local_lugre_fig3,
         boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,
+        wrobel_fig7_source_metrics_evidence=args.local_wrobel_fig7_source_metrics,
         he_table4_evidence=args.local_he_table4,
         he_sweep_evidence=args.local_he_sweep,
         jansen_fig13_evidence=args.local_jansen_fig13,

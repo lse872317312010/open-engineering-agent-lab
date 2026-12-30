@@ -517,6 +517,10 @@ def render_catalog(
     lugre_breakaway_evidence=None,
     zhang_hall_evidence=None,
     marchal_evidence=None,
+    bach_delay_evidence=None,
+    lin_hybrid_evidence=None,
+    franzese_evidence=None,
+    kircanski_stiffness_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1449,6 +1453,67 @@ def render_catalog(
             load_marchal_projection(path, result_sha, source_root, matches[0])
         )
 
+    if bach_delay_evidence is not None:
+        from tools.workbench.paper_bach_delay_current_evidence import (
+            ENTRY_SHA,
+            load_bach_delay_current_projection,
+            render_local_bach_delay_current,
+        )
+        doi = "10.48084/etasr.17634"
+        matches = [row for row in entries if row["doi"] == doi
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Bach evidence requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/bach_delay_current_compensation.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Bach reviewed entrypoint differs")
+        local_panels[doi] = render_local_bach_delay_current(
+            load_bach_delay_current_projection(bach_delay_evidence)
+        )
+
+    if lin_hybrid_evidence is not None:
+        from tools.workbench.paper_lin_hybrid_observer_evidence import (
+            DOI,
+            load_lin_hybrid_projection,
+            render_local_lin_hybrid,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Lin hybrid evidence requires canonical source paper")
+        path, result_sha = lin_hybrid_evidence
+        local_panels[DOI] = render_local_lin_hybrid(
+            load_lin_hybrid_projection(path, result_sha, matches[0])
+        )
+
+    if franzese_evidence is not None:
+        from tools.workbench.paper_franzese_mukca_evidence import (
+            DOI,
+            load_franzese_projection,
+            render_local_franzese,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Franzese evidence requires canonical source paper")
+        path, result_sha, source_root = franzese_evidence
+        local_panels[DOI] = render_local_franzese(
+            load_franzese_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if kircanski_stiffness_evidence is not None:
+        from tools.workbench.paper_kircanski_stiffness_display_evidence import (
+            DOI,
+            load_kircanski_stiffness_display_projection,
+            render_local_kircanski_stiffness_display,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kircanski stiffness evidence requires canonical classic7.4")
+        path, result_sha, pdf = kircanski_stiffness_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kircanski_stiffness_display(
+            load_kircanski_stiffness_display_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1891,6 +1956,10 @@ def main(argv=None):
     parser.add_argument("--local-lugre-breakaway", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-marchal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
+    parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -2051,6 +2120,10 @@ def main(argv=None):
         lugre_breakaway_evidence=args.local_lugre_breakaway,
         zhang_hall_evidence=args.local_zhang_hall,
         marchal_evidence=args.local_marchal,
+        bach_delay_evidence=args.local_bach_delay,
+        lin_hybrid_evidence=args.local_lin_hybrid,
+        franzese_evidence=args.local_franzese,
+        kircanski_stiffness_evidence=args.local_kircanski_stiffness,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

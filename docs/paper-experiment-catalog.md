@@ -394,3 +394,16 @@ classic evidence with original detector/edition limits;
 [Zhang Hall reconstruction](../benchmarks/frontier_zhang_hall.md)
 and [Marchal measured calibration derived torque](frontier-marchal-load-torque.md)
 distinguish actual source evidence from conditional native arithmetic.
+
+[Bach delay-compensation diagnostic](../benchmarks/bach_delay_current_compensation.md)
+and [Lin hybrid observer](../benchmarks/frontier_lin_hybrid_observer.md)
+retain physical-clock and source-epoch guard failures.
+[Kircanski source stiffness display](classic-kircanski-stiffness-display.md)
+supplements the original classic 7.4 source comparison.
+[OpenBLDCData PG quality diagnostic](openbldc-pg-quantization.md) and
+[standalone private panel](openbldc-pg-quality-panel.md) are data-quality tools,
+not additional paper identities. The exact raw CSV remains unavailable.
+
+[Franzese relative calibration geometry](frontier-franzese-mukca.md)
+independently checks saved FK points and held source configuration sets,
+without implying measured absolute pose.

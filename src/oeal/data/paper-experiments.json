@@ -3979,6 +3979,121 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1177/17298806241228371",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.48084/etasr.17634",
+      "label": "Bach source current-deviation delay estimator conditional native replay",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact CC BY4 original PDF; source transcription manually reviewed, original source image/trajectory not redistributed.",
+      "scope": "12×600 fixed-speed OEAL native current periods, physical delay ratio rejection, timing and oracle comparisons, conditional startup torque/inertia bound.",
+      "remaining_gate": "Source PI/timing/clock/trajectory and raw data absent; conditional improvement only two of four cases, no original THD/torque ripple/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.bach_delay_current_compensation",
+        "path": "benchmarks/bach_delay_current_compensation.py",
+        "sha256": "4433e6f2500bee4d5eed590a673e99f30d010a7b802dcb07aba76467163f8445",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.bach_delay_current_compensation",
+          "--source-pdf",
+          "{source_pdf}",
+          "--out",
+          "{output_dir}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/bach_delay_current_compensation.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.48084/etasr.17634",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1038/s41598-026-41212-z",
+      "label": "Lin hybrid ESO flux split-integrator conditional epoch comparison",
+      "source_status": "indexed_exact_text_transcription",
+      "input_policy": "bundled",
+      "rights": "Exact published indexed PMC text, independently typed math notes; publisher PDF bytes absent and prototype data confidential under NDA. No source images or logs redistributed.",
+      "scope": "1440 OEAL fixed-speed native current periods, 96 observer conditions and 22944 steps, 1080 compiler probes, split-integrator omission and voltage/angle epoch negatives.",
+      "remaining_gate": "Source flux/gain choices and timing not fully specified, original prototype data NDA; source performance and computation time context only, no original closed-loop/hardware verification.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_lin_hybrid_observer",
+        "path": "benchmarks/frontier_lin_hybrid_observer.py",
+        "sha256": "3045818e895ad2de062881ad7ddcc889dc0dc0ef2239d108e2b75dee5e22410d",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_lin_hybrid_observer"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate"
+      ],
+      "documentation": "benchmarks/frontier_lin_hybrid_observer.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1038/s41598-026-41212-z",
+      "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.1038/s44172-026-00633-4",
+      "label": "Franzese MUKCa source calibration and independent FK geometry",
+      "source_status": "author_code_and_data_required",
+      "input_policy": "operator_local",
+      "rights": "Exact public MIT author repository and pinned encoder logs/URDFs; official indexed article reviewed, VOR bytes not archived, no raw code/data/PDF bundled.",
+      "scope": "199 actual encoder configurations, 5060 OEAL native transform products, 60 saved calibrated FK coordinates, source row-skip and holdout relative geometry, translation/scale gauges.",
+      "remaining_gate": "Absolute pose ground truth and independent robot hardware verification unavailable; source table/saved repository metrics differ, no optimization rerun or full-science admission.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_franzese_mukca",
+        "path": "benchmarks/frontier_franzese_mukca.py",
+        "sha256": "8b7beab00eb628a02b40bd505437acb4a48516e6ce33de1814c6a8ed74ae4ecb",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_franzese_mukca",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}"
+        ],
+        "verify_argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_franzese_mukca",
+          "--source-root",
+          "{source_root}",
+          "--out",
+          "{output_json}",
+          "--verify-only"
+        ]
+      },
+      "expected_artifacts": [
+        "operator-local source-bound relative geometry aggregate"
+      ],
+      "documentation": "docs/frontier-franzese-mukca.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.1038/s44172-026-00633-4",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

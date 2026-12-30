@@ -1,0 +1,17 @@
+[
+  {
+    "source": "repository",
+    "query": "2026-12-30 source-bound cobot calibration encoder data",
+    "url": "https://research.tudelft.nl/en/publications/accurate-and-affordable-cobot-calibration-without-external-measur/",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.1038/s44172-026-00633-4",
+        "title": "Accurate and affordable cobot calibration without external measurement devices",
+        "year": 2026
+      }
+    ]
+  }
+]

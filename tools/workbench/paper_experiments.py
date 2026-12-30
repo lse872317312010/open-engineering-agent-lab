@@ -580,6 +580,7 @@ def render_catalog(
     colgate_fig3_evidence=None,
     yuan_spectrum_evidence=None,
     sun_metric_evidence=None,
+    sun_fig9_speed_impulse_evidence=None,
     briz_fig21_evidence=None,
     oltem_comparator_evidence=None,
     lugre_pid_fig8_evidence=None,
@@ -609,6 +610,7 @@ def render_catalog(
     hu_budget_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
+    mtpa_motor1_law_evidence=None,
     lugre_fig3_evidence=None,
     boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
@@ -2688,6 +2690,22 @@ def render_catalog(
             load_sun_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if sun_fig9_speed_impulse_evidence is not None:
+        from tools.workbench.paper_sun_fig9_speed_impulse_evidence import (
+            DOI,
+            load_sun_fig9_speed_impulse_projection,
+            render_local_sun_fig9_speed_impulse,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Sun Fig9 requires canonical fixed24 paper")
+        path, receipt, pdf, pages, result_sha = sun_fig9_speed_impulse_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_sun_fig9_speed_impulse(
+            load_sun_fig9_speed_impulse_projection(
+                path, receipt, pdf, pages, result_sha, matches[0]
+            )
+        )
+
     if ichikawa_ipm_evidence is not None:
         from tools.workbench.paper_ichikawa_ipm_fig89_evidence import (
             DOI,
@@ -3230,6 +3248,22 @@ def render_catalog(
         path, result_sha, pdf = mtpa_motor2_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_mtpa_motor2(
             load_mtpa_motor2_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if mtpa_motor1_law_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_mtpa_motor1_law_evidence import (
+            DOI,
+            load_mtpa_motor1_law_projection,
+            render_local_mtpa_motor1_law,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("MTPA Motor1 source law requires canonical fixed24 paper")
+        path, result_sha, pdf = mtpa_motor1_law_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_mtpa_motor1_law(
+            load_mtpa_motor1_law_projection(path, result_sha, pdf, canonical[0])
         )
 
     if zmood_fig12_evidence is not None:
@@ -3790,6 +3824,8 @@ def main(argv=None):
     parser.add_argument("--local-colgate-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yuan-spectrum", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-fig9-speed-impulse", nargs=5,
+                        metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-briz-fig21", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-oltem-comparator", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "CSV", "PRIOR"))
@@ -3829,6 +3865,7 @@ def main(argv=None):
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-mtpa-motor1-law", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-boglietti-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4063,6 +4100,7 @@ def main(argv=None):
         colgate_fig3_evidence=args.local_colgate_fig3,
         yuan_spectrum_evidence=args.local_yuan_spectrum,
         sun_metric_evidence=args.local_sun_metric,
+        sun_fig9_speed_impulse_evidence=args.local_sun_fig9_speed_impulse,
         briz_fig21_evidence=args.local_briz_fig21,
         oltem_comparator_evidence=args.local_oltem_comparator,
         lugre_pid_fig8_evidence=args.local_lugre_pid_fig8,
@@ -4091,6 +4129,7 @@ def main(argv=None):
         hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
+        mtpa_motor1_law_evidence=args.local_mtpa_motor1_law,
         lugre_fig3_evidence=args.local_lugre_fig3,
         boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,

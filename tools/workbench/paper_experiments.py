@@ -478,6 +478,7 @@ def render_catalog(
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
+    liu_cta_test234_evidence=None,
     jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
@@ -542,6 +543,7 @@ def render_catalog(
     sun_presync_evidence=None,
     sun_hfi_carrier_loop_evidence=None,
     kim_single_shunt_evidence=None,
+    kim_carrier_sequence_evidence=None,
     gu_adaptive_gain_evidence=None,
     wang_fps_evidence=None,
     xiang_dual_evidence=None,
@@ -590,6 +592,7 @@ def render_catalog(
     kang_svs_dynamic_evidence=None,
     wang_foqr_observer_evidence=None,
     li_acsmdo_load_evidence=None,
+    li_acsmdo_mismatch_evidence=None,
     frikha_dq_evidence=None,
     wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
@@ -775,6 +778,24 @@ def render_catalog(
             raise ValueError("Liu CTA reviewed entrypoint differs")
         root, receipt_sha = liu_cta_evidence
         local_panels[DOI] = render_local_liu_cta(load_liu_cta_projection(root, receipt_sha))
+
+    if liu_cta_test234_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_liu_source_test234_metrics_evidence import (
+            DOI,
+            load_liu_source_test234_metrics_projection,
+            render_local_liu_source_test234_metrics,
+        )
+        matches = [
+            row for row in entries if row["doi"] == DOI and row["intake_cohort"] == "fixed24"
+        ]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Liu CTA Test2–4 requires canonical fixed24 paper")
+        path, receipt, pdf, result_sha = liu_cta_test234_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test234_metrics(
+            load_liu_source_test234_metrics_projection(path, receipt, pdf, result_sha, canonical[0])
+        )
 
     if wu_evidence is not None:
         from tools.workbench.paper_wu_hrpwm_evidence import (
@@ -1944,6 +1965,20 @@ def render_catalog(
             load_kim_single_shunt_hfi_projection(kim_single_shunt_evidence)
         )
 
+    if kim_carrier_sequence_evidence is not None:
+        from tools.workbench.paper_kim_carrier_sequence_evidence import (
+            DOI,
+            load_kim_carrier_sequence_projection,
+            render_local_kim_carrier_sequence,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kim carrier sequence requires canonical source paper")
+        path, receipt, pdf, pages, result_sha = kim_carrier_sequence_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kim_carrier_sequence(
+            load_kim_carrier_sequence_projection(path, receipt, pdf, pages, result_sha, matches[0])
+        )
+
     if gu_adaptive_gain_evidence is not None:
         from tools.workbench.paper_gu_adaptive_gain_evidence import (
             DOI,
@@ -3083,6 +3118,20 @@ def render_catalog(
             load_li_acsmdo_load_projection(path, receipt, pdf, result_sha, matches[0])
         )
 
+    if li_acsmdo_mismatch_evidence is not None:
+        from tools.workbench.paper_li_acsmdo_mismatch_completion_evidence import (
+            DOI,
+            load_li_acsmdo_mismatch_projection,
+            render_local_li_acsmdo_mismatch,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Li ACSMDO mismatch requires canonical source paper")
+        path, result_sha, pdf, prior = li_acsmdo_mismatch_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_li_acsmdo_mismatch(
+            load_li_acsmdo_mismatch_projection(path, result_sha, pdf, prior, matches[0])
+        )
+
     if mtpa_motor2_evidence is not None:
         from tools.workbench.paper_mtpa_motor2_evidence import (
             DOI,
@@ -3496,6 +3545,8 @@ def main(argv=None):
     parser.add_argument("--zezula-source-root", type=Path, help="exact pinned author source files")
     parser.add_argument("--liu-cta-evidence", type=Path, help="existing four-branch Liu CTA run")
     parser.add_argument("--liu-cta-receipt-sha256", help="trusted Liu CTA receipt digest")
+    parser.add_argument("--local-liu-cta-test234", nargs=4,
+                        metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
     parser.add_argument("--wu-result", type=Path, help="existing Wu HRPWM aggregate JSON")
     parser.add_argument("--wu-result-sha256", help="trusted Wu HRPWM result digest")
     parser.add_argument("--wu-source-pdf", type=Path, help="exact pinned Wu publisher PDF")
@@ -3612,6 +3663,8 @@ def main(argv=None):
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-hfi-carrier-loop", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
+    parser.add_argument("--local-kim-carrier-sequence", nargs=5,
+                        metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3670,6 +3723,8 @@ def main(argv=None):
     parser.add_argument("--local-wang-foqr-observer", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-li-acsmdo-load", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
+    parser.add_argument("--local-li-acsmdo-mismatch", nargs=4,
+                        metavar=("JSON", "SHA256", "PDF", "PRIOR_JSON"))
     parser.add_argument("--local-frikha-dq", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3805,6 +3860,7 @@ def main(argv=None):
         yepes_evidence=yepes if all(value is not None for value in yepes) else None,
         zezula_evidence=zezula if all(value is not None for value in zezula) else None,
         liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
+        liu_cta_test234_evidence=args.local_liu_cta_test234,
         wu_evidence=wu if all(v is not None for v in wu) else None,
         jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
         lugre_evidence=lugre if all(v is not None for v in lugre) else None,
@@ -3875,6 +3931,7 @@ def main(argv=None):
         sun_presync_evidence=args.local_sun_presync,
         sun_hfi_carrier_loop_evidence=args.local_sun_hfi_carrier_loop,
         kim_single_shunt_evidence=args.local_kim_single_shunt,
+        kim_carrier_sequence_evidence=args.local_kim_carrier_sequence,
         gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
         wang_fps_evidence=args.local_wang_fps,
         xiang_dual_evidence=args.local_xiang_dual,
@@ -3923,6 +3980,7 @@ def main(argv=None):
         kang_svs_dynamic_evidence=args.local_kang_svs_dynamic,
         wang_foqr_observer_evidence=args.local_wang_foqr_observer,
         li_acsmdo_load_evidence=args.local_li_acsmdo_load,
+        li_acsmdo_mismatch_evidence=args.local_li_acsmdo_mismatch,
         frikha_dq_evidence=args.local_frikha_dq,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,

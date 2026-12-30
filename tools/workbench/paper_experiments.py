@@ -610,12 +610,14 @@ def render_catalog(
     hu_budget_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
+    mtpa_motor2_fig16_rotation_evidence=None,
     mtpa_motor1_law_evidence=None,
     lugre_fig3_evidence=None,
     boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
     wrobel_fig7_source_metrics_evidence=None,
     he_table4_evidence=None,
+    he_fig6_compensation_evidence=None,
     he_sweep_evidence=None,
     jansen_fig13_evidence=None,
     jansen_fig8_evidence=None,
@@ -2856,6 +2858,22 @@ def render_catalog(
             load_he_table4_excitation_projection(he_table4_evidence)
         )
 
+    if he_fig6_compensation_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_he_fig6_compensation_evidence import (
+            DOI,
+            load_he_fig6_compensation_projection,
+            render_local_he_fig6_compensation,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("He Fig6 requires canonical fixed24 paper")
+        path, result_sha, pdf = he_fig6_compensation_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_fig6_compensation(
+            load_he_fig6_compensation_projection(path, result_sha, pdf, canonical[0])
+        )
+
     if jansen_fig8_evidence is not None:
         from tools.workbench.paper_jansen_fig8_loading_evidence import (
             DOI,
@@ -3248,6 +3266,22 @@ def render_catalog(
         path, result_sha, pdf = mtpa_motor2_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_mtpa_motor2(
             load_mtpa_motor2_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if mtpa_motor2_fig16_rotation_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from tools.workbench.paper_mtpa_motor2_fig16_rotation_evidence import (
+            DOI,
+            load_mtpa_motor2_fig16_rotation_projection,
+            render_local_mtpa_motor2_fig16_rotation,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        canonical = canonical_catalog(doi=DOI)["entries"]
+        if len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Motor2 Fig16 requires canonical fixed24 paper")
+        path, result_sha, pdf, prior = mtpa_motor2_fig16_rotation_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_mtpa_motor2_fig16_rotation(
+            load_mtpa_motor2_fig16_rotation_projection(path, result_sha, pdf, prior, canonical[0])
         )
 
     if mtpa_motor1_law_evidence is not None:
@@ -3864,6 +3898,9 @@ def main(argv=None):
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-mtpa-motor2-fig16", nargs=4, metavar=("JSON", "SHA256", "PDF", "PRIOR")
+    )
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor1-law", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3871,6 +3908,7 @@ def main(argv=None):
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-fig7-source-metrics", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "PRIOR_ROOT"))
+    parser.add_argument("--local-he-fig6-compensation", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4129,12 +4167,14 @@ def main(argv=None):
         hu_budget_evidence=args.local_hu_budget,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
+        mtpa_motor2_fig16_rotation_evidence=args.local_mtpa_motor2_fig16,
         mtpa_motor1_law_evidence=args.local_mtpa_motor1_law,
         lugre_fig3_evidence=args.local_lugre_fig3,
         boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,
         wrobel_fig7_source_metrics_evidence=args.local_wrobel_fig7_source_metrics,
         he_table4_evidence=args.local_he_table4,
+        he_fig6_compensation_evidence=args.local_he_fig6_compensation,
         he_sweep_evidence=args.local_he_sweep,
         jansen_fig13_evidence=args.local_jansen_fig13,
         jansen_fig8_evidence=args.local_jansen_fig8,

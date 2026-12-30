@@ -482,6 +482,7 @@ def render_catalog(
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
+    bauer_validation_evidence=None,
     bam_holdout_evidence=None,
     bam_erob_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
@@ -544,6 +545,7 @@ def render_catalog(
     ortatepe_srls_evidence=None,
     alzayed_direct_voltage_evidence=None,
     ichikawa_ipm_evidence=None,
+    chen_affrls_evidence=None,
     chen_idv_evidence=None,
     zhou_variable_flux_evidence=None,
     ju_flexible_evidence=None,
@@ -575,12 +577,14 @@ def render_catalog(
     gier_transfer_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
+    kang_svs_dynamic_evidence=None,
     wang_foqr_observer_evidence=None,
     li_acsmdo_load_evidence=None,
     frikha_dq_evidence=None,
     wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
     wu_hrpwm_display_evidence=None,
+    liu_rank_fig2_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
     wensing_fig11_evidence=None,
@@ -1070,6 +1074,23 @@ def render_catalog(
         path, result_sha, source_root = bam_holdout_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_bam_momentum_holdout(
             load_bam_momentum_holdout_projection(path, result_sha, source_root, manifest_matches[0])
+        )
+
+    if bauer_validation_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_bauer_validation_evidence import (
+            DOI,
+            load_bauer_validation_projection,
+            render_local_bauer_validation,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Bauer validation requires canonical source paper")
+        path, result_sha, source_root = bauer_validation_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bauer_validation(
+            load_bauer_validation_projection(path, result_sha, source_root, manifest_matches[0])
         )
 
     if gao_paired_evidence is not None:
@@ -1958,6 +1979,20 @@ def render_catalog(
             load_chen_idv_projection(path, result_sha, pdf, matches[0])
         )
 
+    if chen_affrls_evidence is not None:
+        from tools.workbench.paper_chen_idv_affrls_loop_evidence import (
+            DOI,
+            load_chen_idv_affrls_loop_projection,
+            render_local_chen_idv_affrls_loop,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Chen AFFRLS requires canonical source paper")
+        path, result_sha, pdf = chen_affrls_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_idv_affrls_loop(
+            load_chen_idv_affrls_loop_projection(path, result_sha, pdf, matches[0])
+        )
+
     if zhou_variable_flux_evidence is not None:
         from tools.workbench.paper_zhou_variable_flux_evidence import (
             DOI,
@@ -2305,6 +2340,27 @@ def render_catalog(
         key = DOI.lower()
         local_panels[key] = local_panels.get(key, "") + render_local_liu_fig10_cooling(
             load_liu_fig10_cooling_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if liu_rank_fig2_evidence is not None:
+        from oeal.paper_experiments import catalog
+        from tools.workbench.paper_liu_rank_fig2_evidence import (
+            DOI,
+            load_liu_rank_fig2_projection,
+            render_local_liu_rank_fig2,
+        )
+        key = DOI.lower()
+        matches = [row for row in entries if row["doi"] == key]
+        if len(matches) != 1:
+            raise ValueError("Liu Fig2 requires canonical classic 3.2")
+        canonical = catalog(doi=DOI)["entries"]
+        if (len(canonical) != 1
+                or matches[0]["queue_match"] not in {"not_requested", "not_in_queue"}
+                or dict(matches[0], queue_match="not_requested") != canonical[0]):
+            raise ValueError("Liu Fig2 enriched catalog identity differs")
+        path, result_sha, pdf = liu_rank_fig2_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_liu_rank_fig2(
+            load_liu_rank_fig2_projection(path, result_sha, pdf, canonical[0])
         )
 
     if kircanski_contact_evidence is not None:
@@ -2770,6 +2826,20 @@ def render_catalog(
         path, result_sha, pdf = frikha_dq_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_frikha_dq_sampled(
             load_frikha_dq_sampled_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if kang_svs_dynamic_evidence is not None:
+        from tools.workbench.paper_kang_svs_dynamic_evidence import (
+            DOI,
+            load_kang_svs_dynamic_projection,
+            render_local_kang_svs_dynamic,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kang SVS dynamic requires canonical source paper")
+        path, receipt, source_root, result_sha = kang_svs_dynamic_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kang_svs_dynamic(
+            load_kang_svs_dynamic_projection(path, receipt, source_root, result_sha, matches[0])
         )
 
     if wang_foqr_observer_evidence is not None:
@@ -3248,6 +3318,8 @@ def main(argv=None):
     parser.add_argument("--local-colgate-unilateral", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-bassani-avc", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gier-fig16", type=Path, help="operator-local verified Fig16 root")
+    parser.add_argument("--local-bauer-validation", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-holdout", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bam-erob", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-gao-paired", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3325,6 +3397,7 @@ def main(argv=None):
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
     parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-chen-affrls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3363,6 +3436,8 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
+    parser.add_argument("--local-kang-svs-dynamic", nargs=4,
+                        metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
     parser.add_argument("--local-wang-foqr-observer", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-li-acsmdo-load", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
@@ -3370,6 +3445,7 @@ def main(argv=None):
     parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wu-hrpwm-display", type=Path, help="reviewed result root")
+    parser.add_argument("--local-liu-rank-fig2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3512,6 +3588,7 @@ def main(argv=None):
         colgate_unilateral_evidence=args.local_colgate_unilateral,
         bassani_avc_evidence=args.local_bassani_avc,
         gier_fig16_evidence=args.local_gier_fig16,
+        bauer_validation_evidence=args.local_bauer_validation,
         bam_holdout_evidence=args.local_bam_holdout,
         bam_erob_evidence=args.local_bam_erob,
         gao_paired_evidence=args.local_gao_paired,
@@ -3572,6 +3649,7 @@ def main(argv=None):
         ortatepe_srls_evidence=args.local_ortatepe_srls,
         alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
         ichikawa_ipm_evidence=args.local_ichikawa_ipm,
+        chen_affrls_evidence=args.local_chen_affrls,
         chen_idv_evidence=args.local_chen_idv,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
         ju_flexible_evidence=args.local_ju_flexible,
@@ -3603,12 +3681,14 @@ def main(argv=None):
         gier_transfer_evidence=args.local_gier_transfer,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
+        kang_svs_dynamic_evidence=args.local_kang_svs_dynamic,
         wang_foqr_observer_evidence=args.local_wang_foqr_observer,
         li_acsmdo_load_evidence=args.local_li_acsmdo_load,
         frikha_dq_evidence=args.local_frikha_dq,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,
         wu_hrpwm_display_evidence=args.local_wu_hrpwm_display,
+        liu_rank_fig2_evidence=args.local_liu_rank_fig2,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
         wensing_fig11_evidence=args.local_wensing_fig11,

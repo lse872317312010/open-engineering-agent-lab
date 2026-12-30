@@ -461,3 +461,12 @@ workflow matches and test parity gaps, with no skip or dispatch authority.
 [Wrobel Table1/2 metric audit](wrobel-metric-audit.md) supplements Fig.7 with
 source rounding comparisons and conditional cost/weight negatives, not new
 author hardware or observer implementation acceptance.
+
+[He signed source table sweep](he-source-sweep.md) adds independent numerical
+and conditional native sensitivity checks without replacing FFRLS/activation
+evidence. [Jansen Fig8 loading](classic-jansen-fig8-loading.md) distinguishes
+source magnitude and unknown phase and does not extrapolate the supported
+500 Hz model to the source's 60 Hz condition.
+[Gu virtual-vector adaptive gain](../benchmarks/gu_adaptive_gain.md) separates
+source display and conditional gain identification, retaining normalization,
+excitation, singular input and wrong-voltage-epoch failures.

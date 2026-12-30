@@ -534,10 +534,13 @@ def render_catalog(
     hu_mfpdsc_evidence=None,
     sun_presync_evidence=None,
     kim_single_shunt_evidence=None,
+    gu_adaptive_gain_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     lugre_fig3_evidence=None,
     wrobel_metric_evidence=None,
+    he_sweep_evidence=None,
+    jansen_fig8_evidence=None,
     xiang_vector_evidence=None,
     wang_ssfm_evidence=None,
     choi_source_display_evidence=None,
@@ -1712,6 +1715,25 @@ def render_catalog(
             load_kim_single_shunt_hfi_projection(kim_single_shunt_evidence)
         )
 
+    if gu_adaptive_gain_evidence is not None:
+        from tools.workbench.paper_gu_adaptive_gain_evidence import (
+            DOI,
+            ENTRY_SHA,
+            load_gu_adaptive_gain_projection,
+            render_local_gu_adaptive_gain,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        if len(matches) != 1:
+            raise ValueError("Gu adaptive gain evidence requires canonical source paper")
+        entry = matches[0]["entrypoint"]
+        if (entry is None or entry["path"] != "benchmarks/gu_adaptive_gain.py"
+                or entry["sha256"] != ENTRY_SHA):
+            raise ValueError("Gu adaptive gain reviewed entrypoint differs")
+        local_panels[DOI] = render_local_gu_adaptive_gain(
+            load_gu_adaptive_gain_projection(gu_adaptive_gain_evidence)
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1801,6 +1823,43 @@ def render_catalog(
             local_panels[doi] = local_panels.get(doi, "") + render_local_fang_source_plateaus(
                 load_fang_source_plateaus_projection(path, result_sha, pdf, matches[0])
             )
+
+    if he_sweep_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_he_source_sweep_evidence import (
+            DOI,
+            load_he_sweep_projection,
+            render_local_he_sweep,
+        )
+        if portfolio is None:
+            raise ValueError("He sweep evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        catalog_matches = [row for row in entries if row["doi"] == DOI]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("He sweep requires canonical fixed24 paper")
+        path, result_sha, pdf = he_sweep_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_sweep(
+            load_he_sweep_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if jansen_fig8_evidence is not None:
+        from tools.workbench.paper_jansen_fig8_loading_evidence import (
+            DOI,
+            load_jansen_fig8_loading_projection,
+            render_local_jansen_fig8_loading,
+        )
+        if portfolio is None:
+            raise ValueError("Jansen Fig8 evidence requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.5"]
+        if len(matches) != 1 or len([row for row in entries if row["doi"] == DOI]) != 1:
+            raise ValueError("Jansen Fig8 requires canonical classic 5.5")
+        path, result_sha, pdf = jansen_fig8_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jansen_fig8_loading(
+            load_jansen_fig8_loading_projection(path, result_sha, pdf, matches[0])
+        )
 
     if wrobel_metric_evidence is not None:
         from tools.workbench.paper_wrobel_metric_audit_evidence import (
@@ -2304,10 +2363,13 @@ def main(argv=None):
     parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
+    parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
@@ -2488,10 +2550,13 @@ def main(argv=None):
         hu_mfpdsc_evidence=args.local_hu_mfpdsc,
         sun_presync_evidence=args.local_sun_presync,
         kim_single_shunt_evidence=args.local_kim_single_shunt,
+        gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         lugre_fig3_evidence=args.local_lugre_fig3,
         wrobel_metric_evidence=args.local_wrobel_metric,
+        he_sweep_evidence=args.local_he_sweep,
+        jansen_fig8_evidence=args.local_jansen_fig8,
         xiang_vector_evidence=args.local_xiang_vector,
         wang_ssfm_evidence=args.local_wang_ssfm,
         choi_source_display_evidence=args.local_choi_display,

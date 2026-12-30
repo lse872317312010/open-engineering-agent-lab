@@ -4553,6 +4553,42 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.3390/electronics15163510",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.3390/wevj17030145",
+      "label": "Gu virtual-vector model-free adaptive gain source and conditional native diagnostic",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact open publisher CC BY PDF and exact source-rendered page image; source display intervals only, no source PDF or image redistributed.",
+      "scope": "6000 native voltage holds, 162 gain diagnostic branches and 323838 estimated epochs, independent matrix exponential reference, literal dimensional/zero-excitation/wrong-epoch negative and source Fig10/11 display bands.",
+      "remaining_gate": "Source printed increment normalization, observer gains, excitation and input epochs not fully identified; no complete author virtual-vector MPC, LESO, closed-loop, original raw or hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.gu_adaptive_gain",
+        "path": "benchmarks/gu_adaptive_gain.py",
+        "sha256": "938b9eae36d3812b9f50190b48a2c91a1385966c2895f09fb2f9843b4ac7efde",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.gu_adaptive_gain",
+          "{source_pdf}",
+          "{source_page_png}",
+          "{output_json}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped numerical aggregate and receipt"
+      ],
+      "documentation": "benchmarks/gu_adaptive_gain.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.3390/wevj17030145",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

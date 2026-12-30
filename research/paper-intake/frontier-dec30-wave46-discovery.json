@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 model-free predictive current adaptive gain source-ready",
+    "url": "https://doi.org/10.3390/wevj17030145",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.3390/wevj17030145",
+        "title": "A Virtual-Vector Based Model-Free Predictive Current Control for PMSM Drives with Adaptive Control Gain",
+        "year": 2026
+      }
+    ]
+  }
+]

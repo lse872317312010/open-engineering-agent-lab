@@ -497,8 +497,10 @@ def render_catalog(
     laksar_evidence=None,
     wang_joint_source_evidence=None,
     jansen_pwm_evidence=None,
+    lisinski_fig6_evidence=None,
     lisinski_evidence=None,
     yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
+    wohlleben_family_evidence=None,
     wohlleben_evidence=None,
     katz_cross_evidence=None,
     hu_fig13_evidence=None,
@@ -550,6 +552,7 @@ def render_catalog(
     zhou_variable_flux_evidence=None,
     ju_flexible_evidence=None,
     lu_composite_evidence=None,
+    liu_mdz_moving_evidence=None,
     liu_angle_evidence=None,
     yu_lns_evidence=None,
     kovbasa_gan_evidence=None,
@@ -592,6 +595,7 @@ def render_catalog(
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     lugre_fig3_evidence=None,
+    boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
     he_table4_evidence=None,
     he_sweep_evidence=None,
@@ -1255,6 +1259,20 @@ def render_catalog(
             load_lisinski_mppc_projection(path, result_sha, pdf, matches[0])
         )
 
+    if lisinski_fig6_evidence is not None:
+        from tools.workbench.paper_lisinski_fig6_load_evidence import (
+            DOI,
+            load_lisinski_fig6_load_projection,
+            render_local_lisinski_fig6_load,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Lisiński Fig6 requires canonical source paper")
+        path, receipt, source_root, result_sha = lisinski_fig6_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lisinski_fig6_load(
+            load_lisinski_fig6_load_projection(path, receipt, source_root, result_sha, matches[0])
+        )
+
     if yuan_ramp_evidence is not None:
         from tools.workbench.paper_yuan_source_ramp_evidence import (
             ENTRY_SHA,
@@ -1319,6 +1337,25 @@ def render_catalog(
         path, result_sha, source_root = wohlleben_evidence
         local_panels[DOI] = render_local_wohlleben_fourbar(
             load_wohlleben_fourbar_projection(path, result_sha, source_root, matches[0])
+        )
+
+    if wohlleben_family_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wohlleben_stair_family_evidence import (
+            DOI,
+            load_wohlleben_stair_family_projection,
+            render_local_wohlleben_stair_family,
+        )
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        manifest_matches = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Wohlleben Stair1 requires canonical source paper")
+        path, result_sha, source_root, prior = wohlleben_family_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wohlleben_stair_family(
+            load_wohlleben_stair_family_projection(
+                path, result_sha, source_root, prior, manifest_matches[0]
+            )
         )
 
     if hu_fig13_evidence is not None:
@@ -2607,6 +2644,23 @@ def render_catalog(
             load_jansen_fig13_kinematics_projection(path, result_sha, pdf, canonical[0])
         )
 
+    if boglietti_fig12_evidence is not None:
+        from tools.workbench.paper_boglietti_fig12_evidence import (
+            load_boglietti_fig12_projection,
+            render_local_boglietti_fig12,
+        )
+        if portfolio is None:
+            raise ValueError("Boglietti Fig12 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "9.2"]
+        if len(matches) != 1:
+            raise ValueError("Boglietti Fig12 requires canonical classic 9.2")
+        path, result_sha, pdf = boglietti_fig12_evidence
+        key = "classic:9.2"
+        local_panels[key] = local_panels.get(key, "") + render_local_boglietti_fig12(
+            load_boglietti_fig12_projection(path, result_sha, pdf, matches[0])
+        )
+
     if wrobel_metric_evidence is not None:
         from tools.workbench.paper_wrobel_metric_audit_evidence import (
             DOI,
@@ -2840,6 +2894,20 @@ def render_catalog(
         path, receipt, source_root, result_sha = kang_svs_dynamic_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_kang_svs_dynamic(
             load_kang_svs_dynamic_projection(path, receipt, source_root, result_sha, matches[0])
+        )
+
+    if liu_mdz_moving_evidence is not None:
+        from tools.workbench.paper_liu_mdz_moving_epoch_evidence import (
+            DOI,
+            load_liu_mdz_moving_epoch_projection,
+            render_local_liu_mdz_moving_epoch,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Liu moving epoch requires canonical source paper")
+        path, result_sha, pdf = liu_mdz_moving_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_mdz_moving_epoch(
+            load_liu_mdz_moving_epoch_projection(path, result_sha, pdf, matches[0])
         )
 
     if wang_foqr_observer_evidence is not None:
@@ -3346,10 +3414,14 @@ def main(argv=None):
     )
     parser.add_argument("--local-wang-joint-source", type=Path, help="reviewed result root")
     parser.add_argument("--local-jansen-pwm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lisinski-fig6", nargs=4,
+                        metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
     parser.add_argument("--local-lisinski-mppc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yuan-ramp", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-current", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-wohlleben-family", nargs=4,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT", "PRIOR"))
     parser.add_argument(
         "--local-wohlleben-fourbar", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -3438,6 +3510,7 @@ def main(argv=None):
     parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
     parser.add_argument("--local-kang-svs-dynamic", nargs=4,
                         metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
+    parser.add_argument("--local-liu-mdz-moving", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-foqr-observer", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-li-acsmdo-load", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
@@ -3453,6 +3526,7 @@ def main(argv=None):
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-boglietti-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -3654,6 +3728,7 @@ def main(argv=None):
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
         ju_flexible_evidence=args.local_ju_flexible,
         lu_composite_evidence=args.local_lu_composite,
+        liu_mdz_moving_evidence=args.local_liu_mdz_moving,
         liu_angle_evidence=args.local_liu_angle,
         yu_lns_evidence=args.local_yu_lns,
         kovbasa_gan_evidence=args.local_kovbasa_gan,
@@ -3696,6 +3771,7 @@ def main(argv=None):
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         lugre_fig3_evidence=args.local_lugre_fig3,
+        boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,
         he_table4_evidence=args.local_he_table4,
         he_sweep_evidence=args.local_he_sweep,
@@ -3711,10 +3787,12 @@ def main(argv=None):
         laksar_evidence=args.local_laksar_fivephase,
         wang_joint_source_evidence=args.local_wang_joint_source,
         jansen_pwm_evidence=args.local_jansen_pwm,
+        lisinski_fig6_evidence=args.local_lisinski_fig6,
         lisinski_evidence=args.local_lisinski_mppc,
         yuan_ramp_evidence=args.local_yuan_ramp,
         kircanski_current_evidence=args.local_kircanski_current,
         yu_hao_rv_evidence=args.local_yu_hao_rv,
+        wohlleben_family_evidence=args.local_wohlleben_family,
         wohlleben_evidence=args.local_wohlleben_fourbar,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.

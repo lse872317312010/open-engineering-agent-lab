@@ -4094,6 +4094,40 @@
       "cohort_ref": null,
       "source_url": "https://doi.org/10.1038/s44172-026-00633-4",
       "intake_cohort": "frontier_dec30"
+    },
+    {
+      "doi": "10.2478/pead-2026-0002",
+      "label": "Teler current sensor fault estimators sequential timing and vector source audit",
+      "source_status": "exact_source_pdf_required",
+      "input_policy": "operator_local",
+      "rights": "Exact publisher CC BY4 PDF; original displayed RGB bars reviewed locally, source charts and raw logs not redistributed.",
+      "scope": "150 original displayed bar intervals and 36 source summary statistics; 4000 OEAL native holds, generated 960 probes, 56 conditional estimator cases and rejected prefixes, causal Savitzky Golay, Jacobian/epoch and wrap negatives.",
+      "remaining_gate": "Original LUT, logs, pole count and exact sample time not available; synthetic map and p/timing declared assumptions, no original closed-loop/hardware acceptance.",
+      "entrypoint": {
+        "module": "benchmarks.frontier_teler_current_estimators",
+        "path": "benchmarks/frontier_teler_current_estimators.py",
+        "sha256": "c175b1a4b7bf87217fd1b45ca6f50bc6e76e1422a1d37f2f1522d8ad79b1db87",
+        "argv": [
+          "python",
+          "-m",
+          "benchmarks.frontier_teler_current_estimators",
+          "{source_pdf}"
+        ],
+        "verify_argv": null
+      },
+      "expected_artifacts": [
+        "operator-local source-scoped aggregate"
+      ],
+      "documentation": "benchmarks/frontier_teler_current_estimators.md",
+      "pipeline_stages": [
+        "generate-algorithm",
+        "run-algorithm",
+        "native-model",
+        "source-pinned-diagnostic"
+      ],
+      "cohort_ref": null,
+      "source_url": "https://doi.org/10.2478/pead-2026-0002",
+      "intake_cohort": "frontier_dec30"
     }
   ]
 }

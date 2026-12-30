@@ -1,0 +1,17 @@
+[
+  {
+    "source": "publisher",
+    "query": "2026-12-30 current sensor fault estimator timing",
+    "url": "https://doi.org/10.2478/pead-2026-0002",
+    "status": "ok",
+    "observed_via": "index",
+    "observed_on": "2026-12-30",
+    "records": [
+      {
+        "doi": "10.2478/pead-2026-0002",
+        "title": "Analysis of Open-Loop Current Estimators for Current Sensor Fault Compensation in PMSM Motor Drive",
+        "year": 2026
+      }
+    ]
+  }
+]

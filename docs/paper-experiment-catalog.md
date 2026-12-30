@@ -407,3 +407,8 @@ not additional paper identities. The exact raw CSV remains unavailable.
 [Franzese relative calibration geometry](frontier-franzese-mukca.md)
 independently checks saved FK points and held source configuration sets,
 without implying measured absolute pose.
+
+[Teler current sensor estimators](../benchmarks/frontier_teler_current_estimators.md)
+compares displayed results with conditional estimator timing.
+[Kahsay source difference balance](kahsay-sim-difference-balance.md)
+retains conditional shaft-port and inertia ambiguity.

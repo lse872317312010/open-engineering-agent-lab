@@ -521,6 +521,8 @@ def render_catalog(
     lin_hybrid_evidence=None,
     franzese_evidence=None,
     kircanski_stiffness_evidence=None,
+    kahsay_difference_evidence=None,
+    teler_evidence=None,
 ):
     """Return deterministic self-contained HTML; no output/source writes."""
     entries = _match_manifest(document)
@@ -1514,6 +1516,34 @@ def render_catalog(
             load_kircanski_stiffness_display_projection(path, result_sha, pdf, matches[0])
         )
 
+    if kahsay_difference_evidence is not None:
+        from tools.workbench.paper_kahsay_sim_difference_evidence import (
+            DOI,
+            load_kahsay_sim_difference_projection,
+            render_local_kahsay_sim_difference,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Kahsay difference evidence requires canonical fixed24 paper")
+        path, result_sha, pdf = kahsay_difference_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kahsay_sim_difference(
+            load_kahsay_sim_difference_projection(path, result_sha, pdf, matches[0])
+        )
+
+    if teler_evidence is not None:
+        from tools.workbench.paper_teler_current_estimators_evidence import (
+            DOI,
+            load_teler_current_projection,
+            render_local_teler_current,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Teler evidence requires canonical source paper")
+        path, result_sha, pdf = teler_evidence
+        local_panels[DOI] = render_local_teler_current(
+            load_teler_current_projection(path, result_sha, pdf, matches[0])
+        )
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -1960,6 +1990,8 @@ def main(argv=None):
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-teler", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -2124,6 +2156,8 @@ def main(argv=None):
         lin_hybrid_evidence=args.local_lin_hybrid,
         franzese_evidence=args.local_franzese,
         kircanski_stiffness_evidence=args.local_kircanski_stiffness,
+        kahsay_difference_evidence=args.local_kahsay_difference,
+        teler_evidence=args.local_teler,
         sorrentino_evidence=args.local_sorrentino_friction,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,

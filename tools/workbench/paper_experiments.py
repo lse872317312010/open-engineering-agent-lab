@@ -557,6 +557,7 @@ def render_catalog(
     liu_series_evidence=None,
     deluca_passivity_evidence=None,
     laksar_evidence=None,
+    laksar_holdout_evidence=None,
     wang_joint_source_evidence=None,
     jansen_pwm_evidence=None,
     lisinski_fig6_evidence=None,
@@ -606,6 +607,7 @@ def render_catalog(
     cui_inverter_evidence=None,
     fang_fig13_evidence=None,
     fang_source_plateaus_evidence=None,
+    fang_frf_evidence=None,
     wolfrom_evidence=None,
     wolfrom_impedance_evidence=None,
     qu_evidence=None,
@@ -690,6 +692,7 @@ def render_catalog(
     haddadin_fig6_momentum_evidence=None,
     wensing_sea_forced_evidence=None,
     wensing_geometry_evidence=None,
+    wensing_fig4_evidence=None,
     hu_budget_evidence=None,
     hu_fig15_vector_evidence=None,
     hu_fig11_evidence=None,
@@ -1799,6 +1802,43 @@ def render_catalog(
                     "作者拟合地图绑定未确认，不能定性为作者错误。200ns 是示波器采样非控制周期；"
                     "测点、Ch7 比例和控制时序未知，非动态原生闭环或硬件验收。",
                     (("运行器", projection["code_sha"]),),
+                ),
+            ))
+
+    if laksar_holdout_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_laksar_holdout_evidence import (
+            DOI,
+            load_laksar_holdout_projection,
+            render_local_laksar_holdout,
+        )
+        option = laksar_holdout_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Laksar holdout requires result, SHA256 and exact source root")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Laksar holdout requires canonical frontier paper")
+        # _match_manifest already authenticates all non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, source_root = option
+        projection = load_laksar_holdout_projection(path, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_laksar_holdout(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对13份作者数据/源码资产及同拍CH7/CH8采样摘要。"
+                    "CC BY数据、软件许可未知、未取得原始IEEE VOR。未执行源代码。",
+                    (("结果摘要", result_sha), ("运行器", projection["runner_sha256"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "同一CH8记录前后各750,000样本时间留出，非独立试验。"
+                    "训练基波最近条件电角速度地图5个近优候选均劣于训练谐波模型留出RMS；"
+                    "最优第三谐波差约1.54A，错误极对与换谐波负例保留。实际测点、"
+                    "增益、Machine2/转矩与控制时序未知，非源控制器算法确认或"
+                    "动态原生闭环。本次只核对既有聚合与源/代码，不重跑。",
                 ),
             ))
 
@@ -4193,6 +4233,30 @@ def render_catalog(
                 load_fang_source_plateaus_projection(path, result_sha, pdf, matches[0])
             )
 
+    if fang_frf_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_fang_frf_evidence import (
+            DOI,
+            load_fang_frf_projection,
+            render_local_fang_frf,
+        )
+        if portfolio is None:
+            raise ValueError("Fang FRF requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Fang FRF requires canonical fixed24 paper")
+        option = fang_frf_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Fang FRF requires reviewed JSON, SHA256 and exact PDF")
+        path, result_sha, pdf = option
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_fang_frf_projection(path,result_sha,pdf,historical[0],row,canonical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_fang_frf(projection)
+
     if wang_rst_locus_evidence is not None:
         from tools.workbench.paper_wang_rst_fig11_locus_evidence import (
             DOI,
@@ -4610,6 +4674,32 @@ def render_catalog(
         path, result_sha, pdf = wensing_geometry_evidence
         local_panels[key] = local_panels.get(key, "") + render_local_wensing_geometry(
             load_wensing_geometry_projection(
+                path, result_sha, pdf, historical[0], raw[0], canonical[0]
+            )
+        )
+
+    if wensing_fig4_evidence is not None:
+        from oeal.paper_experiments import catalog as canonical_catalog
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_wensing_fig4_evidence import (
+            DOI,
+            load_wensing_fig4_projection,
+            render_local_wensing_fig4,
+        )
+        if portfolio is None:
+            raise ValueError("Wensing Fig4 requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        key = DOI.lower()
+        historical = [row for row in classic_rows if row["id"] == "8.2"]
+        current = [row for row in entries if row["doi"] == key]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == key]
+        canonical = canonical_catalog(doi=key)["entries"]
+        if not all(len(rows) == 1 for rows in (historical, current, raw, canonical)):
+            raise ValueError("Wensing Fig4 requires canonical classic 8.2")
+        # _match_manifest has already verified every non-queue field of current.
+        path, result_sha, pdf = wensing_fig4_evidence
+        local_panels[key] = local_panels.get(key, "") + render_local_wensing_fig4(
+            load_wensing_fig4_projection(
                 path, result_sha, pdf, historical[0], raw[0], canonical[0]
             )
         )
@@ -5637,6 +5727,9 @@ def main(argv=None):
     parser.add_argument("--local-liu-series", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-deluca-passivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument(
+        "--local-laksar-holdout", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
+    parser.add_argument(
         "--local-laksar-fivephase", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
     parser.add_argument("--local-wang-joint-source", type=Path, help="reviewed result root")
@@ -5697,6 +5790,7 @@ def main(argv=None):
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-fang-frf", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom-impedance", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-qu", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5801,6 +5895,7 @@ def main(argv=None):
         "--local-haddadin-fig6-momentum", nargs=3, metavar=("JSON", "SHA256", "ARCHIVE")
     )
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wensing-fig4", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-geometry", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6033,6 +6128,7 @@ def main(argv=None):
         cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,
         fang_source_plateaus_evidence=args.local_fang_plateaus,
+        fang_frf_evidence=args.local_fang_frf,
         wolfrom_evidence=args.local_wolfrom,
         wolfrom_impedance_evidence=args.local_wolfrom_impedance,
         qu_evidence=args.local_qu,
@@ -6118,6 +6214,7 @@ def main(argv=None):
         haddadin_fig6_momentum_evidence=args.local_haddadin_fig6_momentum,
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
         wensing_geometry_evidence=args.local_wensing_geometry,
+        wensing_fig4_evidence=args.local_wensing_fig4,
         hu_budget_evidence=args.local_hu_budget,
         hu_fig15_vector_evidence=args.local_hu_fig15_vector,
         hu_fig11_evidence=args.local_hu_fig11,
@@ -6148,6 +6245,7 @@ def main(argv=None):
         liu_series_evidence=args.local_liu_series,
         deluca_passivity_evidence=args.local_deluca_passivity,
         laksar_evidence=args.local_laksar_fivephase,
+        laksar_holdout_evidence=args.local_laksar_holdout,
         wang_joint_source_evidence=args.local_wang_joint_source,
         jansen_pwm_evidence=args.local_jansen_pwm,
         lisinski_fig6_evidence=args.local_lisinski_fig6,

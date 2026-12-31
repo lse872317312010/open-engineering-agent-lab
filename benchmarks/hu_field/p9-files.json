@@ -1,0 +1,19 @@
+{
+  "benchmarks/assets/p9-tracking-field-witness.zip": "6d78111d139d9bf6927f0822a3c07a0b4cad64a4aec06b16411fda63d328be19",
+  "benchmarks/assets/p9-tracking-protocol.json": "efc6db3d2ee370ccf72cf69ba982d81d2cd6a141a542a153143d2e5607c191b8",
+  "benchmarks/p4_native_pi.py": "8bfb109b93f86aed54e95d0e4d592daa144b2b29af2b054af60db67e457481d3",
+  "benchmarks/p7_cycle_plant.py": "86e82e6a68563be9122f812ecc2b709348d9f2e42eba910cf356773ad14edaa2",
+  "benchmarks/p7_femm_reference.py": "af23ce964575fa6f38559a4c21cb4d4ab1274f04184c3c2d42b47aa5cf0ae966",
+  "benchmarks/p7_live_coupling.py": "0c5dab82ea2a7ac5f1daddff1114e67d336cf30d71b559793fc3f174613ec14d",
+  "benchmarks/p7_live_slotted.py": "483b86e750c5aea358602fe4619f04c5be409de8c709a5585006651926517a32",
+  "benchmarks/p7_live_xfemm.py": "9701f688f8c891b71d49c7354fcfa38459d9799b98a3caa3a6e6435e1ddfcfce",
+  "benchmarks/p7_local_field_table.py": "07bb0fd5ebc7df242e6c67875a3b581e154d456eb36dd5949a7a0c88b294c15a",
+  "benchmarks/p7_slotless_model.py": "269ed5ba7b9f47212f94ee32e776549c466939e69d6566e4786931591ac6e3ec",
+  "benchmarks/p9_pmsm_preflight.py": "0d4e69b2ed887997ba675002eae3a5968737512aca8123dfad7de4d85c5d10b2",
+  "benchmarks/p9_resistance_point.py": "660628b1eaeecc02fc9ffd66191ef2d5f1e0a944496103be586e9b5c85bd2883",
+  "benchmarks/p9_target_controller.py": "57c70bc26a81fa9b16d1133ab9c1785814e7f8379c60494bfcae0d8928fb48c8",
+  "benchmarks/p9_target_loop.py": "8cca88781cfedf188de27c75193b4fba5be8f80d37ea8c54190ce658d83acb76",
+  "benchmarks/p9_target_verify.py": "bff0ce0447a6e34dbbde7c22648638fe6fe40dbd96a0c45ab9d9f4e8bba97e7c",
+  "benchmarks/p9_tracking_field_witness.py": "7e1ded2904b7cebb6742b17c9e29d32121784d50a3678d55f836881aba05e7e1",
+  "benchmarks/p9_tracking_plan.py": "b91b84489241fd07685904f942f239a31ad072dec09e770a2b50103c099c0821"
+}

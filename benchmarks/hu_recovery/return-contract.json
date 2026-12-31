@@ -1,0 +1,20 @@
+{
+  "schema": "oeal.t3.hu-bounded-return.v1",
+  "tracking_contract_sha256": "63d50b9daccfd0b7671fb96e45f3b8cb4053a6bb099478c851d78352503e35a2",
+  "candidate": "hu_return",
+  "before_release": "Run the frozen two-word tracking controller for the entire requested pulse.",
+  "trigger": "A zero reference following a pulse for which a requested word exceeded the circular voltage limit.",
+  "inputs": "Sampled dq current, known pending word, frozen nominal R/L/speed and initial zero-current holding voltage. Replan each control tick. No true inductance scale supplied to the planner.",
+  "max_horizon_ticks": 40,
+  "allocation": "Choose the earliest reachable exact zero at a control sample and equal-amplitude words for the complex rotating plant. At the horizon cap project onto the reachable disk. Send only the next two words.",
+  "matched_and_previous_holdout": "Replay the 24 registered and 8 previous 700 Hz hu_tracking pulse histories; compare every half before release.",
+  "new_holdout": {
+    "electrical_hz": [900.0],
+    "inductance_scale": [0.8, 1.2],
+    "pulse_q_a": [3.0, -3.0, 6.0, -6.0],
+    "pulse_ticks": 57,
+    "controllers": ["hu_tracking", "hu_return"]
+  },
+  "screen": "Inherit the frozen 50 mA, 2 ms, remainder-of-window recovery and signed 10% pulse delivery criteria.",
+  "prefix_tolerance": 1e-10
+}

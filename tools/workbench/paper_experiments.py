@@ -537,6 +537,7 @@ def render_catalog(
     liu_cta_test234_evidence=None,
     liu_cta_test4_evidence=None,
     liu_cta_test2_evidence=None,
+    liu_pwm_epoch_evidence=None,
     wang_vfs_fig13_evidence=None,
     lan_source_bode_evidence=None,
     jakobeit_evidence=None, jakobeit_stratified_evidence=None,
@@ -552,10 +553,11 @@ def render_catalog(
     bam_erob_evidence=None,
     bam_reversal_evidence=None,
     gao_paired_evidence=None, hinkkanen_design4_evidence=None, hinkkanen_design2_evidence=None,
-    hinkkanen_port_case=None,
+    hinkkanen_port_case=None, hinkkanen_frequency_evidence=None,
     mai_mixed_holonomy_evidence=None,
     mai_current_angle_evidence=None,
     tulupov_cross_machine_evidence=None,
+    tulupov_span_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
@@ -712,6 +714,7 @@ def render_catalog(
     khorshidi_clock_evidence=None,
     li_acsmdo_mismatch_evidence=None,
     frikha_dq_evidence=None,
+    frikha_modal_ports_evidence=None,
     wen_fcs_staged_evidence=None,
     wen_display_evidence=None,
     wu_hrpwm_display_evidence=None,
@@ -1184,6 +1187,30 @@ def render_catalog(
         projection = load_liu_source_test2_projection(
             paths,shas,pdf,prior,receipt,row,canonical[0],historical[0])
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test2(projection)
+
+    if liu_pwm_epoch_evidence is not None:
+        from benchmarks.paper_inventory import inventory
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_liu_test2_pwm_epoch_evidence import (
+            DOI,
+            load_liu_pwm_epoch_projection,
+            render_local_liu_pwm_epoch,
+        )
+        if not include_historical:
+            raise ValueError("Liu PWM epoch requires historical inventory")
+        option = liu_pwm_epoch_evidence
+        if (not isinstance(option,(tuple,list)) or len(option) != 3
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Liu PWM epoch requires reviewed JSON, SHA256 and PDF")
+        fixed_rows, _ = inventory()
+        historical = [r for r in fixed_rows if r["doi"] == DOI and r["in_fixed_24"]]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Liu PWM epoch requires canonical fixed24 paper")
+        row = dict(matches[0],queue_match="not_requested",queue_metadata=None)
+        projection = load_liu_pwm_epoch_projection(*option,row,raw[0],historical[0])
+        local_panels[DOI] = local_panels.get(DOI,"") + render_local_liu_pwm_epoch(projection)
 
     if wang_vfs_fig13_evidence is not None:
         from tools.workbench.paper_wang_vfs_fig13_evidence import (
@@ -1876,6 +1903,55 @@ def render_catalog(
                         ))
         local_panels[DOI] = "".join(fragments)
 
+    if hinkkanen_frequency_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_hinkkanen_frequency_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_hinkkanen_frequency_projection,
+            render_local_hinkkanen_frequency,
+        )
+
+        option = hinkkanen_frequency_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Hinkkanen frequency requires reviewed aggregate and SHA256")
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Hinkkanen frequency requires canonical frontier paper")
+        normalized = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = option
+        projection = load_hinkkanen_frequency_projection(path, result_sha, raw[0], normalized)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_hinkkanen_frequency(
+            projection)
+        if frontier_evidence_index:
+            observations = checked_scopes.setdefault(DOI, [])
+            if not any(o.dimension == "source" for o in observations):
+                observations.append(_FrontierObservation(
+                    "source", "既有已审核 Aalto 手稿转写，本次未取得新 PDF；非原件字节核验。",
+                    (("来源转写", SOURCE_SHA),),
+                ))
+            observations.extend((
+                _FrontierObservation(
+                    "algorithm", "Eq32 两拍延时的100Hz对角复增益、独立磁链基响应与复平衡；"
+                    "非原论文扫频或正式控制器准入。",
+                    (("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "native", "额定线性 SyRM 理想无幅限、解析周期稳态初始化；"
+                    "6分支×2轴×20拍，共240原生保持/15360 RK4子步，"
+                    "已存档聚合而非本次重跑，无原始轨迹或启动收敛验证。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "D2印刷增益及端点假设均存在交叉轴响应，D4旧角度负例；"
+                    "既有附录失败保留。非一般稳定性或实测频响结论。",
+                    (("结果摘要", result_sha),),
+                ),
+            ))
+
     if mai_mixed_holonomy_evidence is not None:
         from tools.workbench.paper_mai_mixed_holonomy_evidence import (
             DOI,
@@ -1990,6 +2066,41 @@ def render_catalog(
                     "diagnostic", "Table5测试跨度30/35字段吻合，四全保留跨度补充吻合；"
                     "MathWorks NRMSE未解、行留出非分箱留出。Table6 25/25，Table8 15/15；"
                     "错误√2、LUT负拟合截距和6000转速缺失保留，无WCET或硬件验收。",
+                ),
+            ))
+
+    if tulupov_span_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_tulupov_span_evidence import (
+            DOI,
+            load_tulupov_span_projection,
+            render_local_tulupov_span,
+        )
+        option = tulupov_span_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 4
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Tulupov span requires result, SHA256, source root and prior result")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Tulupov span requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source, previous = option
+        projection = load_tulupov_span_projection(
+            result, result_sha, source, previous, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_tulupov_span(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核验精确预印本、作者补充包、原冻结聚合及新增Decimal行定义聚合；"
+                    "不重解码/拟合。",
+                    (("结果摘要", result_sha), ("前次结果", projection["prior_result_sha256"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "MathWorks八种原范围均未复现0.696，"
+                    "仅原始正转矩925行替代范围数值相容，非源已确认；"
+                    "保留201测试与原失败，不重跑原生动态。",
+                    (("运行器", projection["runner_sha256"]),),
                 ),
             ))
 
@@ -5939,6 +6050,43 @@ def render_catalog(
             load_frikha_dq_sampled_projection(path, result_sha, pdf, matches[0])
         )
 
+    if frikha_modal_ports_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_frikha_modal_ports_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_frikha_modal_ports_projection,
+            render_local_frikha_modal_ports,
+        )
+        option = frikha_modal_ports_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Frikha modal ports require aggregate and SHA256")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Frikha modal ports require canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = option
+        projection = load_frikha_modal_ports_projection(path, result_sha, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_frikha_modal_ports(
+            projection
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "algorithm", "索引Eq3–5、表8名义R及假设印刷舍入，横向端口条件L反演。"
+                    "P/2与反射y坐标为候选，不是作者变换或实测Lxy。",
+                    (("数值说明", SOURCE_SHA), ("代码", CODE_SHA), ("结果", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "50µs指数延时条件PM外界不覆盖印刷值；两正定相域扩展共享dq，"
+                    "横向单位电压灵敏度不同；组内线电压秩4。非原始PDF、原始测量、"
+                    "原生六相闭环或硬件，无作者错误推断。",
+                ),
+            ))
+
     if kang_svs_dynamic_evidence is not None:
         from tools.workbench.paper_kang_svs_dynamic_evidence import (
             DOI,
@@ -6711,6 +6859,7 @@ def main(argv=None):
     parser.add_argument("--local-liu-cta-test2", nargs=9,
                         metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
                                  "MODIFIED", "MODIFIED_SHA", "PDF", "DISPLAY", "RECEIPT"))
+    parser.add_argument("--local-liu-test2-pwm-epoch", nargs=3, metavar=("JSON","SHA256","PDF"))
     parser.add_argument("--local-wang-vfs-fig13", nargs=5,
                         metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-lan-source-bode", nargs=4,
@@ -6767,10 +6916,13 @@ def main(argv=None):
     parser.add_argument("--local-hinkkanen-design4", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-design2", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-hinkkanen-port-links", nargs=2, metavar=("DESIGN", "CASE"))
+    parser.add_argument("--local-hinkkanen-frequency", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-mai-mixed-holonomy", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-mai-current-angle", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-tulupov-span", nargs=4,
+                        metavar=("JSON", "SHA256", "ROOT", "PRIOR"))
     parser.add_argument("--local-tulupov-cross-machine", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
@@ -6978,6 +7130,7 @@ def main(argv=None):
     parser.add_argument("--local-li-acsmdo-mismatch", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "PRIOR_JSON"))
     parser.add_argument("--local-frikha-dq", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-frikha-modal-ports", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-wen-fcs-staged", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wu-hrpwm-display", type=Path, help="reviewed result root")
@@ -7147,6 +7300,7 @@ def main(argv=None):
         liu_cta_test234_evidence=args.local_liu_cta_test234,
         liu_cta_test4_evidence=args.local_liu_cta_test4,
         liu_cta_test2_evidence=args.local_liu_cta_test2,
+        liu_pwm_epoch_evidence=args.local_liu_test2_pwm_epoch,
         wang_vfs_fig13_evidence=args.local_wang_vfs_fig13,
         lan_source_bode_evidence=args.local_lan_source_bode,
         wu_evidence=wu if all(v is not None for v in wu) else None,
@@ -7175,9 +7329,11 @@ def main(argv=None):
         hinkkanen_design4_evidence=args.local_hinkkanen_design4,
         hinkkanen_design2_evidence=args.local_hinkkanen_design2,
         hinkkanen_port_case=args.local_hinkkanen_port_links,
+        hinkkanen_frequency_evidence=args.local_hinkkanen_frequency,
         mai_mixed_holonomy_evidence=args.local_mai_mixed_holonomy,
         mai_current_angle_evidence=args.local_mai_current_angle,
         tulupov_cross_machine_evidence=args.local_tulupov_cross_machine,
+        tulupov_span_evidence=args.local_tulupov_span,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,
@@ -7328,6 +7484,7 @@ def main(argv=None):
         khorshidi_clock_evidence=args.local_khorshidi_clock,
         li_acsmdo_mismatch_evidence=args.local_li_acsmdo_mismatch,
         frikha_dq_evidence=args.local_frikha_dq,
+        frikha_modal_ports_evidence=args.local_frikha_modal_ports,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,
         wen_display_evidence=args.local_wen_display,
         wu_hrpwm_display_evidence=args.local_wu_hrpwm_display,

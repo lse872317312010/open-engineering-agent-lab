@@ -551,6 +551,7 @@ def render_catalog(
     hinkkanen_port_case=None,
     mai_mixed_holonomy_evidence=None,
     mai_current_angle_evidence=None,
+    tulupov_cross_machine_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
@@ -562,6 +563,7 @@ def render_catalog(
     laksar_evidence=None,
     laksar_holdout_evidence=None,
     hsu_experimental_tables_evidence=None,
+    brescia_voltage_bounds_evidence=None,
     wang_joint_source_evidence=None,
     jansen_pwm_evidence=None,
     lisinski_fig6_evidence=None,
@@ -592,6 +594,7 @@ def render_catalog(
     singer_shaping_evidence=None,
     leggate_common_evidence=None,
     armstrong_delay_evidence=None,
+    albu_coordinate_evidence=None,
     lugre_breakaway_evidence=None,
     zhang_hall_evidence=None,
     zhang_hall_dynamic_evidence=None,
@@ -611,6 +614,7 @@ def render_catalog(
     chen_dclink_evidence=None,
     chen_display_evidence=None,
     cui_harmonics_evidence=None,
+    lizarraga_firmware_evidence=None,
     wan_step_evidence=None,
     cui_inverter_evidence=None,
     fang_fig13_evidence=None,
@@ -681,12 +685,14 @@ def render_catalog(
     zezula_fig5_transients_evidence=None,
     zezula_effective_residual_evidence=None,
     zhao_hold_display_evidence=None,
+    zhao_observer_epoch_evidence=None,
     gao_pid_scaling_evidence=None,
     tnn_holdout_evidence=None,
     kircanski_friction_fig13_evidence=None,
     tnn_protocol_evidence=None,
     gier_transfer_evidence=None,
     gier_s8_s9_evidence=None,
+    gier_s7_evidence=None,
     gier_s6_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
@@ -1821,6 +1827,50 @@ def render_catalog(
                 ),
             ))
 
+    if tulupov_cross_machine_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_tulupov_cross_machine_evidence import (
+            CODE_SHA,
+            DOI,
+            load_tulupov_cross_machine_projection,
+            render_local_tulupov_cross_machine,
+        )
+        option = tulupov_cross_machine_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError(
+                "Tulupov cross-machine requires result, SHA256 and private source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Tulupov cross-machine requires canonical paper")
+        # Manifest authentication precedes normalization of display-only queue metadata.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_tulupov_cross_machine_projection(
+            result, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_tulupov_cross_machine(
+            projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确v1预印本及v2.0.0原始补充包，双向关联；"
+                    "Motor-CAD模拟轴转矩及MathWorks处理参考数据，源时间记录非新硬件实测。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "algorithm", "5个机型训练专用识别，Gen1.1冻结系数独立速度/离网；"
+                    "937次静态编译算术含重复和在样本，非原生动力学。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "Table5测试跨度30/35字段吻合，四全保留跨度补充吻合；"
+                    "MathWorks NRMSE未解、行留出非分箱留出。Table6 25/25，Table8 15/15；"
+                    "错误√2、LUT负拟合截距和6000转速缺失保留，无WCET或硬件验收。",
+                ),
+            ))
+
     confirmation_options = (
         ("zhang", zhang_confirmation), ("lc", lc_confirmation), ("zezula", zezula_confirmation)
     )
@@ -1921,6 +1971,44 @@ def render_catalog(
                     "作者拟合地图绑定未确认，不能定性为作者错误。200ns 是示波器采样非控制周期；"
                     "测点、Ch7 比例和控制时序未知，非动态原生闭环或硬件验收。",
                     (("运行器", projection["code_sha"]),),
+                ),
+            ))
+
+    if brescia_voltage_bounds_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_brescia_voltage_bounds_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_brescia_voltage_bounds_projection,
+            render_local_brescia_voltage_bounds,
+        )
+        option = brescia_voltage_bounds_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Brescia voltage bounds require aggregate and SHA256")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Brescia bounds require canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = option
+        projection = load_brescia_voltage_bounds_projection(path, result_sha, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_brescia_voltage_bounds(
+            projection
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "algorithm", "索引Eq16条件同模型双OC电压矩形界，72有向配对、272独立角点。"
+                    "68满秩，42满足0.25×名义DC R替代恒定AC R阈值；"
+                    "不是完整Eq29、原始PDF、温度/AC模型或原生回放。",
+                    (("数值说明", SOURCE_SHA), ("代码", CODE_SHA), ("结果", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "比例严格边界.9/1.1拒绝，忽略电压界多接纳26；"
+                    "合成辅助OC ±10%R/±0.5mWb压力42中36不覆盖。"
+                    "非作者55点/实际工况选择、原始波形或硬件。",
                 ),
             ))
 
@@ -3102,6 +3190,45 @@ def render_catalog(
                 ),
             ))
 
+
+    if lizarraga_firmware_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_lizarraga_firmware_evidence import (
+            DOI,
+            load_lizarraga_firmware_projection,
+            render_local_lizarraga_firmware,
+        )
+        option = lizarraga_firmware_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Lizarraga firmware requires reviewed JSON, SHA256 and source root")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Lizarraga firmware requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source = option
+        projection = load_lizarraga_firmware_projection(result, result_sha, source, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lizarraga_firmware(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核验作者MIT Git精确commit及43个blob、冻结聚合；"
+                    "论文60×8批次未绑定，不执行作者代码或解码MAT。",
+                    (("源树", projection["source_tree_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "已审核Python binary32与主机C++命令递推"
+                    "3388条一致、3360实际更新，同一实测输入，非实际历史固件二进制。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "四月138处Policy前后差异；仅Policy后finish前"
+                    "代码推断，3000ms终止无后续保持；初始零强制日志标记。"
+                    "采集标记非成功，原生动态闭环/原论文/硬件未知。",
+                    (),
+                ),
+            ))
 
     if wan_step_evidence is not None:
         from oeal.paper_experiments import load_manifest
@@ -4315,6 +4442,44 @@ def render_catalog(
             load_zhao_hold_source_display_projection(zhao_hold_display_evidence)
         )
 
+    if zhao_observer_epoch_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zhao_observer_epoch_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_zhao_observer_epoch_projection,
+            render_local_zhao_observer_epoch,
+        )
+        option = zhao_observer_epoch_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhao observer epoch requires reviewed aggregate and SHA256")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zhao observer epoch requires canonical paper")
+        # _match_manifest has authenticated non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = option
+        projection = load_zhao_observer_epoch_projection(path, result_sha, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhao_observer_epoch(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "algorithm", "原文索引Eq2/7/9/10转写，22846个条件角度采样区间核验，"
+                    "175点Park相位检波；冻结误差范数/积分的隐式增益及线性相位补偿。"
+                    "非实际ASMO/PLL/FOC动力学，未重新取得原PDF。",
+                    (("转写", SOURCE_SHA), ("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "固定一采样滞后1.8–4.5电角度，条件加减速跨度约2.7°；"
+                    "旧值代入不收缩、反转及零速均为假设负例。"
+                    "增益、实际时序、原始数据和完整硬件验收未知。",
+                ),
+            ))
+
     if he_confirmation is not None:
         from tools.workbench.paper_he_ffrls_confirmation_evidence import (
             DOI,
@@ -5415,6 +5580,32 @@ def render_catalog(
             load_gier_s8_s9_projection(path, result_sha, pdf, companion, matches[0], raw[0])
         )
 
+    if gier_s7_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gier_s7_evidence import (
+            DOI,
+            load_gier_s7_projection,
+            render_local_gier_s7,
+        )
+        if portfolio is None:
+            raise ValueError("Gier S7 requires historical inventory")
+        option = gier_s7_evidence
+        if (not isinstance(option, (tuple,list)) or len(option) != 3
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Gier S7 requires aggregate, SHA256 and companion ZIP")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [row for row in fixed_rows if row["doi"] == DOI]
+        current = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(current) != 1 or len(raw) != 1:
+            raise ValueError("Gier S7 requires canonical fixed24 paper")
+        path, result_sha, companion = option
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gier_s7(
+            load_gier_s7_projection(path, result_sha, companion, matches[0], raw[0])
+        )
+        # Fixed24 typed local source/static/diagnostic panel. Do not alter the
+        # frontier-only index or the historical four-gate outcomes.
+
     if wen_fcs_staged_evidence is not None:
         from tools.workbench.paper_wen_fcs_staged_evidence import (
             DOI,
@@ -5708,6 +5899,34 @@ def render_catalog(
         path, result_sha = leggate_common_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_leggate_common(
             load_leggate_common_projection(path, result_sha, historical[0], raw[0], normalized)
+        )
+
+    if albu_coordinate_evidence is not None:
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_albu_coordinate_evidence import (
+            DOI,
+            load_albu_coordinate_projection,
+            render_local_albu_coordinate,
+        )
+
+        if not (isinstance(albu_coordinate_evidence, (tuple, list))
+                and len(albu_coordinate_evidence) == 2
+                and all(isinstance(v, (str, Path)) and str(v).strip()
+                        for v in albu_coordinate_evidence)):
+            raise ValueError("Albu coordinate requires exact aggregate and SHA256")
+        if portfolio is None:
+            raise ValueError("Albu coordinate requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [row for row in classic_rows if row["id"] == "8.6"]
+        current = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        if not all(len(rows) == 1 for rows in (historical, current, raw)):
+            raise ValueError("Albu coordinate requires canonical classic 8.6")
+        # _match_manifest already authenticated every non-queue field of current.
+        normalized = dict(current[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = albu_coordinate_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_albu_coordinate(
+            load_albu_coordinate_projection(path, result_sha, historical[0], raw[0], normalized)
         )
 
     if singer_shaping_evidence is not None:
@@ -6114,6 +6333,8 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-mai-current-angle", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-tulupov-cross-machine", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-zhang-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-confirmation", nargs=2, metavar=("ROOT", "SHA256"))
     parser.add_argument("--local-lc-port-links", action="store_true")
@@ -6176,6 +6397,7 @@ def main(argv=None):
     parser.add_argument("--local-singer-shaping", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-leggate-common", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-armstrong-delay", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-albu-coordinate", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-lugre-breakaway", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall-dynamic", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6183,6 +6405,7 @@ def main(argv=None):
     parser.add_argument("--local-marchal-time", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
     parser.add_argument("--local-hsu-experimental-tables", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-brescia-voltage-bounds", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-openmct-sampled", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
@@ -6199,6 +6422,7 @@ def main(argv=None):
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-chen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lizarraga-firmware", nargs=3, metavar=("JSON", "SHA256", "ROOT"))
     parser.add_argument("--local-wan-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6279,6 +6503,7 @@ def main(argv=None):
         "--local-zezula-effective-residual", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
     parser.add_argument("--local-zhao-hold-display", type=Path, help="reviewed result root")
+    parser.add_argument("--local-zhao-observer-epoch", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gao-pid-scaling", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-tnn-holdout", nargs=5,
                         metavar=("JSON", "SHA256", "CSV", "PROTOCOL", "PRIOR"))
@@ -6289,6 +6514,7 @@ def main(argv=None):
     parser.add_argument(
         "--local-gier-s8-s9", nargs=4, metavar=("JSON", "SHA256", "PDF", "COMPANION_ZIP")
     )
+    parser.add_argument("--local-gier-s7", nargs=3, metavar=("JSON","SHA256","COMPANION_ZIP"))
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6496,6 +6722,7 @@ def main(argv=None):
         hinkkanen_port_case=args.local_hinkkanen_port_links,
         mai_mixed_holonomy_evidence=args.local_mai_mixed_holonomy,
         mai_current_angle_evidence=args.local_mai_current_angle,
+        tulupov_cross_machine_evidence=args.local_tulupov_cross_machine,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,
@@ -6529,6 +6756,7 @@ def main(argv=None):
         singer_shaping_evidence=args.local_singer_shaping,
         leggate_common_evidence=args.local_leggate_common,
         armstrong_delay_evidence=args.local_armstrong_delay,
+        albu_coordinate_evidence=args.local_albu_coordinate,
         lugre_breakaway_evidence=args.local_lugre_breakaway,
         zhang_hall_evidence=args.local_zhang_hall,
         zhang_hall_dynamic_evidence=args.local_zhang_hall_dynamic,
@@ -6548,6 +6776,7 @@ def main(argv=None):
         chen_dclink_evidence=args.local_chen_dclink,
         chen_display_evidence=args.local_chen_display,
         cui_harmonics_evidence=args.local_cui_harmonics,
+        lizarraga_firmware_evidence=args.local_lizarraga_firmware,
         wan_step_evidence=args.local_wan_step,
         cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,
@@ -6620,11 +6849,13 @@ def main(argv=None):
         zezula_fig5_transients_evidence=args.local_zezula_fig5_transients,
         zezula_effective_residual_evidence=args.local_zezula_effective_residual,
         zhao_hold_display_evidence=args.local_zhao_hold_display,
+        zhao_observer_epoch_evidence=args.local_zhao_observer_epoch,
         gao_pid_scaling_evidence=args.local_gao_pid_scaling,
         tnn_holdout_evidence=args.local_tnn_holdout,
         tnn_protocol_evidence=args.local_tnn_protocol,
         gier_transfer_evidence=args.local_gier_transfer,
         gier_s8_s9_evidence=args.local_gier_s8_s9,
+        gier_s7_evidence=args.local_gier_s7,
         gier_s6_evidence=args.local_gier_s6,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
@@ -6676,6 +6907,7 @@ def main(argv=None):
         laksar_evidence=args.local_laksar_fivephase,
         laksar_holdout_evidence=args.local_laksar_holdout,
         hsu_experimental_tables_evidence=args.local_hsu_experimental_tables,
+        brescia_voltage_bounds_evidence=args.local_brescia_voltage_bounds,
         wang_joint_source_evidence=args.local_wang_joint_source,
         jansen_pwm_evidence=args.local_jansen_pwm,
         lisinski_fig6_evidence=args.local_lisinski_fig6,

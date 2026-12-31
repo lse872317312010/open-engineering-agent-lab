@@ -608,7 +608,9 @@ def render_catalog(
     sun_hfi_carrier_loop_evidence=None,
     kim_single_shunt_evidence=None,
     kim_carrier_sequence_evidence=None,
+    kim_fig21_evidence=None,
     gu_adaptive_gain_evidence=None,
+    gu_virtual_evidence=None,
     wang_fps_evidence=None,
     xiang_dual_evidence=None, xiang_step_evidence=None,
     zhang_idpcc_evidence=None,
@@ -692,6 +694,7 @@ def render_catalog(
     jansen_fig8_evidence=None,
     xiang_vector_evidence=None,
     wang_ssfm_evidence=None,
+    wang_ssfm_current_evidence=None,
     choi_source_display_evidence=None,
     zhang_ipf_source_lock_evidence=None,
     lo_dpcc_source_lock_evidence=None,
@@ -2423,6 +2426,55 @@ def render_catalog(
             load_wang_ssfm_projection(path, result_sha, pdf, matches[0])
         )
 
+    if wang_ssfm_current_evidence is not None:
+        from tools.workbench.paper_wang_ssfm_current_evidence import (
+            DOI,
+            load_wang_ssfm_current_projection,
+            render_local_wang_ssfm_current,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wang Fig4 evidence requires canonical source paper")
+        option = wang_ssfm_current_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 4
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wang Fig4 evidence requires result, SHA256, PDF and prior aggregate")
+        path, result_sha, pdf, prior = option
+        # Shared manifest is validated before display-only queue normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_wang_ssfm_current_projection(path, result_sha, pdf, prior, row)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_ssfm_current(projection)
+        if frontier_evidence_index:
+            rows = projection["reviews"]
+            broad = next(b for b in rows if b["law"] == "literal_table_angular_numeric"
+                         and b["current_bound_kind"] == "visible_ink_bound_A")
+            held = broad["rows"][-1]
+            probes = sum(v.get("native_torque_port_probes", 0)
+                         for b in rows for v in b["rows"])
+            ratio = held["source_current_ratio"]
+            model_ratio = held["model_torque_ratio"][0]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY-ND 4.0 原文 PDF、Fig.4源显示区间、"
+                    "既有 Fig.5 精确聚合及已审核结果；非原始波形或真实样本平均，"
+                    "不分发原图或衍生图。",
+                    (("原文", projection["source_sha256"]),
+                     ("先前 Fig.5", projection["prior_fig5_aggregate_sha256"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "仅 .1rad/s 条件校准Kt，训练相关性使自身比值1、残差0；"
+                    f"1rad/s字面力矩比 {model_ratio:.6f} 超出源宽电流比"
+                    f"[{ratio[0]:.6f},{ratio[1]:.6f}]。"
+                    "字面模型中心/宽界留出分别0/3与2/3重叠；"
+                    "既有Fig.5尾段外推与直接红色区间分开，.3直接值缺失。"
+                    "m/s与rad/s、N与Nm、速度坐标及电流/Kt单位未知，"
+                    f"{probes} 个理想零应变静态机械端口探针，无积分或动态仿真；"
+                    "Fig.4/5可能共用数据，不推定作者错误或独立硬件。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+
     if chen_dclink_evidence is not None:
         from tools.workbench.paper_chen_dclink_deadtime_evidence import (
             ENTRY_SHA,
@@ -2678,6 +2730,64 @@ def render_catalog(
             load_kim_carrier_sequence_projection(path, receipt, pdf, pages, result_sha, matches[0])
         )
 
+    if kim_fig21_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_kim_fig21_evidence import (
+            CODE_SHA,
+            DOI,
+            PDF_SHA,
+            load_kim_fig21_projection,
+            render_local_kim_fig21,
+        )
+        option = kim_fig21_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Kim Fig21 requires result, SHA256 and VOR PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Kim Fig21 requires canonical paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_kim_fig21_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kim_fig21(projection)
+        if frontier_evidence_index:
+            plus, minus = (next(g for g in projection["groups"] if (
+                g["policy"] == "torque" and g["offset"] and g["degrees"] == d
+            )) for d in (50, -50))
+            over = sum(g["above"] for g in projection["groups"])
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY 4.0 VOR PDF、Fig.21 页18的±50°/∓0.8rad "
+                    "打印值及已审核聚合；无原始波形或作者采样轨迹。",
+                    (("原文", PDF_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "限定 Eq.5 理想静态有限角度 −sin(2δ)/2；"
+                    "±50°对应∓0.492404rad，±90°近零为磁阻歧义。"
+                    "固定实际转子及基波，仅旋转注入与解调坐标，不是作者 PLL/完整估计器确认。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "native", "已审核聚合384组条件、6528载波周期、59976原生分段保持"
+                    "（每段4细分），每段独立转动强迫参考最大差 "
+                    f"{projection['native_error']:.3e} A；"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "±50°主条件重建中点均值范围 "
+                    f"{plus['estimates']['rec_mid'][0]:.6f}至"
+                    f"{plus['estimates']['rec_mid'][1]:.6f}/"
+                    f"{minus['estimates']['rec_mid'][0]:.6f}至"
+                    f"{minus['estimates']['rec_mid'][1]:.6f} rad，未复现原文∓0.8。"
+                    "旧增量/反符号方向逆转、2Ts减半；"
+                    f"{over} 周期超示例额定dq矢量阈值，非实测RMS过载。"
+                    "实际 MVI/ADC/PLL/负载未知，不推断作者错误或硬件安全。",
+                ),
+            ))
+
     if gu_adaptive_gain_evidence is not None:
         from tools.workbench.paper_gu_adaptive_gain_evidence import (
             DOI,
@@ -2696,6 +2806,64 @@ def render_catalog(
         local_panels[DOI] = render_local_gu_adaptive_gain(
             load_gu_adaptive_gain_projection(gu_adaptive_gain_evidence)
         )
+
+    if gu_virtual_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gu_virtual_evidence import (
+            DOI,
+            load_gu_virtual_projection,
+            render_local_gu_virtual,
+        )
+        option = gu_virtual_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Gu virtual-vector requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Gu virtual-vector requires canonical frontier paper")
+        # Common _match_manifest has authenticated every non-queue field.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_gu_virtual_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_gu_virtual(projection)
+        if frontier_evidence_index:
+            search = projection["virtual_search"]
+            runs = projection["native_virtual_holds"]
+            two = [a["patterns"] for a in runs if len(a["label"]) == 2]
+            sym = max(abs(a[0]["endpoint_delta_torque_nm"]) for a in two)
+            patterns = sum(len(a["patterns"]) for a in runs)
+            holds = sum(x["segments"] for a in runs for x in a["patterns"]) + len(runs)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对正式版 PDF、Fig.5与Table1/2虚拟矢量、"
+                    "Fig.12–14打印标量及已审核聚合；非原始波形，通用PDF摄取拒绝不变。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", f"{search['physical_unique_vectors']} 个物理候选、"
+                    f"{search['references']} 个参考实例；分层几何与全枚举独立比较，"
+                    f"仿射等式最大差 {search['affine_identity_max_a']:.3e} A。"
+                    "非完整 LESO/自适应控制器确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 {len(runs)} 个条件固定速工况、"
+                    f"{patterns} 个分段模式、{holds} 个保持（含平均矢量对照）。"
+                    "600rpm/12Nm条件、一周期40µs，无完整闭环；"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("原生核心", projection["core_sha256"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "等权几何/字面等权/几何2:1分别372/402/514个可判定，"
+                    "完全不匹配0/138/142，字面48个部分非最优并列，6个六边形外拒绝各组保留。"
+                    "字面100V/0.8A差异不推断作者错误；严格并列不擅选。"
+                    f"对称两矢量末端转矩差仍非零，最大 {sym:.3e} Nm。"
+                    "三矢量顺序未知；未复现原文THD、LESO或硬件结果。",
+                ),
+            ))
 
     if wang_fps_evidence is not None:
         from tools.workbench.paper_wang_fps_evidence import (
@@ -4811,9 +4979,11 @@ def main(argv=None):
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-hfi-carrier-loop", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
+    parser.add_argument("--local-kim-fig21", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-carrier-sequence", nargs=5,
                         metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
+    parser.add_argument("--local-gu-virtual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4921,6 +5091,8 @@ def main(argv=None):
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wang-ssfm-current", nargs=4,
+                        metavar=("JSON", "SHA256", "PDF", "PRIOR"))
     parser.add_argument(
         "--local-zhang-ipf-source-lock", nargs=4, metavar=("JSON", "SHA256", "PDF", "CORRECTION")
     )
@@ -5127,7 +5299,9 @@ def main(argv=None):
         sun_hfi_carrier_loop_evidence=args.local_sun_hfi_carrier_loop,
         kim_single_shunt_evidence=args.local_kim_single_shunt,
         kim_carrier_sequence_evidence=args.local_kim_carrier_sequence,
+        kim_fig21_evidence=args.local_kim_fig21,
         gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
+        gu_virtual_evidence=args.local_gu_virtual,
         wang_fps_evidence=args.local_wang_fps,
         xiang_dual_evidence=args.local_xiang_dual,
         xiang_step_evidence=args.local_xiang_step,
@@ -5212,6 +5386,7 @@ def main(argv=None):
         jansen_fig8_evidence=args.local_jansen_fig8,
         xiang_vector_evidence=args.local_xiang_vector,
         wang_ssfm_evidence=args.local_wang_ssfm,
+        wang_ssfm_current_evidence=args.local_wang_ssfm_current,
         choi_source_display_evidence=args.local_choi_display,
         zhang_ipf_source_lock_evidence=args.local_zhang_ipf_source_lock,
         lo_dpcc_source_lock_evidence=args.local_lo_dpcc_source_lock,

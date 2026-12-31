@@ -560,6 +560,7 @@ def render_catalog(
     wang_joint_source_evidence=None,
     jansen_pwm_evidence=None,
     lisinski_fig6_evidence=None,
+    lisinski_fig4_evidence=None,
     lisinski_evidence=None,
     yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
     wohlleben_family_evidence=None,
@@ -609,7 +610,7 @@ def render_catalog(
     kim_carrier_sequence_evidence=None,
     gu_adaptive_gain_evidence=None,
     wang_fps_evidence=None,
-    xiang_dual_evidence=None,
+    xiang_dual_evidence=None, xiang_step_evidence=None,
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
     lisinski_pvvs_evidence=None,
@@ -630,6 +631,7 @@ def render_catalog(
     yu_lns_evidence=None,
     kovbasa_gan_evidence=None,
     skarolek_gan_evidence=None,
+    skarolek_fig1112_evidence=None,
     zhu_prediction_evidence=None,
     wu_ddcpll_evidence=None,
     zhou_czd_evidence=None,
@@ -1805,6 +1807,70 @@ def render_catalog(
             load_lisinski_fig6_load_projection(path, receipt, source_root, result_sha, matches[0])
         )
 
+    if lisinski_fig4_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_lisinski_fig4_evidence import (
+            DOI,
+            load_lisinski_fig4_projection,
+            render_local_lisinski_fig4,
+        )
+        option = lisinski_fig4_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Lisiński Fig4 requires result, SHA256 and VOR PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Lisiński Fig4 requires canonical paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_lisinski_fig4_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lisinski_fig4(projection)
+        if frontier_evidence_index:
+            runs = projection["rows"]
+            ticks = sum(r["controller_ticks"] for r in runs)
+            steps = sum(r["native_rk4_steps"] for r in runs)
+            nominal = [r for r in runs if (
+                r["J"] == .0177 and r["amplitude_case"] == "display_speed_bound"
+                and r["feedforward"] and r["epoch"] == "held_k1"
+                and r["phase"] == "cos_offset" and r["substeps"] == 1
+                and (r["mode"] != "full_CCS" or r["current_gain_scale"] == 100)
+            )]
+            full, hybrid = (next(r for r in nominal if r["mode"] == mode)
+                            for mode in ("full_CCS", "hybrid_CCS"))
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY 4.0 VOR PDF、Fig.4 页11的0–6s、"
+                    "Table 5；文本振幅0.5未注明单位，显示末端速度约4rad/s，"
+                    "未知原扫频轨迹、相位、前馈增益、纹波窗口及原始测量。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "限定 Table 1/4 级联 PI 与既有 PVVS 因果端口；"
+                    "0.5rad 字面与4/(2π·10)rad显示速度限定假设，不是恢复作者命令。"
+                    "同一固定时钟下比较无前馈、名义逆模型、增益/端口、相位与细分；"
+                    "非作者完整 FGM/观测器确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 {len(runs)} 个条件工况、{ticks} 个控制周期、"
+                    f"{steps} 个原生 RK4 步；独立局部细分与候选代价对照，"
+                    "参考电流/速度限制与实际越限分别记录。"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("原生核心", projection["core_pins"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "名义显示限定完整/混合 ISE "
+                    f"{full['conditional_metrics'][0]:.6e}/{hybrid['conditional_metrics'][0]:.6e}"
+                    " rad²s，排序与 Table 5 相反；字面振幅速度参考限幅与实际 iq>5A "
+                    "见证，实际速度未超过50rad/s且未触发条件保护停机。"
+                    "原始纹波窗口、单位与 Eq29 鲁棒灵敏度未复现；"
+                    "数值锚点不是原论文通过或独立硬件验证。",
+                ),
+            ))
+
     if yuan_ramp_evidence is not None:
         from tools.workbench.paper_yuan_source_ramp_evidence import (
             ENTRY_SHA,
@@ -2659,6 +2725,56 @@ def render_catalog(
             load_xiang_dual_encoder_projection(path, result_sha, pdf, matches[0])
         )
 
+    if xiang_step_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_xiang_step_evidence import (
+            DOI,
+            load_xiang_step_projection,
+            render_local_xiang_step,
+        )
+        option = xiang_step_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Xiang Fig13 requires result, SHA256 and exact source PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Xiang Fig13 requires canonical paper")
+        # Shared _match_manifest authenticates non-join fields before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_xiang_step_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_xiang_step(projection)
+        if frontier_evidence_index:
+            runs = projection["conditions"]
+            steps = sum(v["native_ticks"] for r in runs for v in r["native_runs"])
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对原文 PDF、Fig.13 双编码器300rpm阶跃矢量显示"
+                    "与已审核聚合；非原始采样。原 PI 含义、Kt 单位、归一化与反射坐标未知。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", f"{len(runs)} 个预设连续传递链及双速度权重假设，"
+                    "独立矩阵与原生 RHS 基向量核对；无真实齿比/扭矩归一化或作者固件确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录5个条件初段、{steps} 个原生RK4步，"
+                    "每条仅50ms、2/1µs，独立3s参考不等于3s原生仿真。"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("原生核心", projection["core_pins"]["src/oeal/multiphysics.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "33连续不稳定未运行、2稳定仅极点、5细分初段；"
+                    "40个100µs网格数值拒绝不代表源控制器失稳，源PWM周期不是已知积分步。"
+                    "原图10/50/90%显示区间与独立参考仅6/24重叠，尾段范围不能确认"
+                    ".7/.3排名；Kt/PI/权重矛盾保留，未证明作者错误或硬件验收。",
+                ),
+            ))
+
     if zhang_idpcc_evidence is not None:
         from tools.workbench.paper_zhang_idpcc_qrc_evidence import (
             DOI,
@@ -2936,6 +3052,52 @@ def render_catalog(
         local_panels[DOI] = render_local_skarolek_gan_pulse(
             load_skarolek_gan_pulse_projection(skarolek_gan_evidence)
         )
+
+    if skarolek_fig1112_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_skarolek_fig1112_evidence import (
+            DOI,
+            load_skarolek_fig1112_projection,
+            render_local_skarolek_fig1112,
+        )
+        opt = skarolek_fig1112_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in opt)):
+            raise ValueError("Skarolek Fig11/12 requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Skarolek Fig11/12 requires canonical frontier paper")
+        # Common _match_manifest has authenticated all non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = opt
+        projection = load_skarolek_fig1112_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_skarolek_fig1112(projection)
+        if frontier_evidence_index:
+            display = projection["source_display"]
+            raw_count = sum(r["raw_markers"] for r in display)
+            observed = sum(r["guard_4_3"]["compared_nonzero"] for r in display)
+            wrong = sum(r["guard_4_3"]["wrong_shared_speed_baseline_miss_count"] for r in display)
+            samples = sum(r["native_samples"] for r in projection["conditional_native"])
+            rejected = sum(r["native_samples"] == 0 for r in projection["conditional_native"])
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY 原文 PDF、Fig.11/12显示标记聚合及 Table 2；"
+                    "非原始测量、非 ADC 精度或统计置信区间。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"15组 Fig11 {raw_count} 标记，Fig12 {observed}/300"
+                    f"非零点可见，各组原点定义[1,1]；错误共享每转速分母 {wrong}/{observed} 不符。"
+                    "1500rpm Table2在宽容差仍有基线/最小值不重合，2000rpm重合；"
+                    "2500rpm端点降低并不证明严格单调、唯一最优或真实 FW 轨迹。"
+                    f"{samples} 个静态导数样本、{rejected} 个电压圆拒绝，"
+                    "含两种错误反电势符号；不是完整算法或原生动态仿真。"
+                    "100/25kHz、10Hz分属PWM/控制/LUT，不推断作者错误或硬件损耗最优。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
 
     if wu_ddcpll_evidence is not None:
         from tools.workbench.paper_wu_damped_deadbeat_pll_evidence import (
@@ -4595,6 +4757,7 @@ def main(argv=None):
     parser.add_argument("--local-lisinski-fig6", nargs=4,
                         metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
     parser.add_argument("--local-lisinski-mppc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lisinski-fig4", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yuan-ramp", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-current", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
@@ -4653,6 +4816,7 @@ def main(argv=None):
     parser.add_argument("--local-gu-adaptive-gain", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-xiang-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4673,6 +4837,7 @@ def main(argv=None):
     parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kovbasa-gan", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-skarolek-gan", type=Path, help="reviewed result root")
+    parser.add_argument("--local-skarolek-fig1112", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
     parser.add_argument("--local-wu-ddcpll", type=Path, help="reviewed result root")
     parser.add_argument("--local-zhou-czd", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4965,6 +5130,7 @@ def main(argv=None):
         gu_adaptive_gain_evidence=args.local_gu_adaptive_gain,
         wang_fps_evidence=args.local_wang_fps,
         xiang_dual_evidence=args.local_xiang_dual,
+        xiang_step_evidence=args.local_xiang_step,
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
@@ -4985,6 +5151,7 @@ def main(argv=None):
         yu_lns_evidence=args.local_yu_lns,
         kovbasa_gan_evidence=args.local_kovbasa_gan,
         skarolek_gan_evidence=args.local_skarolek_gan,
+        skarolek_fig1112_evidence=args.local_skarolek_fig1112,
         zhu_prediction_evidence=args.local_zhu_prediction,
         wu_ddcpll_evidence=args.local_wu_ddcpll,
         zhou_czd_evidence=args.local_zhou_czd,
@@ -5058,6 +5225,7 @@ def main(argv=None):
         wang_joint_source_evidence=args.local_wang_joint_source,
         jansen_pwm_evidence=args.local_jansen_pwm,
         lisinski_fig6_evidence=args.local_lisinski_fig6,
+        lisinski_fig4_evidence=args.local_lisinski_fig4,
         lisinski_evidence=args.local_lisinski_mppc,
         yuan_ramp_evidence=args.local_yuan_ramp,
         kircanski_current_evidence=args.local_kircanski_current,

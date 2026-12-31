@@ -569,6 +569,7 @@ def render_catalog(
     hu_fig13_evidence=None,
     zhu_pole_arc_evidence=None,
     sorrentino_evidence=None,
+    sorrentino_reversal_evidence=None,
     zhu_measured_evidence=None, zwerger_hil_evidence=None,
     wensing_force_evidence=None,
     liu_lptn_evidence=None,
@@ -595,6 +596,7 @@ def render_catalog(
     teler_evidence=None,
     teler_commissioning_evidence=None,
     indy7_evidence=None,
+    indy7_temperature_evidence=None,
     chen_dclink_evidence=None,
     cui_harmonics_evidence=None,
     cui_inverter_evidence=None,
@@ -634,6 +636,7 @@ def render_catalog(
     liu_mdz_moving_evidence=None,
     liu_angle_evidence=None,
     yu_lns_evidence=None,
+    yu_coherent_evidence=None,
     kovbasa_gan_evidence=None,
     skarolek_gan_evidence=None,
     skarolek_fig1112_evidence=None,
@@ -2011,6 +2014,51 @@ def render_catalog(
             load_sorrentino_friction_projection(path, result_sha, source_root, matches[0])
         )
 
+    if sorrentino_reversal_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_sorrentino_reversal_evidence import (
+            DOI,
+            load_sorrentino_reversal_projection,
+            render_local_sorrentino_reversal,
+        )
+        option = sorrentino_reversal_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Sorrentino reversal requires result, SHA256 and exact source root")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Sorrentino reversal requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_sorrentino_reversal_projection(
+            result, result_sha, source_root, row, raw[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_sorrentino_reversal(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对作者arXiv V1（非VOR）与BSD标记作者数据、代码版本、"
+                    "确切正弦及斜坡文件字节和已审核聚合，未解码原始记录。",
+                    (("原文", projection["source_sha256"]["article.pdf"]),
+                     ("正弦记录", projection["source_sha256"]["sinusoid.mat"]),
+                     ("斜坡记录", projection["source_sha256"]["ramp.mat"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "固定CV/SCV/作者辅助模型，无重新拟合；"
+                    "SCV编译静态组件与独立等式最大差8.88e−16Nm，不是动力学或完整PINN确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "同块同位置/速率反向配对：正弦严格/宽松2410/7692对，"
+                    "3340/5333合格未匹配；斜坡32571/40384合格却0合法配对，迁移0共同箱。"
+                    "SCV缩小签名努力奇分量，但非摩擦真值；错误电机速度及齿比扩大残差，"
+                    "无跨块补样或动力学/原论文/硬件验收。",
+                ),
+            ))
+
     if zhu_measured_evidence is not None:
         from tools.workbench.paper_zhu_measured_fig2_evidence import (
             DOI,
@@ -2466,6 +2514,56 @@ def render_catalog(
         local_panels[DOI] = render_local_indy7(
             load_indy7_projection(path, result_sha, pdf, matches[0])
         )
+
+    if indy7_temperature_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_indy7_temperature_evidence import (
+            CODE_SHA,
+            DOI,
+            PDF_SHA,
+            load_indy7_temperature_projection,
+            render_local_indy7_temperature,
+        )
+        option = indy7_temperature_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Indy7 temperature requires result, SHA256 and VOR PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Indy7 temperature requires canonical paper")
+        # _match_manifest has authenticated non-join fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_indy7_temperature_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_indy7_temperature(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确出版PDF图4拟合参数/标记与图5彩色模型拟合线；"
+                    "21/21与42/42中心在独立窄颜色栅格范围，宽阈值2个分离匹配不采用；"
+                    "没有原始实测轨迹。",
+                    (("原文", PDF_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "图4两端仿射系数的Eq14/15条件摩擦幅值、"
+                    "同符号速度温差且假设Stribeck项共用；比较字面偶、条件奇与标记奇。"
+                    "无Fc/Fs/vs或作者程序确认。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "native", "冻结84组条件、4200个编译bristle保持与4200个归一化理想"
+                    "扭矩端口RK4区间，速度外部规定，g=10Nm假设；"
+                    "本次仅核对聚合/源/代码，不重跑或直接验证原生逐拍账本。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "36个温差配对保守盒8/36、12/36重叠，"
+                    "共同g条件残值22/42负；偶/奇条件稳态功率负值18/42与0/42。"
+                    "不认定作者错误、全机器人动力学或硬件验收。",
+                ),
+            ))
 
     if wang_ssfm_evidence is not None:
         from tools.workbench.paper_wang_ssfm_evidence import (
@@ -3320,6 +3418,56 @@ def render_catalog(
         local_panels[DOI] = render_local_yu_lns_dpcc(
             load_yu_lns_dpcc_projection(path, result_sha, pdf, matches[0])
         )
+
+    if yu_coherent_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_yu_coherent_evidence import (
+            DOI,
+            load_yu_coherent_projection,
+            render_local_yu_coherent,
+        )
+        option = yu_coherent_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Yu coherent THD requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Yu coherent THD requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_yu_coherent_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yu_coherent(projection)
+        if frontier_evidence_index:
+            rows = projection["rows"]
+            holds = sum(x["holds"] for x in rows)
+            substeps = sum(x["native_steps"] for x in rows)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对正式版PDF及已审核Table 2/Eq22/Fig.11/13/15上下文聚合；"
+                    "源FFT窗与最高谐波阶未知，不解析原图或重建原始波形。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "既有五种字面增益、三电感比、两种电压时序；"
+                    "原生指令/观测更新与独立递推、相干FFT与直接频率DFT复核；"
+                    "未确认作者增益时序或完整控制器。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核聚合{len(rows)}个条件0.6s固定速工况、"
+                    f"{holds}个保持/{substeps}个原生RK4子步；无限幅/退出。"
+                    "本次核对源/代码/聚合，未重跑或直接核对逐拍记录/账本。",
+                    (("原生核心", projection["core_pins"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "12个相干群组窗的2–50阶均DPCC最低/LNS2最高，"
+                    "与原文实测顺序端点反向；非相干名义DPCC约3.16% vs相干约0；"
+                    "错时相C保留。缺PWM、速度闭环及原始测量，未复现原文THD或硬件。",
+                ),
+            ))
 
     if zhu_prediction_evidence is not None:
         from tools.workbench.paper_zhu_deadbeat_prediction_evidence import (
@@ -5119,6 +5267,7 @@ def main(argv=None):
     parser.add_argument("--local-teler-commissioning", nargs=4,
                         metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-indy7-temperature", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5160,6 +5309,7 @@ def main(argv=None):
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
     parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-yu-coherent", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kovbasa-gan", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-skarolek-gan", type=Path, help="reviewed result root")
     parser.add_argument("--local-skarolek-fig1112", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5257,6 +5407,9 @@ def main(argv=None):
     parser.add_argument("--local-choi-display", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-sorrentino-friction", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
+    parser.add_argument(
+        "--local-sorrentino-reversal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
     args = parser.parse_args(argv)
     opt = (args.lc_evidence, args.lc_ledger_sha256, args.lc_case)
@@ -5441,6 +5594,7 @@ def main(argv=None):
         teler_evidence=args.local_teler,
         teler_commissioning_evidence=args.local_teler_commissioning,
         indy7_evidence=args.local_indy7,
+        indy7_temperature_evidence=args.local_indy7_temperature,
         chen_dclink_evidence=args.local_chen_dclink,
         cui_harmonics_evidence=args.local_cui_harmonics,
         cui_inverter_evidence=args.local_cui_inverter,
@@ -5481,6 +5635,7 @@ def main(argv=None):
         liu_mdz_moving_evidence=args.local_liu_mdz_moving,
         liu_angle_evidence=args.local_liu_angle,
         yu_lns_evidence=args.local_yu_lns,
+        yu_coherent_evidence=args.local_yu_coherent,
         kovbasa_gan_evidence=args.local_kovbasa_gan,
         skarolek_gan_evidence=args.local_skarolek_gan,
         skarolek_fig1112_evidence=args.local_skarolek_fig1112,
@@ -5551,6 +5706,7 @@ def main(argv=None):
         st_mfcc_adaptation_evidence=args.local_st_mfcc_adaptation,
         pozo_clock_bound_evidence=args.local_pozo_clock_bound,
         sorrentino_evidence=args.local_sorrentino_friction,
+        sorrentino_reversal_evidence=args.local_sorrentino_reversal,
         tnn_reciprocity_evidence=args.local_tnn_reciprocity,
         liu_series_evidence=args.local_liu_series,
         deluca_passivity_evidence=args.local_deluca_passivity,

@@ -637,6 +637,7 @@ def render_catalog(
     fang_source_plateaus_evidence=None,
     fang_frf_evidence=None,
     jiang_fig7_evidence=None,
+    jiang_ab7_archived_evidence=None,
     dong_dynamic_evidence=None,
     wolfrom_evidence=None,
     wolfrom_impedance_evidence=None,
@@ -5358,6 +5359,32 @@ def render_catalog(
         projection = load_jiang_fig7_projection(path,result_sha,pdf,historical[0],row,canonical[0])
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_jiang_fig7(projection)
 
+    if jiang_ab7_archived_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_jiang_ab7_archived_evidence import (
+            DOI,
+            load_jiang_ab7_archived_projection,
+            render_local_jiang_ab7_archived,
+        )
+        if portfolio is None:
+            raise ValueError("Jiang AB7 requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Jiang AB7 requires canonical fixed24 paper")
+        option = jiang_ab7_archived_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Jiang AB7 requires reviewed JSON, SHA256 and exact archive")
+        path, result_sha, archive = option
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_jiang_ab7_archived_projection(
+            path, result_sha, archive, historical[0], row, canonical[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jiang_ab7_archived(projection)
+
     if dong_dynamic_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_dong_dynamic_evidence import (
@@ -7606,6 +7633,7 @@ def main(argv=None):
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jiang-fig7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-jiang-ab7-archived", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
     parser.add_argument("--local-dong-dynamic", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-frf", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -8010,6 +8038,7 @@ def main(argv=None):
         fang_source_plateaus_evidence=args.local_fang_plateaus,
         fang_frf_evidence=args.local_fang_frf,
         jiang_fig7_evidence=args.local_jiang_fig7,
+        jiang_ab7_archived_evidence=args.local_jiang_ab7_archived,
         dong_dynamic_evidence=args.local_dong_dynamic,
         wolfrom_evidence=args.local_wolfrom,
         wolfrom_impedance_evidence=args.local_wolfrom_impedance,

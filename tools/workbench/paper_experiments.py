@@ -560,6 +560,7 @@ def render_catalog(
     mai_current_angle_evidence=None,
     tulupov_cross_machine_evidence=None,
     tulupov_span_evidence=None,
+    tulupov_table7_firmware_evidence=None,
     zhang_confirmation=None, lc_confirmation=None, zezula_confirmation=None,
     he_confirmation=None, wang_rst_confirmation=None,
     lugre_confirmation=None, briz_confirmation=None,
@@ -654,6 +655,7 @@ def render_catalog(
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
     wang_fig10_signed_evidence=None,
+    wang_fig10_dcv_evidence=None,
     lisinski_pvvs_evidence=None,
     ortatepe_srls_evidence=None,
     ortatepe_display_evidence=None,
@@ -687,6 +689,7 @@ def render_catalog(
     zhu_slot_evidence=None,
     zhu_slot_opening_evidence=None,
     gao_metric_evidence=None,
+    gao_fig3a_temperature_evidence=None,
     kahsay_fitness_evidence=None,
     deluca_balloon_evidence=None,
     colgate_fig3_evidence=None,
@@ -736,6 +739,7 @@ def render_catalog(
     wensing_sea_forced_evidence=None,
     wensing_geometry_evidence=None,
     wensing_fig4_evidence=None,
+    wensing_imf_evidence=None,
     hu_budget_evidence=None,
     hu_fig15_vector_evidence=None,
     hu_fig11_evidence=None,
@@ -747,7 +751,7 @@ def render_catalog(
     lugre_fig3_evidence=None,
     boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
-    wrobel_fig7_source_metrics_evidence=None,
+    wrobel_fig7_source_metrics_evidence=None, wrobel_observer_noise_evidence=None,
     he_table4_evidence=None,
     he_common_aperture_evidence=None,
     he_fig6_compensation_evidence=None,
@@ -2155,6 +2159,43 @@ def render_catalog(
                     "diagnostic", "MathWorks八种原范围均未复现0.696，"
                     "仅原始正转矩925行替代范围数值相容，非源已确认；"
                     "保留201测试与原失败，不重跑原生动态。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+
+    if tulupov_table7_firmware_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_tulupov_table7_firmware_evidence import (
+            DOI,
+            load_tulupov_table7_firmware_projection,
+            render_local_tulupov_table7_firmware,
+        )
+        option = tulupov_table7_firmware_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Tulupov Table7/Fig15 requires result, SHA256 and source root")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Tulupov Table7/Fig15 requires canonical frontier paper")
+        # Common _match_manifest has authenticated non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source = option
+        projection = load_tulupov_table7_firmware_projection(
+            result, result_sha, source, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_tulupov_table7_firmware(
+            projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确预印本、补充包、原静态训练/留出记录和22+22实测固件记录；"
+                    "只核验冻结聚合，不执行作者代码。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "Table7 34/35，常参数dq跨速RMSE低于印刷下界；"
+                    "Fig15共同命令22点6/6印刷相容，非新硬件，独立门槛；"
+                    "不改变历史论文/原生闭环/硬件验收。",
                     (("运行器", projection["runner_sha256"]),),
                 ),
             ))
@@ -5357,6 +5398,29 @@ def render_catalog(
         projection = load_wang_fig10_signed_projection(*opt, historical[0], row, canonical[0])
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_fig10_signed(projection)
 
+    if wang_fig10_dcv_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wang_fig10_dcv_evidence import (
+            DOI,
+            load_wang_fig10_dcv_projection,
+            render_local_wang_fig10_dcv,
+        )
+        if portfolio is None:
+            raise ValueError("Wang Fig10 DCV requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if not all(len(v) == 1 for v in (historical, matches, canonical)):
+            raise ValueError("Wang Fig10 DCV requires canonical fixed24 identity")
+        opt = wang_fig10_dcv_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in opt)):
+            raise ValueError("Wang Fig10 DCV requires reviewed JSON, SHA256 and exact PDF")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_wang_fig10_dcv_projection(*opt, historical[0], row, canonical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_fig10_dcv(projection)
+
     if hu_budget_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_hu_source_budget_evidence import (
@@ -5614,6 +5678,31 @@ def render_catalog(
         path, result_sha, pdf = gao_metric_evidence
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_gao_metric(
             load_gao_metric_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
+        )
+
+    if gao_fig3a_temperature_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_gao_fig3a_temperature_evidence import (
+            DOI,
+            load_gao_fig3a_temperature_projection,
+            render_local_gao_fig3a_temperature,
+        )
+        if portfolio is None:
+            raise ValueError("Gao Fig3a evidence requires historical inventory")
+        option = gao_fig3a_temperature_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Gao Fig3a requires reviewed aggregate, SHA256 and PDF")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [r for r in classic_rows if r["id"] == "6.2"]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "classic36"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Gao Fig3a requires canonical classic 6.2")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_gao_fig3a_temperature_projection(*option,row,raw[0],historical[0])
+        local_panels[DOI] = local_panels.get(DOI,"") + render_local_gao_fig3a_temperature(
+            projection
         )
 
     if kahsay_fitness_evidence is not None:
@@ -5936,6 +6025,29 @@ def render_catalog(
             )
         )
 
+    if wensing_imf_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wensing_imf_evidence import (
+            DOI,
+            load_wensing_imf_projection,
+            render_local_wensing_imf,
+        )
+        if portfolio is None:
+            raise ValueError("Wensing IMF requires historical inventory")
+        option = wensing_imf_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wensing IMF requires reviewed JSON, SHA256 and archive")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [r for r in classic_rows if r["id"] == "8.2"]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "classic36"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Wensing IMF requires canonical classic 8.2")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_wensing_imf_projection(*option, row, raw[0], historical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wensing_imf(projection)
+
     if he_sweep_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_he_source_sweep_evidence import (
@@ -6107,6 +6219,33 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_wrobel_fig7_source_metrics(
             load_wrobel_fig7_source_metrics_projection(path, result_sha, pdf, prior, canonical[0])
         )
+
+    if wrobel_observer_noise_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wrobel_observer_noise_evidence import (
+            DOI,
+            load_wrobel_observer_noise_projection,
+            render_local_wrobel_observer_noise,
+        )
+        if portfolio is None:
+            raise ValueError("Wrobel observer noise requires historical inventory")
+        option = wrobel_observer_noise_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wrobel observer noise requires reviewed aggregate, SHA256 and PDF")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [row for row in fixed_rows if row["doi"] == DOI]
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if not all(len(v) == 1 for v in (historical, matches, raw)):
+            raise ValueError("Wrobel observer noise requires canonical fixed24 paper")
+        normalized = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, pdf = option
+        projection = load_wrobel_observer_noise_projection(
+            path, result_sha, pdf, raw[0], normalized, historical[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wrobel_observer_noise(
+            projection)
 
     if lugre_fig3_evidence is not None:
         from tools.workbench.paper_lugre_fig3_lag_evidence import (
@@ -7310,6 +7449,8 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-mai-current-angle", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-tulupov-table7-firmware", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-tulupov-span", nargs=4,
                         metavar=("JSON", "SHA256", "ROOT", "PRIOR"))
     parser.add_argument("--local-tulupov-cross-machine", nargs=3,
@@ -7444,6 +7585,7 @@ def main(argv=None):
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-fig10-signed", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wang-fig10-dcv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ortatepe-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7482,6 +7624,7 @@ def main(argv=None):
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot-opening", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-gao-fig3a-temperature", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-fitness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-deluca-balloon", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-colgate-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7549,6 +7692,7 @@ def main(argv=None):
     )
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig4", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wensing-imf", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
     parser.add_argument("--local-wensing-geometry", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7566,6 +7710,8 @@ def main(argv=None):
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-boglietti-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wrobel-observer-noise", nargs=3,
+                        metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-fig7-source-metrics", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "PRIOR_ROOT"))
     parser.add_argument("--local-he-fig6-compensation", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7745,6 +7891,7 @@ def main(argv=None):
         mai_current_angle_evidence=args.local_mai_current_angle,
         tulupov_cross_machine_evidence=args.local_tulupov_cross_machine,
         tulupov_span_evidence=args.local_tulupov_span,
+        tulupov_table7_firmware_evidence=args.local_tulupov_table7_firmware,
         zhang_confirmation=args.local_zhang_confirmation,
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,
@@ -7833,6 +7980,7 @@ def main(argv=None):
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
         wang_fig10_signed_evidence=args.local_wang_fig10_signed,
+        wang_fig10_dcv_evidence=args.local_wang_fig10_dcv,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
         ortatepe_srls_evidence=args.local_ortatepe_srls,
         ortatepe_display_evidence=args.local_ortatepe_display,
@@ -7868,6 +8016,7 @@ def main(argv=None):
         zhu_slot_evidence=args.local_zhu_slot,
         zhu_slot_opening_evidence=args.local_zhu_slot_opening,
         gao_metric_evidence=args.local_gao_metric,
+        gao_fig3a_temperature_evidence=args.local_gao_fig3a_temperature,
         kahsay_fitness_evidence=args.local_kahsay_fitness,
         deluca_balloon_evidence=args.local_deluca_balloon,
         colgate_fig3_evidence=args.local_colgate_fig3,
@@ -7915,6 +8064,7 @@ def main(argv=None):
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
         wensing_geometry_evidence=args.local_wensing_geometry,
         wensing_fig4_evidence=args.local_wensing_fig4,
+        wensing_imf_evidence=args.local_wensing_imf,
         hu_budget_evidence=args.local_hu_budget,
         hu_fig15_vector_evidence=args.local_hu_fig15_vector,
         hu_fig11_evidence=args.local_hu_fig11,
@@ -7928,6 +8078,7 @@ def main(argv=None):
         boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,
         wrobel_fig7_source_metrics_evidence=args.local_wrobel_fig7_source_metrics,
+        wrobel_observer_noise_evidence=args.local_wrobel_observer_noise,
         he_table4_evidence=args.local_he_table4,
         he_common_aperture_evidence=args.local_he_common_aperture,
         he_fig6_compensation_evidence=args.local_he_fig6_compensation,

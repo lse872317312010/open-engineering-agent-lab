@@ -527,6 +527,7 @@ def _frontier_evidence_index(entries, checked):
 def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     lc_port_links=False, frontier_evidence_index=False,
+    neuralactuator_command_evidence=None,
     ferkl_lowfreq_evidence=None,
     sun_evidence=None,
     openmct_sampled_evidence=None,
@@ -544,6 +545,7 @@ def render_catalog(
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
     bauer_validation_evidence=None,
+    bauer_input_attribution_evidence=None,
     bauer_direction_evidence=None,
     bauer_held365922_evidence=None,
     bam_holdout_evidence=None,
@@ -617,6 +619,8 @@ def render_catalog(
     chen_display_evidence=None,
     cui_harmonics_evidence=None,
     sarigiannidis_unit_evidence=None,
+    bacha_calibration_evidence=None,
+    kozovsky_scope_evidence=None,
     lizarraga_firmware_evidence=None,
     wan_step_evidence=None,
     cui_inverter_evidence=None,
@@ -705,6 +709,7 @@ def render_catalog(
     wang_foqr_observer_evidence=None,
     zhu_harmonic_channel_evidence=None,
     li_acsmdo_load_evidence=None,
+    khorshidi_clock_evidence=None,
     li_acsmdo_mismatch_evidence=None,
     frikha_dq_evidence=None,
     wen_fcs_staged_evidence=None,
@@ -820,6 +825,38 @@ def render_catalog(
                 _FrontierObservation(
                     "diagnostic", "惯量预算守恒，低频1/2 Hz不落入全色显示带，5 Hz重叠不辨识；"
                     "端口/单位反例、时钟/滤波未知。30局部代数点非新时域仿真或完整复现。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+    if neuralactuator_command_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_neuralactuator_command_evidence import (
+            DOI,
+            load_neuralactuator_command_projection,
+            render_local_neuralactuator_command,
+        )
+        option = neuralactuator_command_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("NAD command matching requires reviewed JSON, SHA256 and ZIP")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("NAD command matching requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_neuralactuator_command_projection(*option, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_neuralactuator_command(
+            projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核验MIT作者数据子集ZIP、五源文件字节/Git身份与冻结结果；"
+                    "会议PDF原件和权重未核验，不执行作者源码。",
+                    (("源归档", projection["archive_sha256"]), ("结果摘要", option[1])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "542同指令行367多候选、3958候选对；独立记录非同步，"
+                    "参考−999无测量标签。无拟合、力/扭矩估计、原生闭环或硬件结论。",
                     (("运行器", projection["runner_sha256"]),),
                 ),
             ))
@@ -1659,6 +1696,51 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_bauer_validation(
             load_bauer_validation_projection(path, result_sha, source_root, manifest_matches[0])
         )
+
+    if bauer_input_attribution_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_bauer_input_attribution_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_bauer_input_attribution_projection,
+            render_local_bauer_input_attribution,
+        )
+        option = bauer_input_attribution_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Bauer attribution requires aggregate, SHA256 and archive")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Bauer attribution requires canonical lubricant paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, archive = option
+        projection = load_bauer_input_attribution_projection(path,result_sha,archive,row,raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bauer_input_attribution(
+            projection
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "DaRUS5015 v1.0 CC BY4，381729/381730原CSV+registry身份；"
+                    "作者arXiv文字，非会议VOR字节或独立硬件。",
+                    (("来源说明", SOURCE_SHA),),
+                ),
+                _FrontierObservation(
+                    "algorithm", "相对初始环境温度分量线性叠加，"
+                    "实测壳温是Luenberger反馈输入，不是独立物理热功率。",
+                    (("代码", CODE_SHA),("结果",result_sha)),
+                ),
+                _FrontierObservation(
+                    "native", "仅两升温记录172800实际区间，1209600原生仿射分量推进、"
+                    "691200独立ZOH完整/省热对照和128实际状态原生探针；非逐步RK4。",
+                ),
+                _FrontierObservation(
+                    "diagnostic", "省热对照保持同一实测壳温、环境、初值，不是假设真实停机。"
+                    "开环误差增幅较大，观测器也恶化；不确认摩擦律、原TableII/Kalman或硬件。",
+                ),
+            ))
 
     if bauer_direction_evidence is not None:
         from oeal.paper_experiments import load_manifest as canonical_manifest
@@ -3299,6 +3381,74 @@ def render_catalog(
                     "diagnostic", "Ke线RMS及6/6峰值dq平台相容，静态电磁端点窄5/6宽6/6"
                     "非轴扭矩；Fig10/11不同负载时序，40mΩ条件跨图相容非确认Rs；"
                     "字面40µΩ反例保留，无原生动态/完整论文/独立硬件核验。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+
+    if bacha_calibration_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_bacha_calibration_evidence import (
+            DOI,
+            load_bacha_calibration_projection,
+            render_local_bacha_calibration,
+        )
+        option = bacha_calibration_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Bacha calibration requires reviewed JSON, SHA256 and archive")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Bacha calibration requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source = option
+        projection = load_bacha_calibration_projection(result, result_sha, source, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bacha_calibration(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核验CC BY作者精确归档、7校准/3元数据转换成员与冻结聚合；"
+                    "排除两个重复文件，非文章PDF或独立硬件测量。",
+                    (("数据归档", projection["archive_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "四唯一校准记录3067点整组留出，候选仅另3记录拟合，"
+                    "范围内/外、记录明确10k，1k仅假设反例，旧元数据误读纠正；同类故障整记录留出不可行"
+                    "（9/9类训练未见），无分类、物理真温或原生动态确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+
+    if kozovsky_scope_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_kozovsky_scope_evidence import (
+            DOI,
+            load_kozovsky_scope_projection,
+            render_local_kozovsky_scope,
+        )
+        option = kozovsky_scope_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Kaufmann scope requires reviewed JSON, SHA256 and PDF")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Kaufmann scope requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_kozovsky_scope_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_kozovsky_scope(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核验CC BY正式PDF及Table4/Algorithm2/3冻结聚合；"
+                    "Zenodo限流，无MAT或旧两健康记录凭证加载。",
+                    (("原文", projection["paper_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "96显示准确率、32同目标对比；含/不含正常候选集不同，"
+                    "匝→相可用相同行，实际分母未知；阈值/测试独立性与实际泄漏未知。10ms触发"
+                    "对18/22ms假设串行服务，非实际硬件积压；无分类重训/原生动态。",
                     (("运行器", projection["runner_sha256"]),),
                 ),
             ))
@@ -5869,6 +6019,44 @@ def render_catalog(
                 ),
             ))
 
+    if khorshidi_clock_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_khorshidi_clock_evidence import (
+            AAM_SHA,
+            CODE_SHA,
+            DOI,
+            load_khorshidi_clock_projection,
+            render_local_khorshidi_clock,
+        )
+
+        option = khorshidi_clock_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Khorshidi clock requires reviewed aggregate, SHA256 and source root")
+        matches = [r for r in entries if r["doi"] == DOI]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Khorshidi clock requires canonical frontier paper")
+        normalized = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, root = option
+        projection = load_khorshidi_clock_projection(path, result_sha, root, raw[0], normalized)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_khorshidi_clock(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核验精确作者arXiv v2 AAM及固定提交9个作者文件；"
+                    "非IEEE VOR、不含真实时间戳或作者轨迹分段归属。原始记录私有。",
+                    (("作者稿", AAM_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "同一记录分离校准/留出、3300×12关节每块，"
+                    "18个校准均选+1行；留出12个中心/梯形比较全变差、6个左端改善。"
+                    "附加7.5/10Hz只是离线假设，非设备时钟或作者预处理；"
+                    "接触标志不能证明连续性。未重跑旧接触投影或动态模型。",
+                    (("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+            ))
+
     if li_acsmdo_load_evidence is not None:
         from tools.workbench.paper_li_acsmdo_load_evidence import (
             DOI,
@@ -6566,6 +6754,8 @@ def main(argv=None):
     parser.add_argument("--local-gier-fig16", type=Path, help="operator-local verified Fig16 root")
     parser.add_argument("--local-bauer-validation", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-bauer-input-attribution", nargs=3,
+                        metavar=("JSON", "SHA256", "ARCHIVE"))
     parser.add_argument("--local-bauer-direction", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bauer-held365922", nargs=4,
@@ -6671,6 +6861,8 @@ def main(argv=None):
     parser.add_argument("--local-chen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sarigiannidis-unit", nargs=3, metavar=("JSON", "SHA256", "ROOT"))
+    parser.add_argument("--local-bacha-calibration", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
+    parser.add_argument("--local-kozovsky-scope", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lizarraga-firmware", nargs=3, metavar=("JSON", "SHA256", "ROOT"))
     parser.add_argument("--local-wan-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6686,6 +6878,8 @@ def main(argv=None):
     parser.add_argument("--local-shi", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ferkl-lowfreq", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-neuralactuator-command", nargs=3,
+                        metavar=("JSON", "SHA256", "ZIP"))
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-hfi-carrier-loop", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kim-single-shunt", type=Path, help="reviewed result root")
@@ -6776,6 +6970,9 @@ def main(argv=None):
     parser.add_argument("--local-liu-mdz-moving", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-foqr-observer", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-harmonic-channel", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument(
+        "--local-khorshidi-clock", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
+    )
     parser.add_argument("--local-li-acsmdo-load", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
     parser.add_argument("--local-li-acsmdo-mismatch", nargs=4,
@@ -6968,6 +7165,7 @@ def main(argv=None):
         bassani_avc_evidence=args.local_bassani_avc,
         gier_fig16_evidence=args.local_gier_fig16,
         bauer_validation_evidence=args.local_bauer_validation,
+        bauer_input_attribution_evidence=args.local_bauer_input_attribution,
         bauer_direction_evidence=args.local_bauer_direction,
         bauer_held365922_evidence=args.local_bauer_held365922,
         bam_holdout_evidence=args.local_bam_holdout,
@@ -6984,6 +7182,7 @@ def main(argv=None):
         lc_confirmation=args.local_lc_confirmation,
         lc_port_links=args.local_lc_port_links,
         frontier_evidence_index=args.frontier_evidence_index,
+        neuralactuator_command_evidence=args.local_neuralactuator_command,
         ferkl_lowfreq_evidence=args.local_ferkl_lowfreq,
         zezula_confirmation=args.local_zezula_confirmation,
         he_confirmation=args.local_he_confirmation,
@@ -7035,6 +7234,8 @@ def main(argv=None):
         chen_display_evidence=args.local_chen_display,
         cui_harmonics_evidence=args.local_cui_harmonics,
         sarigiannidis_unit_evidence=args.local_sarigiannidis_unit,
+        bacha_calibration_evidence=args.local_bacha_calibration,
+        kozovsky_scope_evidence=args.local_kozovsky_scope,
         lizarraga_firmware_evidence=args.local_lizarraga_firmware,
         wan_step_evidence=args.local_wan_step,
         cui_inverter_evidence=args.local_cui_inverter,
@@ -7124,6 +7325,7 @@ def main(argv=None):
         wang_foqr_observer_evidence=args.local_wang_foqr_observer,
         zhu_harmonic_channel_evidence=args.local_zhu_harmonic_channel,
         li_acsmdo_load_evidence=args.local_li_acsmdo_load,
+        khorshidi_clock_evidence=args.local_khorshidi_clock,
         li_acsmdo_mismatch_evidence=args.local_li_acsmdo_mismatch,
         frikha_dq_evidence=args.local_frikha_dq,
         wen_fcs_staged_evidence=args.local_wen_fcs_staged,

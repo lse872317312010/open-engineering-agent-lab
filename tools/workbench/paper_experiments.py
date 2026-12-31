@@ -588,6 +588,7 @@ def render_catalog(
     zhang_hall_evidence=None,
     zhang_hall_dynamic_evidence=None,
     marchal_evidence=None,
+    marchal_time_evidence=None,
     bach_delay_evidence=None,
     lin_hybrid_evidence=None,
     franzese_evidence=None,
@@ -630,6 +631,7 @@ def render_catalog(
     chen_idv_evidence=None,
     chen_table3_evidence=None,
     zhou_variable_flux_evidence=None,
+    zhou_if_load_evidence=None,
     ju_flexible_evidence=None,
     ju_fuzzy_evidence=None,
     lu_composite_evidence=None,
@@ -2396,6 +2398,54 @@ def render_catalog(
             load_marchal_projection(path, result_sha, source_root, matches[0])
         )
 
+    if marchal_time_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_marchal_time_evidence import (
+            ANALYSIS_SHA,
+            CODE_SHA,
+            COMMIT,
+            DOI,
+            load_marchal_time_projection,
+            render_local_marchal_time,
+        )
+        option = marchal_time_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Marchal timing requires result, SHA256 and private source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Marchal timing requires canonical paper")
+        # _match_manifest authenticated non-join fields before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_marchal_time_projection(result, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_marchal_time(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确作者提交、19项私有代码/日志输入哈希；"
+                    "8实验152212真实执行器与运动学记录，数据许可未明；"
+                    "原机构论文PDF字节未核，无原始负载真值。",
+                    (("作者提交", COMMIT), ("分析脚本", ANALYSIS_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "条件静态负载估计算式464422次编译求值（原始、"
+                    "离线平滑和插值端口）；共同t0/独立时钟、配对L1与三次插值，"
+                    "非作者全部分析包装、动力学或在线控制器。"
+                    "本次核对聚合/源/代码，不重跑。",
+                    (("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "79999配对查询，816确切并列；159998关节查询中"
+                    "78686未来样值、24733与各自最近点索引不同。"
+                    "离线499样点窗未来半窗达1.947s，最大处理差22.771088Nm；"
+                    "两5<t<55时窗16个成员差。无真实负载或源仿真记录/NRMSE，"
+                    "不认定作者错误、动态原生或硬件验收。",
+                ),
+            ))
+
     if bach_delay_evidence is not None:
         from tools.workbench.paper_bach_delay_current_evidence import (
             ENTRY_SHA,
@@ -3308,6 +3358,59 @@ def render_catalog(
         local_panels[DOI] = render_local_zhou_variable_flux(
             load_zhou_variable_flux_projection(zhou_variable_flux_evidence)
         )
+
+    if zhou_if_load_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zhou_if_load_evidence import (
+            DOI,
+            load_zhou_if_load_projection,
+            render_local_zhou_if_load,
+        )
+        option = zhou_if_load_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhou I/F load requires result, SHA256 and exact oversized VOR PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zhou I/F load requires canonical frontier paper")
+        # Common _match_manifest has authenticated every non-queue field.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_zhou_if_load_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhou_if_load(projection)
+        if frontier_evidence_index:
+            runs = projection["native"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对精确CC BY超大小VOR、Table10及独立派生聚合；"
+                    "原通用摄取拒绝不变，非原始测量。"
+                    "15A幅值、坐标及表中同时性不可默认。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "Eq33虚拟/转子坐标36组正交及转矩对照，"
+                    "独立Eq34原生局部轨迹参考、Eq35理想电流势垒。"
+                    "负势垒不是失步证明，未确认作者Kc/Kω、调节器与滤波。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核 {sum(a['accepted_ticks'] for a in runs)} 次"
+                    f"条件原生机械自由负载阶跃、{sum(a['reference_local_checks'] for a in runs)}"
+                    "次独立局部Eq34参考；固定虚拟450rpm，15A指令限幅。"
+                    "三分支均条件相位滑移停止；本次未重跑或核验原生逐拍账本，非作者闭环。",
+                    (("原生核心", projection["core_sha256"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "Table10 13.6/10.3A同拍峰值假设排除15A，RMS换算可容纳；"
+                    "转子q转矩条件不匹配，均保留约定未知。"
+                    "固定10/15与预言机条件2.0525/4.0608/2.0534s滑移，"
+                    "固定15实际19.5208A、1388拍>15.15A，参考限幅不等于物理限幅。"
+                    "无电压限幅；后续未观察，不判作者错误或硬件。",
+                ),
+            ))
 
     if ju_flexible_evidence is not None:
         from tools.workbench.paper_ju_flexible_joint_evidence import (
@@ -5258,6 +5361,7 @@ def main(argv=None):
     parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall-dynamic", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-marchal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-marchal-time", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
@@ -5304,6 +5408,7 @@ def main(argv=None):
     parser.add_argument("--local-chen-idv", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-table3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
+    parser.add_argument("--local-zhou-if-load", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ju-fuzzy", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5586,6 +5691,7 @@ def main(argv=None):
         zhang_hall_evidence=args.local_zhang_hall,
         zhang_hall_dynamic_evidence=args.local_zhang_hall_dynamic,
         marchal_evidence=args.local_marchal,
+        marchal_time_evidence=args.local_marchal_time,
         bach_delay_evidence=args.local_bach_delay,
         lin_hybrid_evidence=args.local_lin_hybrid,
         franzese_evidence=args.local_franzese,
@@ -5629,6 +5735,7 @@ def main(argv=None):
         chen_idv_evidence=args.local_chen_idv,
         chen_table3_evidence=args.local_chen_table3,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
+        zhou_if_load_evidence=args.local_zhou_if_load,
         ju_flexible_evidence=args.local_ju_flexible,
         ju_fuzzy_evidence=args.local_ju_fuzzy,
         lu_composite_evidence=args.local_lu_composite,

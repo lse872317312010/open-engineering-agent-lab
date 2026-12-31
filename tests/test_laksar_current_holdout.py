@@ -49,14 +49,38 @@ class TestLaksarHoldout(unittest.TestCase):
         # Exact speed tie uses deterministic lower column; no holdout input to selection.
         self.assertEqual(b.choose_rows(15.0, w, torque, vals, valid, 2.0)["column"], 0)
         t = np.arange(900) * 0.0001
-        X = b.design(t, 183.0)
-        c = np.array([0.1, 2.0, 0.0, 0.2, 0.0])
-        y = X @ c
-        _, g, r, yy, held = b.stats(t, y, 183.0)
-        zz = b.evaluate(s, vals, torque, c, held, g, r, yy, t, y, 183.0)
+        # For a perfect fit the Gram residual subtracts three large, nearly
+        # equal values. A few ulps of BLAS variation can become sqrt(eps)
+        # RMS. Use exact sufficient statistics for 18 complete cycles and
+        # dyadic coefficients, retaining an independent time-domain check.
+        vals[0, 0, 2] = 0.25
+        c = np.array([0.125, 2.0, 0.0, 0.25, 0.0])
+        y = b.design(t, 200.0) @ c
+        _, _, _, _, held = b.stats(t, y, 200.0)
+        g = np.diag([900.0, 450.0, 450.0, 450.0, 450.0])
+        r = g @ c
+        yy = float(c @ r)
+        zz = b.evaluate(s, vals, torque, c, held, g, r, yy, t, y, 200.0)
         self.assertEqual(zz["tied_best_count"], 2)
         self.assertEqual(len(zz["candidates"]), 2)
-        self.assertLess(zz["candidates"][0]["held_prediction_rms_A"], 1e-7)
+        self.assertEqual(zz["candidates"][0]["held_prediction_rms_A"], 0.0)
+        self.assertEqual(zz["candidates"][0]["held_direct_rms_A"], 0.0)
+        self.assertAlmostEqual(
+            zz["candidates"][1]["held_prediction_rms_A"], 0.05 / np.sqrt(2), places=12
+        )
+        with self.assertRaisesRegex(ValueError, "independent held-out prediction RMS"):
+            b.evaluate(s, vals, torque, c, held, g, r, yy + 1.0, t, y, 200.0)
+
+        # Also exercise the full statistics path on a noncoherent record.
+        vals[0, 0, 2] = 0.2
+        c = np.array([0.1, 2.0, 0.0, 0.2, 0.0])
+        noise = 0.01 * np.cos(2 * np.pi * 47 * t)
+        y = b.design(t, 183.0) @ c + noise
+        _, g, r, yy, held = b.stats(t, y, 183.0)
+        zz = b.evaluate(s, vals, torque, c, held, g, r, yy, t, y, 183.0)
+        self.assertAlmostEqual(
+            zz["candidates"][0]["held_prediction_rms_A"], np.sqrt(np.mean(noise**2)), places=10
+        )
         self.assertGreater(zz["candidates"][1]["held_prediction_rms_A"], 0.05)
 
     def test_atomic_source_guard(self):

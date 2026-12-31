@@ -533,6 +533,7 @@ def render_catalog(
     zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
     liu_cta_test234_evidence=None,
     liu_cta_test4_evidence=None,
+    liu_cta_test2_evidence=None,
     wang_vfs_fig13_evidence=None,
     lan_source_bode_evidence=None,
     jakobeit_evidence=None, jakobeit_stratified_evidence=None,
@@ -566,6 +567,7 @@ def render_catalog(
     yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
     wohlleben_family_evidence=None,
     wohlleben_evidence=None,
+    wohlleben_table2_evidence=None,
     katz_cross_evidence=None,
     hu_fig13_evidence=None,
     zhu_pole_arc_evidence=None,
@@ -1022,6 +1024,34 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test4(
             load_liu_source_test4_projection(paths, digests, pdf, matches[0])
         )
+
+    if liu_cta_test2_evidence is not None:
+        from benchmarks.paper_inventory import inventory
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_liu_source_test2_evidence import (
+            DOI,
+            load_liu_source_test2_projection,
+            render_local_liu_source_test2,
+        )
+        if not include_historical:
+            raise ValueError("Liu CTA Test2 requires historical inventory")
+        fixed_rows, _ = inventory()
+        historical = [r for r in fixed_rows if r["doi"] == DOI and r["in_fixed_24"]]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Liu CTA Test2 requires canonical fixed24 paper")
+        option = liu_cta_test2_evidence
+        if (not isinstance(option,(tuple,list)) or len(option) != 9
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Liu CTA Test2 requires three reviewed JSONs, PDF and display receipt")
+        cta, cta_sha, standard, standard_sha, modified, modified_sha, pdf, prior, receipt = option
+        paths = dict(cta=cta,standard=standard,modified=modified)
+        shas = dict(cta=cta_sha,standard=standard_sha,modified=modified_sha)
+        row = dict(matches[0],queue_match="not_requested",queue_metadata=None)
+        projection = load_liu_source_test2_projection(
+            paths,shas,pdf,prior,receipt,row,canonical[0],historical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_source_test2(projection)
 
     if wang_vfs_fig13_evidence is not None:
         from tools.workbench.paper_wang_vfs_fig13_evidence import (
@@ -2055,6 +2085,41 @@ def render_catalog(
                 path, result_sha, source_root, prior, manifest_matches[0]
             )
         )
+
+    if wohlleben_table2_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wohlleben_table2_evidence import (
+            DOI,
+            load_wohlleben_table2_projection,
+            render_local_wohlleben_table2,
+        )
+        option = wohlleben_table2_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wohlleben Table2 requires result, SHA256 and private source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Wohlleben Table2 requires canonical paper")
+        # _match_manifest authenticated every non-join field.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_wohlleben_table2_projection(result, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wohlleben_table2(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确VOR及DaRUS 12份原始记录/2份计划，149,963行；"
+                    "角度源图和同工况记录，实际4ms中位采样，作者预处理与训练成员未核。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "8项原图逐记录RMSE均值与Table2最大差0.000283rad，"
+                    "pooled口径和末端绝对值定义分歧保留；共同窗口无外推、"
+                    "empty/未解包负例。仅源显示和实测比较，不重跑作者模型。",
+                ),
+            ))
 
     if hu_fig13_evidence is not None:
         from tools.workbench.paper_hu_fig13_evidence import (
@@ -5654,6 +5719,9 @@ def main(argv=None):
     parser.add_argument("--local-liu-cta-test4", nargs=7,
                         metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
                                  "MODIFIED", "MODIFIED_SHA", "PDF"))
+    parser.add_argument("--local-liu-cta-test2", nargs=9,
+                        metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
+                                 "MODIFIED", "MODIFIED_SHA", "PDF", "DISPLAY", "RECEIPT"))
     parser.add_argument("--local-wang-vfs-fig13", nargs=5,
                         metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-lan-source-bode", nargs=4,
@@ -5741,6 +5809,8 @@ def main(argv=None):
     parser.add_argument("--local-yuan-ramp", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-current", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-wohlleben-table2", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-wohlleben-family", nargs=4,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT", "PRIOR"))
     parser.add_argument(
@@ -6048,6 +6118,7 @@ def main(argv=None):
         liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
         liu_cta_test234_evidence=args.local_liu_cta_test234,
         liu_cta_test4_evidence=args.local_liu_cta_test4,
+        liu_cta_test2_evidence=args.local_liu_cta_test2,
         wang_vfs_fig13_evidence=args.local_wang_vfs_fig13,
         lan_source_bode_evidence=args.local_lan_source_bode,
         wu_evidence=wu if all(v is not None for v in wu) else None,
@@ -6256,6 +6327,7 @@ def main(argv=None):
         yu_hao_rv_evidence=args.local_yu_hao_rv,
         wohlleben_family_evidence=args.local_wohlleben_family,
         wohlleben_evidence=args.local_wohlleben_fourbar,
+        wohlleben_table2_evidence=args.local_wohlleben_table2,
     )
     # Never overwrite an earlier report; parent directory is caller-selected.
     with args.output.open("x", encoding="utf-8", newline="") as stream:

@@ -578,6 +578,7 @@ def render_catalog(
     lisinski_fig4_evidence=None,
     lisinski_evidence=None,
     yuan_ramp_evidence=None, kircanski_current_evidence=None, yu_hao_rv_evidence=None,
+    yu_hao_calibration_display_evidence=None,
     wohlleben_family_evidence=None,
     wohlleben_evidence=None,
     wohlleben_table2_evidence=None,
@@ -651,6 +652,7 @@ def render_catalog(
     xiang_dual_evidence=None, xiang_step_evidence=None, xiang_decel_coordinate_evidence=None,
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
+    wang_fig10_signed_evidence=None,
     lisinski_pvvs_evidence=None,
     ortatepe_srls_evidence=None,
     ortatepe_display_evidence=None,
@@ -682,6 +684,7 @@ def render_catalog(
     zhou_czd_fig17_evidence=None,
     kircanski_contact_evidence=None,
     zhu_slot_evidence=None,
+    zhu_slot_opening_evidence=None,
     gao_metric_evidence=None,
     kahsay_fitness_evidence=None,
     deluca_balloon_evidence=None,
@@ -2588,6 +2591,41 @@ def render_catalog(
         local_panels[DOI] = render_local_yu_hao_rv(
             load_yu_hao_rv_projection(path, result_sha, matches[0])
         )
+
+    if yu_hao_calibration_display_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_yu_hao_calibration_display_evidence import (
+            DOI,
+            load_yu_hao_calibration_display_projection,
+            render_local_yu_hao_calibration_display,
+        )
+        opt = yu_hao_calibration_display_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError("Yu/Hao display requires reviewed JSON, SHA and source")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Yu/Hao display requires canonical frontier identity")
+        # _match_manifest authenticated all non-queue fields before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_yu_hao_calibration_display_projection(*opt, row, raw[0])
+        local_panels[DOI] = (
+            local_panels.get(DOI, "") + render_local_yu_hao_calibration_display(projection)
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核验作者CC BY4.0官方Fig13/14/15 PNG、聚合与代码，"
+                    "校准装置残差展示非减速器实际变形或完整源PDF、原始实验数据。",
+                    (("结果摘要", opt[1]), ("运行器", projection["runner_sha256"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "三色阈值与窄宽轴保护：MSIS±1″显示歧义，"
+                    "MSOS覆盖宽外缘1.724–1.903″，B样条8.620–9.427、多项式15.341–16.237。"
+                    "15共同列显示比较及形态相近非原样本相同。无真实测量误差/硬件验收。",
+                ),
+            ))
 
     if wohlleben_evidence is not None:
         from tools.workbench.paper_wohlleben_fourbar_evidence import (
@@ -5233,6 +5271,29 @@ def render_catalog(
             load_wang_rst_fig11_locus_projection(path, result_sha, pdf, matches[0])
         )
 
+    if wang_fig10_signed_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wang_fig10_signed_evidence import (
+            DOI,
+            load_wang_fig10_signed_projection,
+            render_local_wang_fig10_signed,
+        )
+        if portfolio is None:
+            raise ValueError("Wang Fig10 requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if not all(len(v) == 1 for v in (historical, matches, canonical)):
+            raise ValueError("Wang Fig10 requires canonical fixed24 identity")
+        opt = wang_fig10_signed_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in opt)):
+            raise ValueError("Wang Fig10 requires reviewed JSON, SHA256 and exact PDF")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_wang_fig10_signed_projection(*opt, historical[0], row, canonical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wang_fig10_signed(projection)
+
     if hu_budget_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_hu_source_budget_evidence import (
@@ -5448,6 +5509,29 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhu_slot_factor(
             load_zhu_slot_factor_projection(path, result_sha, pdf, matches[0])
         )
+
+    if zhu_slot_opening_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zhu_slot_opening_evidence import (
+            DOI,
+            load_zhu_slot_opening_projection,
+            render_local_zhu_slot_opening,
+        )
+        if portfolio is None:
+            raise ValueError("Zhu slot opening requires historical inventory")
+        option = zhu_slot_opening_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhu slot opening requires reviewed JSON and SHA256")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [r for r in classic_rows if r["id"] == "4.4"]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "classic36"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zhu slot opening requires canonical classic 4.4")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_zhu_slot_opening_projection(*option, row, raw[0], historical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhu_slot_opening(projection)
 
     if gao_metric_evidence is not None:
         from oeal.paper_experiments import load_manifest
@@ -7181,6 +7265,8 @@ def main(argv=None):
     parser.add_argument("--local-yuan-ramp", type=Path, help="reviewed result root")
     parser.add_argument("--local-kircanski-current", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yu-hao-rv", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-yu-hao-calibration-display", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-wohlleben-table2", nargs=3,
                         metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-wohlleben-family", nargs=4,
@@ -7273,6 +7359,7 @@ def main(argv=None):
     )
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wang-fig10-signed", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ortatepe-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7309,6 +7396,7 @@ def main(argv=None):
                         metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhu-slot", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhu-slot-opening", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gao-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-fitness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-deluca-balloon", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7656,6 +7744,7 @@ def main(argv=None):
         xiang_decel_coordinate_evidence=args.local_xiang_decel_coordinate,
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
+        wang_fig10_signed_evidence=args.local_wang_fig10_signed,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
         ortatepe_srls_evidence=args.local_ortatepe_srls,
         ortatepe_display_evidence=args.local_ortatepe_display,
@@ -7689,6 +7778,7 @@ def main(argv=None):
         letien_fig12_evidence=args.local_letien_fig12,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,
+        zhu_slot_opening_evidence=args.local_zhu_slot_opening,
         gao_metric_evidence=args.local_gao_metric,
         kahsay_fitness_evidence=args.local_kahsay_fitness,
         deluca_balloon_evidence=args.local_deluca_balloon,
@@ -7781,6 +7871,7 @@ def main(argv=None):
         yuan_ramp_evidence=args.local_yuan_ramp,
         kircanski_current_evidence=args.local_kircanski_current,
         yu_hao_rv_evidence=args.local_yu_hao_rv,
+        yu_hao_calibration_display_evidence=args.local_yu_hao_calibration_display,
         wohlleben_family_evidence=args.local_wohlleben_family,
         wohlleben_evidence=args.local_wohlleben_fourbar,
         wohlleben_table2_evidence=args.local_wohlleben_table2,

@@ -697,6 +697,7 @@ def render_catalog(
     gier_transfer_evidence=None,
     gier_s8_s9_evidence=None,
     gier_s7_evidence=None,
+    zhu_observed_ports_evidence=None,
     gier_s6_evidence=None,
     briz_fig20_evidence=None,
     lisinski_pvvs_step_evidence=None,
@@ -721,6 +722,7 @@ def render_catalog(
     hu_fig15_vector_evidence=None,
     hu_fig11_evidence=None,
     zmood_fig12_evidence=None,
+    zmood_historic_audits_evidence=None,
     mtpa_motor2_evidence=None,
     mtpa_motor2_fig16_rotation_evidence=None,
     mtpa_motor1_law_evidence=None,
@@ -734,6 +736,7 @@ def render_catalog(
     jansen_fig13_evidence=None,
     jansen_fig8_evidence=None,
     xiang_vector_evidence=None,
+    xiang_mean_pair_evidence=None,
     wang_ssfm_evidence=None,
     wang_ssfm_current_evidence=None,
     choi_source_display_evidence=None,
@@ -5735,6 +5738,29 @@ def render_catalog(
         # Fixed24 typed local source/static/diagnostic panel. Do not alter the
         # frontier-only index or the historical four-gate outcomes.
 
+    if zhu_observed_ports_evidence is not None:
+        from tools.workbench.paper_zhu_observed_ports_evidence import (
+            DOI,
+            load_zhu_observed_ports_projection,
+            render_local_zhu_observed_ports,
+        )
+        if portfolio is None:
+            raise ValueError("Zhu review structural evidence requires historical inventory")
+        option = zhu_observed_ports_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhu review requires aggregate and SHA256")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [r for r in fixed_rows if r["doi"] == DOI and r["scope"] == "review_only"]
+        # The review-only DOI has no canonical executable manifest row.
+        if len(matches) != 1 or any(r["doi"] == DOI for r in entries):
+            raise ValueError("Zhu requires canonical fixed24 review-only paper")
+        path, result_sha = option
+        local_panels[DOI] = local_panels.get(DOI,"") + render_local_zhu_observed_ports(
+            load_zhu_observed_ports_projection(path,result_sha,matches[0])
+        )
+        # Fixed24 review-only source/math/diagnostic evidence, no frontier or gate promotion.
+
     if wen_fcs_staged_evidence is not None:
         from tools.workbench.paper_wen_fcs_staged_evidence import (
             DOI,
@@ -5938,6 +5964,34 @@ def render_catalog(
             load_zmood_fig12_detune_projection(path, result_sha, pdf, matches[0])
         )
 
+    if zmood_historic_audits_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zmood_historic_audits_evidence import (
+            DOI,
+            load_zmood_historic_audits_projection,
+            render_local_zmood_historic_audits,
+        )
+        option = zmood_historic_audits_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zmood historic audit requires two exact archives and source PDF")
+        if portfolio is None:
+            raise ValueError("Zmood historic audit requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [row for row in classic_rows if row["id"] == "4.2"]
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zmood historic audit requires canonical classic 4.2")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        bode, rl, pdf = option
+        projection = load_zmood_historic_audits_projection(
+            bode, rl, pdf, row, raw[0], historical[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zmood_historic_audits(
+            projection
+        )
+
     if xiang_vector_evidence is not None:
         from tools.workbench.paper_xiang_vector_source_evidence import (
             load_xiang_vector_source_projection,
@@ -5952,6 +6006,31 @@ def render_catalog(
             raise ValueError("Xiang vector evidence requires canonical fixed24 paper")
         local_panels[doi] = local_panels.get(doi, "") + render_local_xiang_vector_source(
             load_xiang_vector_source_projection(xiang_vector_evidence)
+        )
+
+    if xiang_mean_pair_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_xiang_mean_pair_evidence import (
+            DOI,
+            load_xiang_mean_pair_projection,
+            render_local_xiang_mean_pair,
+        )
+        option = xiang_mean_pair_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Xiang mean pair requires reviewed aggregate, SHA256 and exact PDF")
+        if portfolio is None:
+            raise ValueError("Xiang mean pair requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Xiang mean pair requires canonical fixed24 paper")
+        path, result_sha, pdf = option
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_xiang_mean_pair(
+            load_xiang_mean_pair_projection(path, result_sha, pdf, historical[0], canonical[0], row)
         )
 
     if briz_confirmation is not None:
@@ -6686,6 +6765,7 @@ def main(argv=None):
     parser.add_argument(
         "--local-gier-s8-s9", nargs=4, metavar=("JSON", "SHA256", "PDF", "COMPANION_ZIP")
     )
+    parser.add_argument("--local-zhu-observed-ports", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-gier-s7", nargs=3, metavar=("JSON","SHA256","COMPANION_ZIP"))
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
@@ -6719,6 +6799,8 @@ def main(argv=None):
     parser.add_argument("--local-hu-fig15-vector", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "ARCHIVE_ROOT"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zmood-historic-audits", nargs=3,
+                        metavar=("BODE_ZIP", "RL_ZIP", "PDF"))
     parser.add_argument(
         "--local-mtpa-motor2-fig16", nargs=4, metavar=("JSON", "SHA256", "PDF", "PRIOR")
     )
@@ -6735,6 +6817,7 @@ def main(argv=None):
     parser.add_argument("--local-jansen-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
+    parser.add_argument("--local-xiang-mean-pair", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-ssfm-current", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "PRIOR"))
@@ -7033,6 +7116,7 @@ def main(argv=None):
         gier_transfer_evidence=args.local_gier_transfer,
         gier_s8_s9_evidence=args.local_gier_s8_s9,
         gier_s7_evidence=args.local_gier_s7,
+        zhu_observed_ports_evidence=args.local_zhu_observed_ports,
         gier_s6_evidence=args.local_gier_s6,
         briz_fig20_evidence=args.local_briz_fig20,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
@@ -7057,6 +7141,7 @@ def main(argv=None):
         hu_fig15_vector_evidence=args.local_hu_fig15_vector,
         hu_fig11_evidence=args.local_hu_fig11,
         zmood_fig12_evidence=args.local_zmood_fig12,
+        zmood_historic_audits_evidence=args.local_zmood_historic_audits,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         mtpa_motor2_fig16_rotation_evidence=args.local_mtpa_motor2_fig16,
         mtpa_motor1_law_evidence=args.local_mtpa_motor1_law,
@@ -7070,6 +7155,7 @@ def main(argv=None):
         jansen_fig13_evidence=args.local_jansen_fig13,
         jansen_fig8_evidence=args.local_jansen_fig8,
         xiang_vector_evidence=args.local_xiang_vector,
+        xiang_mean_pair_evidence=args.local_xiang_mean_pair,
         wang_ssfm_evidence=args.local_wang_ssfm,
         wang_ssfm_current_evidence=args.local_wang_ssfm_current,
         choi_source_display_evidence=args.local_choi_display,

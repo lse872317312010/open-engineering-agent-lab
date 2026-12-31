@@ -539,11 +539,13 @@ def render_catalog(
     liu_cta_test2_evidence=None,
     liu_pwm_epoch_evidence=None,
     wang_vfs_fig13_evidence=None,
+    wang_vfs_ripple_evidence=None,
     lan_source_bode_evidence=None,
     jakobeit_evidence=None, jakobeit_stratified_evidence=None,
     lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
+    han_simultaneous_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
     bauer_validation_evidence=None,
     bauer_input_attribution_evidence=None,
@@ -734,7 +736,7 @@ def render_catalog(
     zmood_historic_audits_evidence=None,
     mtpa_motor2_evidence=None,
     mtpa_motor2_fig16_rotation_evidence=None,
-    mtpa_motor1_law_evidence=None,
+    mtpa_motor1_law_evidence=None, mtpa_differential_evidence=None,
     lugre_fig3_evidence=None,
     boglietti_fig12_evidence=None,
     wrobel_metric_evidence=None,
@@ -1228,6 +1230,30 @@ def render_catalog(
             load_wang_vfs_fig13_projection(path, receipt, pdf, pages, result_sha, matches[0])
         )
 
+    if wang_vfs_ripple_evidence is not None:
+        from benchmarks.paper_inventory import inventory
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wang_vfs_ripple_evidence import (
+            DOI,
+            load_wang_vfs_ripple_projection,
+            render_local_wang_vfs_ripple,
+        )
+        if not include_historical:
+            raise ValueError("Wang VFS ripple requires historical inventory")
+        option = wang_vfs_ripple_evidence
+        if (not isinstance(option,(tuple,list)) or len(option) != 2
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wang VFS ripple requires reviewed JSON and SHA256")
+        fixed_rows, _ = inventory()
+        historical = [r for r in fixed_rows if r["doi"] == DOI and r["in_fixed_24"]]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Wang VFS ripple requires canonical fixed24 paper")
+        row = dict(matches[0],queue_match="not_requested",queue_metadata=None)
+        projection = load_wang_vfs_ripple_projection(*option,row,raw[0],historical[0])
+        local_panels[DOI] = local_panels.get(DOI,"") + render_local_wang_vfs_ripple(projection)
+
     if lan_source_bode_evidence is not None:
         from oeal.paper_experiments import catalog as canonical_catalog
         from tools.workbench.paper_lan_source_bode_evidence import (
@@ -1485,6 +1511,25 @@ def render_catalog(
         local_panels[DOI] = render_local_han_full_adrc(
             load_han_full_adrc_projection(path, result_sha, pdf, matches[0])
         )
+
+    if han_simultaneous_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_han_simultaneous_evidence import (
+            DOI,
+            load_han_simultaneous_projection,
+            render_local_han_simultaneous,
+        )
+        option = han_simultaneous_evidence
+        if (not isinstance(option,(tuple,list)) or len(option) != 2
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Han simultaneous requires reviewed JSON and SHA256")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "classic36"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Han simultaneous requires canonical classic 2.4")
+        row = dict(matches[0],queue_match="not_requested",queue_metadata=None)
+        projection = load_han_simultaneous_projection(*option,row,raw[0])
+        local_panels[DOI] = local_panels.get(DOI,"")+render_local_han_simultaneous(projection)
 
     if zezula_dtm_evidence is not None:
         from tools.workbench.paper_zezula_isc_dtm_evidence import (
@@ -6327,6 +6372,27 @@ def render_catalog(
             load_mtpa_motor1_law_projection(path, result_sha, pdf, canonical[0])
         )
 
+    if mtpa_differential_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_mtpa_differential_evidence import (
+            DOI,
+            load_mtpa_differential_projection,
+            render_local_mtpa_differential,
+        )
+
+        option = mtpa_differential_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("MTPA differential requires reviewed aggregate, SHA256 and PDF")
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("MTPA differential requires canonical fixed24 paper")
+        normalized = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, pdf = option
+        projection = load_mtpa_differential_projection(path, result_sha, pdf, raw[0], normalized)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_mtpa_differential(projection)
+
     if zmood_fig12_evidence is not None:
         from tools.workbench.paper_zmood_fig12_detune_evidence import (
             DOI,
@@ -6905,6 +6971,7 @@ def main(argv=None):
                         metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
                                  "MODIFIED", "MODIFIED_SHA", "PDF", "DISPLAY", "RECEIPT"))
     parser.add_argument("--local-liu-test2-pwm-epoch", nargs=3, metavar=("JSON","SHA256","PDF"))
+    parser.add_argument("--local-wang-vfs-ripple", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-wang-vfs-fig13", nargs=5,
                         metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-lan-source-bode", nargs=4,
@@ -6933,6 +7000,7 @@ def main(argv=None):
     parser.add_argument("--long-result", type=Path, help="existing Long loss aggregate JSON")
     parser.add_argument("--long-result-sha256", help="trusted Long result digest")
     parser.add_argument("--long-source-root", type=Path, help="exact pinned Long source inputs")
+    parser.add_argument("--local-han-simultaneous", nargs=2, metavar=("JSON","SHA256"))
     parser.add_argument("--han-result", type=Path, help="existing Han full ADRC aggregate")
     parser.add_argument("--han-result-sha256", help="trusted Han result digest")
     parser.add_argument("--han-source-pdf", type=Path, help="exact authorized Han PDF")
@@ -7202,6 +7270,7 @@ def main(argv=None):
     )
     parser.add_argument("--local-mtpa-motor2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-mtpa-motor1-law", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-mtpa-differential", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lugre-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-boglietti-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wrobel-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7349,6 +7418,7 @@ def main(argv=None):
         liu_cta_test2_evidence=args.local_liu_cta_test2,
         liu_pwm_epoch_evidence=args.local_liu_test2_pwm_epoch,
         wang_vfs_fig13_evidence=args.local_wang_vfs_fig13,
+        wang_vfs_ripple_evidence=args.local_wang_vfs_ripple,
         lan_source_bode_evidence=args.local_lan_source_bode,
         wu_evidence=wu if all(v is not None for v in wu) else None,
         jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
@@ -7360,6 +7430,7 @@ def main(argv=None):
         mtpa_evidence=mtpa if all(v is not None for v in mtpa) else None,
         long_evidence=long if all(v is not None for v in long) else None,
         han_evidence=han if all(v is not None for v in han) else None,
+        han_simultaneous_evidence=args.local_han_simultaneous,
         zezula_dtm_evidence=zezula_dtm if all(v is not None for v in zezula_dtm) else None,
         wang_rst_evidence=wang_rst if all(v is not None for v in wang_rst) else None,
         colgate_unilateral_evidence=args.local_colgate_unilateral,
@@ -7552,6 +7623,7 @@ def main(argv=None):
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         mtpa_motor2_fig16_rotation_evidence=args.local_mtpa_motor2_fig16,
         mtpa_motor1_law_evidence=args.local_mtpa_motor1_law,
+        mtpa_differential_evidence=args.local_mtpa_differential,
         lugre_fig3_evidence=args.local_lugre_fig3,
         boglietti_fig12_evidence=args.local_boglietti_fig12,
         wrobel_metric_evidence=args.local_wrobel_metric,

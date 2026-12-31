@@ -1,0 +1,45 @@
+name: Sampled return-ratio measurement evidence
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'benchmarks/sfra_loop_measurement.py'
+      - 'tests/test_sfra_loop_measurement.py'
+      - 'docs/sfra-loop-measurement*.md'
+      - '.github/workflows/sfra-loop-measurement.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  measurement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Check measurement counterexamples and reproduce frozen sweep
+        run: |
+          python -m pip install numpy==2.2.6
+          python -m unittest discover -s tests -p test_sfra_loop_measurement.py -v
+          python -m benchmarks.sfra_loop_measurement --output outputs/sfra
+          python -m benchmarks.sfra_loop_measurement --output outputs/sfra-repeat
+          diff -r outputs/sfra outputs/sfra-repeat
+          git rev-parse HEAD > outputs/sfra/revision.txt
+          python --version > outputs/sfra/python.txt
+          python -m pip freeze > outputs/sfra/environment.txt
+          (cd outputs/sfra && sha256sum summary.json *.csv > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sampled-return-ratio-witness
+          path: outputs/sfra/
+          if-no-files-found: error
+          retention-days: 7

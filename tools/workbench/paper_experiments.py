@@ -528,6 +528,7 @@ def render_catalog(
     document, *, include_historical=False, lc_evidence=None, scara_evidence=None, fcs_evidence=None,
     lc_port_links=False, frontier_evidence_index=False,
     sun_evidence=None,
+    openmct_sampled_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
     yepes_evidence=None, yepes_continuous_evidence=None, yepes_voltage_evidence=None,
     zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
@@ -587,6 +588,7 @@ def render_catalog(
     ma_arr_evidence=None,
     hebala_period_evidence=None,
     singer_shaping_evidence=None,
+    leggate_common_evidence=None,
     lugre_breakaway_evidence=None,
     zhang_hall_evidence=None,
     zhang_hall_dynamic_evidence=None,
@@ -606,10 +608,12 @@ def render_catalog(
     chen_dclink_evidence=None,
     chen_display_evidence=None,
     cui_harmonics_evidence=None,
+    wan_step_evidence=None,
     cui_inverter_evidence=None,
     fang_fig13_evidence=None,
     fang_source_plateaus_evidence=None,
     fang_frf_evidence=None,
+    jiang_fig7_evidence=None,
     wolfrom_evidence=None,
     wolfrom_impedance_evidence=None,
     qu_evidence=None,
@@ -664,6 +668,8 @@ def render_catalog(
     yuan_spectrum_evidence=None,
     sun_metric_evidence=None,
     sun_fig9_speed_impulse_evidence=None,
+    sun_fft_display_evidence=None,
+    sun_vsinc_native_evidence=None,
     briz_fig21_evidence=None,
     oltem_comparator_evidence=None,
     lugre_pid_fig8_evidence=None,
@@ -795,6 +801,44 @@ def render_catalog(
         local_panels[DOI] = render_local_fcs(
             load_fcs_projection(root, receipt_sha, case, matches[0])
         )
+
+    if openmct_sampled_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_openmct_sampled_evidence import (
+            CODE_SHA,
+            DOI,
+            SOURCE_SHA,
+            load_openmct_sampled_projection,
+            render_local_openmct_sampled,
+        )
+        option = openmct_sampled_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("OpenMCT sampled requires exact reviewed result and SHA256")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("OpenMCT sampled requires canonical blocked paper")
+        # _match_manifest authenticated all non-queue fields before this optional scope.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = option
+        projection = load_openmct_sampled_projection(path, result_sha, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_openmct_sampled(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "algorithm", "已索引正式版Table6/7独立数值转写，"
+                    "4组PI、3组z⁻¹控制器，打印离散/精确ZOH与条件时钟。"
+                    "核对冻结编译递推及归一化标量参考，非原始PDF字节、物理DC/PMSM闭环。"
+                    "5,220保持及128,640标量RK4子步，当前仅核聚合/代码。",
+                    (("数值转写", SOURCE_SHA), ("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "31分支25完成/6谱守卫；5ms用错辨识周期3s有限后缀2%时间.29→.865s，"
+                    "Table7 B额外保持超调24.32→47.20%，符号错误A/B稳定却跟踪失败。"
+                    "无原始14份日志、真实固件时钟、完整作者性能或硬件。",
+                ),
+            ))
 
     if sun_evidence is not None:
         from tools.workbench.paper_sun_evidence import DOI, load_sun_projection, render_local_sun
@@ -2974,6 +3018,51 @@ def render_catalog(
             ))
 
 
+    if wan_step_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_wan_step_evidence import (
+            DOI,
+            load_wan_step_projection,
+            render_local_wan_step,
+        )
+        option = wan_step_evidence
+        if (not isinstance(option,(tuple,list)) or len(option)!=3
+                or any(not isinstance(v,(str,Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wan step requires reviewed JSON, SHA256 and exact PDF")
+        matches=[r for r in entries if r["doi"]==DOI and r["intake_cohort"]=="frontier_dec30"]
+        raw=[r for r in load_manifest()["entries"] if r["doi"]==DOI]
+        if len(matches)!=1 or len(raw)!=1:
+            raise ValueError("Wan step requires canonical frontier paper")
+        row=dict(matches[0],queue_match="not_requested",queue_metadata=None)
+        result,result_sha,pdf=option
+        projection=load_wan_step_projection(result,result_sha,pdf,row,raw[0])
+        local_panels[DOI]=local_panels.get(DOI,"")+render_local_wan_step(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI,[]).extend((
+                _FrontierObservation(
+                    "source","本次核对CC BY VOR PDF和已审核Fig8显示区间/Table2–3聚合；"
+                    "极对数与归一化未知，未解码原图。",
+                    (("原文",projection["source_sha256"]),("结果摘要",result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm","幅值不变dq稳态转矩/电压必要界；条件T径向、M最短、"
+                    "D拟合输入限制或源外外推及Ka回算，不是作者完整控制算法确认。",
+                    (("运行器",projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native","已审核汇总93条件运行/75完整/18域停止，6360保持、50880"
+                    "原生RK4步；p=1固定速度dq电流环非转矩/机械闭环。"
+                    "本次仅核对聚合/源/代码，未加载逐拍记录或账本、未重跑。",
+                    (("结果摘要",result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic","窄/宽源电压必要界保留第三工况歧义；T/M/D工程限制"
+                    "54/54未达到q90%与稳定。D严格停止仅拟合M>1域，"
+                    "非电流限幅/硬件保护；源外外推d最低−53.464A，未建模电流限制。",
+                    (),
+                ),
+            ))
+
     if cui_harmonics_evidence is not None:
         from tools.workbench.paper_cui_harmonics_evidence import (
             DOI,
@@ -4322,6 +4411,30 @@ def render_catalog(
         projection = load_fang_frf_projection(path,result_sha,pdf,historical[0],row,canonical[0])
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_fang_frf(projection)
 
+    if jiang_fig7_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_jiang_fig7_evidence import (
+            DOI,
+            load_jiang_fig7_projection,
+            render_local_jiang_fig7,
+        )
+        if portfolio is None:
+            raise ValueError("Jiang Fig7 requires full historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        historical = [r for r in fixed_rows if r["doi"] == DOI]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        canonical = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(canonical) != 1:
+            raise ValueError("Jiang Fig7 requires canonical fixed24 paper")
+        option = jiang_fig7_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Jiang Fig7 requires reviewed JSON, SHA256 and exact PDF")
+        path, result_sha, pdf = option
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_jiang_fig7_projection(path,result_sha,pdf,historical[0],row,canonical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jiang_fig7(projection)
+
     if wang_rst_locus_evidence is not None:
         from tools.workbench.paper_wang_rst_fig11_locus_evidence import (
             DOI,
@@ -4609,6 +4722,41 @@ def render_catalog(
                 path, receipt, pdf, pages, result_sha, matches[0]
             )
         )
+
+    if sun_fft_display_evidence is not None or sun_vsinc_native_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_sun_fft_vsinc_evidence import (
+            DOI,
+            load_sun_fft_display_projection,
+            load_sun_vsinc_native_projection,
+            render_local_sun_fft_display,
+            render_local_sun_vsinc_native,
+        )
+        if portfolio is None:
+            raise ValueError("Sun FFT/VSINC evidence requires historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [r for r in fixed_rows if r["doi"] == DOI]
+        catalog_matches = [r for r in entries if r["doi"] == DOI]
+        manifest_matches = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(catalog_matches) != 1 or len(manifest_matches) != 1:
+            raise ValueError("Sun FFT/VSINC requires canonical fixed24 paper")
+        # _match_manifest has authenticated non-queue fields before this normalization.
+        row = dict(catalog_matches[0], queue_match="not_requested", queue_metadata=None)
+        options = (
+            (sun_fft_display_evidence, load_sun_fft_display_projection,
+             render_local_sun_fft_display),
+            (sun_vsinc_native_evidence, load_sun_vsinc_native_projection,
+             render_local_sun_vsinc_native),
+        )
+        for option, loader, renderer in options:
+            if option is None:
+                continue
+            if (not isinstance(option, (tuple, list)) or len(option) != 3
+                    or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+                raise ValueError("Sun FFT/VSINC requires result, SHA256 and exact PDF")
+            path, result_sha, pdf = option
+            projection = loader(path, result_sha, pdf, matches[0], row, manifest_matches[0])
+            local_panels[DOI] = local_panels.get(DOI, "") + renderer(projection)
 
     if ichikawa_ipm_evidence is not None:
         from tools.workbench.paper_ichikawa_ipm_fig89_evidence import (
@@ -5374,6 +5522,34 @@ def render_catalog(
             local_panels[DOI] += render_zwerger_port_links(
                 load_zwerger_port_links(root, ledger_sha, pdf, case, matches[0])
             )
+    if leggate_common_evidence is not None:
+        from oeal.paper_experiments import load_manifest as canonical_manifest
+        from tools.workbench.paper_leggate_common_evidence import (
+            DOI,
+            load_leggate_common_projection,
+            render_local_leggate_common,
+        )
+
+        if not (isinstance(leggate_common_evidence, (tuple, list))
+                and len(leggate_common_evidence) == 2
+                and all(isinstance(v, (str, Path)) and str(v).strip()
+                        for v in leggate_common_evidence)):
+            raise ValueError("Leggate common support requires exact aggregate and SHA256")
+        if portfolio is None:
+            raise ValueError("Leggate common support requires historical inventory")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [row for row in classic_rows if row["id"] == "1.3"]
+        current = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in canonical_manifest()["entries"] if row["doi"] == DOI]
+        if not all(len(rows) == 1 for rows in (historical, current, raw)):
+            raise ValueError("Leggate common support requires canonical classic 1.3")
+        # _match_manifest already authenticated every non-queue field of current.
+        normalized = dict(current[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha = leggate_common_evidence
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_leggate_common(
+            load_leggate_common_projection(path, result_sha, historical[0], raw[0], normalized)
+        )
+
     if singer_shaping_evidence is not None:
         from tools.workbench.paper_singer_input_shaping_evidence import (
             load_singer_input_shaping_projection,
@@ -5836,12 +6012,14 @@ def main(argv=None):
     parser.add_argument("--local-ma-arr", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-hebala-period", type=Path, help="reviewed result root")
     parser.add_argument("--local-singer-shaping", nargs=2, metavar=("JSON", "SHA256"))
+    parser.add_argument("--local-leggate-common", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-lugre-breakaway", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall-dynamic", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-marchal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-marchal-time", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
+    parser.add_argument("--local-openmct-sampled", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
@@ -5857,9 +6035,11 @@ def main(argv=None):
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-chen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wan-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-jiang-fig7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-frf", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom-impedance", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5918,6 +6098,8 @@ def main(argv=None):
     parser.add_argument("--local-colgate-fig3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yuan-spectrum", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-metric", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-fft-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-sun-vsinc-native", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-fig9-speed-impulse", nargs=5,
                         metavar=("JSON", "RECEIPT", "PDF", "PAGES_ROOT", "SHA256"))
     parser.add_argument("--local-briz-fig21", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -6107,6 +6289,7 @@ def main(argv=None):
         scara_evidence=scara if all(value is not None for value in scara) else None,
         fcs_evidence=fcs if all(value is not None for value in fcs) else None,
         sun_evidence=sun if all(value is not None for value in sun) else None,
+        openmct_sampled_evidence=args.local_openmct_sampled,
         zhang_evidence=zhang if all(value is not None for value in zhang) else None,
         gier_evidence=args.gier_evidence_archive,
         kang_evidence=kang if all(value is not None for value in kang) else None,
@@ -6177,6 +6360,7 @@ def main(argv=None):
         ma_arr_evidence=args.local_ma_arr,
         hebala_period_evidence=args.local_hebala_period,
         singer_shaping_evidence=args.local_singer_shaping,
+        leggate_common_evidence=args.local_leggate_common,
         lugre_breakaway_evidence=args.local_lugre_breakaway,
         zhang_hall_evidence=args.local_zhang_hall,
         zhang_hall_dynamic_evidence=args.local_zhang_hall_dynamic,
@@ -6196,10 +6380,12 @@ def main(argv=None):
         chen_dclink_evidence=args.local_chen_dclink,
         chen_display_evidence=args.local_chen_display,
         cui_harmonics_evidence=args.local_cui_harmonics,
+        wan_step_evidence=args.local_wan_step,
         cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,
         fang_source_plateaus_evidence=args.local_fang_plateaus,
         fang_frf_evidence=args.local_fang_frf,
+        jiang_fig7_evidence=args.local_jiang_fig7,
         wolfrom_evidence=args.local_wolfrom,
         wolfrom_impedance_evidence=args.local_wolfrom_impedance,
         qu_evidence=args.local_qu,
@@ -6256,6 +6442,8 @@ def main(argv=None):
         yuan_spectrum_evidence=args.local_yuan_spectrum,
         sun_metric_evidence=args.local_sun_metric,
         sun_fig9_speed_impulse_evidence=args.local_sun_fig9_speed_impulse,
+        sun_fft_display_evidence=args.local_sun_fft_display,
+        sun_vsinc_native_evidence=args.local_sun_vsinc_native,
         briz_fig21_evidence=args.local_briz_fig21,
         oltem_comparator_evidence=args.local_oltem_comparator,
         lugre_pid_fig8_evidence=args.local_lugre_pid_fig8,

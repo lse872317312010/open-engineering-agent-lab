@@ -529,7 +529,7 @@ def render_catalog(
     lc_port_links=False, frontier_evidence_index=False,
     sun_evidence=None,
     zhang_evidence=None, gier_evidence=None, kang_evidence=None, liu_evidence=None,
-    yepes_evidence=None, yepes_continuous_evidence=None,
+    yepes_evidence=None, yepes_continuous_evidence=None, yepes_voltage_evidence=None,
     zezula_evidence=None, liu_cta_evidence=None, wu_evidence=None,
     liu_cta_test234_evidence=None,
     liu_cta_test4_evidence=None,
@@ -593,6 +593,7 @@ def render_catalog(
     lin_hybrid_evidence=None,
     franzese_evidence=None,
     franzese_pose_evidence=None,
+    bassani_multiband_evidence=None,
     kircanski_stiffness_evidence=None,
     kahsay_difference_evidence=None,
     teler_evidence=None,
@@ -600,6 +601,7 @@ def render_catalog(
     indy7_evidence=None,
     indy7_temperature_evidence=None,
     chen_dclink_evidence=None,
+    chen_display_evidence=None,
     cui_harmonics_evidence=None,
     cui_inverter_evidence=None,
     fang_fig13_evidence=None,
@@ -901,6 +903,49 @@ def render_catalog(
                     "选定节点两阈值均 0 个未判定；精确阈值等号的合成反例未判定。"
                     "保留浮点裕量，不是动态六相闭环或硬件证据。",
                     (("运行器", projection["runner_sha"]), ("解码器", projection["decoder_sha"])),
+                ),
+            ))
+
+    if yepes_voltage_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_yepes_voltage_evidence import (
+            DOI,
+            load_yepes_voltage_projection,
+            render_local_yepes_voltage,
+        )
+        option = yepes_voltage_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 4
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Yepes voltage requires result, SHA256, source root and prior result")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Yepes voltage requires canonical frontier paper")
+        # _match_manifest authenticated all non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, source_root, prior = option
+        projection = load_yepes_voltage_projection(
+            path, result_sha, source_root, prior, row, raw[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_yepes_voltage(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对五份作者CC BY 4.0数据和既有离散约束摘要，"
+                    "未取得IEEE原始PDF；未执行作者代码。",
+                    (("结果摘要", result_sha), ("既有摘要", projection["prior_aggregate_sha256"])),
+                ),
+                _FrontierObservation(
+                    "algorithm", "H9谐波RL与分段线性反电势、750移位折点区间，"
+                    "二阶导数插值界加数值裕量；独立VSD参考，仅静态数学范围、非六相动态闭环。",
+                    (("运行器", projection["code_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"{projection['selected_nodes']}个选中源有效节点，"
+                    "290及290.001V两阈值94超/89不超/0未定；50角点漏46对相/2全线对。"
+                    "75例全线对下界高于对相上界。拓扑限制、有限选点及浮点裕量保留，"
+                    "当前仅核对既有摘要、不重跑、不推断原文整体或硬件验收。",
                 ),
             ))
 
@@ -2541,6 +2586,47 @@ def render_catalog(
                 ),
             ))
 
+    if bassani_multiband_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_bassani_multiband_evidence import (
+            CODE_SHA,
+            DOI,
+            load_bassani_multiband_projection,
+            render_local_bassani_multiband,
+        )
+        option = bassani_multiband_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Bassani multiband requires result, SHA256 and private source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Bassani multiband requires canonical paper")
+        # _match_manifest has already authenticated every non-join field.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_bassani_multiband_projection(result, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_bassani_multiband(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确论文PDF及650rpm工作簿：25组网格配对、75个处理单元；"
+                    "未核侧带独立记录编号、共同原始基线、原始WAV及800rpm工作簿。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "algorithm", "条件频带功率混合与5,775次原生静态算术，"
+                    "非机械动力学；本次仅核冻结聚合、来源及代码。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "中心/等权最佳38与最小最坏频带39不同；"
+                    "Fig11 650rpm分别峰值差不包含印刷目标，固定off峰频率区间包含；"
+                    "显示敏感度非统计不确定性，绝对谱标度及真实基线份额未识别。",
+                ),
+            ))
+
     if kircanski_stiffness_evidence is not None:
         from tools.workbench.paper_kircanski_stiffness_display_evidence import (
             DOI,
@@ -2744,6 +2830,44 @@ def render_catalog(
         local_panels[doi] = render_local_chen_dclink_deadtime(
             load_chen_dclink_deadtime_projection(chen_dclink_evidence)
         )
+
+    if chen_display_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_chen_dclink_display_evidence import (
+            DOI,
+            load_chen_display_projection,
+            render_local_chen_display,
+        )
+        option = chen_display_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Chen display requires reviewed JSON, SHA256 and exact PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Chen display requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_chen_display_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_chen_display(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对正式版PDF及Fig.16–19已审核显示数值聚合；"
+                    "未解码原图、未重建原始采样或重跑先前PWM。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "三速3µs蓝/传统红各21个可读离散标记，"
+                    "蓝可读上界均<3%；1.5µs黑仅源标签，1000rpm为2.33%非2.04%。"
+                    "近零9/11可读、2歧义，不能认证全±2%。"
+                    "参考电流选定锚点0可读，同名义扭矩分图非同步，"
+                    "条件签名分母与绝对值分母在负电流不同；实际分母/零电流未知。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+            ))
+
 
     if cui_harmonics_evidence is not None:
         from tools.workbench.paper_cui_harmonics_evidence import (
@@ -5422,6 +5546,8 @@ def main(argv=None):
     parser.add_argument("--liu-result", type=Path, help="existing Liu aggregate result JSON")
     parser.add_argument("--liu-result-sha256", help="previously trusted Liu result byte digest")
     parser.add_argument("--liu-case", help="recorded static reference ID, e.g. 0.66")
+    parser.add_argument("--local-yepes-voltage", nargs=4,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT", "PRIOR_JSON"))
     parser.add_argument("--yepes-result", type=Path, help="existing Yepes aggregate JSON")
     parser.add_argument("--yepes-result-sha256", help="previously trusted Yepes result digest")
     parser.add_argument("--yepes-source-root", type=Path, help="exact pinned author source files")
@@ -5555,6 +5681,8 @@ def main(argv=None):
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument(
+        "--local-bassani-multiband", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-franzese-pose", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5564,6 +5692,7 @@ def main(argv=None):
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-indy7-temperature", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
+    parser.add_argument("--local-chen-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5819,6 +5948,7 @@ def main(argv=None):
         liu_evidence=liu if all(value is not None for value in liu) else None,
         yepes_evidence=yepes if all(value is not None for value in yepes) else None,
         yepes_continuous_evidence=args.local_yepes_continuous,
+        yepes_voltage_evidence=args.local_yepes_voltage,
         zezula_evidence=zezula if all(value is not None for value in zezula) else None,
         liu_cta_evidence=liu_cta if all(v is not None for v in liu_cta) else None,
         liu_cta_test234_evidence=args.local_liu_cta_test234,
@@ -5890,6 +6020,7 @@ def main(argv=None):
         lin_hybrid_evidence=args.local_lin_hybrid,
         franzese_evidence=args.local_franzese,
         franzese_pose_evidence=args.local_franzese_pose,
+        bassani_multiband_evidence=args.local_bassani_multiband,
         kircanski_stiffness_evidence=args.local_kircanski_stiffness,
         kahsay_difference_evidence=args.local_kahsay_difference,
         teler_evidence=args.local_teler,
@@ -5897,6 +6028,7 @@ def main(argv=None):
         indy7_evidence=args.local_indy7,
         indy7_temperature_evidence=args.local_indy7_temperature,
         chen_dclink_evidence=args.local_chen_dclink,
+        chen_display_evidence=args.local_chen_display,
         cui_harmonics_evidence=args.local_cui_harmonics,
         cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,

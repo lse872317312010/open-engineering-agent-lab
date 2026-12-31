@@ -721,6 +721,7 @@ def render_catalog(
     liu_rank_fig2_evidence=None,
     liu_fig10_evidence=None,
     huo_bode_evidence=None,
+    huo_halfslot_evidence=None,
     wensing_fig11_evidence=None,
     haddadin_fig6_momentum_evidence=None,
     wensing_sea_forced_evidence=None,
@@ -739,6 +740,7 @@ def render_catalog(
     wrobel_metric_evidence=None,
     wrobel_fig7_source_metrics_evidence=None,
     he_table4_evidence=None,
+    he_common_aperture_evidence=None,
     he_fig6_compensation_evidence=None,
     he_sweep_evidence=None,
     jansen_fig13_evidence=None,
@@ -5189,6 +5191,27 @@ def render_catalog(
             load_huo_bode_projection(path, result_sha, pdf, matches[0], manifest_matches[0])
         )
 
+    if huo_halfslot_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_huo_halfslot_evidence import (
+            DOI,
+            load_huo_halfslot_projection,
+            render_local_huo_halfslot,
+        )
+        opt = huo_halfslot_evidence
+        if (portfolio is None or not isinstance(opt, (tuple, list)) or len(opt) != 2
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError("Huo half-slot requires reviewed result, SHA and historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        hist = [r for r in fixed_rows if r["doi"] == DOI]
+        current = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if not all(len(x) == 1 for x in (hist, current, raw)):
+            raise ValueError("Huo half-slot requires canonical fixed24 identity")
+        row = dict(current[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_huo_halfslot_projection(*opt, hist[0], row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_huo_halfslot(projection)
+
     if liu_fig10_evidence is not None:
         from tools.workbench.paper_liu_fig10_cooling_evidence import (
             DOI,
@@ -5669,6 +5692,28 @@ def render_catalog(
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_fig6_compensation(
             load_he_fig6_compensation_projection(path, result_sha, pdf, canonical[0])
         )
+
+    if he_common_aperture_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_he_common_aperture_evidence import (
+            DOI,
+            load_he_common_aperture_projection,
+            render_local_he_common_aperture,
+        )
+        opt = he_common_aperture_evidence
+        if (portfolio is None or not isinstance(opt, (tuple, list)) or len(opt) != 2
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError("He aperture requires reviewed result, SHA and historical inventory")
+        fixed_rows, _, _, _, _ = portfolio
+        hist = [r for r in fixed_rows if r["doi"] == DOI]
+        current = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if not all(len(x) == 1 for x in (hist, current, raw)):
+            raise ValueError("He aperture requires canonical fixed24 identity")
+        # _match_manifest authenticated all non-queue fields before normalization.
+        row = dict(current[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_he_common_aperture_projection(*opt, hist[0], row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_he_common_aperture(projection)
 
     if jansen_fig8_evidence is not None:
         from tools.workbench.paper_jansen_fig8_loading_evidence import (
@@ -7137,6 +7182,7 @@ def main(argv=None):
     parser.add_argument("--local-liu-rank-fig2", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-fig10", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-huo-bode", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-huo-halfslot", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-wensing-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument(
         "--local-haddadin-fig6-momentum", nargs=3, metavar=("JSON", "SHA256", "ARCHIVE")
@@ -7164,6 +7210,7 @@ def main(argv=None):
     parser.add_argument("--local-he-fig6-compensation", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-he-table4", type=Path, help="reviewed result root")
     parser.add_argument("--local-he-sweep", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-he-common-aperture", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-jansen-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-jansen-fig8", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-vector", type=Path, help="reviewed result root")
@@ -7491,6 +7538,7 @@ def main(argv=None):
         liu_rank_fig2_evidence=args.local_liu_rank_fig2,
         liu_fig10_evidence=args.local_liu_fig10,
         huo_bode_evidence=args.local_huo_bode,
+        huo_halfslot_evidence=args.local_huo_halfslot,
         wensing_fig11_evidence=args.local_wensing_fig11,
         haddadin_fig6_momentum_evidence=args.local_haddadin_fig6_momentum,
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
@@ -7509,6 +7557,7 @@ def main(argv=None):
         wrobel_metric_evidence=args.local_wrobel_metric,
         wrobel_fig7_source_metrics_evidence=args.local_wrobel_fig7_source_metrics,
         he_table4_evidence=args.local_he_table4,
+        he_common_aperture_evidence=args.local_he_common_aperture,
         he_fig6_compensation_evidence=args.local_he_fig6_compensation,
         he_sweep_evidence=args.local_he_sweep,
         jansen_fig13_evidence=args.local_jansen_fig13,

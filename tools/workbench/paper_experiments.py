@@ -592,6 +592,7 @@ def render_catalog(
     bach_delay_evidence=None,
     lin_hybrid_evidence=None,
     franzese_evidence=None,
+    franzese_pose_evidence=None,
     kircanski_stiffness_evidence=None,
     kahsay_difference_evidence=None,
     teler_evidence=None,
@@ -622,6 +623,7 @@ def render_catalog(
     wang_rst_locus_evidence=None,
     lisinski_pvvs_evidence=None,
     ortatepe_srls_evidence=None,
+    ortatepe_display_evidence=None,
     alzayed_direct_voltage_evidence=None,
     ichikawa_ipm_evidence=None,
     ichikawa_fig5_evidence=None,
@@ -635,6 +637,7 @@ def render_catalog(
     ju_flexible_evidence=None,
     ju_fuzzy_evidence=None,
     lu_composite_evidence=None,
+    lu_display_evidence=None,
     liu_mdz_moving_evidence=None,
     liu_angle_evidence=None,
     yu_lns_evidence=None,
@@ -645,6 +648,7 @@ def render_catalog(
     zhu_prediction_evidence=None,
     wu_ddcpll_evidence=None,
     zhou_czd_evidence=None,
+    zhou_czd_fig17_evidence=None,
     kircanski_contact_evidence=None,
     zhu_slot_evidence=None,
     gao_metric_evidence=None,
@@ -2493,6 +2497,50 @@ def render_catalog(
             load_franzese_projection(path, result_sha, source_root, matches[0])
         )
 
+    if franzese_pose_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_franzese_pose_evidence import (
+            CODE_SHA,
+            COMMIT,
+            DOI,
+            load_franzese_pose_projection,
+            render_local_franzese_pose,
+        )
+        option = franzese_pose_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Franzese pose requires result, SHA256 and private source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Franzese pose requires canonical paper")
+        # _match_manifest has already authenticated every non-join field.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_franzese_pose_projection(result, result_sha, source_root, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_franzese_pose(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "原作者MIT仓库提交与20项私有输入身份：既有12项、"
+                    "6 pose-like文件及2项许可/说明。199关节记录、204 pose-like记录，"
+                    "无原始时间戳、生产框架说明或独立外部pose真值，原论文PDF字节未核。",
+                    (("作者提交", COMMIT), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "限定两种URDF、四个静态前缀与两种四元数顺序，"
+                    "4378原生静态变换乘积和独立SE(3)比较，"
+                    "不是原生机器人动力学或校准优化器重跑；本次仅核聚合/源/代码。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "主阈值0.1mm/0.001rad下名义TCP/wxyz 181个唯一"
+                    "几何匹配，严格阈值82；18关节/23 pose未匹配，其他90组合0匹配。"
+                    "同名义选中配对上标定模型差异不等于外部真值或校准恶化。",
+                ),
+            ))
+
     if kircanski_stiffness_evidence is not None:
         from tools.workbench.paper_kircanski_stiffness_display_evidence import (
             DOI,
@@ -3260,6 +3308,57 @@ def render_catalog(
             load_ortatepe_srls_projection(path, result_sha, pdf, matches[0])
         )
 
+    if ortatepe_display_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_ortatepe_display_evidence import (
+            DOI,
+            load_ortatepe_display_projection,
+            render_local_ortatepe_display,
+        )
+        option = ortatepe_display_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Ortatepe display requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Ortatepe display requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_ortatepe_display_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_ortatepe_display(projection)
+        if frontier_evidence_index:
+            runs = projection["conditional_native_rows"]
+            holds = sum(x["holds"] for x in runs)
+            substeps = sum(x["native_RK4_steps"] for x in runs)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次锁定正式版PDF、Fig.4–8已审核显示聚合及Table4；"
+                    "源DAC物理单位/绝对偏置/触发时序未知，未解码原图。",
+                    (("原文", projection["source_pdf_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "恒定dq端点电压、电阻差及独立精确电气递推；"
+                    "不是作者SRLS估计器或热模型确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核聚合{len(runs)}个条件固定速保持工况，"
+                    f"{holds}个保持/{substeps}个原生RK4子步；"
+                    "仅核验源、代码、结果，不重跑或直接核验逐拍账本。",
+                    (("原生核心", projection["core_pins"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "Fig.8题注磁链而轴/图例为电阻；蓝6可读/6部分/330min不可见，"
+                    "橙13可读，6配对中心；正文.154→.234Ω端点在区间内。"
+                    "270/360min估计−参考约+.006136/−.004318Ω；"
+                    "暖R旧指令4A在200/500rpm条件偏差1.28566/1.01333A。"
+                    "源温度、实际RLS轨迹及硬件未知。",
+                ),
+            ))
+
     if alzayed_direct_voltage_evidence is not None:
         from tools.workbench.paper_alzayed_direct_voltage_evidence import (
             DOI,
@@ -3489,6 +3588,47 @@ def render_catalog(
             load_lu_composite_projection(path, result_sha, pdf, matches[0])
         )
 
+    if lu_display_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_lu_display_evidence import (
+            DOI,
+            load_lu_display_projection,
+            render_local_lu_display,
+        )
+        option = lu_display_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Lu display requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Lu display requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_lu_display_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_lu_display(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对正式版PDF、Fig.7–9及Eq2已审核数值聚合；"
+                    "CC BY-NC-ND 4.0，不输出原始或派生图像，不授予再利用权限。",
+                    (("原文", projection["source_pdf_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "SPMSM p4/ψ=.175条件理想静态转矩组件1.05Nm/A，"
+                    "Eq2首行与第二行不同，字面/理想/假设RMS均明确区分；"
+                    "独立原生静态转矩差≤8.88e−16Nm，非动力学或作者控制器确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "电流.7/.4A与峰峰值一半相容而不与峰峰值相容；"
+                    "选窗转矩峰峰值复合较窄。源.6/.3s稳定判据未知；"
+                    "电流与转矩分图不同步，理想静态计算不交叠不证明实际错误；"
+                    "未恢复原始采样、硬件或完整论文。",
+                ),
+            ))
+
     if liu_angle_evidence is not None:
         from tools.workbench.paper_liu_angle_learning_evidence import (
             DOI,
@@ -3702,6 +3842,56 @@ def render_catalog(
         local_panels[DOI] = render_local_zhou_dp_czd(
             load_zhou_dp_czd_projection(path, result_sha, pdf, matches[0])
         )
+
+    if zhou_czd_fig17_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zhou_czd_fig17_evidence import (
+            DOI,
+            load_zhou_czd_fig17_projection,
+            render_local_zhou_czd_fig17,
+        )
+        option = zhou_czd_fig17_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhou Fig17 requires result, SHA256 and exact publisher PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zhou Fig17 requires canonical frontier paper")
+        # _match_manifest already authenticated all non-queue fields.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, pdf = option
+        projection = load_zhou_czd_fig17_projection(path, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhou_czd_fig17(projection)
+        if frontier_evidence_index:
+            n = projection["native"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对正式版PDF及Fig17的200rpm、q响应和四图可见区间。"
+                    "原文FOC 0.30→0.95 A下降措辞保留，未知脉动定义；非原始测量。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "复用源Eq2/3/9/10条件代数与独立预测/命令参考，"
+                    "精确12kHz为条件采样假设，源表83.3µs舍入标签不变；"
+                    "无完整自适应补偿/FOC/速度环。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"既有审核聚合记录{n['holds']}个保持、"
+                    f"{n['substeps']}个RK4子步，8分支固定200rpm条件电流指令阶跃；"
+                    "不是实际负载/速度闭环。当前仅核验聚合/源/代码，未重跑或直接验逐拍账本。",
+                    (("PMSM核心", projection["dependency_sha256"]["src/oeal/models/pmsm.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "已发命令DP的早晚RMS与2–20次THD恶化，但早期id峰峰下降；"
+                    "理想实际施加电压端口显著改善却不可视为实测可用接口。过期角度同结果，"
+                    "无噪声DP仍恶化；所有分支限幅与超线性圆、3A条件峰值敏感性均保留。"
+                    "未推断作者错误或完整硬件。",
+                ),
+            ))
 
     if zhao_hold_display_evidence is not None:
         from tools.workbench.paper_zhao_hold_source_display_evidence import (
@@ -5365,6 +5555,7 @@ def main(argv=None):
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-franzese", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-franzese-pose", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-kircanski-stiffness", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kahsay-difference", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-teler", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5398,6 +5589,7 @@ def main(argv=None):
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ortatepe-srls", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-ortatepe-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
     parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ichikawa-fig5", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5412,6 +5604,7 @@ def main(argv=None):
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-ju-fuzzy", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-lu-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
     parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-yu-coherent", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5421,6 +5614,7 @@ def main(argv=None):
     parser.add_argument("--local-zhu-prediction", type=Path, help="reviewed result root")
     parser.add_argument("--local-wu-ddcpll", type=Path, help="reviewed result root")
     parser.add_argument("--local-zhou-czd", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhou-czd-fig17", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kircanski-friction-fig13", nargs=3,
                         metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-kircanski-contact", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5695,6 +5889,7 @@ def main(argv=None):
         bach_delay_evidence=args.local_bach_delay,
         lin_hybrid_evidence=args.local_lin_hybrid,
         franzese_evidence=args.local_franzese,
+        franzese_pose_evidence=args.local_franzese_pose,
         kircanski_stiffness_evidence=args.local_kircanski_stiffness,
         kahsay_difference_evidence=args.local_kahsay_difference,
         teler_evidence=args.local_teler,
@@ -5726,6 +5921,7 @@ def main(argv=None):
         wang_rst_locus_evidence=args.local_wang_rst_locus,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
         ortatepe_srls_evidence=args.local_ortatepe_srls,
+        ortatepe_display_evidence=args.local_ortatepe_display,
         alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
         ichikawa_ipm_evidence=args.local_ichikawa_ipm,
         ichikawa_fig5_evidence=args.local_ichikawa_fig5,
@@ -5739,6 +5935,7 @@ def main(argv=None):
         ju_flexible_evidence=args.local_ju_flexible,
         ju_fuzzy_evidence=args.local_ju_fuzzy,
         lu_composite_evidence=args.local_lu_composite,
+        lu_display_evidence=args.local_lu_display,
         liu_mdz_moving_evidence=args.local_liu_mdz_moving,
         liu_angle_evidence=args.local_liu_angle,
         yu_lns_evidence=args.local_yu_lns,
@@ -5749,6 +5946,7 @@ def main(argv=None):
         zhu_prediction_evidence=args.local_zhu_prediction,
         wu_ddcpll_evidence=args.local_wu_ddcpll,
         zhou_czd_evidence=args.local_zhou_czd,
+        zhou_czd_fig17_evidence=args.local_zhou_czd_fig17,
         kircanski_friction_fig13_evidence=args.local_kircanski_friction_fig13,
         kircanski_contact_evidence=args.local_kircanski_contact,
         zhu_slot_evidence=args.local_zhu_slot,

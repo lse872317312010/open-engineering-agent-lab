@@ -535,7 +535,8 @@ def render_catalog(
     liu_cta_test4_evidence=None,
     wang_vfs_fig13_evidence=None,
     lan_source_bode_evidence=None,
-    jakobeit_evidence=None, lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
+    jakobeit_evidence=None, jakobeit_stratified_evidence=None,
+    lugre_evidence=None, wrobel_evidence=None, mare_evidence=None,
     wensing_evidence=None, mtpa_evidence=None, long_evidence=None,
     han_evidence=None, zezula_dtm_evidence=None, wang_rst_evidence=None,
     colgate_unilateral_evidence=None, bassani_avc_evidence=None, gier_fig16_evidence=None,
@@ -599,6 +600,7 @@ def render_catalog(
     wolfrom_evidence=None,
     wolfrom_impedance_evidence=None,
     qu_evidence=None,
+    qu_feedforward_evidence=None,
     shi_evidence=None,
     hu_mfpdsc_evidence=None,
     sun_presync_evidence=None,
@@ -672,6 +674,7 @@ def render_catalog(
     wensing_geometry_evidence=None,
     hu_budget_evidence=None,
     hu_fig15_vector_evidence=None,
+    hu_fig11_evidence=None,
     zmood_fig12_evidence=None,
     mtpa_motor2_evidence=None,
     mtpa_motor2_fig16_rotation_evidence=None,
@@ -1018,6 +1021,66 @@ def render_catalog(
         local_panels[DOI] = render_local_jakobeit_mrl(
             load_jakobeit_mrl_projection(path, result_sha, source_root, matches[0])
         )
+
+    if jakobeit_stratified_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_jakobeit_stratified_evidence import (
+            CODE_SHA,
+            DOI,
+            j,
+            load_jakobeit_stratified_projection,
+            render_local_jakobeit_stratified,
+        )
+        option = jakobeit_stratified_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Jakobeit stratified requires result, SHA256 and source root")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Jakobeit stratified requires canonical original paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, source_root = option
+        projection = load_jakobeit_stratified_projection(
+            result, result_sha, source_root, row, raw[0]
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_jakobeit_stratified(projection)
+        if frontier_evidence_index:
+            summary = projection["summary"]
+            paired = projection["paired"]["rl_am"]
+            episodes = sum(v["episodes"] for v in summary.values())
+            ticks = sum(v["ticks"] for v in summary.values())
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对作者 GPL-3.0 固定版本、原始 DESSCA 样本、"
+                    "保存的 actor 与上下文及已审核结果；未取得 IEEE VOR PDF。",
+                    (("作者提交", j.COMMIT), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", f"源电机归一化系数最大差 {projection['coefficient_error']:.3e}；"
+                    f"冻结 actor 首拍独立标量累积最大差 {projection['actor_error']:.3e}。"
+                    "非训练算法或完整随机控制器确认。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 16 分层×50 电机×4 分支，{episodes} 回合、"
+                    f"{ticks} 个原生 Euler 步，100µs、固定参考与初相0；"
+                    f"逐步独立归一化对照最大差 {projection['native_error']:.3e} pu。"
+                    "本次核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "MRL/RL-AM/零上下文/稿件顺序电流圆越限 "
+                    + "/".join(str(summary[m]["stops"]["current_circle"]) for m in (
+                        "mrl", "rl_am", "mrl_zero_context", "mrl_paper_order"
+                    ))
+                    + f"；MRL 对 RL-AM 配对奖励改善/恶化 {paired['reward'][0]}/"
+                    f"{paired['reward'][2]}，MRL 停止而 RL-AM 完成 {paired['completion'][2]} 次。"
+                    "固定50拍奖励分母，等分层权重；未取得原 Wiener 轨迹，不是 Table VI "
+                    "完整随机实验、原生硬件验证或硬件安全证明。",
+                ),
+            ))
 
     if lugre_evidence is not None:
         from tools.workbench.paper_lugre_velocity_evidence import (
@@ -2409,6 +2472,57 @@ def render_catalog(
             load_qu_double_position_projection(path, result_sha, pdf, matches[0])
         )
 
+    if qu_feedforward_evidence is not None:
+        from tools.workbench.paper_qu_feedforward_evidence import (
+            DOI,
+            load_qu_feedforward_projection,
+            render_local_qu_feedforward,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Qu Fig12 evidence requires canonical source paper")
+        option = qu_feedforward_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Qu Fig12 evidence requires result, SHA256 and PDF")
+        path, result_sha, pdf = option
+        # Normalize display-only join fields only after shared manifest validation.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_qu_feedforward_projection(path, result_sha, pdf, row)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_qu_feedforward(projection)
+        if frontier_evidence_index:
+            runs = [r for r in projection["rows"] if r["native_ticks"]]
+            rejected = len(projection["rows"]) - len(runs)
+            ticks = sum(r["native_ticks"] for r in runs)
+            error = max(r["native_vs_independent_max_sample_state_abs"] for r in runs)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对原文 PDF、Fig.12 打印前馈0.25 与已审核条件结果；"
+                    "Fig.12 速度、Fig.9 归一化及负载扭矩未知，不等同第6节实验。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "限定恒速平衡式：跟踪误差与 (1−k_eff) 成正比；"
+                    "同坐标0.25 留下0.006060171 rad 负载误差，有效1才消除该项。"
+                    "假设×4 归一化非来源证据，不判定作者错误或完整 LESO 确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 {len(runs)} 个条件运行、{ticks} 个原生 RK4 步，"
+                    f"独立矩阵指数混合状态最大差 {error:.3e}（非物理范数）。"
+                    "200rpm 条件、初始刚性参考速度、未知摩擦/间隙/传动误差置零、无 LESO；"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("原生核心", projection["core_pins"]["src/oeal/multiphysics.py"]),
+                     ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", f"{rejected} 个电机坐标候选连续不稳定且源步长谱半径>1，"
+                    "未运行而非保护停机或作者失稳证明；有效20.25反号误差。"
+                    "1Nm 独立敏感性工况不是作者负载，未复现原84.4%振动抑制；"
+                    "原 Fig.6 与 LESO 输入/相对阶门槛不变。",
+                ),
+            ))
+
     if shi_evidence is not None:
         from tools.workbench.paper_shi_lptn_adaptation_evidence import (
             DOI,
@@ -3092,6 +3206,29 @@ def render_catalog(
         result, result_sha, pdf, archive_root = option
         local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_fig15_vector(
             load_hu_fig15_vector_projection(result, result_sha, pdf, archive_root, raw[0])
+        )
+
+    if hu_fig11_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_hu_fig11_evidence import (
+            DOI,
+            load_hu_fig11_projection,
+            render_local_hu_fig11,
+        )
+        option = hu_fig11_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Hu Fig11 requires result, SHA256 and accepted manuscript PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "fixed24"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Hu Fig11 requires canonical fixed24 paper")
+        # Only after common manifest authentication normalize display-only joins.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_hu_fig11(
+            load_hu_fig11_projection(result, result_sha, pdf, row, raw[0])
         )
 
     if huo_bode_evidence is not None:
@@ -4388,6 +4525,8 @@ def main(argv=None):
     parser.add_argument("--jakobeit-result", type=Path, help="existing Jakobeit aggregate JSON")
     parser.add_argument("--jakobeit-result-sha256", help="trusted Jakobeit aggregate digest")
     parser.add_argument("--jakobeit-source-root", type=Path, help="exact pinned author inputs")
+    parser.add_argument("--local-jakobeit-stratified", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--lugre-result", type=Path, help="existing LuGre velocity aggregate")
     parser.add_argument("--lugre-result-sha256", help="trusted LuGre aggregate digest")
     parser.add_argument("--lugre-source-pdf", type=Path, help="exact authorized LuGre PDF")
@@ -4503,6 +4642,7 @@ def main(argv=None):
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom-impedance", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-qu", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-qu-feedforward", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-shi", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-presync", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4595,6 +4735,7 @@ def main(argv=None):
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-geometry", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-budget", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-hu-fig11", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-fig15-vector", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "ARCHIVE_ROOT"))
     parser.add_argument("--local-zmood-fig12", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4742,6 +4883,7 @@ def main(argv=None):
         lan_source_bode_evidence=args.local_lan_source_bode,
         wu_evidence=wu if all(v is not None for v in wu) else None,
         jakobeit_evidence=jakobeit if all(v is not None for v in jakobeit) else None,
+        jakobeit_stratified_evidence=args.local_jakobeit_stratified,
         lugre_evidence=lugre if all(v is not None for v in lugre) else None,
         wrobel_evidence=wrobel if all(v is not None for v in wrobel) else None,
         mare_evidence=mare if all(v is not None for v in mare) else None,
@@ -4813,6 +4955,7 @@ def main(argv=None):
         wolfrom_evidence=args.local_wolfrom,
         wolfrom_impedance_evidence=args.local_wolfrom_impedance,
         qu_evidence=args.local_qu,
+        qu_feedforward_evidence=args.local_qu_feedforward,
         shi_evidence=args.local_shi,
         hu_mfpdsc_evidence=args.local_hu_mfpdsc,
         sun_presync_evidence=args.local_sun_presync,
@@ -4886,6 +5029,7 @@ def main(argv=None):
         wensing_geometry_evidence=args.local_wensing_geometry,
         hu_budget_evidence=args.local_hu_budget,
         hu_fig15_vector_evidence=args.local_hu_fig15_vector,
+        hu_fig11_evidence=args.local_hu_fig11,
         zmood_fig12_evidence=args.local_zmood_fig12,
         mtpa_motor2_evidence=args.local_mtpa_motor2,
         mtpa_motor2_fig16_rotation_evidence=args.local_mtpa_motor2_fig16,

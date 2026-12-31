@@ -596,6 +596,7 @@ def render_catalog(
     oltem_fingerprint_evidence=None,
     giovannitti_evidence=None,
     giovannitti_noise_evidence=None,
+    giovannitti_clean_evidence=None,
     wallscheid_best_fit_evidence=None,
     turlapati_evidence=None,
     ma_arr_evidence=None,
@@ -713,6 +714,7 @@ def render_catalog(
     zhu_observed_ports_evidence=None,
     gier_s6_evidence=None,
     briz_fig20_evidence=None,
+    briz_fig17_flux_epoch_evidence=None,
     lisinski_pvvs_step_evidence=None,
     kang_svs_dynamic_evidence=None,
     wang_foqr_observer_evidence=None,
@@ -758,6 +760,7 @@ def render_catalog(
     wang_ssfm_current_evidence=None,
     choi_source_display_evidence=None,
     zhang_ipf_source_lock_evidence=None,
+    zhang_ipf_sampled_gain_evidence=None,
     lo_dpcc_source_lock_evidence=None,
     st_mfcc_adaptation_evidence=None,
     pozo_clock_bound_evidence=None,
@@ -2967,6 +2970,45 @@ def render_catalog(
                 ),
             ))
 
+    if giovannitti_clean_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_giovannitti_clean_configurations_evidence import (
+            DOI,
+            load_giovannitti_clean_projection,
+            render_local_giovannitti_clean,
+        )
+        opt = giovannitti_clean_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError(
+                "Giovannitti clean configurations require reviewed JSON, SHA and source"
+            )
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Giovannitti clean requires canonical frontier identity")
+        # _match_manifest authenticated all non-queue fields before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_giovannitti_clean_projection(*opt, row, raw[0])
+        local_panels[DOI] = (
+            local_panels.get(DOI, "") + render_local_giovannitti_clean(projection)
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核验作者EUPL-1.2精确commit的11洁净仿真工作簿，"
+                    "10新记录及此前12号锚点；正背隙10水平另有纯噪声零背隙评价，"
+                    "逐文件工况/δ映射未知；本次只核源字节、聚合、代码。",
+                    (("结果摘要", opt[1]), ("运行器", projection["runner_sha256"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "6种样本幅值定义与Table2正理论A无刊印相容；"
+                    "11份共同2197对固定时钟比较全支持归档.2/.4s优于.204/.408s。"
+                    "固定2400点单位DFT谱距拒绝仅比例/有限循环移位精确解释，"
+                    "不证明实际参数变化、背隙标签或原生动力学。",
+                ),
+            ))
+
     if wallscheid_best_fit_evidence is not None:
         from tools.workbench.paper_wallscheid_best_fit_evidence import (
             DOI,
@@ -5105,6 +5147,27 @@ def render_catalog(
             )
         )
 
+    if zhang_ipf_sampled_gain_evidence is not None:
+        from tools.workbench.paper_zhang_ipf_sampled_gain_evidence import (
+            DOI,
+            load_zhang_ipf_sampled_gain_projection,
+            render_local_zhang_ipf_sampled_gain,
+        )
+        if portfolio is None:
+            raise ValueError("Zhang sampled gain requires historical inventory")
+        option = zhang_ipf_sampled_gain_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 2
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Zhang sampled gain requires reviewed JSON and SHA256")
+        fixed_rows, _, _, _, _ = portfolio
+        matches = [r for r in fixed_rows if r["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Zhang sampled gain requires canonical fixed24 paper")
+        projection = load_zhang_ipf_sampled_gain_projection(*option, matches[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhang_ipf_sampled_gain(
+            projection
+        )
+
     if lo_dpcc_source_lock_evidence is not None:
         from oeal.paper_experiments import catalog as canonical_catalog
         from tools.workbench.paper_lo_dpcc_source_lock_evidence import (
@@ -6886,6 +6949,25 @@ def render_catalog(
             load_briz_induction_fig20_projection(path, result_sha, pdf, matches[0])
         )
 
+    if briz_fig17_flux_epoch_evidence is not None:
+        from tools.workbench.paper_briz_fig17_flux_epoch_evidence import (
+            load_briz_fig17_flux_epoch_projection,
+            render_local_briz_fig17_flux_epoch,
+        )
+        opt = briz_fig17_flux_epoch_evidence
+        if (portfolio is None or not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError("Briz Fig17 epoch requires result, SHA, prior archive and history")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "5.1"]
+        if len(matches) != 1:
+            raise ValueError("Briz Fig17 requires canonical classic 5.1")
+        key = "classic:5.1"
+        projection = load_briz_fig17_flux_epoch_projection(*opt, matches[0])
+        local_panels[key] = (
+            local_panels.get(key, "") + render_local_briz_fig17_flux_epoch(projection)
+        )
+
     if haddadin_fig6_momentum_evidence is not None:
         from tools.workbench.paper_haddadin_fig6_momentum_evidence import (
             load_haddadin_fig6_momentum_projection,
@@ -7286,6 +7368,8 @@ def main(argv=None):
     parser.add_argument("--local-briz-sensitivity", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-oltem-fingerprint", type=Path, help="reviewed result root")
     parser.add_argument("--local-giovannitti", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
+    parser.add_argument("--local-giovannitti-clean", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument(
         "--local-giovannitti-noise", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT")
     )
@@ -7435,6 +7519,8 @@ def main(argv=None):
     parser.add_argument("--local-gier-transfer", nargs=5,
                         metavar=("JSON", "SHA256", "PDF", "MEASUREMENT_ZIP", "FEM_ZIP"))
     parser.add_argument("--local-briz-fig20", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-briz-fig17-flux-epoch", nargs=3,
+                        metavar=("JSON", "SHA256", "ARCHIVE"))
     parser.add_argument("--local-lisinski-pvvs-step", type=Path, help="reviewed result root")
     parser.add_argument("--local-kang-svs-dynamic", nargs=4,
                         metavar=("JSON", "RECEIPT", "SOURCE_ROOT", "SHA256"))
@@ -7493,6 +7579,7 @@ def main(argv=None):
     parser.add_argument("--local-wang-ssfm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wang-ssfm-current", nargs=4,
                         metavar=("JSON", "SHA256", "PDF", "PRIOR"))
+    parser.add_argument("--local-zhang-ipf-sampled-gain", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument(
         "--local-zhang-ipf-source-lock", nargs=4, metavar=("JSON", "SHA256", "PDF", "CORRECTION")
     )
@@ -7686,6 +7773,7 @@ def main(argv=None):
         oltem_fingerprint_evidence=args.local_oltem_fingerprint,
         giovannitti_evidence=args.local_giovannitti,
         giovannitti_noise_evidence=args.local_giovannitti_noise,
+        giovannitti_clean_evidence=args.local_giovannitti_clean,
         wallscheid_best_fit_evidence=args.local_wallscheid_best_fit,
         turlapati_evidence=args.local_turlapati,
         ma_arr_evidence=args.local_ma_arr,
@@ -7805,6 +7893,7 @@ def main(argv=None):
         zhu_observed_ports_evidence=args.local_zhu_observed_ports,
         gier_s6_evidence=args.local_gier_s6,
         briz_fig20_evidence=args.local_briz_fig20,
+        briz_fig17_flux_epoch_evidence=args.local_briz_fig17_flux_epoch,
         lisinski_pvvs_step_evidence=args.local_lisinski_pvvs_step,
         kang_svs_dynamic_evidence=args.local_kang_svs_dynamic,
         wang_foqr_observer_evidence=args.local_wang_foqr_observer,
@@ -7851,6 +7940,7 @@ def main(argv=None):
         wang_ssfm_current_evidence=args.local_wang_ssfm_current,
         choi_source_display_evidence=args.local_choi_display,
         zhang_ipf_source_lock_evidence=args.local_zhang_ipf_source_lock,
+        zhang_ipf_sampled_gain_evidence=args.local_zhang_ipf_sampled_gain,
         lo_dpcc_source_lock_evidence=args.local_lo_dpcc_source_lock,
         st_mfcc_adaptation_evidence=args.local_st_mfcc_adaptation,
         pozo_clock_bound_evidence=args.local_pozo_clock_bound,

@@ -585,6 +585,7 @@ def render_catalog(
     singer_shaping_evidence=None,
     lugre_breakaway_evidence=None,
     zhang_hall_evidence=None,
+    zhang_hall_dynamic_evidence=None,
     marchal_evidence=None,
     bach_delay_evidence=None,
     lin_hybrid_evidence=None,
@@ -596,6 +597,7 @@ def render_catalog(
     indy7_evidence=None,
     chen_dclink_evidence=None,
     cui_harmonics_evidence=None,
+    cui_inverter_evidence=None,
     fang_fig13_evidence=None,
     fang_source_plateaus_evidence=None,
     wolfrom_evidence=None,
@@ -627,6 +629,7 @@ def render_catalog(
     chen_table3_evidence=None,
     zhou_variable_flux_evidence=None,
     ju_flexible_evidence=None,
+    ju_fuzzy_evidence=None,
     lu_composite_evidence=None,
     liu_mdz_moving_evidence=None,
     liu_angle_evidence=None,
@@ -2279,6 +2282,58 @@ def render_catalog(
             load_zhang_hall_projection(path, result_sha, pdf, matches[0])
         )
 
+    if zhang_hall_dynamic_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_zhang_hall_dynamic_evidence import (
+            DOI,
+            load_zhang_hall_dynamic_projection,
+            render_local_zhang_hall_dynamic,
+        )
+        option = zhang_hall_dynamic_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError(
+                "Zhang Hall Fig24 requires result, SHA256 and exact accepted manuscript")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Zhang Hall Fig24 requires canonical frontier paper")
+        # Common _match_manifest authenticates all non-queue fields first.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_zhang_hall_dynamic_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_zhang_hall_dynamic(projection)
+        if frontier_evidence_index:
+            variants = projection["conditional_native"]
+            valid = sum(r["methods"]["causal_temporal_fit"]["computed_samples"] for r in variants)
+            rejected = sum(r["rejected_temporal_windows"] for r in variants)
+            parity = max(r["source_inverse_reference_max_a"] for r in variants)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 Bath 接收稿（非VOR）及 Fig.24 精确源图派生汇总；"
+                    "游标 q/d 4.60544/4.82220ms 与印刷4.6/4.8ms 显示区间重合。"
+                    "90%指令/终值判据均未独立分辨；非原始测量。",
+                    (("接收稿", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", f"已审核 {len(variants)} 个已知角度条件 Hall 信号阶跃，"
+                    f"原生 Clarke/Park 和编译 Eq10/11/23 逆映射参考差 {parity:.3e} A；"
+                    "因果时间拟合与独立去直流中心化2×2参考核对。"
+                    "本次仅核对源/聚合/代码，未重跑；非完整 MCCF/PLL/FOC 算法确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "46/48名义样本为响应时间导出的条件孔径，"
+                    f"{valid} 个有效时间拟合、{rejected} 个零速秩1窗口拒绝。"
+                    "理想时间拟合首90%更快但峰值197.0%/185.7%，误差14.775/11.141A；"
+                    "仅反相通道上一拍角度错误，共同相位偏移相消。"
+                    "原生坐标变换是生成 Hall 信号组件实验，不是物理电机原生仿真；"
+                    "实际作者采样/滤波/闭环/原始数据/硬件未核。",
+                    (("变换核心", projection["core_sha256"]["src/oeal/transforms.py"]),),
+                ),
+            ))
+
     if marchal_evidence is not None:
         from tools.workbench.paper_marchal_load_torque_evidence import (
             DOI,
@@ -2507,6 +2562,54 @@ def render_catalog(
         local_panels[DOI] = render_local_cui_harmonics(
             load_cui_harmonics_projection(path, result_sha, pdf, matches[0])
         )
+
+    if cui_inverter_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_cui_inverter_evidence import (
+            DOI,
+            load_cui_inverter_projection,
+            render_local_cui_inverter,
+        )
+        option = cui_inverter_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Cui inverter requires result, SHA256 and VOR PDF")
+        matches = [r for r in entries if r["doi"] == DOI
+                   and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Cui inverter requires canonical frontier paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        result, result_sha, pdf = option
+        projection = load_cui_inverter_projection(result, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_cui_inverter(projection)
+        if frontier_evidence_index:
+            runs = projection["rows"]
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY 4.0 VOR PDF、Table3/4及Fig.12–14打印标量；"
+                    "源FFT窗口、原始波形、铁损及精确PI未知。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "条件30V采样符号平均误差及固定预设PI、独立复数电气保持参考；"
+                    "不是作者改进模糊PI或开关级死区模型确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 {len(runs)} 个条件分支、"
+                    f"{sum(v['steps'] for v in runs)} 个保持、"
+                    f"{sum(v['native_rk4_substeps'] for v in runs)} 原生RK4子步。"
+                    "本次仅核对聚合/源/代码，未重跑或直接核验原生逐拍记录与账本。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "匹配模型抵消近数值零只证明自洽；反符号23.8288%/28.1055%、"
+                    "3995拍dq限幅，0.8参考倍数4245拍实际超限，混合ADC转矩THD0.850075%。"
+                    "3000点相干与2800点非相干最近频点、全频点L2分开；"
+                    "非原文FFT/控制器复现或独立硬件。",
+                ),
+            ))
 
     if wolfrom_evidence is not None:
         from tools.workbench.paper_wolfrom_bandwidth_evidence import (
@@ -3121,6 +3224,55 @@ def render_catalog(
         local_panels[DOI] = render_local_ju_flexible_joint(
             load_ju_flexible_joint_projection(path, result_sha, pdf, matches[0])
         )
+
+    if ju_fuzzy_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_ju_fuzzy_evidence import (
+            CODE_SHA,
+            DOI,
+            PDF_SHA,
+            load_ju_fuzzy_projection,
+            render_local_ju_fuzzy,
+        )
+        option = ju_fuzzy_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Ju fuzzy requires result, SHA256 and VOR PDF")
+        matches = [row for row in entries if row["doi"] == DOI
+                   and row["intake_cohort"] == "frontier_dec30"]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Ju fuzzy requires canonical paper")
+        # _match_manifest authenticated every non-join field before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, pdf = option
+        projection = load_ju_fuzzy_projection(path, result_sha, pdf, row, raw[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_ju_fuzzy(projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核对精确出版PDF、表1和图8b/9a/9b/10聚合；"
+                    "180dpi渲染与原始嵌入RGB并列，非原始测量或完整波形。",
+                    (("原文", PDF_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", "限定表1/Eq22 49个中心与169重叠条件；"
+                    "高斯宽度、聚合及行列转置差异，实际归一化/物理增益/时钟未齐。",
+                    (("运行器", CODE_SHA),),
+                ),
+                _FrontierObservation(
+                    "native", "冻结条件理想扭矩模型8分支、92256新RK4细分；"
+                    "另5100既有图5校准细分。独立参考接收相同原生扭矩；"
+                    "本次仅核对聚合/源/代码，不重跑原生控制或账本。",
+                    (("结果摘要", result_sha),),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "图10嵌入像素可能越界8.70211–8.76642s，"
+                    "不同于180dpi最后可能越界.57878–.64309s；不是源收敛保证。"
+                    "条件模糊峰值更高，6个正向分支4s右删失，反符号2分支1.22s域拒绝；"
+                    "未复现作者恢复时间或独立硬件。",
+                ),
+            ))
 
     if lu_composite_evidence is not None:
         from tools.workbench.paper_lu_composite_evidence import (
@@ -4956,6 +5108,7 @@ def main(argv=None):
     parser.add_argument("--local-singer-shaping", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-lugre-breakaway", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhang-hall", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-zhang-hall-dynamic", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-marchal", nargs=3, metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-bach-delay", type=Path, help="reviewed result root")
     parser.add_argument("--local-lin-hybrid", nargs=2, metavar=("JSON", "SHA256"))
@@ -4968,6 +5121,7 @@ def main(argv=None):
     parser.add_argument("--local-indy7", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-chen-dclink", type=Path, help="reviewed result root")
     parser.add_argument("--local-cui-harmonics", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5002,6 +5156,7 @@ def main(argv=None):
     parser.add_argument("--local-chen-table3", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-zhou-variable-flux", type=Path, help="reviewed result root")
     parser.add_argument("--local-ju-flexible", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-ju-fuzzy", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lu-composite", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-liu-angle", type=Path, help="reviewed result root")
     parser.add_argument("--local-yu-lns", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -5276,6 +5431,7 @@ def main(argv=None):
         singer_shaping_evidence=args.local_singer_shaping,
         lugre_breakaway_evidence=args.local_lugre_breakaway,
         zhang_hall_evidence=args.local_zhang_hall,
+        zhang_hall_dynamic_evidence=args.local_zhang_hall_dynamic,
         marchal_evidence=args.local_marchal,
         bach_delay_evidence=args.local_bach_delay,
         lin_hybrid_evidence=args.local_lin_hybrid,
@@ -5287,6 +5443,7 @@ def main(argv=None):
         indy7_evidence=args.local_indy7,
         chen_dclink_evidence=args.local_chen_dclink,
         cui_harmonics_evidence=args.local_cui_harmonics,
+        cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,
         fang_source_plateaus_evidence=args.local_fang_plateaus,
         wolfrom_evidence=args.local_wolfrom,
@@ -5319,6 +5476,7 @@ def main(argv=None):
         chen_table3_evidence=args.local_chen_table3,
         zhou_variable_flux_evidence=args.local_zhou_variable_flux,
         ju_flexible_evidence=args.local_ju_flexible,
+        ju_fuzzy_evidence=args.local_ju_fuzzy,
         lu_composite_evidence=args.local_lu_composite,
         liu_mdz_moving_evidence=args.local_liu_mdz_moving,
         liu_angle_evidence=args.local_liu_angle,

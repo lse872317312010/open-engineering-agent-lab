@@ -25,8 +25,11 @@ across numerical environments are explicitly reported, not silently resealed.
 Numerical residual checks are independent of the hash.
 
 Assume B=3.933, J=7.45 kg m², K=21900 Nm/rad and D=9.62 Nm s/rad in
-reflected rotary coordinates (ratio 1). The source's printed K unit (N/m)
-versus the rotary interpretation still requires visual confirmation.
+reflected rotary coordinates (ratio 1). The [indexed journal p. 31 text](https://summerschool.stiff-project.org/fileadmin/pdf/AlbOttHir2007.pdf#page=10)
+explicitly lists k₂ = 21900 N/m; this witness adopts 21900 Nm/rad in
+reflected rotary coordinates. The source PDF binary and independent visual
+confirmation of the printed unit remain unavailable. The adopted unit is a
+conditional interpretation, not a correction to the publication.
 Gravity, transmission error and all friction except D are zero; electrical
 fields are unused placeholders. Native `joint_rhs` and `rk4` run a continuous
 ideal torque adapter, with 100 µs numerical step, not a sampled controller.
@@ -36,10 +39,15 @@ The Table 1 gain sets (12000,811,2,.01), (12000,811,0,0) and
 third, versus 7752.21 Nm/rad for same motor gains. Static output compliance
 is 1/K+(1+KT)/KP, so equal displayed KP is a confounded comparison.
 
-The indexed Eq. 55 multiplier-versus-inverse discrepancy is unresolved:
-literal margin −299640.29, independent damping-matrix Schur margin +5.519706,
-positive minimum damping eigenvalue +5.43557. This is not an author-error
-claim. Fixed-point convergence for 0.1/0.5/0.9 K takes at most 12/39/256
+The [indexed journal p. 37 Eq. (55) transcription](https://summerschool.stiff-project.org/fileadmin/pdf/AlbOttHir2007.pdf#page=16)
+explicitly contains the multiplier Dθ, whereas independent completion of the
+square in Eq. (54) yields the Schur-complement requirement containing Dθ⁻¹.
+The original PDF bytes and independent visual verification of the exponent
+remain unavailable; hence this is a transcription-versus-derived-form
+discrepancy, not an author-error claim. Under the stated scalar reflected
+rotary assumptions, the multiplier margin is −299640.29, the derived Schur
+margin +5.519706, and the minimum damping-matrix eigenvalue +5.43557.
+Fixed-point convergence for 0.1/0.5/0.9 K takes at most 12/39/256
 iterations. At 1.1 K, 100/101 points fail (one exact fixed point); at K the
 mapping is singular. Independent linear pole check shows positive pole for
 1.1 K; no native rollout is admitted in that invalid domain. For admissible

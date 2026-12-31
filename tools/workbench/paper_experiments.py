@@ -597,6 +597,7 @@ def render_catalog(
     fang_fig13_evidence=None,
     fang_source_plateaus_evidence=None,
     wolfrom_evidence=None,
+    wolfrom_impedance_evidence=None,
     qu_evidence=None,
     shi_evidence=None,
     hu_mfpdsc_evidence=None,
@@ -1466,18 +1467,78 @@ def render_catalog(
         ):
             if option is not None:
                 root, ledger_sha = option
-                fragments.append(
-                    render_local_hinkkanen(
-                        load_hinkkanen_projection(
-                            root, ledger_sha, design, matches[0],
-                            port_case=(
-                                hinkkanen_port_case[1]
-                                if hinkkanen_port_case and hinkkanen_port_case[0] == design
-                                else None
-                            ),
+                projection = load_hinkkanen_projection(
+                    root, ledger_sha, design, matches[0],
+                    port_case=(
+                        hinkkanen_port_case[1]
+                        if hinkkanen_port_case and hinkkanen_port_case[0] == design
+                        else None
+                    ),
+                )
+                fragments.append(render_local_hinkkanen(projection))
+                if frontier_evidence_index:
+                    summary = projection["summary"]
+                    observations = checked_scopes.setdefault(DOI, [])
+                    if not any(o.dimension == "source" for o in observations):
+                        observations.append(_FrontierObservation(
+                            "source", "本次核对已审核 Aalto 手稿转写及来源队列；"
+                            "非原始 PDF 字节核验。",
+                            (("来源转写", projection["source_sha"]),
+                             ("来源队列", projection["source_queue_sha"])),
+                        ))
+                    confirmations = tuple(
+                        (f"{design} {label} 模型", item["model_sha256"])
+                        for label, item in summary["confirmations"].items()
+                    ) + tuple(
+                        (f"{design} {label} 确认账本", item["ledger_object_sha256"])
+                        for label, item in summary["confirmations"].items()
+                    )
+                    case_ids = tuple(
+                        (f"{design} {case['case']} {label}", case[key])
+                        for case in summary["cases"]
+                        for label, key in (
+                            ("控制器轨迹", "controller_trace_sha256"),
+                            ("原生记录", "native_stream_sha256"),
                         )
                     )
-                )
+                    observations.extend((
+                        _FrontierObservation(
+                            "algorithm", f"{design} Eq24 标称及附录参数的限定数字递推确认；"
+                            "旧积分状态、下一拍电压加载；不等于完整控制器准入。",
+                            confirmations,
+                        ),
+                        _FrontierObservation(
+                            "native", f"{design} 已存档的 {summary['actual_case_count']} 个"
+                            f"主工况、每组 321 个采样／共 {summary['native_interval_count']} 个"
+                            "原生区间；0–160ms，0.5ms，末行无后续区间。"
+                            "固定速未饱和 SyRM，200Hz 电气、零永磁磁链；"
+                            "无母线限幅/PWM、自由机械动态或独立硬件。"
+                            f"局部检查状态 {summary['status']}；非正式闭环准入。",
+                            ((f"{design} 原生账本", projection["ledger_sha"]),) + case_ids,
+                        ),
+                    ))
+                    if design == "design4":
+                        faults = summary["timing_negative_streams"]
+                        observations.append(_FrontierObservation(
+                            "diagnostic", "design4 旧角度／无延迟错误时序各 45 个采样"
+                            "（0–22ms 预设截断，非保护停机），独立 Eq32 电流误差分别 "
+                            f"{faults[0]['independent_eq32_error_a']:.6f}/"
+                            f"{faults[1]['independent_eq32_error_a']:.6f} A；"
+                            "Eq32 解析目标 321 个采样不是额外原生工况。"
+                            f"附录 B 最大偏差 {summary['appendix_b_max_discrepancy_pu']:.9f} pu。",
+                            tuple(
+                                (f"{item['case']} 负例记录", item["native_stream_sha256"])
+                                for item in faults
+                            ),
+                        ))
+                    else:
+                        observations.append(_FrontierObservation(
+                            "diagnostic", "design2 保留失败 appendix_b；"
+                            f"附录 B 最大偏差 {summary['appendix_b_max_discrepancy_pu']:.9f} pu。"
+                            "限定递推确认及已存档运行不代表附录数值匹配或论文通过；"
+                            "无作者原始采样记录或饱和实验。",
+                            (("失败账本", projection["ledger_sha"]),),
+                        ))
         local_panels[DOI] = "".join(fragments)
 
     if mai_mixed_holonomy_evidence is not None:
@@ -2279,6 +2340,60 @@ def render_catalog(
         local_panels[DOI] = render_local_wolfrom(
             load_wolfrom_projection(path, result_sha, pdf, matches[0])
         )
+
+    if wolfrom_impedance_evidence is not None:
+        from tools.workbench.paper_wolfrom_impedance_evidence import (
+            DOI,
+            load_wolfrom_impedance_projection,
+            render_local_wolfrom_impedance,
+        )
+        matches = [row for row in entries if row["doi"] == DOI]
+        if len(matches) != 1:
+            raise ValueError("Wolfrom impedance requires canonical source paper")
+        option = wolfrom_impedance_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Wolfrom impedance requires result, SHA256 and PDF")
+        path, result_sha, pdf = option
+        # Shared manifest verification authenticates every non-join field.
+        # Queue metadata is display-only; the direct loader binds the unjoined row.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_wolfrom_impedance_projection(path, result_sha, pdf, row)
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_wolfrom_impedance(projection)
+        if frontier_evidence_index:
+            a, f, g = projection["algebra"], projection["free_release"], projection["forced_ideal"]
+            cases = f["ideal_continuous"] + [
+                f["conditional_hold_net_command_1ms"], f["wrong_collision_Cd"],
+            ] + g["rows"]
+            steps = sum(v["steps"] for v in cases)
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "本次核对 CC BY 4.0 VOR PDF、§5.2 来源及已审核条件结果；"
+                    "无作者原始测量轨迹。",
+                    (("原文", projection["source_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "algorithm", f"{a['native_momentum_projection_probes']} 次理想刚性动量投影，"
+                    f"与独立式23最大加速度差 {a['max_acceleration_difference_rad_s2']:.3e} rad/s²。"
+                    "非完整 HOSM/DOB 递推确认。",
+                    (("运行器", projection["runner_sha256"]),),
+                ),
+                _FrontierObservation(
+                    "native", f"已审核汇总记录 {len(cases)} 个理想或条件工况、"
+                    f"{steps} 个原生 RK4 步，1/2ms 步长，各10s。"
+                    "理想刚性、已知扰动与瞬时转矩，无物理可达性证明；"
+                    "本次只核对聚合摘要与代码，未重新积分，未直接核验原生逐拍记录或账本。",
+                    (("原生核心", projection["native_sha256"]), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "错误减速比/负载符号/摩擦反射/缺扰动非零差异6/6/4/3；"
+                    f"零阻尼理想周期 {f['ideal_period_s']:.8f} s，"
+                    f"原文打印测量 {f['source_measured_printed_s']:.2f} s；"
+                    f"差 {f['measured_minus_ideal_s'] * 1000:.3f} ms。"
+                    "实际释放阻尼未知，条件保持能量增长，错误碰撞阻尼不足两次过零；"
+                    "理想强迫速度超过50000 rpm，非作者固件、失稳、实测或硬件验证。",
+                ),
+            ))
 
     if qu_evidence is not None:
         from tools.workbench.paper_qu_double_position_evidence import (
@@ -4386,6 +4501,7 @@ def main(argv=None):
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-plateaus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wolfrom", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument("--local-wolfrom-impedance", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-qu", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-shi", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-hu-mfpdsc", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -4695,6 +4811,7 @@ def main(argv=None):
         fang_fig13_evidence=args.local_fang_fig13,
         fang_source_plateaus_evidence=args.local_fang_plateaus,
         wolfrom_evidence=args.local_wolfrom,
+        wolfrom_impedance_evidence=args.local_wolfrom_impedance,
         qu_evidence=args.local_qu,
         shi_evidence=args.local_shi,
         hu_mfpdsc_evidence=args.local_hu_mfpdsc,

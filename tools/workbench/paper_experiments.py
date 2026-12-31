@@ -538,6 +538,7 @@ def render_catalog(
     liu_cta_test4_evidence=None,
     liu_cta_test2_evidence=None,
     liu_pwm_epoch_evidence=None,
+    liu_test3_archived_evidence=None,
     wang_vfs_fig13_evidence=None,
     wang_vfs_ripple_evidence=None,
     lan_source_bode_evidence=None,
@@ -736,6 +737,7 @@ def render_catalog(
     huo_halfslot_evidence=None,
     wensing_fig11_evidence=None,
     haddadin_fig6_momentum_evidence=None,
+    haddadin_perturbation_evidence=None,
     wensing_sea_forced_evidence=None,
     wensing_geometry_evidence=None,
     wensing_fig4_evidence=None,
@@ -1227,6 +1229,30 @@ def render_catalog(
         row = dict(matches[0],queue_match="not_requested",queue_metadata=None)
         projection = load_liu_pwm_epoch_projection(*option,row,raw[0],historical[0])
         local_panels[DOI] = local_panels.get(DOI,"") + render_local_liu_pwm_epoch(projection)
+
+    if liu_test3_archived_evidence is not None:
+        from benchmarks.paper_inventory import inventory
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_liu_test3_archived_evidence import (
+            DOI,
+            load_liu_test3_archived_projection,
+            render_local_liu_test3_archived,
+        )
+        option = liu_test3_archived_evidence
+        if not include_historical:
+            raise ValueError("Liu Test3 archive requires historical inventory")
+        if (not isinstance(option, (tuple, list)) or len(option) != 5
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Liu Test3 requires reviewed JSON, SHA256 and three archives")
+        fixed_rows, _ = inventory()
+        historical = [r for r in fixed_rows if r["doi"] == DOI and r["in_fixed_24"]]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "fixed24"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Liu Test3 archive requires canonical fixed24 paper")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_liu_test3_archived_projection(*option, row, raw[0], historical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_liu_test3_archived(projection)
 
     if wang_vfs_fig13_evidence is not None:
         from tools.workbench.paper_wang_vfs_fig13_evidence import (
@@ -7128,6 +7154,27 @@ def render_catalog(
             load_haddadin_fig6_momentum_projection(path, result_sha, archive, matches[0])
         )
 
+    if haddadin_perturbation_evidence is not None:
+        from tools.workbench.paper_haddadin_perturbation_evidence import (
+            load_haddadin_perturbation_projection,
+            render_local_haddadin_perturbation,
+        )
+        if portfolio is None:
+            raise ValueError("Haddadin Fig7–8 requires historical inventory")
+        option = haddadin_perturbation_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Haddadin Fig7–8 requires result, SHA256 and archive")
+        _, classic_rows, _, _, _ = portfolio
+        matches = [row for row in classic_rows if row["id"] == "8.1"]
+        if len(matches) != 1:
+            raise ValueError("Haddadin Fig7–8 requires canonical classic 8.1")
+        key = "classic:8.1"
+        projection = load_haddadin_perturbation_projection(*option, matches[0])
+        local_panels[key] = (
+            local_panels.get(key, "") + render_local_haddadin_perturbation(projection)
+        )
+
     if deluca_passivity_evidence is not None:
         from tools.workbench.paper_deluca_passivity_evidence import (
             load_deluca_passivity_projection,
@@ -7385,6 +7432,8 @@ def main(argv=None):
     parser.add_argument("--local-liu-cta-test2", nargs=9,
                         metavar=("CTA", "CTA_SHA", "STANDARD", "STANDARD_SHA",
                                  "MODIFIED", "MODIFIED_SHA", "PDF", "DISPLAY", "RECEIPT"))
+    parser.add_argument("--local-liu-test3-archived", nargs=5,
+                        metavar=("JSON", "SHA256", "TRACK", "SOURCE", "DISPLAY"))
     parser.add_argument("--local-liu-test2-pwm-epoch", nargs=3, metavar=("JSON","SHA256","PDF"))
     parser.add_argument("--local-wang-vfs-ripple", nargs=2, metavar=("JSON", "SHA256"))
     parser.add_argument("--local-wang-vfs-fig13", nargs=5,
@@ -7690,6 +7739,7 @@ def main(argv=None):
     parser.add_argument(
         "--local-haddadin-fig6-momentum", nargs=3, metavar=("JSON", "SHA256", "ARCHIVE")
     )
+    parser.add_argument("--local-haddadin-perturbation", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
     parser.add_argument("--local-wensing-sea-forced", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-fig4", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-wensing-imf", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
@@ -7856,6 +7906,7 @@ def main(argv=None):
         liu_cta_test4_evidence=args.local_liu_cta_test4,
         liu_cta_test2_evidence=args.local_liu_cta_test2,
         liu_pwm_epoch_evidence=args.local_liu_test2_pwm_epoch,
+        liu_test3_archived_evidence=args.local_liu_test3_archived,
         wang_vfs_fig13_evidence=args.local_wang_vfs_fig13,
         wang_vfs_ripple_evidence=args.local_wang_vfs_ripple,
         lan_source_bode_evidence=args.local_lan_source_bode,
@@ -8061,6 +8112,7 @@ def main(argv=None):
         huo_halfslot_evidence=args.local_huo_halfslot,
         wensing_fig11_evidence=args.local_wensing_fig11,
         haddadin_fig6_momentum_evidence=args.local_haddadin_fig6_momentum,
+        haddadin_perturbation_evidence=args.local_haddadin_perturbation,
         wensing_sea_forced_evidence=args.local_wensing_sea_forced,
         wensing_geometry_evidence=args.local_wensing_geometry,
         wensing_fig4_evidence=args.local_wensing_fig4,

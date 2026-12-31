@@ -626,6 +626,7 @@ def render_catalog(
     bacha_calibration_evidence=None,
     kozovsky_scope_evidence=None,
     lizarraga_firmware_evidence=None,
+    lizarraga_validation_labels_evidence=None,
     wan_step_evidence=None,
     cui_inverter_evidence=None,
     fang_fig13_evidence=None,
@@ -647,7 +648,7 @@ def render_catalog(
     gu_adaptive_gain_evidence=None,
     gu_virtual_evidence=None,
     wang_fps_evidence=None,
-    xiang_dual_evidence=None, xiang_step_evidence=None,
+    xiang_dual_evidence=None, xiang_step_evidence=None, xiang_decel_coordinate_evidence=None,
     zhang_idpcc_evidence=None,
     wang_rst_locus_evidence=None,
     lisinski_pvvs_evidence=None,
@@ -656,6 +657,7 @@ def render_catalog(
     alzayed_direct_voltage_evidence=None,
     ichikawa_ipm_evidence=None,
     ichikawa_fig5_evidence=None,
+    ichikawa_gain_coordinate_evidence=None,
     sun_active_delay_aam_evidence=None,
     wang_iasmo_sampled_evidence=None,
     chen_affrls_evidence=None,
@@ -3650,6 +3652,43 @@ def render_catalog(
                 ),
             ))
 
+    if lizarraga_validation_labels_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_lizarraga_validation_labels_evidence import (
+            DOI,
+            load_lizarraga_validation_labels_projection,
+            render_local_lizarraga_validation_labels,
+        )
+        opt = lizarraga_validation_labels_evidence
+        if (not isinstance(opt, (tuple, list)) or len(opt) != 3
+                or any(not isinstance(x, (str, Path)) or not str(x).strip() for x in opt)):
+            raise ValueError("Lizarraga validation requires reviewed result, SHA and source")
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "frontier_dec30"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Lizarraga validation requires canonical frontier identity")
+        # _match_manifest authenticated all non-queue fields before normalization.
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_lizarraga_validation_labels_projection(*opt, row, raw[0])
+        local_panels[DOI] = (
+            local_panels.get(DOI, "") + render_local_lizarraga_validation_labels(projection)
+        )
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "核验作者MIT Git精确commit、验证摘要CSV及预先选定2条不同时间组"
+                    "−100°日志；晚组K*和7项指标/Inf匹配eval91，早组不同K；"
+                    "论文图表或其他记录未绑定。本次只核源/聚合/代码。",
+                    (("结果摘要", opt[1]), ("运行器", projection["runner_sha256"])),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "201摘要行全部采集有效、均Inf及P≥1e12；"
+                    "102负向divergence、正向6 divergence/93 no_settling。"
+                    "晚组条件−150°签名阈值与P/J相容、+150°幅值保护不触发；"
+                    "实配未确认且无末端稳定，不代表控制成功或硬件。",
+                ),
+            ))
+
     if wan_step_evidence is not None:
         from oeal.paper_experiments import load_manifest
         from tools.workbench.paper_wan_step_evidence import (
@@ -4189,6 +4228,52 @@ def render_catalog(
                     "40个100µs网格数值拒绝不代表源控制器失稳，源PWM周期不是已知积分步。"
                     "原图10/50/90%显示区间与独立参考仅6/24重叠，尾段范围不能确认"
                     ".7/.3排名；Kt/PI/权重矛盾保留，未证明作者错误或硬件验收。",
+                ),
+            ))
+
+    if xiang_decel_coordinate_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_xiang_decel_coordinate_evidence import (
+            CODE_SHA,
+            DOI,
+            PDF_SHA,
+            load_xiang_decel_coordinate_projection,
+            render_local_xiang_decel_coordinate,
+        )
+
+        option = xiang_decel_coordinate_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Xiang deceleration requires reviewed aggregate, SHA256 and PDF")
+        matches = [row for row in entries if row["doi"] == DOI]
+        raw = [row for row in load_manifest()["entries"] if row["doi"] == DOI]
+        if len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Xiang deceleration requires canonical frontier paper")
+        normalized = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        path, result_sha, pdf = option
+        projection = load_xiang_decel_coordinate_projection(
+            path, result_sha, pdf, raw[0], normalized
+        )
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_xiang_decel_coordinate(
+            projection)
+        if frontier_evidence_index:
+            checked_scopes.setdefault(DOI, []).extend((
+                _FrontierObservation(
+                    "source", "精确期刊PDF与Fig12两图可见矢量差面积；非源同步原始样本。"
+                    "源109齿比示例不等于确定实验齿比。",
+                    (("原文", PDF_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "native", "理想独立力矩端口3组×200 RK4步的既有原生机械模型聚合，"
+                    "共坐标／等价输出／未折算输出参数假设。"
+                    "本次仅加载源、代码及结果聚合，未重跑或逐拍账本核验；非源控制器。",
+                    (("运行器", CODE_SHA), ("结果摘要", result_sha)),
+                ),
+                _FrontierObservation(
+                    "diagnostic", "Fig12两个单/双图形差面积区间重叠，未严格确认降幅。"
+                    "源齿比/惯量/刚度坐标歧义仍在；条件梯形不是作者轨迹。"
+                    "相对角总变差不等于净扭角或实测能量。",
+                    (("结果摘要", result_sha),),
                 ),
             ))
 
@@ -5557,6 +5642,31 @@ def render_catalog(
         path, result_sha, pdf = ichikawa_fig5_evidence
         local_panels[key] = local_panels.get(key, "") + render_local_ichikawa_fig5(
             load_ichikawa_fig5_projection(path, result_sha, pdf, matches[0], canonical[0])
+        )
+
+    if ichikawa_gain_coordinate_evidence is not None:
+        from oeal.paper_experiments import load_manifest
+        from tools.workbench.paper_ichikawa_gain_coordinate_evidence import (
+            DOI,
+            load_ichikawa_gain_coordinate_projection,
+            render_local_ichikawa_gain_coordinate,
+        )
+        if portfolio is None:
+            raise ValueError("Ichikawa gain coordinate requires historical inventory")
+        option = ichikawa_gain_coordinate_evidence
+        if (not isinstance(option, (tuple, list)) or len(option) != 3
+                or any(not isinstance(v, (str, Path)) or not str(v).strip() for v in option)):
+            raise ValueError("Ichikawa gain coordinate requires JSON, SHA256 and PDF")
+        _, classic_rows, _, _, _ = portfolio
+        historical = [r for r in classic_rows if r["id"] == "3.3"]
+        matches = [r for r in entries if r["doi"] == DOI and r["intake_cohort"] == "classic36"]
+        raw = [r for r in load_manifest()["entries"] if r["doi"] == DOI]
+        if len(historical) != 1 or len(matches) != 1 or len(raw) != 1:
+            raise ValueError("Ichikawa gain coordinate requires canonical classic 3.3")
+        row = dict(matches[0], queue_match="not_requested", queue_metadata=None)
+        projection = load_ichikawa_gain_coordinate_projection(*option, row, raw[0], historical[0])
+        local_panels[DOI] = local_panels.get(DOI, "") + render_local_ichikawa_gain_coordinate(
+            projection
         )
 
     if sun_active_delay_aam_evidence is not None:
@@ -7129,6 +7239,8 @@ def main(argv=None):
     parser.add_argument("--local-bacha-calibration", nargs=3, metavar=("JSON", "SHA256", "ZIP"))
     parser.add_argument("--local-kozovsky-scope", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lizarraga-firmware", nargs=3, metavar=("JSON", "SHA256", "ROOT"))
+    parser.add_argument("--local-lizarraga-validation-labels", nargs=3,
+                        metavar=("JSON", "SHA256", "SOURCE_ROOT"))
     parser.add_argument("--local-wan-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-cui-inverter", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-fang-fig13", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7156,6 +7268,9 @@ def main(argv=None):
     parser.add_argument("--local-wang-fps", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-dual", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-xiang-step", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-xiang-decel-coordinate", nargs=3, metavar=("JSON", "SHA256", "PDF")
+    )
     parser.add_argument("--local-zhang-idpcc", type=Path, help="reviewed result root")
     parser.add_argument("--local-wang-rst-locus", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-lisinski-pvvs", nargs=3, metavar=("JSON", "SHA256", "PDF"))
@@ -7163,6 +7278,9 @@ def main(argv=None):
     parser.add_argument("--local-ortatepe-display", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-alzayed-direct-voltage", type=Path, help="reviewed result root")
     parser.add_argument("--local-ichikawa-ipm", nargs=3, metavar=("JSON", "SHA256", "PDF"))
+    parser.add_argument(
+        "--local-ichikawa-gain-coordinate", nargs=3, metavar=("JSON", "SHA256", "PDF")
+    )
     parser.add_argument("--local-ichikawa-fig5", nargs=3, metavar=("JSON", "SHA256", "PDF"))
     parser.add_argument("--local-sun-active-delay-aam", nargs=4,
                         metavar=("JSON", "RECEIPT", "PDF", "SHA256"))
@@ -7511,6 +7629,7 @@ def main(argv=None):
         bacha_calibration_evidence=args.local_bacha_calibration,
         kozovsky_scope_evidence=args.local_kozovsky_scope,
         lizarraga_firmware_evidence=args.local_lizarraga_firmware,
+        lizarraga_validation_labels_evidence=args.local_lizarraga_validation_labels,
         wan_step_evidence=args.local_wan_step,
         cui_inverter_evidence=args.local_cui_inverter,
         fang_fig13_evidence=args.local_fang_fig13,
@@ -7534,6 +7653,7 @@ def main(argv=None):
         wang_fps_evidence=args.local_wang_fps,
         xiang_dual_evidence=args.local_xiang_dual,
         xiang_step_evidence=args.local_xiang_step,
+        xiang_decel_coordinate_evidence=args.local_xiang_decel_coordinate,
         zhang_idpcc_evidence=args.local_zhang_idpcc,
         wang_rst_locus_evidence=args.local_wang_rst_locus,
         lisinski_pvvs_evidence=args.local_lisinski_pvvs,
@@ -7542,6 +7662,7 @@ def main(argv=None):
         alzayed_direct_voltage_evidence=args.local_alzayed_direct_voltage,
         ichikawa_ipm_evidence=args.local_ichikawa_ipm,
         ichikawa_fig5_evidence=args.local_ichikawa_fig5,
+        ichikawa_gain_coordinate_evidence=args.local_ichikawa_gain_coordinate,
         sun_active_delay_aam_evidence=args.local_sun_active_delay_aam,
         wang_iasmo_sampled_evidence=args.local_wang_iasmo_sampled,
         chen_affrls_evidence=args.local_chen_affrls,
